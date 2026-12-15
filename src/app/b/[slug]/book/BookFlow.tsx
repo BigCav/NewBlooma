@@ -133,7 +133,8 @@ export function BookFlow(p: Props) {
   const pwRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!save) return;
-    const t = setTimeout(() => pwRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
+    // Wait for the field to open (it grows over about a quarter of a second), then scroll it into view.
+    const t = setTimeout(() => pwRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300);
     return () => clearTimeout(t);
   }, [save]);
   const [showPw, setShowPw] = useState(false);

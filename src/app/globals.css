@@ -231,11 +231,11 @@ label:has(> input:focus-visible),label:has(> textarea:focus-visible),label:has(>
    phone shows: a soft grey tint on every kind (it lightens a black button and greys a white row), and rounded buttons, chips and cards
    also shrink a little. Full-width rows only tint; inline text links fade. The tint is a background layer, so shadows stay put. */
 :where(a[href],button,summary,[role=button],[role=tab],[role=option],[role=menuitem],[role=switch],[role=checkbox],[role=radio],.s-row,.s-card){touch-action:manipulation;transition:transform .12s cubic-bezier(.2,.7,.2,1),opacity .12s ease}
-[data-press],[data-busy]:is(a,button,input){background-image:linear-gradient(rgba(120,126,138,.18),rgba(120,126,138,.18)) !important}
+[data-press=pill],[data-press=wide]{background-image:linear-gradient(rgba(120,126,138,.18),rgba(120,126,138,.18)) !important}
 [data-press=pill]{transform:scale(.96)}
 [data-press=wide]{transform:scale(.985)}
-[data-press=text]{background-image:none !important;opacity:.55}
-/* A link opening another page, or a button whose form is sending: it stays pressed-looking and takes no second tap until the next page shows. */
+[data-press=text],[data-press=flat]{background-image:none !important;opacity:.55}
+/* A link opening another page, or a button whose form is sending: it looks normal again as soon as the finger lifts (the bar along the top shows the wait) and takes no second tap until the next page shows. */
 [data-busy]:is(a,button,input){cursor:progress;pointer-events:none}
 /* A thin bar along the top of the screen while the next page loads. It only appears if the wait goes past a moment. */
 .nav-bar{position:fixed;top:0;left:0;right:0;height:3px;z-index:2147483000;pointer-events:none;opacity:0;transform-origin:0 50%;transform:scaleX(0);background:var(--accent);transition:opacity .2s ease}
