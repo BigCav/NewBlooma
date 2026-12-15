@@ -1,7 +1,7 @@
 // Pieces the public salon page and a team member's sheet both show, so a review or a service looks the same in either place.
 import Link from 'next/link';
 import { duration } from '@/lib/display';
-import { Avatar, BOOK_TAG } from '@/components/ui';
+import { Avatar } from '@/components/ui';
 import { S } from '../../(dash)/calendar/pickers';
 
 export type Review = { name: string; stars: number; text: string; reply: string; date: string };
@@ -36,21 +36,19 @@ export function ReviewCard({ r, from }: { r: Review; from: string }) {
   );
 }
 
-/** One bookable service as its own rounded card: the name, then its length in grey, then the price on a line of its own, with a
- *  Book tag on the right (outlined on a phone, black on a computer). Kept light so a long menu reads at a glance.
- *  `href` is missing when online booking is off, and then there is no Book tag. `onPick` (preview pages only) makes the card a
- *  button instead of a link. A length of 0 means it isn't known, so it isn't shown. */
+/** One bookable service as its own rounded card: the name, then a line with its length in grey on the left and the price on the
+ *  far right. The whole card is the tap target (no Book button), so a long menu reads at a glance.
+ *  `href` is missing when online booking is off. `onPick` (preview pages only) makes the card a button instead of a link.
+ *  A length of 0 means it isn't known, so it isn't shown and the price still sits on the right. */
 export function ServiceRow({ s, href, onPick, m }: { s: Svc; href?: string; onPick?: () => void; m: boolean }) {
-  const card = 'display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;padding:' + (m ? '16px' : '18px 20px') + ';border:1px solid #E6E8EC;border-radius:18px;background:#FFFFFF;text-decoration:none;color:#0E1116;text-align:left;font:inherit';
-  const tag = m ? 'flex:0 0 auto;padding:7px 16px;border:1px solid #D5D9E0;border-radius:999px;background:#FFFFFF;color:#0E1116;font-size:14px;font-weight:500' : BOOK_TAG;
+  const card = 'display:flex;flex-direction:column;width:100%;box-sizing:border-box;padding:' + (m ? '16px' : '18px 20px') + ';border:1px solid #E6E8EC;border-radius:18px;background:#FFFFFF;text-decoration:none;color:#0E1116;text-align:left;font:inherit';
   const inner = (<>
-    <span style={S('flex:1 1 auto;min-width:0;display:flex;flex-direction:column')}>
-      <span style={S('font-size:15px;font-weight:500;line-height:1.35;overflow-wrap:anywhere')}>{s.name}</span>
-      {s.dur > 0 && <span style={S('margin-top:3px;font-size:13.5px;color:#5E6673')}>{duration(s.dur)}</span>}
-      {!!s.desc && <span style={S('margin-top:3px;font-size:13.5px;line-height:1.4;color:#5E6673;overflow-wrap:anywhere')}>{s.desc}</span>}
-      <span style={S('margin-top:10px;font-size:15px;font-weight:600')}>{s.price}</span>
+    <span style={S('font-size:15px;font-weight:500;line-height:1.35;overflow-wrap:anywhere')}>{s.name}</span>
+    {!!s.desc && <span style={S('margin-top:3px;font-size:13.5px;line-height:1.4;color:#5E6673;overflow-wrap:anywhere')}>{s.desc}</span>}
+    <span style={S('margin-top:8px;display:flex;align-items:baseline;justify-content:space-between;gap:12px')}>
+      <span style={S('font-size:13.5px;color:#5E6673')}>{s.dur > 0 ? duration(s.dur) : ''}</span>
+      <span style={S('flex:0 0 auto;font-size:15px;font-weight:600;text-align:right')}>{s.price}</span>
     </span>
-    {(href || onPick) && <span aria-hidden="true" style={S(tag)}>Book</span>}
   </>);
   const label = s.name + (s.dur > 0 ? ', ' + duration(s.dur) : '') + ', ' + s.price + '. Book';
   if (onPick) return <li><button type="button" onClick={onPick} aria-label={label} className="s-card" style={S(card + ';cursor:pointer')}>{inner}</button></li>;
