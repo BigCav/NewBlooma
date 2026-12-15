@@ -44,7 +44,7 @@ function navigatingLink(e: MouseEvent): HTMLAnchorElement | null {
   if (!a || a.hasAttribute('download') || (a.target && a.target !== '_self')) return null;
   let to: URL;
   try { to = new URL(a.href, location.href); } catch { return null; }
-  if (to.origin !== location.origin) return null;
+  if (to.origin !== location.origin || to.pathname.startsWith('/api/')) return null; // another site, or a file the browser downloads
   const here = new URL(location.href);
   if (to.pathname === here.pathname && to.search === here.search) return null; // same page, or only an anchor on it
   return a;
