@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { DayStrip, TimeGrid } from '@/components/DayTimePicker';
-import { Avatar, BLACK, FIELD_IN, Field, FieldError, Icon, INPUT, LabelledField, OUTLINE, PasswordInput, SwitchRow, dim } from '@/components/ui';
+import { Avatar, BLACK, FIELD_IN, Field, FieldError, Icon, INPUT, LabelledField, OUTLINE, PasswordInput, SwitchRow, dim, filterChipCss } from '@/components/ui';
 import { MONTHS_FULL, addDaysYmd, dayInfo } from '@/lib/cal';
 import { clockStr, clock12, duration, makeMoney, plural, timeRange } from '@/lib/display';
 import { birthdayDate } from '@/lib/marketing-shared';
@@ -169,6 +169,7 @@ export function BookFlow(p: Props) {
     if (m && !next.filter((x) => !p.addons.some((a) => a.id === x)).every((x) => m.svc.includes(x))) setStaff('');
     setSel(next); setError(''); setTimeNote('');
   };
+  const [cat, setCat] = useState('All');
   const extras = p.addons.filter((a) => a.parents.some((id) => sel.includes(id)));
   const whenText = min !== null ? timeRange(clock12(min), clock12(min + totalDur)) : '';
   const whenFull = (m: number) => dayInfo(day).full + ', ' + timeRange(clock12(m), clock12(m + totalDur));
@@ -229,7 +230,10 @@ export function BookFlow(p: Props) {
 
   const body: ReactNode = here === 'services' ? (
     <div style={S('display:flex;flex-direction:column;gap:14px')}>
-      <div role="group" aria-label="Services" style={S('display:flex;flex-direction:column')}>{p.services.map((s) => svcRow(s, false))}</div>
+      <div role="group" className="hscroll" aria-label="Filter services" style={S('display:flex;gap:8px;overflow-x:auto;flex:0 0 auto')}>
+        {['All', ...p.cats].map((c) => <button key={c} onClick={() => setCat(c)} aria-pressed={cat === c} style={S(filterChipCss(cat === c, true))}>{c === 'All' ? 'All services' : c}</button>)}
+      </div>
+      <div role="group" aria-label="Services" style={S('display:flex;flex-direction:column')}>{p.services.filter((s) => cat === 'All' || s.cat === cat).map((s) => svcRow(s, false))}</div>
       {extras.length > 0 && <div role="group" aria-label="Extras" style={S('display:flex;flex-direction:column;gap:8px')}><h3 style={S('margin:6px 0 0;font-size:16px;font-weight:600')}>Add an extra</h3><div style={S('display:flex;flex-direction:column')}>{extras.map((s) => svcRow(s, true))}</div></div>}
       {!p.services.length && <div style={S('font-size:14px;color:#5E6673')}>No services are open for online booking yet.</div>}
     </div>
