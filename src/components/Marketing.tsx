@@ -90,8 +90,8 @@ function PlanCards({ m }: { m: boolean }) {
   const pad = m ? 24 : 32;
   return (
     <div style={S('display:flex;flex-wrap:wrap;gap:20px;align-items:stretch')}>
-      <div style={S(`flex:1 1 300px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px;padding:${pad}px;display:flex;flex-direction:column;gap:12px`)}><span style={S('font-size:15px;font-weight:600')}>Solo</span><div style={S('display:flex;align-items:baseline;gap:6px')}><span style={S('font-size:48px;line-height:1;font-weight:600;letter-spacing:-0.03em')}>$24</span><span style={S('color:#5E6673')}>a month</span></div></div>
-      <div style={S(`flex:1 1 300px;box-sizing:border-box;background:#0E1116;color:#FFFFFF;border-radius:24px;padding:${pad}px;display:flex;flex-direction:column;gap:12px`)}><span style={S('font-size:15px;font-weight:600')}>Team of 2 or more</span><div style={S('display:flex;align-items:baseline;gap:6px')}><span style={S('font-size:48px;line-height:1;font-weight:600;letter-spacing:-0.03em')}>$19</span><span style={S('color:#C4C9D2')}>per stylist, a month</span></div></div>
+      <div style={S(`flex:1 1 300px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px;padding:${pad}px;display:flex;flex-direction:column;gap:12px`)}><span style={S('font-size:15px;font-weight:600')}>Solo</span><div style={S('display:flex;align-items:baseline;gap:6px')}><span style={S('font-size:48px;line-height:1;font-weight:600;letter-spacing:-0.03em')}>$24</span><span style={S('color:#5E6673')}>+ GST a month</span></div></div>
+      <div style={S(`flex:1 1 300px;box-sizing:border-box;background:#0E1116;color:#FFFFFF;border-radius:24px;padding:${pad}px;display:flex;flex-direction:column;gap:12px`)}><span style={S('font-size:15px;font-weight:600')}>Team of 2 or more</span><div style={S('display:flex;align-items:baseline;gap:6px')}><span style={S('font-size:48px;line-height:1;font-weight:600;letter-spacing:-0.03em')}>$19</span><span style={S('color:#C4C9D2')}>+ GST per stylist, a month</span></div></div>
     </div>
   );
 }
@@ -166,7 +166,7 @@ export function LandingView({ dash = null, mobile = null }: { dash?: string | nu
 
         <footer style={S(m ? 'display:flex;flex-direction:column;gap:6px;color:#5E6673;font-size:13px' : 'display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:0 0 48px;color:#5E6673;font-size:13.5px')}>
           <span>Blooma. Booking software for salons, spas and barbers in New Zealand.</span>
-          {!m && <span style={S('display:flex;gap:20px')}><Link href="/pricing" style={S('color:#5E6673;text-decoration:none')}>Pricing</Link>{!dash && <Link href="/sign-in" style={S('color:#5E6673;text-decoration:none')}>Sign in</Link>}</span>}
+          <span style={S(m ? 'display:flex;flex-wrap:wrap;gap:16px' : 'display:flex;gap:20px')}>{!m && <Link href="/pricing" style={S('color:#5E6673;text-decoration:none')}>Pricing</Link>}{!m && !dash && <Link href="/sign-in" style={S('color:#5E6673;text-decoration:none')}>Sign in</Link>}<Link href="/privacy" style={S('color:#5E6673;text-decoration:none')}>Privacy</Link><Link href="/terms" style={S('color:#5E6673;text-decoration:none')}>Terms</Link></span>
         </footer>
       </div>
     </div>
@@ -188,8 +188,8 @@ export function PricingView({ dash = null, mobile = null }: { dash?: string | nu
           <span aria-live="polite" style={S('min-width:48px;text-align:center;font-size:32px;font-weight:600;letter-spacing:-0.02em')}>{n}</span>
           <button type="button" onClick={() => step(1)} disabled={n >= 30} aria-label="One more stylist" style={S(btn(n >= 30))}>+</button>
         </div></div>
-      <div style={S('border-radius:20px;background:#0E1116;color:#FFFFFF;padding:24px;display:flex;flex-direction:column;gap:6px')}><span style={S('font-size:13.5px;color:#C4C9D2')}>{n === 1 ? 'Solo' : 'Team of ' + n}</span><div style={S('display:flex;align-items:baseline;gap:8px;flex-wrap:wrap')}><span aria-live="polite" style={S(`font-size:${m ? 44 : 56}px;line-height:1;font-weight:600;letter-spacing:-0.04em`)}>{'$' + total}</span><span style={S('color:#C4C9D2')}>a month</span></div><span style={S('font-size:14.5px;color:#C4C9D2')}>{n === 1 ? 'One stylist at $24 a month' : n + ' stylists at $19 each a month'}</span></div>
-      <p style={S('margin:0;color:#5E6673;font-size:14px')}>{n >= 2 ? 'Teams save $5 per stylist compared with the solo price.' : 'Add a second stylist and every stylist drops to $19.'}</p>
+      <div style={S('border-radius:20px;background:#0E1116;color:#FFFFFF;padding:24px;display:flex;flex-direction:column;gap:6px')}><span style={S('font-size:13.5px;color:#C4C9D2')}>{n === 1 ? 'Solo' : 'Team of ' + n}</span><div style={S('display:flex;align-items:baseline;gap:8px;flex-wrap:wrap')}><span aria-live="polite" style={S(`font-size:${m ? 44 : 56}px;line-height:1;font-weight:600;letter-spacing:-0.04em`)}>{'$' + total}</span><span style={S('color:#C4C9D2')}>+ GST a month</span></div><span style={S('font-size:14.5px;color:#C4C9D2')}>{n === 1 ? 'One stylist at $24 + GST a month' : n + ' stylists at $19 + GST each a month'}</span></div>
+      <p style={S('margin:0;color:#5E6673;font-size:14px')}>{n >= 2 ? 'Teams save $5 per stylist compared with the solo price.' : 'Add a second stylist and every stylist drops to $19 + GST.'}</p>
       <Link href={dash ?? REGISTER} style={S('display:flex;align-items:center;justify-content:center;height:52px;box-sizing:border-box;border-radius:999px;background:#0E1116;color:#FFFFFF;font-size:15.5px;font-weight:500;text-decoration:none')}>{dash ? 'Open dashboard' : 'Get started'}</Link>
     </div>
   );
@@ -209,7 +209,7 @@ export function PricingView({ dash = null, mobile = null }: { dash?: string | nu
         <Header m={m} current="pricing" dash={dash} />
         <section aria-label="Pricing" style={S(`display:flex;flex-direction:column;gap:${m ? 10 : 12}px;max-width:720px`)}>
           <h1 style={S(m ? 'margin:0;font-size:36px;line-height:1.05;font-weight:600;letter-spacing:-0.04em' : 'margin:0;font-size:56px;line-height:1.05;font-weight:600;letter-spacing:-0.04em')}>Simple pricing.</h1>
-          <p style={S(m ? 'margin:0;color:#4A525E;font-size:16px;line-height:1.5' : 'margin:0;color:#4A525E;font-size:19px;line-height:1.5')}>$24 a month for one stylist. $19 per stylist a month for teams of two or more. Every feature included. Card payments are 2.09% + 20c, or 2.59% + 20c for payWave.</p>
+          <p style={S(m ? 'margin:0;color:#4A525E;font-size:16px;line-height:1.5' : 'margin:0;color:#4A525E;font-size:19px;line-height:1.5')}>$24 + GST a month for one stylist. $19 + GST per stylist a month for teams of two or more. Every feature included. Card payments are 2.09% + 20c, or 2.59% + 20c for payWave.</p>
         </section>
         {m ? <>{calc}<PlanCards m /><FeeNote m />{included}{faq}</> : <>
           <section aria-label="Plans" style={S('display:flex;flex-wrap:wrap;align-items:flex-start;gap:24px')}>
@@ -235,7 +235,7 @@ export function HamiltonView({ dash = null, mobile = null }: { dash?: string | n
         <section aria-label="Intro" style={S(`display:flex;flex-direction:column;gap:${m ? 16 : 20}px;max-width:760px`)}>
           <nav aria-label="Breadcrumb" style={S('font-size:13.5px;color:#5E6673')}><Link href="/" style={S('color:#5E6673;text-decoration:none')}>Home</Link> / <span>Hamilton</span></nav>
           <h1 style={S(m ? 'margin:0;font-size:34px;line-height:1.08;font-weight:600;letter-spacing:-0.04em' : 'margin:0;font-size:52px;line-height:1.05;font-weight:600;letter-spacing:-0.04em')}>Salon, spa and barber booking software for Hamilton.</h1>
-          <p style={S(m ? 'margin:0;color:#4A525E;font-size:16.5px;line-height:1.5' : 'margin:0;color:#4A525E;font-size:19px;line-height:1.5')}>Blooma gives salons, spas and barbers in Hamilton and the Waikato one simple app for the team calendar, online booking, email reminders, a waitlist and checkout. $24 a month for one stylist, or $19 per stylist for teams of two or more.</p>
+          <p style={S(m ? 'margin:0;color:#4A525E;font-size:16.5px;line-height:1.5' : 'margin:0;color:#4A525E;font-size:19px;line-height:1.5')}>Blooma gives salons, spas and barbers in Hamilton and the Waikato one simple app for the team calendar, online booking, email reminders, a waitlist and checkout. $24 + GST a month for one stylist, or $19 + GST per stylist for teams of two or more.</p>
           <div style={S(m ? 'display:flex;flex-direction:column;gap:10px' : 'display:flex;flex-wrap:wrap;gap:12px')}>
             <Link href={go} style={S('display:flex;align-items:center;justify-content:center;height:52px;padding:0 28px;box-sizing:border-box;border-radius:999px;background:#0E1116;color:#FFFFFF;font-size:15.5px;font-weight:500;text-decoration:none')}>{goLabel}</Link>
             <Link className="ghost" href="/pricing" style={S('display:flex;align-items:center;justify-content:center;height:52px;padding:0 28px;box-sizing:border-box;border:1px solid #E1E4E9;border-radius:999px;background:#FFFFFF;color:#0E1116;font-size:15.5px;font-weight:500;text-decoration:none')}>See pricing</Link>
@@ -267,7 +267,7 @@ export function HamiltonView({ dash = null, mobile = null }: { dash?: string | n
 
         <footer style={S('display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;color:#5E6673;font-size:13.5px')}>
           <span>Blooma. Booking software for salons, spas and barbers in New Zealand.</span>
-          <span style={S('display:flex;gap:20px')}><Link href="/" style={S('color:#5E6673;text-decoration:none')}>Home</Link><Link href="/pricing" style={S('color:#5E6673;text-decoration:none')}>Pricing</Link></span>
+          <span style={S('display:flex;gap:20px')}><Link href="/" style={S('color:#5E6673;text-decoration:none')}>Home</Link><Link href="/pricing" style={S('color:#5E6673;text-decoration:none')}>Pricing</Link><Link href="/privacy" style={S('color:#5E6673;text-decoration:none')}>Privacy</Link><Link href="/terms" style={S('color:#5E6673;text-decoration:none')}>Terms</Link></span>
         </footer>
       </div>
     </div>

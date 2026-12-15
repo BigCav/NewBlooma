@@ -6,7 +6,7 @@ const root = path.dirname(fileURLToPath(import.meta.url));
 // Addresses from the old blooma.co.nz static site, sent to their nearest page in this app.
 const OLD_MARKETING = [
   ['/for-business', '/'], ['/salon-software-auckland', '/'], ['/alternative-to-fresha', '/'], ['/alternative-to-timely', '/'],
-  ['/explore', '/'], ['/privacy-policy', '/'], ['/terms-conditions', '/'], ['/support', '/'], ['/refer-earn', '/'],
+  ['/explore', '/'], ['/privacy-policy', '/privacy'], ['/terms-conditions', '/terms'], ['/support', '/'], ['/refer-earn', '/'],
   ['/login', '/sign-in'], ['/customer-login-register-supabase', '/sign-in'], ['/business-auth', '/sign-up'], ['/salon-onboarding-supabase', '/sign-up'], ['/signup', '/sign-up'],
 ];
 const OLD_APP = ['admin', 'platform-admin', 'salon-admin-v3-24-supabase', 'bookings', 'booking', 'new-booking', 'messages', 'team-chat', 'loyalty', 'addons', 'checkin', 'checkout', 'customer-checkout', 'payments', 'activity', 'client', 'profile', 'team-member'];

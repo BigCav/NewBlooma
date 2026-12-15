@@ -16,8 +16,8 @@ export function software(extra: Record<string, unknown> = {}) {
     description: SITE_DESCRIPTION, publisher: { '@id': ORG_ID },
     featureList: ['Team calendar', 'Online booking page', 'Email reminders', 'Waitlist', 'Gift cards, packages and memberships', 'Checkout and sales', 'Reports and payroll', 'CSV import of clients, services and appointments'],
     offers: [
-      { '@type': 'Offer', name: 'Solo', price: '24', priceCurrency: 'NZD', description: '$24 a month for one stylist. Every feature included. ' + CARD_FEES, priceSpecification: { '@type': 'UnitPriceSpecification', price: '24', priceCurrency: 'NZD', unitText: 'MONTH' } },
-      { '@type': 'Offer', name: 'Team of 2 or more', price: '19', priceCurrency: 'NZD', description: '$19 per stylist a month for teams of two or more. Every feature included. ' + CARD_FEES, priceSpecification: { '@type': 'UnitPriceSpecification', price: '19', priceCurrency: 'NZD', unitText: 'MONTH', referenceQuantity: { '@type': 'QuantitativeValue', value: 1, unitText: 'stylist' } } },
+      { '@type': 'Offer', name: 'Solo', price: '24', priceCurrency: 'NZD', description: '$24 + GST a month for one stylist. Every feature included. ' + CARD_FEES, priceSpecification: { '@type': 'UnitPriceSpecification', price: '24', priceCurrency: 'NZD', unitText: 'MONTH', valueAddedTaxIncluded: false } },
+      { '@type': 'Offer', name: 'Team of 2 or more', price: '19', priceCurrency: 'NZD', description: '$19 + GST per stylist a month for teams of two or more. Every feature included. ' + CARD_FEES, priceSpecification: { '@type': 'UnitPriceSpecification', price: '19', priceCurrency: 'NZD', unitText: 'MONTH', valueAddedTaxIncluded: false, referenceQuantity: { '@type': 'QuantitativeValue', value: 1, unitText: 'stylist' } } },
     ],
     ...extra,
   };

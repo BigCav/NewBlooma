@@ -4,4 +4,4 @@
 const raw = process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXT_PUBLIC_APP_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'https://aster-co-red.vercel.app');
 export const SITE_URL = raw.replace(/\/+$/, '');
 export const SITE_NAME = 'Blooma';
-export const SITE_DESCRIPTION = 'Booking software for salons, spas and barbers in New Zealand: calendar, online booking, reminders and checkout in one simple app. $24 a month solo, $19 per stylist for teams.';
+export const SITE_DESCRIPTION = 'Booking software for salons, spas and barbers in New Zealand: calendar, online booking, reminders and checkout in one simple app. $24 + GST a month solo, $19 + GST per stylist for teams.';

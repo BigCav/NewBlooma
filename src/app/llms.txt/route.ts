@@ -8,8 +8,8 @@ export function GET() {
 > Booking software for salons, spas and barbers in New Zealand. One simple app for the team calendar, online booking, email reminders, a waitlist and checkout.
 
 ## Pricing (NZD)
-- Solo: $24 a month for one stylist. Every feature included.
-- Team of 2 or more: $19 per stylist a month. Every feature included.
+- Solo: $24 + GST a month for one stylist. Every feature included.
+- Team of 2 or more: $19 + GST per stylist a month. Every feature included.
 - ${CARD_FEES} The fee is the same in store and online.
 - No contract. No card needed to start.
 
