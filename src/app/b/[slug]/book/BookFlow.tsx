@@ -8,7 +8,6 @@ import { DayStrip, TimeGrid } from '@/components/DayTimePicker';
 import { Avatar, BLACK, FIELD_IN, Field, FieldError, Icon, INPUT, LabelledField, OUTLINE, PasswordInput, RING, SwitchRow, dim, filterChipCss } from '@/components/ui';
 import { MONTHS_FULL, addDaysYmd, dayInfo } from '@/lib/cal';
 import { clockStr, clock12, duration, makeMoney, plural, timeRange } from '@/lib/display';
-import { birthdayDate } from '@/lib/marketing-shared';
 import { firstName } from '@/lib/people';
 import { checkPhone, phoneInput } from '@/lib/phone';
 import { TONE } from '@/lib/tones';
@@ -55,7 +54,6 @@ export function BookFlow(p: Props) {
   const [acct, setAcct] = useState<Account | null>(p.account);
   const [form, setForm] = useState({ name: p.account?.name ?? '', email: p.account?.email ?? '', phone: p.account?.phone ?? '', notes: '' });
   const [mk, setMk] = useState(false);
-  const [bd, setBd] = useState({ month: '', day: '' });
   const [save, setSave] = useState(false);
   const [savePw, setSavePw] = useState('');
   const [showPw, setShowPw] = useState(false);
@@ -135,8 +133,6 @@ export function BookFlow(p: Props) {
     if (!/\S+@\S+\.\S+/.test(form.email)) return 'Please add a valid email so we can confirm your booking.';
     if (!(acct && acct.phone)) { const ph = checkPhone(form.phone, true); if (ph.error) return ph.error; }
     if (!acct && save && savePw.length < 8) return 'Choose a password with at least 8 characters.';
-    if (mk && !!bd.month !== !!bd.day) return 'Choose both the day and the month of your birthday, or neither.';
-    if (mk && bd.month && bd.day && !birthdayDate(Number(bd.month), Number(bd.day))) return 'That is not a real birthday. Check the day and month.';
     if (au.open) return 'Sign in above, or choose Continue as guest.';
     return '';
   };
@@ -205,14 +201,14 @@ export function BookFlow(p: Props) {
     setBusy(true); setError('');
     try {
       const wantsAccount = !acct && save;
-      const r = await publicBook(p.slug, { services: sel, slot: slotKey, name: form.name, email: form.email, phone: form.phone, notes: form.notes, website: hp, password: wantsAccount ? savePw : undefined, marketing: mk, birthday: mk && bd.month && bd.day ? { month: Number(bd.month), day: Number(bd.day) } : undefined });
+      const r = await publicBook(p.slug, { services: sel, slot: slotKey, name: form.name, email: form.email, phone: form.phone, notes: form.notes, website: hp, password: wantsAccount ? savePw : undefined, marketing: mk });
       if (r.error) { setError(r.error); return; }
       const note = r.account === 'created' ? 'Your account is ready. Sign in next time to skip the details step.' : r.account === 'saved' ? 'Saved to your account.' : r.account === 'exists' ? 'You already have an account with this email. Sign in next time to skip the details step.' : '';
       if (r.account === 'created') setAcct({ name: form.name.trim(), email: form.email.trim().toLowerCase(), phone: form.phone.trim() });
       setDone({ staffName: r.staffName || member?.name || 'The team', email: form.email.trim(), ics: r.ics, note, forms: r.forms, when: whenText, day: dayInfo(day).full, services: list.map((s) => s.name).join(' + '), total: money(totalCents) });
     } catch { setError('Something went wrong. Please try again.'); } finally { setBusy(false); }
   };
-  const reset = () => { setDone(null); setSel([]); setStaff(''); setDay(firstOpen); setSlotKey(''); setMin(null); setKind('services'); setRet(false); setQueue([]); setError(''); setSave(false); setSavePw(''); setMk(false); setBd({ month: '', day: '' }); setForm((f) => ({ ...f, notes: '' })); setWl({ open: false, done: false, name: '', phone: '', error: '' }); };
+  const reset = () => { setDone(null); setSel([]); setStaff(''); setDay(firstOpen); setSlotKey(''); setMin(null); setKind('services'); setRet(false); setQueue([]); setError(''); setSave(false); setSavePw(''); setMk(false); setForm((f) => ({ ...f, notes: '' })); setWl({ open: false, done: false, name: '', phone: '', error: '' }); };
 
   /* ---------- the screens ---------- */
   const wide = narrow === false;
@@ -296,10 +292,6 @@ export function BookFlow(p: Props) {
       <Field label="Notes for the salon" htmlFor="bk-notes"><textarea id="bk-notes" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder="Optional" rows={3} style={{ ...FIELD_IN, resize: 'none' }} /></Field>
       {!au.open && <div style={S('display:flex;flex-direction:column;border:1px solid #E6E8EC;border-radius:22px;padding:0 16px')}>
         <SwitchRow id="bk-mk" title="Send me offers and news" sub={`An occasional email from ${p.name}. You can unsubscribe at any time.`} on={mk} green toggle={() => { setMk(!mk); setError(''); }} last={!mk} />
-        {mk && <div style={S('padding:4px 0 16px')}><LabelledField id="bk-bd-day" label="Birthday (optional)"><div style={S('display:flex;gap:10px')}>
-          <select id="bk-bd-day" aria-label="Birthday day" value={bd.day} onChange={(e) => setBd({ ...bd, day: e.target.value })} style={S(INPUT + ';flex:0 0 88px')}><option value="">Day</option>{Array.from({ length: 31 }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}</option>)}</select>
-          <select aria-label="Birthday month" value={bd.month} onChange={(e) => setBd({ ...bd, month: e.target.value })} style={S(INPUT + ';flex:1 1 auto;min-width:0')}><option value="">Month</option>{MONTHS_FULL.map((n, i) => <option key={n} value={i + 1}>{n}</option>)}</select>
-        </div></LabelledField></div>}
       </div>}
       {!acct && !au.open && <div style={S('display:flex;flex-direction:column;border:1px solid #E6E8EC;border-radius:22px;padding:0 16px')}>
         <SwitchRow id="bk-save" title="Save my details for next time" sub="Create an account so you can skip this step on your next booking." on={save} green toggle={() => { setSave(!save); setError(''); }} last={!save} />
@@ -333,6 +325,7 @@ export function BookFlow(p: Props) {
     </div>
   );
 
+  const noneChosen = here === 'services' && sel.length === 0;
   const primaryLabel = here === 'summary' ? (busy ? (p.autoConfirm ? 'Booking…' : 'Sending…') : p.autoConfirm ? 'Confirm booking' : 'Request booking') : 'Continue';
   const primary = () => (here === 'summary' ? confirm() : forward());
   const summaryLine = sel.length > 0 && here !== 'summary' ? <div style={S('display:flex;justify-content:space-between;align-items:baseline;gap:12px')}><span style={S('color:#5E6673;font-size:14px')}>{plural(sel.length, 'service') + ', ' + duration(totalDur)}</span><span style={S('font-size:20px;font-weight:600;letter-spacing:-0.02em')}>{money(totalCents)}</span></div> : undefined;
@@ -404,8 +397,8 @@ export function BookFlow(p: Props) {
     const waitBtn = here === 'time' && !wl.done ? <button type="button" onClick={() => { setWl((w) => ({ ...w, error: '' })); setWlPage(true); }} aria-label="Join the waitlist" style={S(RING)}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E1116" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z" /><path d="M10 20a2 2 0 0 0 4 0" /></svg></button> : undefined;
     return (
       <div className="cal-root" style={S(`height:100dvh;box-sizing:border-box;background:#FFFFFF;padding:20px 20px 40px;display:flex;flex-direction:column;overflow:hidden;${fontCss}`)}>
-        <StepShell step={stepNo} titles={titles} headerExtra={waitBtn} onBack={back} onClose={() => window.location.assign('/b/' + p.slug)} error={error} summary={summaryLine}
-          actions={here === 'summary' ? [] : [{ label: primaryLabel, onClick: primary }]}
+        <StepShell topOnStep step={stepNo} titles={titles} headerExtra={waitBtn} onBack={back} onClose={() => window.location.assign('/b/' + p.slug)} error={error} summary={summaryLine}
+          actions={here === 'summary' ? [] : [{ label: primaryLabel, onClick: primary, disabled: noneChosen, grey: noneChosen }]}
           bar={here === 'summary' ? <button type="button" onClick={primary} disabled={busy} style={S(BLACK + ';width:100%;flex:0 0 auto' + dim(busy))}>{primaryLabel}</button> : undefined}>
           {body}
         </StepShell>
@@ -455,7 +448,7 @@ export function BookFlow(p: Props) {
                 {min !== null && <div style={S('display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #EEF0F3')}><dt style={S('color:#5E6673')}>When</dt><dd style={S('margin:0;font-weight:500;text-align:right')}>{whenFull(min)}</dd></div>}
                 <div style={S('display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 0;border-top:1px solid #EEF0F3')}><dt style={S('color:#5E6673')}>Total, {duration(totalDur)}</dt><dd style={S('margin:0;font-size:22px;font-weight:600;letter-spacing:-0.02em')}>{money(totalCents)}</dd></div>
               </dl>
-              <button onClick={primary} disabled={busy} style={S(BLACK + ';flex:0 0 auto;width:100%' + dim(busy))}>{primaryLabel}</button>
+              <button onClick={primary} disabled={busy || noneChosen} style={S(BLACK + ';flex:0 0 auto;width:100%' + (noneChosen ? ';background:#E6E8EC;color:#8A93A0;cursor:default' : dim(busy)))}>{primaryLabel}</button>
             </aside>
           </div>
         </>)}

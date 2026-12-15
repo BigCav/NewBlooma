@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { hop } from '@/lib/steps';
 import { fmtMin } from '@/lib/cal';
 import { findClients, recentClients, type ClientHit } from './actions';
@@ -37,13 +37,21 @@ export const ICONS = {
   scissors: <><circle cx="6" cy="7" r="2.5" /><circle cx="6" cy="17" r="2.5" /><path d="M8 8.5 20 18M8 15.5 20 6" /></>,
 };
 
-export type StepAction = { label: string; onClick: () => void; secondary?: boolean; disabled?: boolean };
+export type StepAction = { label: string; onClick: () => void; secondary?: boolean; disabled?: boolean; grey?: boolean };
 
 /** Header with back, close and progress; a scrolling body; and a bottom bar pinned to the foot of the page. */
-export function StepShell({ step, titles, onBack, onClose, error, summary, actions, children, plain, bar, headerExtra }: {
-  headerExtra?: React.ReactNode; bar?: React.ReactNode; plain?: boolean; step: number; titles: string[]; onBack: () => void; onClose: () => void; error?: string; summary?: React.ReactNode; actions: StepAction[]; children: React.ReactNode;
+export function StepShell({ step, titles, onBack, onClose, error, summary, actions, children, plain, bar, headerExtra, topOnStep }: {
+  topOnStep?: boolean; headerExtra?: React.ReactNode; bar?: React.ReactNode; plain?: boolean; step: number; titles: string[]; onBack: () => void; onClose: () => void; error?: string; summary?: React.ReactNode; actions: StepAction[]; children: React.ReactNode;
 }) {
   const root = useEnter(step);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  // Each new step opens at the top of its body: set before the first paint, and again on the next frame in case the new content settles late.
+  useLayoutEffect(() => {
+    if (!topOnStep) return;
+    const el = bodyRef.current; if (el) el.scrollTop = 0;
+    const id = requestAnimationFrame(() => { if (bodyRef.current) bodyRef.current.scrollTop = 0; });
+    return () => cancelAnimationFrame(id);
+  }, [step, topOnStep]);
   return (
     <div ref={root} style={S('display:flex;flex-direction:column;flex:1 1 auto;min-height:0;margin:0 -20px -40px')}>
       <div style={S('flex:0 0 auto;padding:0 20px 14px')}>
@@ -56,14 +64,14 @@ export function StepShell({ step, titles, onBack, onClose, error, summary, actio
         {!plain && <div aria-hidden="true" style={S('display:flex;gap:6px;margin-top:12px')}>{titles.map((t, i) => <span key={t} style={S('flex:1 1 0;height:4px;border-radius:999px;background:' + (i <= step ? '#0E1116' : '#E6E8EC'))} />)}</div>}
         <h2 className="mo-rise" style={S('margin:16px 0 0;font-size:26px;line-height:1.15;font-weight:600;letter-spacing:-0.03em')}>{titles[step]}</h2>
       </div>
-      <div data-rise="" className="step-body" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:4px 20px 16px;display:flex;flex-direction:column;gap:14px')}>
+      <div ref={bodyRef} data-rise="" className="step-body" style={S('flex:1 1 0;min-height:0;overflow-y:auto;overflow-anchor:none;padding:4px 20px 16px;display:flex;flex-direction:column;gap:14px')}>
         {children}
         {error ? <FieldError>{error}</FieldError> : null}
       </div>
       <div style={S('flex:0 0 auto;padding:14px 20px 28px;background:#FFFFFF;border-top:1px solid #EEF0F3;display:flex;flex-direction:column;gap:12px')}>
         {summary}
         {bar}
-        {!bar && actions.map((a) => <button key={a.label} onClick={a.onClick} disabled={a.disabled} style={S((a.secondary ? OUTLINE : BLACK) + ';flex:0 0 auto;width:100%;height:52px' + dim(!!a.disabled))}>{a.label}</button>)}
+        {!bar && actions.map((a) => <button key={a.label} onClick={a.onClick} disabled={a.disabled} style={S((a.secondary ? OUTLINE : BLACK) + ';flex:0 0 auto;width:100%;height:52px' + (a.grey ? ';background:#E6E8EC;color:#8A93A0;cursor:default' : dim(!!a.disabled)))}>{a.label}</button>)}
       </div>
     </div>
   );
