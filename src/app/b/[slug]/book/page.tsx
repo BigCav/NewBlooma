@@ -26,7 +26,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const get = (t: string) => parts.find((x) => x.type === t)?.value ?? '';
   const catName = (id: string | null) => d.cats.find((c) => c.id === id)?.name ?? 'Other';
   const services = d.services.map((s) => ({ id: s.id, name: s.name, desc: s.description ?? '', cat: catName(s.category_id), dur: s.duration_min, cents: s.price_cents }));
-  const addons = d.addons.map((s) => ({ id: s.id, name: s.name, desc: s.description ?? '', cat: 'Extras', dur: s.duration_min, cents: s.price_cents, parents: s.parents }));
+  const addons = d.addons.map((s) => ({ id: s.id, name: s.name, desc: s.description ?? '', cat: catName(s.category_id), dur: s.duration_min, cents: s.price_cents, parents: s.parents }));
   const cats = d.cats.map((c) => c.name).filter((n) => services.some((s) => s.cat === n));
   if (services.some((s) => s.cat === 'Other')) cats.push('Other');
   const svcIds = new Set(services.map((s) => s.id));

@@ -172,7 +172,8 @@ export function BookFlow(p: Props) {
     setSel(next); setError(''); setTimeNote('');
   };
   const [cat, setCat] = useState(p.openCat);
-  const extras = p.addons.filter((a) => a.parents.some((id) => sel.includes(id)));
+  // An extra is listed under its own category, and only once one of the services it goes with is picked.
+  const extras = p.addons.filter((a) => a.parents.some((id) => sel.includes(id)) && (!p.cats.length || a.cat === cat));
   const whenText = min !== null ? timeRange(clock12(min), clock12(min + totalDur)) : '';
   const whenFull = (m: number) => dayInfo(day).full + ', ' + timeRange(clock12(m), clock12(m + totalDur));
 
