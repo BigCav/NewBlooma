@@ -198,8 +198,10 @@ export function BookFlow(p: Props) {
     return [...set].sort((a, b) => a - b);
   }, [hoursToday, slots]);
 
-  const [nextAt, setNextAt] = useState<string | null>(null);
-  useEffect(() => { let live = true; if (!sel.length) { setNextAt(null); return; } nextAvailable(p.slug, sel, who && who !== 'any' ? who : undefined).then((l) => { if (live) setNextAt(l); }).catch(() => { if (live) setNextAt(null); }); return () => { live = false; }; }, [p.slug, sel.join(','), who]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The "next available" line is tied to the services and team member it was looked up for, so it never shows an old answer under a new name.
+  const nextKey = sel.join(',') + '|' + (who && who !== 'any' ? who : 'any');
+  const [nextAt, setNextAt] = useState<{ k: string; v: string | null }>({ k: '', v: null });
+  useEffect(() => { let live = true; if (!sel.length) { setNextAt({ k: nextKey, v: null }); return; } nextAvailable(p.slug, sel, who && who !== 'any' ? who : undefined).then((l) => { if (live) setNextAt({ k: nextKey, v: l }); }).catch(() => { if (live) setNextAt({ k: nextKey, v: null }); }); return () => { live = false; }; }, [p.slug, nextKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* ---------- moving between steps ---------- */
   // From the summary a row opens its step ("ret"). Coming back, the customer first passes through whatever the change makes necessary (the team member, then the time).
@@ -323,7 +325,7 @@ export function BookFlow(p: Props) {
   ) : here === 'team' ? (
     <div style={S('display:flex;flex-direction:column;gap:14px')}>
       {noOne && note(<>Nobody on the team does all of these in one visit. Go back and take a service off, or book them separately.</>)}
-      {sel.length > 0 && !noOne && !!nextAt && note(<>Next available{who && who !== 'any' ? ' with ' + firstName(p.team.find((x) => x.id === who)?.name, 'them') : ''}: {nextAt}</>, 'green')}
+      {sel.length > 0 && !noOne && (nextAt.k !== nextKey ? <div aria-hidden="true" className="sk" style={S('height:44px;border-radius:16px')} /> : !!nextAt.v && note(<>Next available{who && who !== 'any' ? ' with ' + firstName(p.team.find((x) => x.id === who)?.name, 'them') : ''}: {nextAt.v}</>, 'green'))}
       <PeopleStep any solid many={mains.length > 1} noOne={noOne} team={p.team} selected={staff} offers={(id) => { const t = p.team.find((x) => x.id === id); return !t || mains.every((s) => t.svc.includes(s.id)); }} onPick={(id) => { setStaff(id || 'any'); setError(''); setTimeNote(''); }} />
     </div>
   ) : here === 'time' ? (
@@ -470,7 +472,7 @@ export function BookFlow(p: Props) {
     );
     const wlEl = (
       <div className="cal-root" style={S(`height:100dvh;box-sizing:border-box;background:#FFFFFF;padding:20px 20px 40px;display:flex;flex-direction:column;overflow:hidden;${fontCss}`)}>
-        <StepShell plain step={0} titles={['Join the waitlist']} onBack={() => setWlPage(false)} onClose={() => window.location.assign('/b/' + p.slug)} error={wl.error}
+        <StepShell plain step={0} titles={['Join the waitlist']} onBack={() => setWlPage(false)} onClose={() => setWlPage(false)} error={wl.error}
           actions={wl.done ? [{ label: 'Back to times', onClick: () => setWlPage(false) }] : [{ label: 'Join waitlist', onClick: joinWaitlist }]}>
           {wl.done ? note('You are on the waitlist. We will message you if a time opens up.', 'green') : <>
             <p style={S('margin:0;font-size:15px;line-height:1.45;color:#5E6673')}>Cannot find a time that suits? Leave your details and we will message you if one opens up.</p>
@@ -484,7 +486,7 @@ export function BookFlow(p: Props) {
     const waitBtn = here === 'time' && !wl.done ? <button type="button" onClick={() => { setWl((w) => ({ ...w, error: '' })); setWlPage(true); }} aria-label="Join the waitlist" style={S(RING)}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E1116" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z" /><path d="M10 20a2 2 0 0 0 4 0" /></svg></button> : undefined;
     const authEl = (
       <div className="cal-root" style={S(`height:100dvh;box-sizing:border-box;background:#FFFFFF;padding:20px 20px 40px;display:flex;flex-direction:column;overflow:hidden;${fontCss}`)}>
-        <StepShell plain step={0} titles={['Sign in']} onBack={() => setAu((a) => ({ ...a, open: false, error: '' }))} onClose={() => window.location.assign('/b/' + p.slug)} error={au.error}
+        <StepShell plain step={0} titles={['Sign in']} onBack={() => setAu((a) => ({ ...a, open: false, error: '' }))} onClose={() => setAu((a) => ({ ...a, open: false, error: '' }))} error={au.error}
           actions={[{ label: au.busy ? 'Signing in…' : 'Sign in', onClick: signIn, disabled: au.busy }]}>
           <p style={S('margin:0;font-size:15px;line-height:1.45;color:#5E6673')}>Use your saved details for this booking. Press back to carry on as a guest.</p>
           <Field label="Email" htmlFor="ac-email"><input id="ac-email" type="email" inputMode="email" autoComplete="email" value={au.email} onChange={(e) => setAu({ ...au, email: e.target.value, error: '' })} style={FIELD_IN} /></Field>
