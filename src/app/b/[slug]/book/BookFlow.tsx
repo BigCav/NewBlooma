@@ -24,7 +24,7 @@ type Member = { id: string; name: string; role: string; photo?: string | null; s
 type Props = {
   slug: string; name: string; address: string; tz: string; currency: string;
   services: Svc[]; addons: Addon[]; cats: string[]; team: Member[]; hours: ({ from: string; to: string } | null)[];
-  today: string; nowMin: number; autoConfirm: boolean; windowDays: number; emailOn: boolean; preselect: string; preStaff: string; account: Account | null;
+  today: string; nowMin: number; autoConfirm: boolean; windowDays: number; emailOn: boolean; preselect: string; preStaff: string; openCat: string; account: Account | null;
 };
 type Kind = 'services' | 'team' | 'time' | 'details' | 'summary';
 const TITLES: Record<Kind, string> = { services: 'Choose your services', team: 'Choose a team member', time: 'Pick a date and time', details: 'Your details', summary: 'Check and confirm' };
@@ -169,7 +169,7 @@ export function BookFlow(p: Props) {
     if (m && !next.filter((x) => !p.addons.some((a) => a.id === x)).every((x) => m.svc.includes(x))) setStaff('');
     setSel(next); setError(''); setTimeNote('');
   };
-  const [cat, setCat] = useState('All');
+  const [cat, setCat] = useState(p.openCat);
   const extras = p.addons.filter((a) => a.parents.some((id) => sel.includes(id)));
   const whenText = min !== null ? timeRange(clock12(min), clock12(min + totalDur)) : '';
   const whenFull = (m: number) => dayInfo(day).full + ', ' + timeRange(clock12(m), clock12(m + totalDur));
@@ -230,10 +230,10 @@ export function BookFlow(p: Props) {
 
   const body: ReactNode = here === 'services' ? (
     <div style={S('display:flex;flex-direction:column;gap:14px')}>
-      <div role="group" className="hscroll" aria-label="Filter services" style={S('display:flex;gap:8px;overflow-x:auto;flex:0 0 auto')}>
-        {['All', ...p.cats].map((c) => <button key={c} onClick={() => setCat(c)} aria-pressed={cat === c} style={S(filterChipCss(cat === c, true))}>{c === 'All' ? 'All services' : c}</button>)}
-      </div>
-      <div role="group" aria-label="Services" style={S('display:flex;flex-direction:column')}>{p.services.filter((s) => cat === 'All' || s.cat === cat).map((s) => svcRow(s, false))}</div>
+      {p.cats.length > 1 && <div role="group" className="hscroll" aria-label="Filter services" style={S('display:flex;gap:8px;overflow-x:auto;flex:0 0 auto')}>
+        {p.cats.map((c) => <button key={c} onClick={() => setCat(c)} aria-pressed={cat === c} style={S(filterChipCss(cat === c, true))}>{c}</button>)}
+      </div>}
+      <div role="group" aria-label="Services" style={S('display:flex;flex-direction:column')}>{p.services.filter((s) => !p.cats.length || s.cat === cat).map((s) => svcRow(s, false))}</div>
       {extras.length > 0 && <div role="group" aria-label="Extras" style={S('display:flex;flex-direction:column;gap:8px')}><h3 style={S('margin:6px 0 0;font-size:16px;font-weight:600')}>Add an extra</h3><div style={S('display:flex;flex-direction:column')}>{extras.map((s) => svcRow(s, true))}</div></div>}
       {!p.services.length && <div style={S('font-size:14px;color:#5E6673')}>No services are open for online booking yet.</div>}
     </div>

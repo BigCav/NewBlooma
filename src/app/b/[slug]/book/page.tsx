@@ -13,9 +13,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return { title: d ? `Book at ${d.salon.name}` : 'Booking' };
 }
 
-export default async function Page({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ service?: string; staff?: string }> }) {
+export default async function Page({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ service?: string; staff?: string; cat?: string }> }) {
   const { slug } = await params;
-  const { service, staff } = await searchParams;
+  const { service, staff, cat } = await searchParams;
   const d = await getPublicSalon(slug);
   if (!d) notFound();
   const { salon, settings } = d;
@@ -39,5 +39,5 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     return h && h.is_open ? { from: String(h.open_time).slice(0, 5), to: String(h.close_time).slice(0, 5) } : null;
   });
   return <BookFlow slug={slug} name={salon.name} address={salon.address ?? ''} tz={salon.timezone} currency={salon.currency || 'NZD'} services={services} addons={addons} cats={cats} team={team} hours={hours}
-    today={ymd(now, salon.timezone)} nowMin={Number(get('hour')) * 60 + Number(get('minute'))} autoConfirm={settings.auto_confirm} windowDays={({ '1w': 8, '2w': 15, '4w': 29, '8w': 57 } as Record<string, number>)[settings.booking_window] ?? 29} emailOn={emailConfigured() && settings.email_confirmations !== false} account={account} preselect={pick} preStaff={who} />;
+    today={ymd(now, salon.timezone)} nowMin={Number(get('hour')) * 60 + Number(get('minute'))} autoConfirm={settings.auto_confirm} windowDays={({ '1w': 8, '2w': 15, '4w': 29, '8w': 57 } as Record<string, number>)[settings.booking_window] ?? 29} emailOn={emailConfigured() && settings.email_confirmations !== false} account={account} preselect={pick} preStaff={who} openCat={cats.includes(cat ?? '') ? cat! : services.find((s) => s.id === pick)?.cat ?? cats[0] ?? ''} />;
 }

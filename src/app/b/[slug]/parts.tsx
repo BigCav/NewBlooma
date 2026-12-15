@@ -7,9 +7,9 @@ import { S } from '../../(dash)/calendar/pickers';
 export type Review = { name: string; stars: number; text: string; reply: string; date: string };
 export type Svc = { id: string; name: string; desc: string; cat: string; dur: number; price: string };
 
-/** The booking page, optionally with a service and/or a team member already chosen. */
-export const bookHref = (slug: string, service?: string, staff?: string) => {
-  const q = [service && 'service=' + service, staff && 'staff=' + staff].filter(Boolean).join('&');
+/** The booking page, optionally with a service and/or a team member already chosen, or a category already open. */
+export const bookHref = (slug: string, service?: string, staff?: string, cat?: string) => {
+  const q = [service && 'service=' + service, staff && 'staff=' + staff, cat && 'cat=' + encodeURIComponent(cat)].filter(Boolean).join('&');
   return `/b/${slug}/book` + (q ? '?' + q : '');
 };
 
