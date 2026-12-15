@@ -68,8 +68,8 @@ function Body({ p, m, cat, setCat, today, openMember, onDemo }: { p: Props; m: b
         {chips.map((x) => <button key={x.c} onClick={() => setCat(x.c)} aria-pressed={x.on} style={S(filterChipCss(x.on, m))}>{x.label}</button>)}
       </div>
       {shown.length === 0 && <span style={S('color:#5E6673;font-size:14px')}>No services are open for online booking yet.</span>}
-      <ul style={S(`margin:0 -${m ? 20 : 24}px -${m ? 20 : 24}px;padding:0;list-style:none;border-top:1px solid #EEF0F3`)}>
-        {shown.map((s, i) => <ServiceRow key={s.id} s={s} m={m} last={i === shown.length - 1} href={p.bookable ? book(s.id) : undefined} onPick={demo ? onDemo : undefined} />)}
+      <ul style={S('margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px')}>
+        {shown.map((s) => <ServiceRow key={s.id} s={s} m={m} href={p.bookable ? book(s.id) : undefined} onPick={demo ? onDemo : undefined} />)}
       </ul>
     </section>
   );
