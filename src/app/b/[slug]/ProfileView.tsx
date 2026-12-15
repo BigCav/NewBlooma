@@ -8,7 +8,7 @@ import { firstName } from '@/lib/people';
 import { Avatar, BLACK, CHEV, KV_ROW, Note, OUTLINE, filterChipCss } from '@/components/ui';
 import { DrawerKeys } from '@/components/DrawerKeys';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { S } from '../../(dash)/calendar/pickers';
 import { ART } from './art';
 import type { BookingRow } from './account/AccountView';
@@ -22,6 +22,8 @@ type Props = {
   slug: string; name: string; headline: string; intro: string; about: string; address: string; phone: string; email: string;
   services: Svc[]; cats: string[]; team: Member[]; hours: ({ from: string; to: string } | null)[];
   today: number; nowMin: number; cancel: string; bookable: boolean; next: string | null; account: { name: string; email: string; phone: string } | null; visits: { upcoming: BookingRow[]; past: BookingRow[] };
+  /** A private preview page Blooma made for a salon that hasn't signed up: a banner on top, and Book opens a note instead of booking. */
+  demo?: { home: string; hoursKnown: boolean };
 };
 const DAYS = [...WEEKDAYS_FULL.slice(1), WEEKDAYS_FULL[0]];
 const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
@@ -38,7 +40,12 @@ function Tile({ k, label, style }: { k: string; label?: string; style: string })
   return <div role="img" aria-label={(label ?? 'Salon') + ', illustration'} style={S('position:relative;overflow:hidden;border-radius:24px;' + style)}><div style={S('width:100%;height:100%')} dangerouslySetInnerHTML={{ __html: ART[k].replace('<svg ', '<svg width="100%" height="100%" aria-hidden="true" preserveAspectRatio="xMidYMid slice" style="display:block" ') }} />{!!label && <span style={S(LABEL)}>{label}</span>}</div>;
 }
 
-function Body({ p, m, cat, setCat, today, openMember }: { p: Props; m: boolean; cat: string; setCat: (c: string) => void; today: number; openMember: (id: string) => void }) {
+function Body({ p, m, cat, setCat, today, openMember, onDemo }: { p: Props; m: boolean; cat: string; setCat: (c: string) => void; today: number; openMember: (id: string) => void; onDemo: () => void }) {
+  const demo = !!p.demo;
+  const hoursKnown = !demo || p.demo!.hoursKnown;
+  /** Book now: a link on a real page, a button that opens the preview note on a preview page. */
+  const bookBtn = (style: string, label: ReactNode) => demo ? <button type="button" onClick={onDemo} style={S(style)}>{label}</button> : <Link href={book()} style={S(style)}>{label}</Link>;
+  const banner = demo && <div role="note" style={S('box-sizing:border-box;border-radius:18px;background:#FFF6DD;border:1px solid #F1DFA6;color:#5B4500;padding:' + (m ? '12px 14px' : '14px 18px') + ';font-size:' + (m ? 13.5 : 14) + 'px;line-height:1.45;flex:0 0 auto')}><strong style={S('font-weight:600')}>Preview made by Blooma for {p.name}.</strong> This isn&apos;t {p.name}&apos;s live booking page, and nothing can be booked here.</div>;
   const t = p.hours[today];
   const open = !!t && p.nowMin >= toMin(t.from) && p.nowMin < toMin(t.to);
   const openText = open ? 'Open now, until ' + clockStr(t!.to) : 'Closed now';
@@ -62,7 +69,7 @@ function Body({ p, m, cat, setCat, today, openMember }: { p: Props; m: boolean; 
       </div>
       {shown.length === 0 && <span style={S('color:#5E6673;font-size:14px')}>No services are open for online booking yet.</span>}
       <ul style={S(`margin:0 -${m ? 20 : 24}px -${m ? 20 : 24}px;padding:0;list-style:none;border-top:1px solid #EEF0F3`)}>
-        {shown.map((s, i) => <ServiceRow key={s.id} s={s} m={m} last={i === shown.length - 1} href={p.bookable ? book(s.id) : undefined} />)}
+        {shown.map((s, i) => <ServiceRow key={s.id} s={s} m={m} last={i === shown.length - 1} href={p.bookable ? book(s.id) : undefined} onPick={demo ? onDemo : undefined} />)}
       </ul>
     </section>
   );
@@ -71,7 +78,7 @@ function Body({ p, m, cat, setCat, today, openMember }: { p: Props; m: boolean; 
       <h2 style={S(H2)}>Team</h2>
       <ul style={S('margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px')}>
         {p.team.map((x) => (
-          <li key={x.id}><button type="button" onClick={() => openMember(x.id)} aria-haspopup="dialog" aria-label={x.name + ', ' + x.role + '. View profile'} className="s-card" style={S('display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:14px;border:1px solid #E6E8EC;border-radius:18px;background:#FFFFFF;text-align:left;font:inherit;color:#0E1116;cursor:pointer')}><Avatar name={x.name} photo={x.photo} size="lg" /><span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{x.name}</span><span style={S('display:block;font-size:13px;color:#5E6673')}>{x.role}</span></span>{CHEV}</button></li>
+          <li key={x.id}>{demo ? <div style={S('display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:14px;border:1px solid #E6E8EC;border-radius:18px;background:#FFFFFF;color:#0E1116')}><Avatar name={x.name} photo={x.photo} size="lg" /><span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{x.name}</span><span style={S('display:block;font-size:13px;color:#5E6673')}>{x.role}</span></span></div> : <button type="button" onClick={() => openMember(x.id)} aria-haspopup="dialog" aria-label={x.name + ', ' + x.role + '. View profile'} className="s-card" style={S('display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:14px;border:1px solid #E6E8EC;border-radius:18px;background:#FFFFFF;text-align:left;font:inherit;color:#0E1116;cursor:pointer')}><Avatar name={x.name} photo={x.photo} size="lg" /><span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{x.name}</span><span style={S('display:block;font-size:13px;color:#5E6673')}>{x.role}</span></span>{CHEV}</button>}</li>
         ))}
       </ul>
     </section>
@@ -105,12 +112,12 @@ function Body({ p, m, cat, setCat, today, openMember }: { p: Props; m: boolean; 
   );
   const info = (
     <section aria-label="Opening hours and contact" style={S(CARD(m ? 20 : 24, 16))}>
-      <h2 style={S('margin:0;font-size:20px;font-weight:600;letter-spacing:-0.02em')}>Opening hours</h2>
+      {hoursKnown && <><h2 style={S('margin:0;font-size:20px;font-weight:600;letter-spacing:-0.02em')}>Opening hours</h2>
       <div style={S('display:flex;flex-direction:column;margin-top:-8px')}>
         {DAYS.map((d, i) => <div key={d} style={S(KV_ROW + ';font-weight:' + (i === today ? 600 : 400) + ';color:' + (i === today ? '#0E1116' : '#5E6673'))}><span>{d}</span><span>{p.hours[i] ? timeRange(clockStr(p.hours[i]!.from), clockStr(p.hours[i]!.to)) : 'Closed'}</span></div>)}
-      </div>
+      </div></>}
       {!!(p.address || p.phone || p.email) && <>
-        <h2 style={S('margin:4px 0 0;font-size:18px;font-weight:600;letter-spacing:-0.01em')}>Find us</h2>
+        <h2 style={S('margin:' + (hoursKnown ? 4 : 0) + 'px 0 0;font-size:18px;font-weight:600;letter-spacing:-0.01em')}>Find us</h2>
         <dl style={S('margin:-8px 0 0;display:flex;flex-direction:column')}>
           {!!p.address && <div style={S(KV_ROW)}><dt style={S('color:#5E6673')}>Address</dt><dd style={S('margin:0;text-align:right;font-weight:500;overflow-wrap:anywhere')}><a href={'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(p.address)} target="_blank" rel="noopener noreferrer" style={S('color:inherit;text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px')}>{p.address}</a></dd></div>}
           {!!p.phone && <div style={S(KV_ROW)}><dt style={S('color:#5E6673')}>Phone</dt><dd style={S('margin:0;text-align:right;font-weight:500;white-space:nowrap')}><a href={'tel:' + p.phone.replace(/[^\d+]/g, '')} style={S('color:inherit;text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px')}>{p.phone}</a></dd></div>}
@@ -118,7 +125,7 @@ function Body({ p, m, cat, setCat, today, openMember }: { p: Props; m: boolean; 
         </dl></>}
     </section>
   );
-  const manage = <p style={S('margin:0;text-align:center;color:#5E6673;font-size:14px')}>Already booked? <Link href={p.account ? `/b/${p.slug}/account` : '/manage'} style={S('color:#0E1116;font-weight:500')}>Manage your booking</Link>{!p.account && <> · <Link href={`/b/${p.slug}/account`} style={S('color:#0E1116;font-weight:500')}>Sign in</Link></>}</p>;
+  const manage = !demo && <p style={S('margin:0;text-align:center;color:#5E6673;font-size:14px')}>Already booked? <Link href={p.account ? `/b/${p.slug}/account` : '/manage'} style={S('color:#0E1116;font-weight:500')}>Manage your booking</Link>{!p.account && <> · <Link href={`/b/${p.slug}/account`} style={S('color:#0E1116;font-weight:500')}>Sign in</Link></>}</p>;
   const nextUp = p.visits.upcoming[0] ?? null;
   const first = firstName(p.account?.name);
   const pastList = p.visits.past.slice(0, 3);
@@ -163,15 +170,17 @@ function Body({ p, m, cat, setCat, today, openMember }: { p: Props; m: boolean; 
 
   if (m) return (<>
     <main className="flow" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:24px 20px 24px;display:flex;flex-direction:column;gap:20px')}>
-      <SalonHeader m slug={p.slug} name={p.name} status={{ open, text: openText }} account={p.account ? { name: p.account.name || 'Your account' } : null} />
+      {banner}
+      <SalonHeader m slug={p.slug} home={p.demo?.home} name={p.name} status={hoursKnown ? { open, text: openText } : undefined} account={p.account ? { name: p.account.name || 'Your account' } : null} />
       {upNextM}{photos}{services}{team}{reviews}{about}{info}{manage}
     </main>
-    {p.bookable && <div style={S('flex:0 0 auto;box-sizing:border-box;padding:12px 20px 24px;background:#FFFFFF;border-top:1px solid #E6E8EC')}><Link href={book()} style={S(BLACK + ';flex:0 0 auto')}>Book now</Link></div>}
+    {p.bookable && <div style={S('flex:0 0 auto;box-sizing:border-box;padding:12px 20px 24px;background:#FFFFFF;border-top:1px solid #E6E8EC')}>{bookBtn(BLACK + ';flex:0 0 auto', 'Book now')}</div>}
   </>);
   return (
     <div className="flow" style={S('max-width:1180px;margin:0 auto;box-sizing:border-box;padding:24px 32px 56px;display:flex;flex-direction:column;gap:32px')}>
-      <SalonHeader slug={p.slug} name={p.name} status={{ open, text: openText }} account={p.account ? { name: p.account.name || 'Your account' } : null}
-        action={p.bookable ? <Link href={book()} style={S(BLACK + ';flex:0 0 auto;height:44px;padding:0 22px')}>Book now</Link> : undefined} />
+      {banner}
+      <SalonHeader slug={p.slug} home={p.demo?.home} name={p.name} status={hoursKnown ? { open, text: openText } : undefined} account={p.account ? { name: p.account.name || 'Your account' } : null}
+        action={p.bookable ? bookBtn(BLACK + ';flex:0 0 auto;height:44px;padding:0 22px', 'Book now') : undefined} />
       {photos}
       {visits}
       <div style={S('display:flex;flex-wrap:wrap;align-items:flex-start;gap:24px')}>
@@ -179,13 +188,13 @@ function Body({ p, m, cat, setCat, today, openMember }: { p: Props; m: boolean; 
         <aside className="flow" style={S('flex:1 1 320px;max-width:380px;min-width:0;position:sticky;top:24px;display:flex;flex-direction:column;gap:16px')}>
           <div style={S(CARD(24, 12))}>
             <h2 style={S('margin:0;font-size:20px;font-weight:600;letter-spacing:-0.02em')}>Book an appointment</h2>
-            <Note>{p.bookable ? `Free cancellation up to ${p.cancel} before. You pay at the salon.` : 'Online booking is not available right now. Please contact the salon.'}</Note>
+            <Note>{demo ? 'This is a preview, so booking is switched off here.' : p.bookable ? `Free cancellation up to ${p.cancel} before. You pay at the salon.` : 'Online booking is not available right now. Please contact the salon.'}</Note>
             {!!p.account && <dl style={S('margin:0;display:flex;flex-direction:column')}>
               <div style={S(KV_ROW)}><dt style={S('color:#5E6673')}>Booking as</dt><dd style={S('margin:0;text-align:right;font-weight:500;overflow-wrap:anywhere')}>{p.account.name}</dd></div>
               <div style={S(KV_ROW)}><dt style={S('color:#5E6673')}>Email</dt><dd style={S('margin:0;text-align:right;font-weight:500;overflow-wrap:anywhere')}>{p.account.email}</dd></div>
               <div style={S(KV_ROW + ';border-bottom:1px solid #EEF0F3')}><dt style={S('color:#5E6673')}>Phone</dt><dd style={S('margin:0;text-align:right;font-weight:500')}>{p.account.phone || 'Not added'}</dd></div>
             </dl>}
-            {p.bookable && <Link href={book()} style={S(BLACK + ';flex:0 0 auto')}>Book now</Link>}
+            {p.bookable && bookBtn(BLACK + ';flex:0 0 auto', 'Book now')}
           </div>
           {info}
         </aside>
@@ -199,6 +208,8 @@ export function ProfileView(p: Props) {
   const [narrow, setNarrow] = useState<boolean | null>(null);
   const [cat, setCat] = useState('All');
   const [who, setWho] = useState<string | null>(null);
+  const [demoNote, setDemoNote] = useState(false);
+  const onDemo = () => setDemoNote(true);
   useEffect(() => {
     const mq = window.matchMedia('(max-width:900px)');
     const f = () => setNarrow(mq.matches);
@@ -208,7 +219,27 @@ export function ProfileView(p: Props) {
   const member = p.team.find((t) => t.id === who);
   const sheet = (drawer: boolean) => member && <StaffSheet key={member.id} t={member} slug={p.slug} salon={p.name} services={p.services} bookable={p.bookable} drawer={drawer} onClose={() => setWho(null)} />;
   return (<>
-    {narrow !== false && <div className="only-m m-cal cal-root" style={S("position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}><Body p={p} m={true} cat={cat} setCat={setCat} today={p.today} openMember={setWho} />{sheet(false)}</div>}
-    {narrow !== true && <div className="only-d d-cal cal-root" style={S("box-sizing:border-box;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4;min-height:100vh")}><Body p={p} m={false} cat={cat} setCat={setCat} today={p.today} openMember={setWho} />{!!member && <div className="m-cal cal-root m-drawer">{sheet(true)}</div>}<DrawerKeys /></div>}
+    {narrow !== false && <div className="only-m m-cal cal-root" style={S("position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}><Body p={p} m={true} cat={cat} setCat={setCat} today={p.today} openMember={setWho} onDemo={onDemo} />{sheet(false)}</div>}
+    {demoNote && <DemoNote name={p.name} onClose={() => setDemoNote(false)} />}
+    {narrow !== true && <div className="only-d d-cal cal-root" style={S("box-sizing:border-box;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4;min-height:100vh")}><Body p={p} m={false} cat={cat} setCat={setCat} today={p.today} openMember={setWho} onDemo={onDemo} />{!!member && <div className="m-cal cal-root m-drawer">{sheet(true)}</div>}<DrawerKeys /></div>}
   </>);
+}
+
+/** What Book does on a preview page: says plainly that this is a sample and nothing was booked. */
+function DemoNote({ name, onClose }: { name: string; onClose: () => void }) {
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  }, [onClose]);
+  return (
+    <div onClick={onClose} style={S('position:fixed;inset:0;z-index:1000;background:rgba(14,17,22,0.45);display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;font-family:var(--font-geist-sans),system-ui,sans-serif;color:#0E1116')}>
+      <div role="dialog" aria-modal="true" aria-label="This is a preview" onClick={(e) => e.stopPropagation()} style={S('width:100%;max-width:420px;box-sizing:border-box;background:#FFFFFF;border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:14px')}>
+        <h2 style={S('margin:0;font-size:22px;font-weight:600;letter-spacing:-0.02em')}>This is a preview</h2>
+        <p style={S('margin:0;color:#5E6673;font-size:15px;line-height:1.5')}>Blooma made this sample page to show {name} what online booking could look like. It isn&apos;t {name}&apos;s booking page, so nothing was booked.</p>
+        <p style={S('margin:0;color:#5E6673;font-size:15px;line-height:1.5')}>To book an appointment, please contact {name} directly.</p>
+        <button type="button" autoFocus onClick={onClose} style={S(BLACK + ';flex:0 0 auto')}>Got it</button>
+      </div>
+    </div>
+  );
 }

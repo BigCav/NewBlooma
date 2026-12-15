@@ -36,14 +36,17 @@ export function ReviewCard({ r, from }: { r: Review; from: string }) {
   );
 }
 
-/** One bookable service: name, length, price, and a Book tag (an arrow on a phone). `href` is missing when online booking is off. */
-export function ServiceRow({ s, href, m, last, side = 20 }: { s: Svc; href?: string; m: boolean; last: boolean; side?: number }) {
+/** One bookable service: name, length, price, and a Book tag (an arrow on a phone). `href` is missing when online booking is off.
+ *  `onPick` (preview pages only) makes the row a button instead of a link. A length of 0 means it isn't known, so it isn't shown. */
+export function ServiceRow({ s, href, onPick, m, last, side = 20 }: { s: Svc; href?: string; onPick?: () => void; m: boolean; last: boolean; side?: number }) {
   const row = 'display:flex;align-items:center;gap:16px;min-height:80px;box-sizing:border-box;padding:14px ' + side + 'px;' + (last ? '' : 'border-bottom:1px solid #EEF0F3;') + 'text-decoration:none;color:#0E1116';
   const inner = (<>
-    <span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{s.name}</span>{!!s.desc && <span style={S('display:block;margin-top:2px;font-size:13px;color:#5E6673;overflow-wrap:anywhere')}>{s.desc}</span>}<span style={S('display:block;margin-top:4px;font-size:13px;color:#5E6673')}>{duration(s.dur)}</span></span>
+    <span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{s.name}</span>{!!s.desc && <span style={S('display:block;margin-top:2px;font-size:13px;color:#5E6673;overflow-wrap:anywhere')}>{s.desc}</span>}{s.dur > 0 && <span style={S('display:block;margin-top:4px;font-size:13px;color:#5E6673')}>{duration(s.dur)}</span>}</span>
     <span style={S('flex:0 0 auto;font-size:15px;font-weight:600')}>{s.price}</span>
     {m ? <Icon name="next" size={18} color="#5E6673" w={1.9} style={S('flex:0 0 auto')} />
       : <span style={S(BOOK_TAG)}>Book</span>}
   </>);
-  return <li>{href ? <Link href={href} aria-label={s.name + ', ' + duration(s.dur) + ', ' + s.price + '. Book'} style={S(row)}>{inner}</Link> : <div style={S(row)}>{inner}</div>}</li>;
+  const label = s.name + (s.dur > 0 ? ', ' + duration(s.dur) : '') + ', ' + s.price + '. Book';
+  if (onPick) return <li><button type="button" onClick={onPick} aria-label={label} style={S(row + ';width:100%;border-left:0;border-right:0;border-top:0;' + (last ? 'border-bottom:0;' : '') + 'background:transparent;font:inherit;text-align:left;cursor:pointer')}>{inner}</button></li>;
+  return <li>{href ? <Link href={href} aria-label={label} style={S(row)}>{inner}</Link> : <div style={S(row)}>{inner}</div>}</li>;
 }
