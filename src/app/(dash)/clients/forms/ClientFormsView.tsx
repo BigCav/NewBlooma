@@ -55,7 +55,7 @@ const bigD = (l: string, v: number) => <Stat key={l} label={l} value={String(v)}
 function Desktop({ c }: { c: C }) {
   const needed = c.cards.reduce((n, k) => n + (k.todoCount || 0), 0);
   return (
-    <div className="only-d d-cal cal-root" style={S("flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px 32px 40px 32px;display:flex;flex-direction:column;gap:28px;background:#F4F5F7;color:#0E1116;font-family:'Geist',system-ui,sans-serif;font-size:14px;line-height:1.4")}>
+    <div className="only-d d-cal cal-root" style={S("flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px 32px 40px 32px;display:flex;flex-direction:column;gap:28px;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
       <PageHeader title="Client forms" subtitle="Forms for upcoming appointments" query={c.query} onQuery={c.setQuery} placeholder="Search client forms" showAction={false} />
       <section aria-label="Client forms at a glance" style={S('display:flex;flex-wrap:wrap;gap:20px 64px')}>{bigD('Upcoming visits', c.cards.length)}{bigD('Forms needed', needed)}{bigD('Completed forms', c.done.length)}</section>
       <div role="tablist" aria-label="Client forms view" style={S('display:flex;gap:8px')}>
@@ -73,7 +73,7 @@ export function ClientFormsView(props: Props) {
   const c = useClientForms(props);
   return (<>
     {c.narrow !== false && (
-      <div className="only-m m-cal cal-root" style={S("position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:'Geist',system-ui,sans-serif;font-size:14px;line-height:1.4")}>
+      <div className="only-m m-cal cal-root" style={S("position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
         <MobileHeader title="Client forms" subtitle="Forms for upcoming appointments" query={c.query} onQuery={c.setQuery} placeholder="Search client forms" />
         <FormsMain c={c} />
         <MobileTabs active="clients" />

@@ -372,7 +372,7 @@ export function BookFlow(p: Props) {
   </>);
 
   if (narrow === null) return <div className="cal-root" style={S('min-height:100dvh;background:#F4F5F7')} />;
-  const fontCss = "font-family:'Geist',system-ui,sans-serif;font-size:14px;line-height:1.4;color:#0E1116";
+  const fontCss = "font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4;color:#0E1116";
 
   /* ---------- a phone: one full-screen step at a time ---------- */
   if (!wide) {

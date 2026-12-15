@@ -1,5 +1,5 @@
 :root{--bg:#F4F5F7;--card:#fff;--ink:#0E1116;--muted:#5E6673;--line:#E6E8EC;--line2:#E1E4E9;--accent:#5B3DF5;--accent-ink:#fff;--ok:#12805C;--okbg:#E7F6EF;--warn:#B25E09;--warnbg:#FFF4E5;--bad:#B42318;--badbg:#FDECEA;--r:24px}
-*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--ink);font:15px/1.45 'Geist',ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--font-geist-sans),ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}h1{font-size:26px;letter-spacing:-.02em;margin:0}h2{font-size:17px;margin:0}h3{font-size:15px;margin:0}
 .muted{color:var(--muted)}.small{font-size:13px}.row{display:flex;align-items:center;gap:12px}
 .shell{display:flex;min-height:100dvh}

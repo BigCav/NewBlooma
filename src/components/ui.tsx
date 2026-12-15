@@ -173,7 +173,7 @@ export function Note({ children, inList }: { children: ReactNode; inList?: boole
 
 /* ---------- Full-page screens (the phone's pages that slide over the current one) ---------- */
 /** The screen itself: covers its parent, grey background. */
-export const PAGE = "position:absolute;left:0;right:0;top:0;bottom:0;z-index:5;display:flex;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:'Geist',system-ui,sans-serif;font-size:14px;line-height:1.4";
+export const PAGE = "position:absolute;left:0;right:0;top:0;bottom:0;z-index:5;display:flex;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4";
 /** The white strip of buttons pinned to the bottom of such a screen. */
 export const BAR = 'flex:0 0 auto;padding:14px 20px 28px;background:#FFFFFF;border-top:1px solid #EEF0F3;display:flex;flex-direction:column;gap:12px';
 /** A white card holding rows. */

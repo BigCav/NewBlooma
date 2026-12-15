@@ -30,7 +30,7 @@ function NewSheet({ onClose, onAppt }: { onClose: () => void; onAppt: () => void
   const router = useRouter();
   const go = (href: string) => { onClose(); router.push(href); };
   return (
-    <div className="m-drawer"><BottomSheet label="Create new" onClose={onClose} fixed z={60} gap={10} handleGap={4} extraStyle="font-family:'Geist',system-ui,sans-serif;color:#0E1116">
+    <div className="m-drawer"><BottomSheet label="Create new" onClose={onClose} fixed z={60} gap={10} handleGap={4} extraStyle="font-family:var(--font-geist-sans),system-ui,sans-serif;color:#0E1116">
         <div style={S('display:flex;align-items:center;justify-content:space-between;gap:12px')}>
           <h2 style={S('margin:0;font-size:20px;font-weight:600;letter-spacing:-0.02em')}>Create new</h2>
           <button onClick={onClose} aria-label="Close" data-close="" style={S(RING)}>{CLOSE}</button>

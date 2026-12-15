@@ -64,7 +64,7 @@ export function AuthView({ mode: initial, invite }: { mode: Mode; invite?: { tok
     : done === 'confirm' ? { t: 'Check your email', p: 'We sent a confirmation link to ' + email.trim() + '. Open it to finish creating your account.', href: '', label: '' }
     : { t: 'Check your email', p: 'If ' + email.trim() + ' has an account, a reset link is on its way.', href: '', label: '' };
   return (
-    <div className="cal-root si-root" style={S("display:flex;width:100%;min-height:100vh;box-sizing:border-box;background:#F4F5F7;color:#0E1116;font-family:'Geist',system-ui,sans-serif;font-size:14px;line-height:1.4")}>
+    <div className="cal-root si-root" style={S("display:flex;width:100%;min-height:100vh;box-sizing:border-box;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
       <aside className="si-aside" style={S('flex:0 0 44%;max-width:640px;box-sizing:border-box;background:#0E1116;color:#FFFFFF;padding:56px;display:flex;flex-direction:column;justify-content:space-between;gap:40px')}>
         <Link href="/" aria-label="Aster home" style={S('align-self:flex-start;display:flex;align-items:center;min-height:44px;color:#FFFFFF;text-decoration:none;font-size:20px;font-weight:600;letter-spacing:-0.02em')}>Aster</Link>
         <div style={S('display:flex;flex-direction:column;gap:28px;max-width:440px')}>

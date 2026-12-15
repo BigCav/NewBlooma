@@ -208,7 +208,7 @@ export function ProfileView(p: Props) {
   const member = p.team.find((t) => t.id === who);
   const sheet = (drawer: boolean) => member && <StaffSheet key={member.id} t={member} slug={p.slug} salon={p.name} services={p.services} bookable={p.bookable} drawer={drawer} onClose={() => setWho(null)} />;
   return (<>
-    {narrow !== false && <div className="only-m m-cal cal-root" style={S("position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:'Geist',system-ui,sans-serif;font-size:14px;line-height:1.4")}><Body p={p} m={true} cat={cat} setCat={setCat} today={p.today} openMember={setWho} />{sheet(false)}</div>}
-    {narrow !== true && <div className="only-d d-cal cal-root" style={S("box-sizing:border-box;background:#F4F5F7;color:#0E1116;font-family:'Geist',system-ui,sans-serif;font-size:14px;line-height:1.4;min-height:100vh")}><Body p={p} m={false} cat={cat} setCat={setCat} today={p.today} openMember={setWho} />{!!member && <div className="m-cal cal-root m-drawer">{sheet(true)}</div>}<DrawerKeys /></div>}
+    {narrow !== false && <div className="only-m m-cal cal-root" style={S("position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}><Body p={p} m={true} cat={cat} setCat={setCat} today={p.today} openMember={setWho} />{sheet(false)}</div>}
+    {narrow !== true && <div className="only-d d-cal cal-root" style={S("box-sizing:border-box;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4;min-height:100vh")}><Body p={p} m={false} cat={cat} setCat={setCat} today={p.today} openMember={setWho} />{!!member && <div className="m-cal cal-root m-drawer">{sheet(true)}</div>}<DrawerKeys /></div>}
   </>);
 }

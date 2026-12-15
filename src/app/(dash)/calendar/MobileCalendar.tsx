@@ -72,7 +72,7 @@ export function MobileCalendar({ c, props, drawer }: { c: ReturnType<typeof useC
   const errP = () => hasError ? <FieldError>{error}</FieldError> : null;
 
   return (
-    <div className={rootCls(drawer)} style={S("position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:'Geist',system-ui,sans-serif;font-size:14px;line-height:1.4")}>
+    <div className={rootCls(drawer)} style={S("position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
 
       {qk && fullSheet('More actions', (
         <div style={S('display:flex;flex-direction:column;border-top:1px solid #EEF0F3')}>
@@ -93,7 +93,7 @@ export function MobileCalendar({ c, props, drawer }: { c: ReturnType<typeof useC
       ), () => setSum(false), '#F4F5F7')}
 
       {/* MobileHeader */}
-      <header style={S("display:flex;flex-direction:column;gap:12px;padding:28px 20px 18px;margin-bottom:20px;border-bottom:1px solid #E6E8EC;font-family:'Geist',system-ui,sans-serif;color:#0E1116")}>
+      <header style={S("display:flex;flex-direction:column;gap:12px;padding:28px 20px 18px;margin-bottom:20px;border-bottom:1px solid #E6E8EC;font-family:var(--font-geist-sans),system-ui,sans-serif;color:#0E1116")}>
         <div style={S('display:flex;align-items:center;justify-content:space-between;gap:12px')}>
           <div style={S('min-width:0')}>
             <h1 style={S('margin:0;font-size:30px;line-height:1.1;font-weight:600;letter-spacing:-0.03em')}>{pageTitle}</h1>

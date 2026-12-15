@@ -1,5 +1,6 @@
 import './globals.css';
 import type { Metadata, Viewport } from 'next';
+import { GeistSans } from 'geist/font/sans';
 import { AppEnter } from '@/components/Motion';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site';
 
@@ -16,5 +17,5 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { width: 'device-width', initialScale: 1 };
 
 export default function Root({ children }: { children: React.ReactNode }) {
-  return (<html lang="en-NZ"><head><link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" /><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet" /></head><body><div id="app" className="enter">{children}</div><AppEnter /></body></html>);
+  return (<html lang="en-NZ" className={GeistSans.variable}><body><div id="app" className="enter">{children}</div><AppEnter /></body></html>);
 }

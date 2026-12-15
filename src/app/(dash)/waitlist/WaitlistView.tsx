@@ -93,7 +93,7 @@ function Desktop({ c }: { c: C }) {
   const list = c.rows.filter((r) => filter === 'all' || r.status === filter);
   const fl = WL_FILTERS.find((f) => f.id === filter)?.label ?? 'All';
   return (
-    <div className="only-d d-cal cal-root" style={S("flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px 32px 40px 32px;display:flex;flex-direction:column;gap:28px;background:#F4F5F7;color:#0E1116;font-family:'Geist',system-ui,sans-serif;font-size:14px;line-height:1.4")}>
+    <div className="only-d d-cal cal-root" style={S("flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px 32px 40px 32px;display:flex;flex-direction:column;gap:28px;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
       <PageHeader title="Waitlist" subtitle={c.waitingText} query={c.query} onQuery={c.setQuery} placeholder="Search waitlist" actionLabel="Add to waitlist" onAction={() => { c.setMode('add'); c.setError(''); c.setNotice(''); }} />
       <div role="group" aria-label="Filter waitlist" style={S('display:flex;flex-wrap:wrap;gap:8px')}>
         {WL_FILTERS.map((f) => <FilterChip key={f.id} on={filter === f.id} onClick={() => setFilter(f.id)}>{f.label}</FilterChip>)}
@@ -117,7 +117,7 @@ function Mobile({ c, drawer }: { c: C; drawer?: boolean }) {
   const open = c.openId ? c.rows.find((r) => r.id === c.openId) ?? null : null;
   const fl = WL_FILTERS.find((f) => f.id === filter)?.label ?? 'All';
   return (
-    <div className={rootCls(drawer)} style={S("position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:'Geist',system-ui,sans-serif;font-size:14px;line-height:1.4")}>
+    <div className={rootCls(drawer)} style={S("position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
       <MobileHeader title="Waitlist" subtitle={c.waitingText} query={c.query} onQuery={c.setQuery} placeholder="Search waitlist" />
       <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:0 20px 20px;display:flex;flex-direction:column;gap:14px')}>
         <div style={S('display:flex;gap:12px')}>

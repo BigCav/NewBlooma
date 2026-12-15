@@ -257,7 +257,7 @@ function Desktop({ c }: { c: C }) {
   const rowCss = 'display:flex;align-items:center;gap:16px;width:100%;box-sizing:border-box;min-height:68px;padding:10px 20px;border:0;border-bottom:1px solid #EEF0F3;text-align:left;font:inherit;color:#0E1116;background:transparent';
   const count = c.tab === 'sold' ? plural(c.sold.length, 'package') : plural(c.types.length, 'type');
   return (
-    <div className="only-d d-cal cal-root" style={S("flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px 32px 40px 32px;display:flex;flex-direction:column;gap:28px;background:#F4F5F7;color:#0E1116;font-family:'Geist',system-ui,sans-serif;font-size:14px;line-height:1.4")}>
+    <div className="only-d d-cal cal-root" style={S("flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px 32px 40px 32px;display:flex;flex-direction:column;gap:28px;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
       <PageHeader title="Packages" subtitle="Prepaid bundles of a service" query={c.query} onQuery={c.setQuery} placeholder="Search client or package" actionLabel="Sell package" onAction={c.openSell} />
       <section aria-label="Packages at a glance" style={S('display:flex;flex-wrap:wrap;gap:20px 64px')}>
         {stat('Active packages', String(c.live.length))}{stat('Visits left', String(c.visitsLeft))}{stat('Prepaid value left', dollars(c.owed))}{stat('Sold this month', dollars(c.soldM))}
@@ -317,7 +317,7 @@ function Desktop({ c }: { c: C }) {
 function Mobile({ c, drawer }: { c: C; drawer?: boolean }) {
   const stat = (l: string, v: string) => <StatCard key={l} label={l} value={v} />;
   return (
-    <div className={rootCls(drawer)} style={S("position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:'Geist',system-ui,sans-serif;font-size:14px;line-height:1.4")}>
+    <div className={rootCls(drawer)} style={S("position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
       <MobileHeader title="Packages" subtitle="Prepaid bundles of a service" query={c.query} onQuery={c.setQuery} placeholder="Search client or package" />
       <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:0 20px 20px;display:flex;flex-direction:column;gap:20px')}>
         <section aria-label="Packages at a glance" style={S('display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px')}>

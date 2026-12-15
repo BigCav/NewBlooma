@@ -357,7 +357,7 @@ function Desktop({ c, initial }: { c: C; initial?: string }) {
   const edit = () => { close(); setQa(false); c.startEdit(); };
   const cc = { ...c, startEdit: edit };
   return (
-    <div className="only-d d-cal cal-root" style={S("flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px 32px 40px 32px;display:flex;flex-direction:column;gap:20px;background:#F4F5F7;color:#0E1116;font-family:'Geist',system-ui,sans-serif;font-size:14px;line-height:1.4")}>
+    <div className="only-d d-cal cal-root" style={S("flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px 32px 40px 32px;display:flex;flex-direction:column;gap:20px;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
       <div style={S('display:flex;align-items:center;justify-content:space-between;gap:12px')}>
         <Link href="/clients" aria-label="Back to clients" style={S(RING)}>{BACK}</Link>
         <Link href="/clients" aria-label="Close profile" style={S(RING)}>{CLOSE}</Link>
@@ -415,7 +415,7 @@ function Mobile({ c, initial, drawer }: { c: C; initial?: string; drawer?: boole
         {body}
       </BottomSheet>
   );
-  const page = "position:relative;width:100%;height:100dvh;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;color:#0E1116;font-family:'Geist',system-ui,sans-serif;font-size:14px;line-height:1.4;";
+  const page = "position:relative;width:100%;height:100dvh;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4;";
 
   // Editing takes over the page (on desktop, it slides in from the right instead).
   if (c.mode === 'edit') {

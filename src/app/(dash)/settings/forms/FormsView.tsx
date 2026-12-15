@@ -103,7 +103,7 @@ export function FormsView(props: Props) {
   const back = <Link href="/settings" aria-label="Back to settings" style={S(RING)}>{BACK}</Link>;
   return (<>
     {c.narrow !== false && (
-      <div className="only-m m-cal cal-root" style={S("position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:'Geist',system-ui,sans-serif;font-size:14px;line-height:1.4")}>
+      <div className="only-m m-cal cal-root" style={S("position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
         <MobileHeader title="Forms" subtitle="What clients fill in before a visit" showSearch={false} />
         <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:0 20px 20px;display:flex;flex-direction:column;gap:14px')}><MobileList c={c} /></main>
         <MobileTabs active="more" />
@@ -111,7 +111,7 @@ export function FormsView(props: Props) {
       </div>
     )}
     {c.narrow !== true && (
-      <div className="only-d d-cal cal-root" style={S("flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px 32px 40px 32px;display:flex;flex-direction:column;gap:24px;background:#F4F5F7;color:#0E1116;font-family:'Geist',system-ui,sans-serif;font-size:14px;line-height:1.4")}>
+      <div className="only-d d-cal cal-root" style={S("flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px 32px 40px 32px;display:flex;flex-direction:column;gap:24px;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
         <div>{back}</div>
         <PageHeader title="Forms" subtitle="What clients fill in before an appointment. Set which services need which form, how long it stays valid, and what happens when one is missing." showSearch={false} showAction={false} />
         <div style={S('width:100%;max-width:760px;display:flex;flex-direction:column;gap:14px')}><MobileList c={c} /></div>

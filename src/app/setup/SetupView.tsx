@@ -157,7 +157,7 @@ const Head = ({ c, m }: { c: C; m: boolean }) => <div style={S('display:flex;fle
 
 function Desktop({ c }: { c: C }) {
   return (
-    <div className="only-d d-cal cal-root" style={S("display:flex;width:100%;min-height:1000px;box-sizing:border-box;background:#F4F5F7;color:#0E1116;font-family:'Geist',system-ui,sans-serif;font-size:14px;line-height:1.4")}>
+    <div className="only-d d-cal cal-root" style={S("display:flex;width:100%;min-height:1000px;box-sizing:border-box;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
       <aside aria-label="Setup steps" style={S('flex:0 0 320px;box-sizing:border-box;padding:48px 32px;display:flex;flex-direction:column;gap:40px')}>
         <Brand />
         <nav aria-label="Steps" style={S('display:flex;flex-direction:column;gap:4px')}>
@@ -179,7 +179,7 @@ function Desktop({ c }: { c: C }) {
 
 function Mobile({ c }: { c: C }) {
   return (
-    <div className="only-m m-cal cal-root" style={S("position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:'Geist',system-ui,sans-serif;font-size:14px;line-height:1.4")}>
+    <div className="only-m m-cal cal-root" style={S("position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
       <header style={S('flex:0 0 auto;display:flex;flex-direction:column;gap:16px;padding:24px 20px 8px')}>
         <Brand />
         <div role="progressbar" aria-label="Setup progress" aria-valuemin={1} aria-valuemax={5} aria-valuenow={c.step + 1} style={S('height:6px;border-radius:999px;background:#E6E8EC;overflow:hidden')}><div style={S('width:' + ((c.step + 1) / 5 * 100) + '%;height:100%;border-radius:999px;background:#0E1116')} /></div>

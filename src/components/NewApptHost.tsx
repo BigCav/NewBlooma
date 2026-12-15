@@ -57,7 +57,7 @@ export function NewApptHost() {
   if (!show) return null;
   // While the data is on its way: the same drawer (computer) or sheet (phone) the wizard opens in, with placeholders shaped like its first step.
   if (!data || !Sheet) return (
-    <div className="m-cal cal-root m-drawer" data-instant="" style={S("font-family:'Geist',system-ui,sans-serif;color:#0E1116;font-size:14px;line-height:1.4")}>
+    <div className="m-cal cal-root m-drawer" data-instant="" style={S("font-family:var(--font-geist-sans),system-ui,sans-serif;color:#0E1116;font-size:14px;line-height:1.4")}>
       <BottomSheet label="New appointment" onClose={() => setShow(false)} backdropLabel="Cancel" z={60} fixed>
         <div role="status" aria-label="Loading" style={S('display:flex;flex-direction:column;gap:14px')}>
           <div style={S('display:flex;align-items:center;justify-content:space-between;min-height:44px')}><span className="sk" style={S('width:90px;height:14px')} /><button onClick={() => setShow(false)} aria-label="Close" style={S(RING)}>{CLOSE}</button></div>

@@ -246,7 +246,7 @@ export function SummaryView({ data, from, to, today, presets, dayLabel }: { data
   const fail = <FieldError>Could not load the summary. Try again in a moment.</FieldError>;
   return (<>
     {narrow !== false && (
-      <div className="only-m m-cal cal-root" style={S("position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:'Geist',system-ui,sans-serif;font-size:14px;line-height:1.4")}>
+      <div className="only-m m-cal cal-root" style={S("position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
         <MobileHeader title="Daily summary" subtitle={sub} showSearch={false} />
         <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:0 20px 20px;display:flex;flex-direction:column;gap:14px;align-items:stretch')}>
           {data ? <Body d={data} from={from} to={to} today={today} presets={presets} m /> : fail}
@@ -255,7 +255,7 @@ export function SummaryView({ data, from, to, today, presets, dayLabel }: { data
       </div>
     )}
     {narrow !== true && (
-      <div className="only-d d-cal cal-root" style={S("flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px 32px 40px 32px;display:flex;flex-direction:column;gap:28px;background:#F4F5F7;color:#0E1116;font-family:'Geist',system-ui,sans-serif;font-size:14px;line-height:1.4")}>
+      <div className="only-d d-cal cal-root" style={S("flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px 32px 40px 32px;display:flex;flex-direction:column;gap:28px;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
         <PageHeader title="Daily summary" subtitle={sub} showSearch={false} showAction={false} />
         {data ? <Body d={data} from={from} to={to} today={today} presets={presets} m={false} /> : fail}
       </div>

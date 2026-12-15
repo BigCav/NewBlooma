@@ -27,7 +27,7 @@ const ITEMS: [keyof typeof NAV, React.ReactNode][] = [
 export function MoreView({ slug, role, signOut }: { slug: string; role: string; signOut: () => Promise<void> }) {
   const items = ITEMS.filter(([id]) => visibleTo(id, role));
   return (
-    <div className="m-cal cal-root" style={S("display:flex;position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:'Geist',system-ui,sans-serif;font-size:14px;line-height:1.4")}>
+    <div className="m-cal cal-root" style={S("display:flex;position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
       <MobileHeader title="More" subtitle="Everything else in one place" showSearch={false} />
       <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:0 20px 20px;display:flex;flex-direction:column;gap:20px')}>
         <ul style={S(ROW_LIST)}>

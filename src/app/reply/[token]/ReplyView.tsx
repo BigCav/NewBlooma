@@ -20,7 +20,7 @@ export function ReplyView({ token, salon, first, context, thread }: { token: str
     setMsgs([...msgs, { mine: false, text: t, at: 'Just now' }]); setText('');
   };
   return (
-    <div style={{ minHeight: '100dvh', background: '#F4F5F7', color: '#0E1116', fontFamily: "'Geist', system-ui, sans-serif", fontSize: 14, lineHeight: 1.4, padding: '24px 16px 48px', boxSizing: 'border-box' }}>
+    <div style={{ minHeight: '100dvh', background: '#F4F5F7', color: '#0E1116', fontFamily: "var(--font-geist-sans), system-ui, sans-serif", fontSize: 14, lineHeight: 1.4, padding: '24px 16px 48px', boxSizing: 'border-box' }}>
       <div data-rise="" style={{ maxWidth: 520, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 20 }}>
         <div style={{ fontSize: 20, fontWeight: 600, letterSpacing: '-0.02em' }}>{salon}</div>
         <section style={card} aria-label="Conversation">

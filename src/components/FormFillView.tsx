@@ -124,7 +124,7 @@ export function FormFillView(p: FillProps) {
   );
 
   if (!done && !forms.length && p.empty) return (
-    <div className="page" style={S("max-width:680px;margin:0 auto;box-sizing:border-box;padding:40px 20px;display:flex;flex-direction:column;gap:12px;font-family:'Geist',system-ui,sans-serif;color:#0E1116")}>
+    <div className="page" style={S("max-width:680px;margin:0 auto;box-sizing:border-box;padding:40px 20px;display:flex;flex-direction:column;gap:12px;font-family:var(--font-geist-sans),system-ui,sans-serif;color:#0E1116")}>
       <h1 style={S('margin:0;font-size:26px;font-weight:600;letter-spacing:-0.02em')}>{p.empty.title}</h1>
       <p style={S('margin:0;color:#5E6673;font-size:15.5px')}>{p.empty.text}</p>
       {p.empty.link && <div><Link href={p.empty.link.href} style={S(BLACK + ';flex:0 0 auto;display:inline-flex;padding:0 24px')}>{p.empty.link.label}</Link></div>}
@@ -137,7 +137,7 @@ export function FormFillView(p: FillProps) {
     : `A few quick questions so ${p.svcLine.split(' with ')[1] ?? 'we'} can look after you properly. It takes about two minutes.`;
 
   if (done) return (
-    <div className="page" style={S("max-width:680px;margin:0 auto;box-sizing:border-box;padding:16px 20px 56px;display:flex;flex-direction:column;gap:24px;font-family:'Geist',system-ui,sans-serif;font-size:14px;line-height:1.4;color:#0E1116")}>
+    <div className="page" style={S("max-width:680px;margin:0 auto;box-sizing:border-box;padding:16px 20px 56px;display:flex;flex-direction:column;gap:24px;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4;color:#0E1116")}>
       {header}
       <section role="status" style={S(CARD + 'padding:clamp(20px,5vw,28px);align-items:flex-start')}>
         <span aria-hidden="true" style={S('width:56px;height:56px;border-radius:999px;background:' + TONE.green.bg + ';color:' + TONE.green.fg + ';display:flex;align-items:center;justify-content:center')}><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
@@ -167,7 +167,7 @@ export function FormFillView(p: FillProps) {
   );
 
   return (
-    <div className="page" style={S("max-width:680px;margin:0 auto;box-sizing:border-box;padding:16px 20px 56px;display:flex;flex-direction:column;gap:24px;font-family:'Geist',system-ui,sans-serif;font-size:14px;line-height:1.4;color:#0E1116")}>
+    <div className="page" style={S("max-width:680px;margin:0 auto;box-sizing:border-box;padding:16px 20px 56px;display:flex;flex-direction:column;gap:24px;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4;color:#0E1116")}>
       {header}
       {p.mode === 'preview' && <p role="note" style={S('margin:0;padding:12px 16px;border-radius:14px;background:' + TONE.purple.bg + ';color:' + TONE.purple.fg + ';font-size:14px;font-weight:600')}>Preview. This is what clients see. Nothing you enter here is saved.</p>}
       <div style={S('display:flex;flex-direction:column;gap:16px')}>

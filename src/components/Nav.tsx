@@ -196,7 +196,7 @@ export function PhoneTabs({ active, inPage = false, onNew }: { active?: TabId; i
     );
   };
   return (
-    <nav className={inPage ? undefined : 'tabs-bar'} aria-label="Main" style={inPage ? { ...GRID, fontFamily: "'Geist',system-ui,sans-serif" } : undefined}>
+    <nav className={inPage ? undefined : 'tabs-bar'} aria-label="Main" style={inPage ? { ...GRID, fontFamily: "var(--font-geist-sans),system-ui,sans-serif" } : undefined}>
       {tab('calendar')}
       {tab('services')}
       <button type="button" onClick={() => openNewMenu(onNew)} aria-label="Create new" aria-haspopup="dialog" style={{ width: 48, height: 48, padding: 0, border: 0, cursor: 'pointer', borderRadius: 999, background: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>

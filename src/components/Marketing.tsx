@@ -8,7 +8,7 @@ import { S } from '@/app/(dash)/calendar/pickers';
 import { CARD_FEES, HAMILTON_FAQ, LANDING_FAQ, PRICING_FAQ } from '@/lib/marketing-content';
 
 const REGISTER = '/sign-up';
-const ROOT = "box-sizing:border-box;background:#F4F5F7;color:#0E1116;font-family:'Geist',system-ui,sans-serif;font-size:14px;line-height:1.4;min-height:100vh";
+const ROOT = "box-sizing:border-box;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4;min-height:100vh";
 const NAVLINK = 'display:flex;align-items:center;height:44px;padding:0 14px;color:#0E1116;font-size:14.5px;font-weight:500;text-decoration:none';
 const CARD = (r: number, p: number) => `box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:${r}px;padding:${p}px;display:flex;flex-direction:column;gap:14px`;
 
@@ -27,8 +27,10 @@ const STEPS = [
 ];
 const INCLUDED = ['Calendar for the whole team', 'Online booking page', 'Email reminders and waitlist', 'Gift cards, packages and memberships', 'Checkout, sales and products', 'Reports and payroll'];
 
-function useNarrow() {
-  const [narrow, setNarrow] = useState<boolean | null>(null);
+// The server guesses phone or computer from the browser's user agent, so the first paint already has the right layout;
+// the media query then confirms it (and follows a window being resized).
+function useNarrow(guess: boolean | null) {
+  const [narrow, setNarrow] = useState<boolean | null>(guess);
   useEffect(() => {
     const mq = window.matchMedia('(max-width:900px)');
     const f = () => setNarrow(mq.matches);
@@ -98,8 +100,8 @@ function FeeNote({ m }: { m: boolean }) {
   return <p style={S(`margin:0;color:#5E6673;font-size:${m ? 14 : 15}px;line-height:1.5`)}>{CARD_FEES} No contract.</p>;
 }
 
-export function LandingView({ dash = null }: { dash?: string | null }) {
-  const narrow = useNarrow();
+export function LandingView({ dash = null, mobile = null }: { dash?: string | null; mobile?: boolean | null }) {
+  const narrow = useNarrow(mobile);
   const m = narrow === true;
   const go = dash ?? REGISTER, goLabel = dash ? 'Open dashboard' : 'Get started';
   const wrap = m ? 'padding:20px 20px 32px;gap:56px' : 'max-width:1180px;margin:0 auto;padding:24px 32px 0;gap:96px';
@@ -171,8 +173,8 @@ export function LandingView({ dash = null }: { dash?: string | null }) {
   );
 }
 
-export function PricingView({ dash = null }: { dash?: string | null }) {
-  const narrow = useNarrow();
+export function PricingView({ dash = null, mobile = null }: { dash?: string | null; mobile?: boolean | null }) {
+  const narrow = useNarrow(mobile);
   const m = narrow === true;
   const [n, setN] = useState(3);
   const per = n >= 2 ? 19 : 24, total = per * n;
@@ -221,8 +223,8 @@ export function PricingView({ dash = null }: { dash?: string | null }) {
   );
 }
 
-export function HamiltonView({ dash = null }: { dash?: string | null }) {
-  const narrow = useNarrow();
+export function HamiltonView({ dash = null, mobile = null }: { dash?: string | null; mobile?: boolean | null }) {
+  const narrow = useNarrow(mobile);
   const m = narrow === true;
   const go = dash ?? REGISTER, goLabel = dash ? 'Open dashboard' : 'Get started';
   const h2 = (t: string) => <h2 style={S(m ? 'margin:0;font-size:28px;line-height:1.1;font-weight:600;letter-spacing:-0.03em' : 'margin:0;font-size:40px;line-height:1.1;font-weight:600;letter-spacing:-0.03em')}>{t}</h2>;

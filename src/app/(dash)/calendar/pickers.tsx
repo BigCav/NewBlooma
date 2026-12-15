@@ -20,7 +20,7 @@ export function ServicePicker({ services, selected, onPick, onCat, initialCat, c
   const h = chipHeight;
   const chip = (on: boolean) => filterChipCss(on, h >= 44);
   return (
-    <div style={S("display:flex;flex-direction:column;gap:10px;font-family:'Geist',system-ui,sans-serif;font-size:14px;line-height:1.4;color:#0E1116")}>
+    <div style={S("display:flex;flex-direction:column;gap:10px;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4;color:#0E1116")}>
       <div role="group" aria-label="Service type" className="hscroll" style={S('display:flex;gap:8px;overflow-x:auto;flex:0 0 auto')}>
         {cats.map((c) => {
           const n = mains.filter((x) => x.cat === c && selected.includes(x.id)).length;
@@ -73,7 +73,7 @@ export function TeamPicker({ team, selected, onPick, anyLabel, offers }: {
   team.forEach((m) => list.push({ id: m.id, name: m.name, role: m.role || 'Team member', photo: m.photo }));
   const n = list.length;
   return (
-    <div role="group" aria-label="Team member" style={S("display:flex;flex-direction:column;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:20px;overflow:hidden;font-family:'Geist',system-ui,sans-serif;font-size:14px;line-height:1.4;color:#0E1116")}>
+    <div role="group" aria-label="Team member" style={S("display:flex;flex-direction:column;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:20px;overflow:hidden;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4;color:#0E1116")}>
       {list.map((m, i) => {
         const off = !m.isAny && !!offers && !offers(m.id);
         const on = selected === m.id && !off;
