@@ -227,15 +227,28 @@ label:has(> input:focus-visible),label:has(> textarea:focus-visible),label:has(>
 .mo-toast{animation:moToast .25s cubic-bezier(.2,.7,.2,1) backwards}
 /* A dimmed backdrop fades in (the desktop drawer's own rule is more specific and keeps its fade). */
 [data-close]{animation:moFade .2s ease-out backwards}
-/* Press feedback: buttons, cards, tabs, chips and back buttons shrink a little while pressed. */
-:where(button,.btn,summary,[role=button],[role=tab],.rail-link,.subpanel-link,nav a,a[style*="border-radius"]){transition:transform .15s cubic-bezier(.2,.7,.2,1)}
-:is(button,.btn,summary,[role=button],[role=tab],.rail-link,.subpanel-link,nav a,a[style*="border-radius"]):not(:disabled,[disabled],[data-close],[aria-hidden=true]):active{transform:scale(.97)}
-.s-row:not(:disabled):active{transform:scale(.985)}
-/* Reduced motion: no animation, no press shrink. */
+/* Press feedback. Press.tsx marks whatever is being tapped or clicked with data-press for at least 150ms, so even a quick tap on a
+   phone shows: a soft grey tint on every kind (it lightens a black button and greys a white row), and rounded buttons, chips and cards
+   also shrink a little. Full-width rows only tint; inline text links fade. The tint is a background layer, so shadows stay put. */
+:where(a[href],button,summary,[role=button],[role=tab],[role=option],[role=menuitem],[role=switch],[role=checkbox],[role=radio],.s-row,.s-card){touch-action:manipulation;transition:transform .12s cubic-bezier(.2,.7,.2,1),opacity .12s ease}
+[data-press],[data-busy]:is(a,button,input){background-image:linear-gradient(rgba(120,126,138,.18),rgba(120,126,138,.18)) !important}
+[data-press=pill]{transform:scale(.96)}
+[data-press=wide]{transform:scale(.985)}
+[data-press=text]{background-image:none !important;opacity:.55}
+/* A link opening another page, or a button whose form is sending: it stays pressed-looking and takes no second tap until the next page shows. */
+[data-busy]:is(a,button,input){cursor:progress;pointer-events:none}
+/* A thin bar along the top of the screen while the next page loads. It only appears if the wait goes past a moment. */
+.nav-bar{position:fixed;top:0;left:0;right:0;height:3px;z-index:2147483000;pointer-events:none;opacity:0;transform-origin:0 50%;transform:scaleX(0);background:var(--accent);transition:opacity .2s ease}
+.nav-bar[data-on="1"]{opacity:1;transition:opacity .15s ease .12s;animation:navBar 8s cubic-bezier(.1,.7,.2,1) .12s forwards}
+@keyframes navBar{0%{transform:scaleX(0)}10%{transform:scaleX(.35)}100%{transform:scaleX(.92)}}
+/* Keyboard users: a clear ring on whatever has focus, for every kind of control. */
+:is([role=button],[role=tab],[role=option],[role=menuitem],[role=switch],[role=checkbox],[role=radio],summary,.s-row,.s-card,[tabindex]:not([tabindex="-1"])):focus-visible{outline:2px solid #5B3DF5;outline-offset:2px}
+/* Reduced motion: no animation, no shrink and no sliding bar; the tint and fade still show the tap. */
 @media (prefers-reduced-motion:reduce){
  .enter :is(main,section,form,fieldset,.page,.flow,.d-cal,.bk-flow,.acct-wrap,[data-rise])>*,.enter [data-rise]>:only-child>*,.enter :is(h1,.mo-rise,.card,.field),.enter h1+*,.mo-in,.mo-pop,.mo-toast,[data-close]{animation:none !important}
- :where(button,.btn,summary,[role=button],[role=tab],.rail-link,.subpanel-link,nav a,a[style*="border-radius"]){transition:none !important}
- :is(button,.btn,summary,[role=button],[role=tab],.rail-link,.subpanel-link,nav a,a[style*="border-radius"],.s-row):active{transform:none !important}
+ :where(a[href],button,summary,[role=button],[role=tab],[role=option],[role=menuitem],[role=switch],[role=checkbox],[role=radio],.s-row,.s-card){transition:none !important}
+ [data-press]{transform:none !important}
+ .nav-bar[data-on="1"]{animation:none;transform:scaleX(1);opacity:.6}
 }
 
 /* The desktop rail: the pages in the middle (scrolling only if the window is too short), Your salon page, Settings and Sign out always pinned at the bottom. */
