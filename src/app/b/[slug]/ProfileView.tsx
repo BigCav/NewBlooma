@@ -44,7 +44,7 @@ function Body({ p, m, cat, setCat, today, openMember, onDemo }: { p: Props; m: b
   const demo = !!p.demo;
   const hoursKnown = !demo || p.demo!.hoursKnown;
   /** Book now: a link on a real page, a button that opens the preview note on a preview page. */
-  const bookBtn = (style: string, label: ReactNode) => demo ? <button type="button" onClick={onDemo} style={S(style)}>{label}</button> : <Link href={book()} style={S(style)}>{label}</Link>;
+  const bookBtn = (style: string, label: ReactNode) => demo ? <button type="button" onClick={onDemo} style={S(style + (style.includes('padding') ? '' : ';width:100%'))}>{label}</button> : <Link href={book()} style={S(style)}>{label}</Link>;
   const banner = demo && <div role="note" style={S('box-sizing:border-box;border-radius:18px;background:#FFF6DD;border:1px solid #F1DFA6;color:#5B4500;padding:' + (m ? '12px 14px' : '14px 18px') + ';font-size:' + (m ? 13.5 : 14) + 'px;line-height:1.45;flex:0 0 auto')}><strong style={S('font-weight:600')}>Preview made by Blooma for {p.name}.</strong> This isn&apos;t {p.name}&apos;s live booking page, and nothing can be booked here.</div>;
   const t = p.hours[today];
   const open = !!t && p.nowMin >= toMin(t.from) && p.nowMin < toMin(t.to);
