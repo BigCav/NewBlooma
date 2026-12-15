@@ -40,8 +40,8 @@ export const ICONS = {
 export type StepAction = { label: string; onClick: () => void; secondary?: boolean; disabled?: boolean };
 
 /** Header with back, close and progress; a scrolling body; and a bottom bar pinned to the foot of the page. */
-export function StepShell({ step, titles, onBack, onClose, error, summary, actions, children, plain, bar }: {
-  bar?: React.ReactNode; plain?: boolean; step: number; titles: string[]; onBack: () => void; onClose: () => void; error?: string; summary?: React.ReactNode; actions: StepAction[]; children: React.ReactNode;
+export function StepShell({ step, titles, onBack, onClose, error, summary, actions, children, plain, bar, headerExtra }: {
+  headerExtra?: React.ReactNode; bar?: React.ReactNode; plain?: boolean; step: number; titles: string[]; onBack: () => void; onClose: () => void; error?: string; summary?: React.ReactNode; actions: StepAction[]; children: React.ReactNode;
 }) {
   const root = useEnter(step);
   return (
@@ -50,6 +50,7 @@ export function StepShell({ step, titles, onBack, onClose, error, summary, actio
         <div style={S('display:flex;align-items:center;gap:12px;min-height:44px')}>
           {(step > 0 || plain) && <button onClick={onBack} aria-label="Back" style={S(RING)}>{BACK}</button>}
           <div style={S('flex:1 1 auto;min-width:0;font-size:13px;color:#5E6673')}>{plain ? '' : 'Step ' + (step + 1) + ' of ' + titles.length}</div>
+          {headerExtra}
           <button onClick={onClose} aria-label="Close" style={S(RING)}>{CLOSE}</button>
         </div>
         {!plain && <div aria-hidden="true" style={S('display:flex;gap:6px;margin-top:12px')}>{titles.map((t, i) => <span key={t} style={S('flex:1 1 0;height:4px;border-radius:999px;background:' + (i <= step ? '#0E1116' : '#E6E8EC'))} />)}</div>}

@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { DayStrip, TimeGrid } from '@/components/DayTimePicker';
-import { Avatar, BLACK, FIELD_IN, Field, FieldError, Icon, INPUT, LabelledField, OUTLINE, PasswordInput, SwitchRow, dim, filterChipCss } from '@/components/ui';
+import { Avatar, BLACK, FIELD_IN, Field, FieldError, Icon, INPUT, LabelledField, OUTLINE, PasswordInput, RING, SwitchRow, dim, filterChipCss } from '@/components/ui';
 import { MONTHS_FULL, addDaysYmd, dayInfo } from '@/lib/cal';
 import { clockStr, clock12, duration, makeMoney, plural, timeRange } from '@/lib/display';
 import { birthdayDate } from '@/lib/marketing-shared';
@@ -62,6 +62,8 @@ export function BookFlow(p: Props) {
   const [hp, setHp] = useState('');
   const [au, setAu] = useState({ open: false, email: '', pw: '', show: false, error: '', busy: false });
   const [wl, setWl] = useState({ open: false, done: false, name: '', phone: '', error: '' });
+  // On a phone the waitlist is its own page, opened from a round button beside the close button on the time step.
+  const [wlPage, setWlPage] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<{ staffName: string; email: string; ics?: string; note: string; forms?: { names: string[]; url: string; ask: boolean }; when: string; day: string; services: string; total: string } | null>(null);
@@ -254,7 +256,7 @@ export function BookFlow(p: Props) {
         {loading ? <div style={S('font-size:14px;color:#5E6673')}>Checking availability…</div> : slotErr ? <div style={S('font-size:14px;color:#B42318')}>{slotErr}</div> : !slots.length ? <div style={S('font-size:14px;color:#5E6673')}>No times left on this day. Try another day.</div> : null}
       </>}
       {!!timeNote && note(timeNote)}
-      {wl.done ? note('You are on the waitlist. We will message you if a time opens up.', 'green') : !wl.open ? (
+      {wl.done ? note('You are on the waitlist. We will message you if a time opens up.', 'green') : narrow !== false ? null : !wl.open ? (
         <div style={S('display:flex;flex-wrap:wrap;align-items:center;gap:10px')}><span style={S('flex:1 1 200px;font-size:14px;color:#5E6673')}>Cannot find a time that suits?</span><button className="ghost" onClick={() => setWl({ ...wl, open: true, error: '' })} style={S(OUTLINE + ';flex:0 0 auto;height:44px;padding:0 20px')}>Join the waitlist</button></div>
       ) : (
         <div style={S('display:flex;flex-direction:column;gap:12px;padding:16px;border:1px solid #E6E8EC;border-radius:22px')}>
@@ -293,14 +295,14 @@ export function BookFlow(p: Props) {
       {!(acct && acct.phone) && !au.open && <Field label="Phone" htmlFor="bk-phone"><input id="bk-phone" type="tel" inputMode="tel" autoComplete="tel" value={form.phone} onChange={(e) => { setForm({ ...form, phone: phoneInput(e.target.value) }); setError(''); }} placeholder="Required" style={FIELD_IN} /></Field>}
       <Field label="Notes for the salon" htmlFor="bk-notes"><textarea id="bk-notes" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder="Optional" rows={3} style={{ ...FIELD_IN, resize: 'none' }} /></Field>
       {!au.open && <div style={S('display:flex;flex-direction:column;border:1px solid #E6E8EC;border-radius:22px;padding:0 16px')}>
-        <SwitchRow id="bk-mk" title="Send me offers and news" sub={`An occasional email from ${p.name}. You can unsubscribe at any time.`} on={mk} toggle={() => { setMk(!mk); setError(''); }} last={!mk} />
+        <SwitchRow id="bk-mk" title="Send me offers and news" sub={`An occasional email from ${p.name}. You can unsubscribe at any time.`} on={mk} green toggle={() => { setMk(!mk); setError(''); }} last={!mk} />
         {mk && <div style={S('padding:4px 0 16px')}><LabelledField id="bk-bd-day" label="Birthday (optional)"><div style={S('display:flex;gap:10px')}>
           <select id="bk-bd-day" aria-label="Birthday day" value={bd.day} onChange={(e) => setBd({ ...bd, day: e.target.value })} style={S(INPUT + ';flex:0 0 88px')}><option value="">Day</option>{Array.from({ length: 31 }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}</option>)}</select>
           <select aria-label="Birthday month" value={bd.month} onChange={(e) => setBd({ ...bd, month: e.target.value })} style={S(INPUT + ';flex:1 1 auto;min-width:0')}><option value="">Month</option>{MONTHS_FULL.map((n, i) => <option key={n} value={i + 1}>{n}</option>)}</select>
         </div></LabelledField></div>}
       </div>}
       {!acct && !au.open && <div style={S('display:flex;flex-direction:column;border:1px solid #E6E8EC;border-radius:22px;padding:0 16px')}>
-        <SwitchRow id="bk-save" title="Save my details for next time" sub="Create an account so you can skip this step on your next booking." on={save} toggle={() => { setSave(!save); setError(''); }} last={!save} />
+        <SwitchRow id="bk-save" title="Save my details for next time" sub="Create an account so you can skip this step on your next booking." on={save} green toggle={() => { setSave(!save); setError(''); }} last={!save} />
         {save && <div style={S('padding:4px 0 16px')}><LabelledField id="bk-pw" label="Choose a password"><PasswordInput id="bk-pw" value={savePw} onChange={(v) => { setSavePw(v); setError(''); }} show={showPw} onToggle={() => setShowPw(!showPw)} placeholder="At least 8 characters" autoComplete="new-password" /></LabelledField></div>}
       </div>}
       <p style={S('margin:0;font-size:13px;color:#5E6673')}>You pay at the salon after your appointment.{!p.autoConfirm ? (p.emailOn ? ' The salon will confirm your request by email.' : ' The salon will confirm your request.') : ''}</p>
@@ -386,9 +388,22 @@ export function BookFlow(p: Props) {
         {doneBody}
       </div>
     );
+    if (wlPage) return (
+      <div className="cal-root" style={S(`height:100dvh;box-sizing:border-box;background:#FFFFFF;padding:20px 20px 40px;display:flex;flex-direction:column;overflow:hidden;${fontCss}`)}>
+        <StepShell plain step={0} titles={['Join the waitlist']} onBack={() => setWlPage(false)} onClose={() => window.location.assign('/b/' + p.slug)} error={wl.error}
+          actions={wl.done ? [{ label: 'Back to times', onClick: () => setWlPage(false) }] : [{ label: 'Join waitlist', onClick: joinWaitlist }, { label: 'Cancel', secondary: true, onClick: () => setWlPage(false) }]}>
+          {wl.done ? note('You are on the waitlist. We will message you if a time opens up.', 'green') : <>
+            <p style={S('margin:0;font-size:15px;line-height:1.45;color:#5E6673')}>Cannot find a time that suits? Leave your details and we will message you if one opens up.</p>
+            <Field label="Your name" htmlFor="wl-n"><input id="wl-n" type="text" autoComplete="name" value={wl.name} onChange={(e) => setWl({ ...wl, name: e.target.value, error: '' })} style={FIELD_IN} /></Field>
+            <Field label="Mobile number" htmlFor="wl-p"><input id="wl-p" type="tel" inputMode="tel" autoComplete="tel" value={wl.phone} onChange={(e) => setWl({ ...wl, phone: phoneInput(e.target.value), error: '' })} style={FIELD_IN} /></Field>
+          </>}
+        </StepShell>
+      </div>
+    );
+    const waitBtn = here === 'time' && !wl.done ? <button type="button" onClick={() => { setWl((w) => ({ ...w, error: '' })); setWlPage(true); }} aria-label="Join the waitlist" style={S(RING)}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E1116" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z" /><path d="M10 20a2 2 0 0 0 4 0" /></svg></button> : undefined;
     return (
       <div className="cal-root" style={S(`height:100dvh;box-sizing:border-box;background:#FFFFFF;padding:20px 20px 40px;display:flex;flex-direction:column;overflow:hidden;${fontCss}`)}>
-        <StepShell step={stepNo} titles={titles} onBack={back} onClose={() => window.location.assign('/b/' + p.slug)} error={error} summary={summaryLine}
+        <StepShell step={stepNo} titles={titles} headerExtra={waitBtn} onBack={back} onClose={() => window.location.assign('/b/' + p.slug)} error={error} summary={summaryLine}
           actions={here === 'summary' ? [] : [{ label: primaryLabel, onClick: primary }]}
           bar={here === 'summary' ? <button type="button" onClick={primary} disabled={busy} style={S(BLACK + ';width:100%;flex:0 0 auto' + dim(busy))}>{primaryLabel}</button> : undefined}>
           {body}

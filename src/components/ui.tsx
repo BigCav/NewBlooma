@@ -111,19 +111,19 @@ export const DANGER = 'flex:1 1 0;height:52px;box-sizing:border-box;border:0;bor
 export const dim = (off: boolean) => (off ? ';opacity:.5;cursor:default' : '');
 
 /** An on/off switch. Give it the id of the text that names it. */
-export function Switch({ on, onToggle, labelledBy, label }: { on: boolean; onToggle: () => void; labelledBy?: string; label?: string }) {
+export function Switch({ on, onToggle, labelledBy, label, green }: { on: boolean; onToggle: () => void; labelledBy?: string; label?: string; green?: boolean }) {
   return (
-    <button role="switch" aria-checked={on} aria-labelledby={labelledBy} aria-label={label} onClick={onToggle} style={S('position:relative;flex:0 0 52px;width:52px;height:32px;padding:0;border:0;border-radius:999px;cursor:pointer;background:' + (on ? '#0E1116' : '#D5D9E0'))}>
+    <button role="switch" aria-checked={on} aria-labelledby={labelledBy} aria-label={label} onClick={onToggle} style={S('position:relative;flex:0 0 52px;width:52px;height:32px;padding:0;border:0;border-radius:999px;cursor:pointer;background:' + (on ? (green ? '#1F9D55' : '#0E1116') : '#D5D9E0'))}>
       <span style={S('position:absolute;top:3px;left:' + (on ? 23 : 3) + 'px;width:26px;height:26px;border-radius:999px;background:#FFFFFF')} />
     </button>
   );
 }
 /** A settings line: a title (and a note) on the left, a switch on the right. */
-export function SwitchRow({ id, title, sub, on, toggle, last }: { id: string; title: string; sub?: string; on: boolean; toggle: () => void; last?: boolean }) {
+export function SwitchRow({ id, title, sub, on, toggle, last, green }: { id: string; title: string; sub?: string; on: boolean; toggle: () => void; last?: boolean; green?: boolean }) {
   return (
     <div style={S('display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:' + (last ? '0' : '1px solid #EEF0F3'))}>
       <div style={S('min-width:0')}><div id={id} style={S('font-size:15px;font-weight:500')}>{title}</div>{sub && <div style={S('margin-top:2px;font-size:13px;color:#5E6673')}>{sub}</div>}</div>
-      <Switch on={on} onToggle={toggle} labelledBy={id} />
+      <Switch on={on} onToggle={toggle} labelledBy={id} green={green} />
     </div>
   );
 }
