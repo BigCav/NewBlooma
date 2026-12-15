@@ -5,6 +5,7 @@ import { PRIVACY } from '@/lib/legal-content';
 export const metadata: Metadata = {
   title: 'Privacy policy',
   description: 'How Blooma collects, uses and protects personal information for salons, spas and barbers in New Zealand and their clients.',
+  robots: { index: true, follow: true },
   alternates: { canonical: '/privacy' },
 };
 

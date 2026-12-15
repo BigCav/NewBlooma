@@ -5,6 +5,7 @@ import { TERMS } from '@/lib/legal-content';
 export const metadata: Metadata = {
   title: 'Terms of service',
   description: 'The terms for salons, spas and barbers using Blooma booking software in New Zealand.',
+  robots: { index: true, follow: true },
   alternates: { canonical: '/terms' },
 };
 

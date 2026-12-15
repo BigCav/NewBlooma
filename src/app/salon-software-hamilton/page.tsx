@@ -9,7 +9,7 @@ import { graph, software } from '@/lib/schema';
 import { SITE_URL } from '@/lib/site';
 
 const title = 'Salon, Spa and Barber Booking Software in Hamilton';
-const description = 'Booking software for Hamilton and Waikato salons, spas and barbers: team calendar, online booking, reminders and checkout. $24 a month solo, $19 per stylist for teams.';
+const description = 'Booking software for Hamilton and Waikato salons, spas and barbers: team calendar, online booking, reminders and checkout. $24 + GST a month solo, $19 + GST per stylist for teams.';
 export const metadata: Metadata = {
   title, description,
   alternates: { canonical: '/salon-software-hamilton' },

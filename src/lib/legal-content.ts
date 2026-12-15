@@ -1,15 +1,13 @@
-// Privacy and terms copy for blooma.co.nz. Draft: items marked { gap } still need the owner's details.
+// Privacy and terms copy for blooma.co.nz.
 export type Part = string | { gap: string } | { list: (string | { gap: string })[] };
 export type Section = { h: string; parts: Part[] };
 
 export const LEGAL_UPDATED = '15 December 2026';
-const OWNER = { gap: 'Legal name of the business that runs Blooma, and its NZBN' };
-const CONTACT = { gap: 'Email address for privacy and account questions' };
 
 export const PRIVACY: Section[] = [
   { h: 'Who we are', parts: [
-    'Blooma is booking software for salons, spas and barbers in New Zealand. It is run by:', OWNER,
-    'You can contact us about privacy at:', CONTACT,
+    'Blooma is booking software for salons, spas and barbers in New Zealand. In this policy, “Blooma”, “we” and “us” mean Blooma.',
+    'You can contact us about privacy at hello@blooma.co.nz.',
   ] },
   { h: 'Two kinds of information', parts: [
     'Blooma holds information about the salons that use it, and information about those salons’ clients. We treat them differently.',
@@ -71,8 +69,7 @@ export const PRIVACY: Section[] = [
     'If a privacy breach is likely to cause serious harm, we will tell the people affected and the Office of the Privacy Commissioner, as the Privacy Act 2020 requires.',
   ] },
   { h: 'How long we keep it', parts: [
-    'We keep a salon’s information while its account is open. When a salon closes its account, it can export its clients first, and we then delete the salon’s information within:',
-    { gap: 'Number of days after closing before data is deleted' },
+    'We keep a salon’s information while its account is open. When a salon closes its account, it can export its clients first. We delete the salon’s information 28 days after the account closes.',
   ] },
   { h: 'Seeing and correcting your information', parts: [
     'You can ask to see the personal information we hold about you and ask us to correct it. We will reply within 20 working days. If you are a salon client, ask your salon first.',
@@ -85,7 +82,7 @@ export const PRIVACY: Section[] = [
 
 export const TERMS: Section[] = [
   { h: 'About these terms', parts: [
-    'These terms are an agreement between your business and the business that runs Blooma:', OWNER,
+    'These terms are an agreement between your business and Blooma (“we” or “us”).',
     'By creating an account, you agree to these terms for your business. You must be 18 or over to create an account.',
   ] },
   { h: 'Your account', parts: [
@@ -97,18 +94,18 @@ export const TERMS: Section[] = [
   ] },
   { h: 'Price', parts: [
     { list: [
-      'Solo: $24 a month for one stylist.',
-      'Team of 2 or more: $19 per stylist a month.',
+      'Solo: $24 + GST a month for one stylist.',
+      'Team of 2 or more: $19 + GST per stylist a month.',
       'Every feature is included at both prices. You do not need a card to start.',
     ] },
-    { gap: 'Whether these prices include GST' },
-    { gap: 'How and when you bill salons, for example monthly in advance by card' },
+    'Prices do not include GST. GST is added at the current rate.',
+    'We invoice the monthly fee by email in advance, on the same day each month as the day you signed up. Each invoice is due within 7 days.',
     'If we change the price, we will email you at least 30 days before the new price applies.',
   ] },
   { h: 'Card payments', parts: [
     'To take card payments in Blooma, you need your own Windcave merchant account, and Windcave’s own terms apply to it. Payments go through Windcave to your merchant account. Blooma does not hold your money.',
     'Card payments are 2.09% + 20c per transaction, or 2.59% + 20c for payWave (tap) payments.',
-    { gap: 'How the card fee is collected, for example invoiced monthly or taken by Windcave' },
+    'The card fee is charged per transaction. We add up each month’s card fees and include them on your next monthly invoice.',
     'Refunds and disputes about a payment are between you, your client and Windcave.',
   ] },
   { h: 'Your clients’ information', parts: [
@@ -131,7 +128,7 @@ export const TERMS: Section[] = [
   ] },
   { h: 'Cancelling', parts: [
     'There is no contract. You can cancel at any time, and your plan runs until the end of the period you have paid for.',
-    { gap: 'Whether you refund part months' },
+    'We do not refund part months. If you cancel partway through a month, you keep using Blooma until the end of that month.',
     'We may suspend or close an account that is not paid or that breaks these terms. Where it is reasonable, we will tell you first and give you time to fix it.',
   ] },
   { h: 'Liability', parts: [
@@ -144,5 +141,5 @@ export const TERMS: Section[] = [
   { h: 'New Zealand law', parts: [
     'These terms are governed by New Zealand law, and New Zealand courts can hear any dispute.',
   ] },
-  { h: 'Contact', parts: [CONTACT] },
+  { h: 'Contact', parts: ['Email us at hello@blooma.co.nz.'] },
 ];

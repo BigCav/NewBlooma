@@ -8,7 +8,7 @@ import { PRICING_FAQ, faqJsonLd } from '@/lib/marketing-content';
 import { graph, software } from '@/lib/schema';
 import { SITE_URL } from '@/lib/site';
 
-const description = '$24 a month for one stylist, $19 per stylist a month for teams of two or more. Every feature included. Card payments 2.09% + 20c, or 2.59% + 20c for payWave.';
+const description = '$24 + GST a month for one stylist, $19 + GST per stylist a month for teams of two or more. Every feature included. Card payments 2.09% + 20c, or 2.59% + 20c for payWave.';
 export const metadata: Metadata = {
   title: 'Pricing', description,
   alternates: { canonical: '/pricing' },
