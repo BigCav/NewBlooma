@@ -30,6 +30,37 @@ const TITLES: Record<Kind, string> = { services: 'Choose your services', team: '
 const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
 const same = (a: string[], b: string[]) => a.length === b.length && a.every((x) => b.includes(x));
 
+/** The running total above Continue: slides open when a first service is picked, and the price counts to its new value. */
+function SummaryBar({ open, count, dur, cents, money }: { open: boolean; count: number; dur: number; cents: number; money: (c: number) => string }) {
+  const last = useRef({ count, dur, cents });
+  if (open) last.current = { count, dur, cents };
+  const shown = last.current;
+  const [price, setPrice] = useState(shown.cents);
+  const from = useRef(shown.cents);
+  useEffect(() => {
+    const to = shown.cents, start = from.current;
+    if (start === to || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { from.current = to; setPrice(to); return; }
+    const t0 = performance.now(); let raf = 0;
+    const tick = (t: number) => {
+      const k = Math.min(1, (t - t0) / 260), e = 1 - Math.pow(1 - k, 3);
+      setPrice(Math.round(start + (to - start) * e));
+      if (k < 1) raf = requestAnimationFrame(tick); else from.current = to;
+    };
+    raf = requestAnimationFrame(tick);
+    return () => { cancelAnimationFrame(raf); from.current = to; };
+  }, [shown.cents]);
+  return (
+    <div aria-hidden={!open} style={S('display:grid;transition:grid-template-rows .28s cubic-bezier(.2,.8,.2,1),opacity .22s ease,margin .28s ease;grid-template-rows:' + (open ? '1fr' : '0fr') + ';opacity:' + (open ? 1 : 0) + ';margin-bottom:' + (open ? '0' : '-12px'))}>
+      <div style={S('overflow:hidden;min-height:0')}>
+        <div style={S('display:flex;justify-content:space-between;align-items:baseline;gap:12px')}>
+          <span style={S('color:#5E6673;font-size:14px')}>{plural(shown.count, 'service') + ', ' + duration(shown.dur)}</span>
+          <span style={S('font-size:20px;font-weight:600;letter-spacing:-0.02em;font-variant-numeric:tabular-nums')}>{money(price)}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function BookFlow(p: Props) {
   const money = useMemo(() => makeMoney(p.currency), [p.currency]);
   const [narrow, setNarrow] = useState<boolean | null>(null);
@@ -56,6 +87,12 @@ export function BookFlow(p: Props) {
   const [mk, setMk] = useState(false);
   const [save, setSave] = useState(false);
   const [savePw, setSavePw] = useState('');
+  const pwRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!save) return;
+    const t = setTimeout(() => pwRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
+    return () => clearTimeout(t);
+  }, [save]);
   const [showPw, setShowPw] = useState(false);
   const [hp, setHp] = useState('');
   const [au, setAu] = useState({ open: false, email: '', pw: '', show: false, error: '', busy: false });
@@ -295,9 +332,9 @@ export function BookFlow(p: Props) {
       </div>}
       {!acct && !au.open && <div style={S('display:flex;flex-direction:column;border:1px solid #E6E8EC;border-radius:22px;padding:0 16px')}>
         <SwitchRow id="bk-save" title="Save my details for next time" sub="Create an account so you can skip this step on your next booking." on={save} green toggle={() => { setSave(!save); setError(''); }} last={!save} />
-        {save && <div style={S('padding:4px 0 16px')}><LabelledField id="bk-pw" label="Choose a password"><PasswordInput id="bk-pw" value={savePw} onChange={(v) => { setSavePw(v); setError(''); }} show={showPw} onToggle={() => setShowPw(!showPw)} placeholder="At least 8 characters" autoComplete="new-password" /></LabelledField></div>}
+        {save && <div ref={pwRef} className="bk-reveal" style={S('padding:4px 0 16px')}><LabelledField id="bk-pw" label="Choose a password"><PasswordInput id="bk-pw" value={savePw} onChange={(v) => { setSavePw(v); setError(''); }} show={showPw} onToggle={() => setShowPw(!showPw)} placeholder="At least 8 characters" autoComplete="new-password" /></LabelledField></div>}
       </div>}
-      <p style={S('margin:0;font-size:13px;color:#5E6673')}>You pay at the salon after your appointment.{!p.autoConfirm ? (p.emailOn ? ' The salon will confirm your request by email.' : ' The salon will confirm your request.') : ''}</p>
+      {!p.autoConfirm && <p style={S('margin:0;font-size:13px;color:#5E6673')}>{p.emailOn ? 'The salon will confirm your request by email.' : 'The salon will confirm your request.'}</p>}
     </div>
   ) : (
     <div style={S('display:flex;flex-direction:column;gap:14px')}>
@@ -328,7 +365,8 @@ export function BookFlow(p: Props) {
   const noneChosen = here === 'services' && sel.length === 0;
   const primaryLabel = here === 'summary' ? (busy ? (p.autoConfirm ? 'Booking…' : 'Sending…') : p.autoConfirm ? 'Confirm booking' : 'Request booking') : 'Continue';
   const primary = () => (here === 'summary' ? confirm() : forward());
-  const summaryLine = sel.length > 0 && here !== 'summary' ? <div style={S('display:flex;justify-content:space-between;align-items:baseline;gap:12px')}><span style={S('color:#5E6673;font-size:14px')}>{plural(sel.length, 'service') + ', ' + duration(totalDur)}</span><span style={S('font-size:20px;font-weight:600;letter-spacing:-0.02em')}>{money(totalCents)}</span></div> : undefined;
+  const barOpen = sel.length > 0 && here !== 'summary';
+  const summaryLine = <SummaryBar open={barOpen} count={sel.length} dur={totalDur} cents={totalCents} money={money} />;
   const titles = kinds.map((k) => TITLES[k]);
 
   /* ---------- the finished booking ---------- */
