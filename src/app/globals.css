@@ -279,3 +279,4 @@ label:has(> input:focus-visible),label:has(> textarea:focus-visible),label:has(>
 .bk-page-in{animation:bkPageIn .3s cubic-bezier(.2,.8,.2,1)}
 .bk-page-out{animation:bkPageOut .26s cubic-bezier(.4,0,.8,.4) forwards}
 @media (prefers-reduced-motion:reduce){.bk-page-in,.bk-page-out{animation:none}}
+.enter .step-body.bk-slide-f>*,.enter .step-body.bk-slide-b>*,.enter .step-body.bk-slide-f>:only-child>*,.enter .step-body.bk-slide-b>:only-child>*{animation:none !important}

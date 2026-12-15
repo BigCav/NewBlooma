@@ -166,24 +166,26 @@ export function BookFlow(p: Props) {
   const [slots, setSlots] = useState<Slot[]>([]);
   const [loading, setLoading] = useState(false);
   const [slotErr, setSlotErr] = useState('');
+  const slotsKey = day + '|' + sel.join(',') + '|' + who;
+  const [got, setGot] = useState('');
   const [timeNote, setTimeNote] = useState('');
   const req = useRef(0);
   const hoursToday = p.hours[dayInfo(day).wd];
   const minRef = useRef<number | null>(null);
   minRef.current = min;
   useEffect(() => {
-    if (!sel.length || !who || !hoursToday) { setSlots([]); setLoading(false); setSlotErr(''); return; }
+    if (!sel.length || !who || !hoursToday) { setSlots([]); setLoading(false); setSlotErr(''); setGot(slotsKey); return; }
     const id = ++req.current; setLoading(true); setSlotErr('');
     publicSlots(p.slug, day, sel, who).then((r) => {
       if (id !== req.current) return;
-      setSlots(r.slots); setSlotErr(r.error ?? ''); setLoading(false);
+      setSlots(r.slots); setSlotErr(r.error ?? ''); setLoading(false); setGot(slotsKey);
       // A time picked earlier stays picked if it can still be booked with these services; otherwise it is dropped and the customer is told.
       const m = minRef.current;
       if (m !== null) {
         const k = r.slots.find((s) => s.min === m)?.key;
         if (k) setSlotKey(k); else { setMin(null); setSlotKey(''); setTimeNote('That time is no longer free for these services. Please pick another.'); }
       }
-    }).catch(() => { if (id !== req.current) return; setSlots([]); setSlotErr('Could not load times. Please try again.'); setLoading(false); });
+    }).catch(() => { if (id !== req.current) return; setSlots([]); setSlotErr('Could not load times. Please try again.'); setLoading(false); setGot(slotsKey); });
   }, [p.slug, sel.join(','), who, day, hoursToday ? 1 : 0]); // eslint-disable-line react-hooks/exhaustive-deps
   const open = new Map(slots.map((s) => [s.min, s.key]));
   const grid = useMemo(() => {
@@ -325,8 +327,12 @@ export function BookFlow(p: Props) {
     <div style={S('display:flex;flex-direction:column;gap:14px')}>
       <DayStrip days={days} selected={day} width={wide ? 84 : 60} pickClosed onPick={(d) => { setDay(d); setMin(null); setSlotKey(''); setTimeNote(''); setError(''); }} />
       {!hoursToday ? <div style={S('font-size:14px;color:#5E6673')}>We are closed on {dayInfo(day).weekday}s. Pick another day.</div> : <>
-        <div key={day} className="bk-reveal"><TimeGrid times={grid.map((m) => ({ min: m, ok: open.has(m) }))} selected={min} cols={wide ? 'repeat(auto-fill,minmax(104px,1fr))' : 'repeat(3,minmax(0,1fr))'} onPick={(m) => { setMin(m); setSlotKey(open.get(m) ?? ''); setTimeNote(''); setError(''); }} /></div>
-        {loading ? <div style={S('font-size:14px;color:#5E6673')}>Checking availability…</div> : slotErr ? <div style={S('font-size:14px;color:#B42318')}>{slotErr}</div> : !slots.length ? <div style={S('font-size:14px;color:#5E6673')}>No times left on this day. Try another day.</div> : null}
+        {got !== slotsKey ? (
+          <div aria-busy="true" aria-label="Checking availability" style={S(`display:grid;grid-template-columns:${wide ? 'repeat(auto-fill,minmax(104px,1fr))' : 'repeat(3,minmax(0,1fr))'};gap:8px`)}>{Array.from({ length: 12 }, (_, i) => <div key={i} className="sk" style={S('height:52px;border-radius:16px')} />)}</div>
+        ) : (
+                  <div key={slotsKey} className="bk-reveal"><TimeGrid times={grid.map((m) => ({ min: m, ok: open.has(m) }))} selected={min} cols={wide ? 'repeat(auto-fill,minmax(104px,1fr))' : 'repeat(3,minmax(0,1fr))'} onPick={(m) => { setMin(m); setSlotKey(open.get(m) ?? ''); setTimeNote(''); setError(''); }} /></div>
+        )}
+        {got !== slotsKey ? null : slotErr ? <div style={S('font-size:14px;color:#B42318')}>{slotErr}</div> : !slots.length ? <div style={S('font-size:14px;color:#5E6673')}>No times left on this day. Try another day.</div> : null}
       </>}
       {!!timeNote && note(timeNote)}
       {wl.done ? note('You are on the waitlist. We will message you if a time opens up.', 'green') : narrow !== false ? null : !wl.open ? (
