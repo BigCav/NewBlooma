@@ -30,6 +30,46 @@ const TITLES: Record<Kind, string> = { services: 'Choose your services', team: '
 const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
 const same = (a: string[], b: string[]) => a.length === b.length && a.every((x) => b.includes(x));
 
+/** Keeps something mounted while it animates away. */
+function usePresence(open: boolean, ms = 260) {
+  const [mounted, setMounted] = useState(open);
+  const [leaving, setLeaving] = useState(false);
+  useEffect(() => {
+    if (open) { setMounted(true); setLeaving(false); return; }
+    if (!mounted) return;
+    setLeaving(true);
+    const t = setTimeout(() => { setMounted(false); setLeaving(false); }, ms);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+  return { mounted: mounted || open, leaving: leaving && !open };
+}
+
+/** Opens and closes a block of content smoothly (height and fade both ways). */
+function Collapse({ open, children }: { open: boolean; children: ReactNode }) {
+  const { mounted } = usePresence(open, 280);
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    if (!open) { setOn(false); return; }
+    let a = 0, b = 0;
+    a = requestAnimationFrame(() => { b = requestAnimationFrame(() => setOn(true)); });
+    return () => { cancelAnimationFrame(a); cancelAnimationFrame(b); };
+  }, [open]);
+  if (!mounted) return null;
+  return (
+    <div style={S('display:grid;transition:grid-template-rows .26s cubic-bezier(.2,.8,.2,1),opacity .2s ease;grid-template-rows:' + (on ? '1fr' : '0fr') + ';opacity:' + (on ? 1 : 0))}>
+      <div style={S('overflow:hidden;min-height:0')}>{children}</div>
+    </div>
+  );
+}
+
+/** A full-screen page that slides in over the checkout and slides back out, leaving the steps exactly as they were. */
+function Overlay({ open, children }: { open: boolean; children: ReactNode }) {
+  const { mounted, leaving } = usePresence(open, 260);
+  if (!mounted) return null;
+  return <div className={leaving ? 'bk-page-out' : 'bk-page-in'} style={S('position:fixed;top:0;right:0;bottom:0;left:0;z-index:60;background:#FFFFFF')}>{children}</div>;
+}
+
 /** The running total above Continue: slides open when a first service is picked, and the price counts to its new value. */
 function SummaryBar({ open, count, dur, cents, money }: { open: boolean; count: number; dur: number; cents: number; money: (c: number) => string }) {
   const last = useRef({ count, dur, cents });
@@ -221,7 +261,7 @@ export function BookFlow(p: Props) {
       const r = await clientSignIn({ slug: p.slug, email: au.email, password: au.pw });
       if (r.error || !r.account) { setAu((a) => ({ ...a, busy: false, error: r.error ?? 'Email or password is incorrect.' })); return; }
       setAcct(r.account); setForm((f) => ({ ...f, name: r.account!.name, email: r.account!.email, phone: r.account!.phone })); setSave(false); setSavePw(''); setError('');
-      setAu({ open: false, email: '', pw: '', show: false, error: '', busy: false });
+      setAu((a) => ({ ...a, open: false, pw: '', show: false, error: '', busy: false }));
     } catch { setAu((a) => ({ ...a, busy: false, error: 'Something went wrong. Please try again.' })); }
   };
   const joinWaitlist = async () => {
@@ -309,7 +349,7 @@ export function BookFlow(p: Props) {
           <Avatar name={acct.name || acct.email} size="xl" />
           <div style={S('min-width:0')}><div style={S('font-size:19px;font-weight:600;letter-spacing:-0.02em;overflow-wrap:anywhere')}>{acct.name || acct.email}</div><div style={S('margin-top:2px;font-size:13.5px;color:#5E6673;overflow-wrap:anywhere')}>{acct.email}</div></div>
         </div>
-      ) : au.open ? (
+      ) : au.open && wide ? (
         <div style={S('display:flex;flex-direction:column;gap:12px;padding:16px;border:1px solid #E6E8EC;border-radius:22px')}>
           <div style={S('font-size:15px;font-weight:600')}>Sign in</div>
           <Field label="Email" htmlFor="ac-email"><input id="ac-email" type="email" inputMode="email" autoComplete="email" value={au.email} onChange={(e) => setAu({ ...au, email: e.target.value, error: '' })} style={FIELD_IN} /></Field>
@@ -325,14 +365,14 @@ export function BookFlow(p: Props) {
         <Field label="Full name" htmlFor="bk-name"><input id="bk-name" type="text" autoComplete="name" value={form.name} onChange={(e) => { setForm({ ...form, name: e.target.value }); setError(''); }} placeholder="Your name" style={FIELD_IN} /></Field>
         <Field label="Email" htmlFor="bk-email"><input id="bk-email" type="email" inputMode="email" autoComplete="email" value={form.email} onChange={(e) => { setForm({ ...form, email: e.target.value }); setError(''); }} placeholder="you@example.com" style={FIELD_IN} /></Field>
       </>)}
-      {!(acct && acct.phone) && !au.open && <Field label="Phone" htmlFor="bk-phone"><input id="bk-phone" type="tel" inputMode="tel" autoComplete="tel" value={form.phone} onChange={(e) => { setForm({ ...form, phone: phoneInput(e.target.value) }); setError(''); }} placeholder="Required" style={FIELD_IN} /></Field>}
+      {!(acct && acct.phone) && !(au.open && wide) && <Field label="Phone" htmlFor="bk-phone"><input id="bk-phone" type="tel" inputMode="tel" autoComplete="tel" value={form.phone} onChange={(e) => { setForm({ ...form, phone: phoneInput(e.target.value) }); setError(''); }} placeholder="Required" style={FIELD_IN} /></Field>}
       <Field label="Notes for the salon" htmlFor="bk-notes"><textarea id="bk-notes" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder="Optional" rows={3} style={{ ...FIELD_IN, resize: 'none' }} /></Field>
-      {!au.open && <div style={S('display:flex;flex-direction:column;border:1px solid #E6E8EC;border-radius:22px;padding:0 16px')}>
+      {!(au.open && wide) && <div style={S('display:flex;flex-direction:column;border:1px solid #E6E8EC;border-radius:22px;padding:0 16px')}>
         <SwitchRow id="bk-mk" title="Send me offers and news" sub={`An occasional email from ${p.name}. You can unsubscribe at any time.`} on={mk} green toggle={() => { setMk(!mk); setError(''); }} last={!mk} />
       </div>}
-      {!acct && !au.open && <div style={S('display:flex;flex-direction:column;border:1px solid #E6E8EC;border-radius:22px;padding:0 16px')}>
-        <SwitchRow id="bk-save" title="Save my details for next time" sub="Create an account so you can skip this step on your next booking." on={save} green toggle={() => { setSave(!save); setError(''); }} last={!save} />
-        {save && <div ref={pwRef} className="bk-reveal" style={S('padding:4px 0 16px')}><LabelledField id="bk-pw" label="Choose a password"><PasswordInput id="bk-pw" value={savePw} onChange={(v) => { setSavePw(v); setError(''); }} show={showPw} onToggle={() => setShowPw(!showPw)} placeholder="At least 8 characters" autoComplete="new-password" /></LabelledField></div>}
+      {!acct && !(au.open && wide) && <div style={S('display:flex;flex-direction:column;border:1px solid #E6E8EC;border-radius:22px;padding:0 16px')}>
+        <SwitchRow id="bk-save" title="Save my details for next time" sub="Create an account so you can skip this step on your next booking." on={save} green toggle={() => { setSave(!save); setError(''); }} last />
+        <Collapse open={save}><div ref={pwRef} style={S('padding:14px 0 16px;border-top:1px solid #EEF0F3')}><LabelledField id="bk-pw" label="Choose a password"><PasswordInput id="bk-pw" value={savePw} onChange={(v) => { setSavePw(v); setError(''); }} show={showPw} onToggle={() => setShowPw(!showPw)} placeholder="At least 8 characters" autoComplete="new-password" /></LabelledField></div></Collapse>
       </div>}
       {!p.autoConfirm && <p style={S('margin:0;font-size:13px;color:#5E6673')}>{p.emailOn ? 'The salon will confirm your request by email.' : 'The salon will confirm your request.'}</p>}
     </div>
@@ -419,7 +459,7 @@ export function BookFlow(p: Props) {
         {doneBody}
       </div>
     );
-    if (wlPage) return (
+    const wlEl = (
       <div className="cal-root" style={S(`height:100dvh;box-sizing:border-box;background:#FFFFFF;padding:20px 20px 40px;display:flex;flex-direction:column;overflow:hidden;${fontCss}`)}>
         <StepShell plain step={0} titles={['Join the waitlist']} onBack={() => setWlPage(false)} onClose={() => window.location.assign('/b/' + p.slug)} error={wl.error}
           actions={wl.done ? [{ label: 'Back to times', onClick: () => setWlPage(false) }] : [{ label: 'Join waitlist', onClick: joinWaitlist }]}>
@@ -433,7 +473,17 @@ export function BookFlow(p: Props) {
       </div>
     );
     const waitBtn = here === 'time' && !wl.done ? <button type="button" onClick={() => { setWl((w) => ({ ...w, error: '' })); setWlPage(true); }} aria-label="Join the waitlist" style={S(RING)}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E1116" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z" /><path d="M10 20a2 2 0 0 0 4 0" /></svg></button> : undefined;
-    return (
+    const authEl = (
+      <div className="cal-root" style={S(`height:100dvh;box-sizing:border-box;background:#FFFFFF;padding:20px 20px 40px;display:flex;flex-direction:column;overflow:hidden;${fontCss}`)}>
+        <StepShell plain step={0} titles={['Sign in']} onBack={() => setAu((a) => ({ ...a, open: false, error: '' }))} onClose={() => window.location.assign('/b/' + p.slug)} error={au.error}
+          actions={[{ label: au.busy ? 'Signing in…' : 'Sign in', onClick: signIn, disabled: au.busy }]}>
+          <p style={S('margin:0;font-size:15px;line-height:1.45;color:#5E6673')}>Use your saved details for this booking. Press back to carry on as a guest.</p>
+          <Field label="Email" htmlFor="ac-email"><input id="ac-email" type="email" inputMode="email" autoComplete="email" value={au.email} onChange={(e) => setAu({ ...au, email: e.target.value, error: '' })} style={FIELD_IN} /></Field>
+          <LabelledField id="ac-pw" label="Password"><PasswordInput id="ac-pw" value={au.pw} onChange={(v) => setAu({ ...au, pw: v, error: '' })} show={au.show} onToggle={() => setAu({ ...au, show: !au.show })} placeholder="Your password" autoComplete="current-password" onEnter={signIn} /></LabelledField>
+        </StepShell>
+      </div>
+    );
+    return (<>
       <div className="cal-root" style={S(`height:100dvh;box-sizing:border-box;background:#FFFFFF;padding:20px 20px 40px;display:flex;flex-direction:column;overflow:hidden;${fontCss}`)}>
         <StepShell topOnStep step={stepNo} titles={titles} headerExtra={waitBtn} onBack={back} onClose={() => window.location.assign('/b/' + p.slug)} error={error} summary={summaryLine}
           actions={here === 'summary' ? [] : [{ label: primaryLabel, onClick: primary, disabled: noneChosen, grey: noneChosen }]}
@@ -441,7 +491,9 @@ export function BookFlow(p: Props) {
           {body}
         </StepShell>
       </div>
-    );
+      <Overlay open={wlPage}>{wlEl}</Overlay>
+      <Overlay open={au.open}>{authEl}</Overlay>
+    </>);
   }
 
   /* ---------- a computer: a page ---------- */

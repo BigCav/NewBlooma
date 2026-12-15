@@ -274,3 +274,8 @@ label:has(> input:focus-visible),label:has(> textarea:focus-visible),label:has(>
 .bk-scroll button,.hscroll button{transition:background-color .18s ease,border-color .18s ease,color .18s ease,transform .12s ease}
 .bk-scroll button:active:not(:disabled),.hscroll button:active:not(:disabled){transform:scale(.97)}
 @media (prefers-reduced-motion:reduce){.bk-slide-f,.bk-slide-b{animation:none}.bk-scroll button,.hscroll button{transition:none}}
+@keyframes bkPageIn{from{transform:translateX(100%)}to{transform:none}}
+@keyframes bkPageOut{from{transform:none}to{transform:translateX(100%)}}
+.bk-page-in{animation:bkPageIn .3s cubic-bezier(.2,.8,.2,1)}
+.bk-page-out{animation:bkPageOut .26s cubic-bezier(.4,0,.8,.4) forwards}
+@media (prefers-reduced-motion:reduce){.bk-page-in,.bk-page-out{animation:none}}
