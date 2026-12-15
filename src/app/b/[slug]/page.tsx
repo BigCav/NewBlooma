@@ -12,7 +12,11 @@ export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const d = await getPublicSalon((await params).slug);
-  return { title: d ? d.salon.name : 'Salon' };
+  if (!d) return { title: 'Salon' };
+  const s = d.salon as { name: string; headline?: string | null; intro?: string | null; address?: string | null };
+  const description = (s.headline || s.intro || `Book online at ${s.name}${s.address ? ', ' + s.address : ''}.`).slice(0, 300);
+  // A salon's public page may be found in search, so clients can book from Google.
+  return { title: `${s.name}: book online`, description, alternates: { canonical: `/b/${(await params).slug}` }, robots: { index: true, follow: true } };
 }
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {

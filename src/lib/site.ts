@@ -1,0 +1,7 @@
+// Public site details used for search engine and AI search metadata.
+// NEXT_PUBLIC_SITE_URL wins when set (for example https://blooma.co.nz once that domain points here);
+// otherwise Vercel's production domain for this project is used.
+const raw = process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'https://aster-co-red.vercel.app');
+export const SITE_URL = raw.replace(/\/+$/, '');
+export const SITE_NAME = 'Blooma';
+export const SITE_DESCRIPTION = 'Booking software for salons, spas and barbers in New Zealand: calendar, online booking, reminders and checkout in one simple app. $24 a month solo, $19 per stylist for teams.';

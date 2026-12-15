@@ -5,27 +5,13 @@ import { Icon } from '@/components/ui';
 import Link from 'next/link';
 import { useEffect, useId, useState } from 'react';
 import { S } from '@/app/(dash)/calendar/pickers';
+import { CARD_FEES, HAMILTON_FAQ, LANDING_FAQ, PRICING_FAQ } from '@/lib/marketing-content';
 
 const REGISTER = '/sign-up';
 const ROOT = "box-sizing:border-box;background:#F4F5F7;color:#0E1116;font-family:'Geist',system-ui,sans-serif;font-size:14px;line-height:1.4;min-height:100vh";
 const NAVLINK = 'display:flex;align-items:center;height:44px;padding:0 14px;color:#0E1116;font-size:14.5px;font-weight:500;text-decoration:none';
 const CARD = (r: number, p: number) => `box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:${r}px;padding:${p}px;display:flex;flex-direction:column;gap:14px`;
 
-const LANDING_FAQ = [
-  { q: 'How much does Aster cost?', a: 'One stylist pays $24 a month. With two or more stylists, each stylist is $19 a month. Every feature is included at both prices.' },
-  { q: 'Do I need a card to start?', a: 'No. Create your account, set up your salon and try it before you pay.' },
-  { q: 'Can I bring my clients from another system?', a: 'Yes. Export a CSV from your current system and import your clients, services and upcoming appointments in a few minutes.' },
-  { q: 'Will my clients be able to book online?', a: 'Yes. You get a booking page to share on Instagram, Google and your front desk. Clients choose a service, a stylist and a time, and can change or cancel from their confirmation email.' },
-  { q: 'How do payments work?', a: 'Take card payments at checkout, add tips and products, and see every sale in one place.' },
-  { q: 'Can I cancel any time?', a: 'Yes. There is no contract, and you can export your clients whenever you like.' },
-];
-const PRICING_FAQ = [
-  { q: 'How is my price worked out?', a: 'One stylist pays $24 a month. With two or more stylists, each stylist is $19 a month, so a team of three is $57 a month.' },
-  { q: 'What do I get for that?', a: 'Every feature is included: calendar, online booking, reminders, waitlist, gift cards, memberships and packages, sales, reports and payroll.' },
-  { q: 'What counts as a stylist?', a: 'Anyone who takes bookings and has their own column in the calendar. Front desk staff who do not take bookings are not counted.' },
-  { q: 'Can I add or remove stylists later?', a: 'Yes. Your price follows the number of stylists you have each month.' },
-  { q: 'Can I bring my clients from another system?', a: 'Yes. Export a CSV from your current system and import your clients, services and upcoming appointments in a few minutes.' },
-];
 const FEATURES: { t: string; d: string; bg: string; fg: string; icon: React.ReactNode }[] = [
   { t: 'One calendar for the team', d: "Everyone's day in one view. Drag to move, tap to check out.", bg: '#EEEAFE', fg: '#5B3DF5', icon: <><rect x="3.5" y="5" width="17" height="15" rx="3" /><path d="M8 3v4M16 3v4M3.5 10h17" /></> },
   { t: 'Online booking', d: 'A booking page clients can use any time, with the services and team you choose.', bg: '#E4F1FF', fg: '#1D6FC4', icon: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" /></> },
@@ -84,7 +70,7 @@ function Faq({ items, m, title, sub }: { items: { q: string; a: string }[]; m: b
 }
 
 function Header({ m, current, dash }: { m: boolean; current?: 'pricing'; dash: string | null }) {
-  const home = <Link href="/" aria-label="Aster home" style={S('display:flex;align-items:center;color:#0E1116;text-decoration:none')}><span style={S('font-size:20px;font-weight:600;letter-spacing:-0.02em')}>Aster</span></Link>;
+  const home = <Link href="/" aria-label="Blooma home" style={S('display:flex;align-items:center;color:#0E1116;text-decoration:none')}><span style={S('font-size:20px;font-weight:600;letter-spacing:-0.02em')}>Blooma</span></Link>;
   if (m) return <header style={S('display:flex;align-items:center;justify-content:space-between;gap:12px')}>{home}<Link href={dash ?? '/sign-in'} style={S('display:flex;align-items:center;height:44px;padding:0 18px;box-sizing:border-box;border:1px solid #E1E4E9;border-radius:999px;background:#FFFFFF;color:#0E1116;font-size:14.5px;font-weight:500;text-decoration:none')}>{dash ? 'Open dashboard' : 'Sign in'}</Link></header>;
   return (
     <header style={S('display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px')}>{home}
@@ -108,6 +94,10 @@ function PlanCards({ m }: { m: boolean }) {
   );
 }
 
+function FeeNote({ m }: { m: boolean }) {
+  return <p style={S(`margin:0;color:#5E6673;font-size:${m ? 14 : 15}px;line-height:1.5`)}>{CARD_FEES} No contract.</p>;
+}
+
 export function LandingView({ dash = null }: { dash?: string | null }) {
   const narrow = useNarrow();
   const m = narrow === true;
@@ -127,7 +117,7 @@ export function LandingView({ dash = null }: { dash?: string | null }) {
               <Link className="ghost" href="/pricing" style={S('display:flex;align-items:center;justify-content:center;height:52px;padding:0 28px;box-sizing:border-box;border:1px solid #E1E4E9;border-radius:999px;background:#FFFFFF;color:#0E1116;font-size:15.5px;font-weight:500;text-decoration:none')}>See pricing</Link>
             </div>
           </div>
-          {!m && <div style={S('flex:1 1 520px;min-width:0;max-width:700px')}><div style={S('border-radius:24px;overflow:hidden;border:1px solid #E6E8EC;background:#FFFFFF;box-shadow:0 24px 56px rgba(14,17,22,0.12)')}>{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/landing-dashboard.jpg" alt="The Aster calendar showing a day of appointments for the whole team" width={1920} height={1200} style={{ display: 'block', width: '100%', height: 'auto' }} /></div></div>}
+          {!m && <div style={S('flex:1 1 520px;min-width:0;max-width:700px')}><div style={S('border-radius:24px;overflow:hidden;border:1px solid #E6E8EC;background:#FFFFFF;box-shadow:0 24px 56px rgba(14,17,22,0.12)')}>{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/landing-dashboard.jpg" alt="The Blooma calendar showing a day of appointments for the whole team" width={1920} height={1200} style={{ display: 'block', width: '100%', height: 'auto' }} /></div></div>}
         </section>
 
         <section id="features" aria-label="Features" style={S(`display:flex;flex-direction:column;gap:${m ? 16 : 32}px`)}>
@@ -160,6 +150,7 @@ export function LandingView({ dash = null }: { dash?: string | null }) {
         <section aria-label="Pricing" style={S(`display:flex;flex-direction:column;gap:${m ? 20 : 32}px`)}>
           <div style={S('display:flex;flex-direction:column;gap:12px;max-width:640px')}>{h2('Simple pricing.')}<p style={S(`margin:0;color:#5E6673;font-size:${m ? 15.5 : 17}px`)}>Every feature is included. You only choose how many stylists you have.</p></div>
           <PlanCards m={m} />
+          <FeeNote m={m} />
         </section>
 
         {m ? (
@@ -172,7 +163,7 @@ export function LandingView({ dash = null }: { dash?: string | null }) {
         </section>
 
         <footer style={S(m ? 'display:flex;flex-direction:column;gap:6px;color:#5E6673;font-size:13px' : 'display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:0 0 48px;color:#5E6673;font-size:13.5px')}>
-          <span>Aster. Booking software for salons and barbers.</span>
+          <span>Blooma. Booking software for salons, spas and barbers in New Zealand.</span>
           {!m && <span style={S('display:flex;gap:20px')}><Link href="/pricing" style={S('color:#5E6673;text-decoration:none')}>Pricing</Link>{!dash && <Link href="/sign-in" style={S('color:#5E6673;text-decoration:none')}>Sign in</Link>}</span>}
         </footer>
       </div>
@@ -216,15 +207,66 @@ export function PricingView({ dash = null }: { dash?: string | null }) {
         <Header m={m} current="pricing" dash={dash} />
         <section aria-label="Pricing" style={S(`display:flex;flex-direction:column;gap:${m ? 10 : 12}px;max-width:720px`)}>
           <h1 style={S(m ? 'margin:0;font-size:36px;line-height:1.05;font-weight:600;letter-spacing:-0.04em' : 'margin:0;font-size:56px;line-height:1.05;font-weight:600;letter-spacing:-0.04em')}>Simple pricing.</h1>
-          <p style={S(m ? 'margin:0;color:#4A525E;font-size:16px;line-height:1.5' : 'margin:0;color:#4A525E;font-size:19px;line-height:1.5')}>$24 a month for one stylist. $19 per stylist a month for teams of two or more. Every feature included.</p>
+          <p style={S(m ? 'margin:0;color:#4A525E;font-size:16px;line-height:1.5' : 'margin:0;color:#4A525E;font-size:19px;line-height:1.5')}>$24 a month for one stylist. $19 per stylist a month for teams of two or more. Every feature included. Card payments are 2.09% + 20c, or 2.59% + 20c for payWave.</p>
         </section>
-        {m ? <>{calc}<PlanCards m />{included}{faq}</> : <>
+        {m ? <>{calc}<PlanCards m /><FeeNote m />{included}{faq}</> : <>
           <section aria-label="Plans" style={S('display:flex;flex-wrap:wrap;align-items:flex-start;gap:24px')}>
-            <div style={S('flex:1 1 440px;min-width:0;display:flex;flex-direction:column;gap:20px')}><PlanCards m={false} />{included}</div>
+            <div style={S('flex:1 1 440px;min-width:0;display:flex;flex-direction:column;gap:20px')}><PlanCards m={false} /><FeeNote m={false} />{included}</div>
             <div style={S('flex:1 1 400px;min-width:0')}>{calc}</div>
           </section>
           {faq}
         </>}
+      </div>
+    </div>
+  );
+}
+
+export function HamiltonView({ dash = null }: { dash?: string | null }) {
+  const narrow = useNarrow();
+  const m = narrow === true;
+  const go = dash ?? REGISTER, goLabel = dash ? 'Open dashboard' : 'Get started';
+  const h2 = (t: string) => <h2 style={S(m ? 'margin:0;font-size:28px;line-height:1.1;font-weight:600;letter-spacing:-0.03em' : 'margin:0;font-size:40px;line-height:1.1;font-weight:600;letter-spacing:-0.03em')}>{t}</h2>;
+  return (
+    <div style={S(ROOT)}>
+      <div style={S('box-sizing:border-box;display:flex;flex-direction:column;' + (m ? 'padding:20px 20px 32px;gap:48px' : 'max-width:1180px;margin:0 auto;padding:24px 32px 64px;gap:80px'))}>
+        <Header m={m} dash={dash} />
+        <section aria-label="Intro" style={S(`display:flex;flex-direction:column;gap:${m ? 16 : 20}px;max-width:760px`)}>
+          <nav aria-label="Breadcrumb" style={S('font-size:13.5px;color:#5E6673')}><Link href="/" style={S('color:#5E6673;text-decoration:none')}>Home</Link> / <span>Hamilton</span></nav>
+          <h1 style={S(m ? 'margin:0;font-size:34px;line-height:1.08;font-weight:600;letter-spacing:-0.04em' : 'margin:0;font-size:52px;line-height:1.05;font-weight:600;letter-spacing:-0.04em')}>Salon, spa and barber booking software for Hamilton.</h1>
+          <p style={S(m ? 'margin:0;color:#4A525E;font-size:16.5px;line-height:1.5' : 'margin:0;color:#4A525E;font-size:19px;line-height:1.5')}>Blooma gives salons, spas and barbers in Hamilton and the Waikato one simple app for the team calendar, online booking, email reminders, a waitlist and checkout. $24 a month for one stylist, or $19 per stylist for teams of two or more.</p>
+          <div style={S(m ? 'display:flex;flex-direction:column;gap:10px' : 'display:flex;flex-wrap:wrap;gap:12px')}>
+            <Link href={go} style={S('display:flex;align-items:center;justify-content:center;height:52px;padding:0 28px;box-sizing:border-box;border-radius:999px;background:#0E1116;color:#FFFFFF;font-size:15.5px;font-weight:500;text-decoration:none')}>{goLabel}</Link>
+            <Link className="ghost" href="/pricing" style={S('display:flex;align-items:center;justify-content:center;height:52px;padding:0 28px;box-sizing:border-box;border:1px solid #E1E4E9;border-radius:999px;background:#FFFFFF;color:#0E1116;font-size:15.5px;font-weight:500;text-decoration:none')}>See pricing</Link>
+          </div>
+        </section>
+
+        <section aria-label="Features" style={S(`display:flex;flex-direction:column;gap:${m ? 16 : 28}px`)}>
+          {h2('What you get')}
+          <div style={S(m ? 'display:flex;flex-direction:column;gap:12px' : 'display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px')}>
+            {FEATURES.map((f) => (
+              <div key={f.t} style={S(CARD(m ? 20 : 24, m ? 20 : 28))}>
+                <span aria-hidden="true" style={S(`width:44px;height:44px;border-radius:14px;background:${f.bg};color:${f.fg};display:flex;align-items:center;justify-content:center`)}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">{f.icon}</svg></span>
+                <div style={S('display:flex;flex-direction:column;gap:6px')}><h3 style={S(`margin:0;font-size:${m ? 17 : 19}px;font-weight:600;letter-spacing:-0.02em`)}>{f.t}</h3><p style={S('margin:0;color:#5E6673;font-size:14.5px;line-height:1.5')}>{f.d}</p></div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section aria-label="Pricing" style={S(`display:flex;flex-direction:column;gap:${m ? 16 : 24}px`)}>
+          {h2('Pricing for Hamilton salons')}
+          <PlanCards m={m} />
+          <FeeNote m={m} />
+        </section>
+
+        <section aria-label="Questions" style={S(`display:flex;flex-direction:column;gap:${m ? 16 : 24}px;max-width:820px`)}>
+          {h2('Questions from Hamilton salons')}
+          <Faq items={HAMILTON_FAQ} m={m} />
+        </section>
+
+        <footer style={S('display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;color:#5E6673;font-size:13.5px')}>
+          <span>Blooma. Booking software for salons, spas and barbers in New Zealand.</span>
+          <span style={S('display:flex;gap:20px')}><Link href="/" style={S('color:#5E6673;text-decoration:none')}>Home</Link><Link href="/pricing" style={S('color:#5E6673;text-decoration:none')}>Pricing</Link></span>
+        </footer>
       </div>
     </div>
   );
