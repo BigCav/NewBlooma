@@ -125,7 +125,7 @@ export function BookFlow(p: Props) {
   const [queue, setQueue] = useState<Kind[]>([]);
   const entry = useRef<{ sel: string[]; who: string }>({ sel: [], who: '' });
   const goto = (k: Kind) => { setError(''); setKind(k); };
-  useEffect(() => { window.scrollTo(0, 0); document.querySelectorAll('.bk-scroll').forEach((el) => { el.scrollTop = 0; }); }, [here, done]);
+  useEffect(() => { window.scrollTo(0, 0); document.querySelectorAll('.bk-scroll, .step-body').forEach((el) => { el.scrollTop = 0; }); }, [here, done]);
   const jump = (k: Kind) => { entry.current = { sel: [...sel], who }; setRet(true); setQueue([]); goto(k); };
 
   const detailsError = () => {
