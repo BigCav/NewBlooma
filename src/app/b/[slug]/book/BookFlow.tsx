@@ -74,6 +74,8 @@ export function BookFlow(p: Props) {
   // Only one person can do what was chosen (a solo salon, or one specialist): there is nobody to choose between, so that step is left out.
   const able = sel.length ? p.team.filter((t) => mains.every((s) => t.svc.includes(s.id))) : [];
   const lone = able.length === 1 ? able[0].id : null;
+  // Nobody on the team does everything chosen: it cannot be booked as one visit.
+  const noOne = sel.length > 0 && able.length === 0;
   const who = lone ?? staff;
   const member = p.team.find((t) => t.id === who);
   const kinds: Kind[] = ['services', ...(lone ? [] : ['team' as const]), 'time', 'details', 'summary'];
@@ -136,7 +138,7 @@ export function BookFlow(p: Props) {
     if (au.open) return 'Sign in above, or choose Continue as guest.';
     return '';
   };
-  const problem = (k: Kind) => k === 'services' ? (sel.length ? '' : 'Choose a service.') : k === 'team' ? (who ? '' : 'Choose a team member.') : k === 'time' ? (slotKey ? '' : 'Choose a time.') : k === 'details' ? detailsError() : '';
+  const problem = (k: Kind) => k === 'services' ? (sel.length ? '' : 'Choose a service.') : k === 'team' ? (noOne ? 'Nobody on the team does all of these in one visit. Take a service off, or book them separately.' : who ? '' : 'Choose a team member.') : k === 'time' ? (slotKey ? '' : 'Choose a time.') : k === 'details' ? detailsError() : '';
   const forward = () => {
     const e = problem(here);
     if (e) { setError(e); return; }
@@ -146,7 +148,7 @@ export function BookFlow(p: Props) {
       const changed = !same(entry.current.sel, sel) || entry.current.who !== who;
       if (changed && here !== 'time' && here !== 'details') {
         entry.current = { sel: [...sel], who };
-        const need: Kind[] = [...(!who && kinds.includes('team') && here !== 'team' ? ['team' as const] : []), 'time'];
+        const need: Kind[] = [...((!who || noOne) && kinds.includes('team') && here !== 'team' ? ['team' as const] : []), 'time'];
         if (need.length > 1) { setQueue(need.slice(1)); }
         goto(need[0]); return;
       }
@@ -239,8 +241,9 @@ export function BookFlow(p: Props) {
     </div>
   ) : here === 'team' ? (
     <div style={S('display:flex;flex-direction:column;gap:14px')}>
-      {sel.length > 0 && !!nextAt && note(<>Next available{who && who !== 'any' ? ' with ' + firstName(p.team.find((x) => x.id === who)?.name, 'them') : ''}: {nextAt}</>, 'green')}
-      <PeopleStep any solid team={p.team} selected={staff} offers={(id) => { const t = p.team.find((x) => x.id === id); return !t || mains.every((s) => t.svc.includes(s.id)); }} onPick={(id) => { setStaff(id || 'any'); setError(''); setTimeNote(''); }} />
+      {noOne && note(<>Nobody on the team does all of these in one visit. Go back and take a service off, or book them separately.</>)}
+      {sel.length > 0 && !noOne && !!nextAt && note(<>Next available{who && who !== 'any' ? ' with ' + firstName(p.team.find((x) => x.id === who)?.name, 'them') : ''}: {nextAt}</>, 'green')}
+      <PeopleStep any solid many={mains.length > 1} noOne={noOne} team={p.team} selected={staff} offers={(id) => { const t = p.team.find((x) => x.id === id); return !t || mains.every((s) => t.svc.includes(s.id)); }} onPick={(id) => { setStaff(id || 'any'); setError(''); setTimeNote(''); }} />
     </div>
   ) : here === 'time' ? (
     <div style={S('display:flex;flex-direction:column;gap:14px')}>
