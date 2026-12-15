@@ -80,10 +80,13 @@ function SummaryBar({ open, count, dur, cents, money }: { open: boolean; count: 
   useEffect(() => {
     const to = shown.cents, start = from.current;
     if (start === to || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { from.current = to; setPrice(to); return; }
+    const whole = start % 100 === 0 && to % 100 === 0;
     const t0 = performance.now(); let raf = 0;
     const tick = (t: number) => {
       const k = Math.min(1, (t - t0) / 260), e = 1 - Math.pow(1 - k, 3);
-      setPrice(Math.round(start + (to - start) * e));
+      const v = start + (to - start) * e;
+      // Whole-dollar prices count in whole dollars; only a price that really has cents shows them on the way.
+      setPrice(whole ? Math.round(v / 100) * 100 : Math.round(v));
       if (k < 1) raf = requestAnimationFrame(tick); else from.current = to;
     };
     raf = requestAnimationFrame(tick);
