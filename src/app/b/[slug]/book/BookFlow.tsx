@@ -391,9 +391,10 @@ export function BookFlow(p: Props) {
     if (wlPage) return (
       <div className="cal-root" style={S(`height:100dvh;box-sizing:border-box;background:#FFFFFF;padding:20px 20px 40px;display:flex;flex-direction:column;overflow:hidden;${fontCss}`)}>
         <StepShell plain step={0} titles={['Join the waitlist']} onBack={() => setWlPage(false)} onClose={() => window.location.assign('/b/' + p.slug)} error={wl.error}
-          actions={wl.done ? [{ label: 'Back to times', onClick: () => setWlPage(false) }] : [{ label: 'Join waitlist', onClick: joinWaitlist }, { label: 'Cancel', secondary: true, onClick: () => setWlPage(false) }]}>
+          actions={wl.done ? [{ label: 'Back to times', onClick: () => setWlPage(false) }] : [{ label: 'Join waitlist', onClick: joinWaitlist }]}>
           {wl.done ? note('You are on the waitlist. We will message you if a time opens up.', 'green') : <>
             <p style={S('margin:0;font-size:15px;line-height:1.45;color:#5E6673')}>Cannot find a time that suits? Leave your details and we will message you if one opens up.</p>
+            <p style={S('margin:0;font-size:14px;color:#0E1116')}><strong style={S('font-weight:600')}>Waiting for:</strong> {mains[0]?.name ?? 'your service'}{member ? ' with ' + member.name : ', any team member'}. Any day or time that opens up.</p>
             <Field label="Your name" htmlFor="wl-n"><input id="wl-n" type="text" autoComplete="name" value={wl.name} onChange={(e) => setWl({ ...wl, name: e.target.value, error: '' })} style={FIELD_IN} /></Field>
             <Field label="Mobile number" htmlFor="wl-p"><input id="wl-p" type="tel" inputMode="tel" autoComplete="tel" value={wl.phone} onChange={(e) => setWl({ ...wl, phone: phoneInput(e.target.value), error: '' })} style={FIELD_IN} /></Field>
           </>}
