@@ -13,7 +13,7 @@ import { firstName } from '@/lib/people';
 type Mode = 'in' | 'up' | 'reset' | 'new';
 const COPY: Record<Mode, { title: string; sub: string; cta: string }> = {
   in: { title: 'Welcome back', sub: 'Sign in to manage your salon.', cta: 'Sign in' },
-  up: { title: 'Create your account', sub: 'Set up Aster in a few minutes. No card needed.', cta: 'Create account' },
+  up: { title: 'Create your account', sub: 'Set up Blooma in a few minutes. No card needed.', cta: 'Create account' },
   reset: { title: 'Reset your password', sub: 'We will email you a link to choose a new one.', cta: 'Send reset link' },
   new: { title: 'Choose a new password', sub: 'Use at least 8 characters.', cta: 'Save password' },
 };
@@ -24,7 +24,7 @@ const ASIDE: Record<Mode, [string, string]> = {
   new: ['Your day is ready when you are.', "Today's bookings, clients and sales are all here."],
 };
 const ALT: Record<Mode, [string, string, Mode] | null> = {
-  in: ['New to Aster?', 'Create account', 'up'],
+  in: ['New to Blooma?', 'Create account', 'up'],
   up: ['Already have an account?', 'Sign in', 'in'],
   reset: ['Remembered it?', 'Back to sign in', 'in'],
   new: null,
@@ -66,7 +66,7 @@ export function AuthView({ mode: initial, invite }: { mode: Mode; invite?: { tok
   return (
     <div className="cal-root si-root" style={S("display:flex;width:100%;min-height:100vh;box-sizing:border-box;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
       <aside className="si-aside" style={S('flex:0 0 44%;max-width:640px;box-sizing:border-box;background:#0E1116;color:#FFFFFF;padding:56px;display:flex;flex-direction:column;justify-content:space-between;gap:40px')}>
-        <Link href="/" aria-label="Aster home" style={S('align-self:flex-start;display:flex;align-items:center;min-height:44px;color:#FFFFFF;text-decoration:none;font-size:20px;font-weight:600;letter-spacing:-0.02em')}>Aster</Link>
+        <Link href="/" aria-label="Blooma home" style={S('align-self:flex-start;display:flex;align-items:center;min-height:44px;color:#FFFFFF;text-decoration:none;font-size:20px;font-weight:600;letter-spacing:-0.02em')}>Blooma</Link>
         <div style={S('display:flex;flex-direction:column;gap:28px;max-width:440px')}>
           <h2 style={S('margin:0;font-size:44px;line-height:1.08;font-weight:600;letter-spacing:-0.03em')}>{aside[0]}</h2>
           <ul style={S('margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:14px;color:#C9CDD5;font-size:16px')}>
@@ -78,7 +78,7 @@ export function AuthView({ mode: initial, invite }: { mode: Mode; invite?: { tok
       <main className="si-main" style={S('flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;padding:56px 32px;box-sizing:border-box')}>
         <div data-rise="" style={S('display:flex;flex-direction:column;gap:24px;width:100%;max-width:420px')}>
           <div className="si-mob" style={S('flex-direction:column;gap:20px')}>
-            <Link href="/" aria-label="Aster home" style={S('align-self:flex-start;display:flex;align-items:center;min-height:44px;color:#0E1116;text-decoration:none;font-size:20px;font-weight:600;letter-spacing:-0.02em')}>Aster</Link>
+            <Link href="/" aria-label="Blooma home" style={S('align-self:flex-start;display:flex;align-items:center;min-height:44px;color:#0E1116;text-decoration:none;font-size:20px;font-weight:600;letter-spacing:-0.02em')}>Blooma</Link>
             <div style={S('display:flex;flex-direction:column;gap:6px;padding:20px;border-radius:24px;background:#0E1116;color:#FFFFFF')}><div style={S('font-size:22px;font-weight:600;letter-spacing:-0.02em;line-height:1.15')}>{aside[0]}</div><div style={S('color:#C9CDD5;font-size:14px')}>{aside[1]}</div></div>
           </div>
           <div style={S('display:flex;flex-direction:column;gap:8px')}>

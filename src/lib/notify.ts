@@ -182,9 +182,9 @@ export async function sendWelcomeEmail(to: string, name: string) {
     const first = name.trim().split(/\s+/)[0] || 'there';
     const link = `${base()}/setup`;
     const intro = `Hi ${first}, your account is ready. Set up your salon in a few minutes and start taking bookings.`;
-    const text = `Welcome to Aster\n\n${intro}\n\nSet up your salon: ${link}\n\nAster`;
-    const html = mailShell({ brand: 'Aster', heading: 'Welcome to Aster', body: mailP(intro) + mailButton('Set up your salon', link), footer: 'Aster', preheader: intro });
-    await sendEmail(to, { subject: 'Welcome to Aster', text, html, from: fromFor('Aster') });
+    const text = `Welcome to Blooma\n\n${intro}\n\nSet up your salon: ${link}\n\nBlooma`;
+    const html = mailShell({ brand: 'Blooma', heading: 'Welcome to Blooma', body: mailP(intro) + mailButton('Set up your salon', link), footer: 'Blooma', preheader: intro });
+    await sendEmail(to, { subject: 'Welcome to Blooma', text, html, from: fromFor('Blooma') });
   } catch { /* welcome emails are a courtesy */ }
 }
 
@@ -192,11 +192,11 @@ export async function sendWelcomeEmail(to: string, name: string) {
 export async function sendPasswordResetEmail(to: string, link: string): Promise<boolean> {
   if (!emailConfigured()) return false;
   try {
-    const intro = 'We got a request to reset your Aster password.';
+    const intro = 'We got a request to reset your Blooma password.';
     const note = 'If you did not ask for this, you can ignore this email. The link works once and expires soon.';
-    const text = `Reset your password\n\n${intro}\n\nChoose a new password: ${link}\n\n${note}\n\nAster`;
-    const html = mailShell({ brand: 'Aster', heading: 'Reset your password', body: mailP(intro) + mailButton('Choose a new password', link) + mailNote(note), footer: 'Aster', preheader: intro });
-    await sendEmail(to, { subject: 'Reset your Aster password', text, html, from: fromFor('Aster') });
+    const text = `Reset your password\n\n${intro}\n\nChoose a new password: ${link}\n\n${note}\n\nBlooma`;
+    const html = mailShell({ brand: 'Blooma', heading: 'Reset your password', body: mailP(intro) + mailButton('Choose a new password', link) + mailNote(note), footer: 'Blooma', preheader: intro });
+    await sendEmail(to, { subject: 'Reset your Blooma password', text, html, from: fromFor('Blooma') });
     return true;
   } catch { return false; }
 }

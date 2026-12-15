@@ -151,7 +151,7 @@ function Done({ c, m }: { c: C; m: boolean }) {
   );
 }
 
-const Brand = () => <div style={S('display:flex;align-items:center;gap:10px')}><span aria-hidden="true" style={S('width:36px;height:36px;border-radius:12px;background:#0E1116;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600')}>A</span><span style={S('font-size:18px;font-weight:600;letter-spacing:-0.02em')}>Aster</span></div>;
+const Brand = () => <div style={S('display:flex;align-items:center;gap:10px')}><span aria-hidden="true" style={S('width:36px;height:36px;border-radius:12px;background:#0E1116;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600')}>B</span><span style={S('font-size:18px;font-weight:600;letter-spacing:-0.02em')}>Blooma</span></div>;
 const Err = ({ c }: { c: C }) => !!c.error ? <FieldError>{c.error}</FieldError> : null;
 const Head = ({ c, m }: { c: C; m: boolean }) => <div style={S('display:flex;flex-direction:column;gap:6px')}><div style={S('font-size:13px;color:#5E6673')}>{'Step ' + (c.step + 1) + ' of 5'}</div><h1 style={S(`margin:0;font-size:${m ? 22 : 28}px;line-height:1.15;font-weight:600;letter-spacing:-0.025em`)}>{TITLES[c.step]}</h1>{!!SUBS[c.step] && <p style={S('margin:0;color:#5E6673;font-size:15px')}>{SUBS[c.step]}</p>}</div>;
 

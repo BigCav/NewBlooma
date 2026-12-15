@@ -12,7 +12,7 @@ export function Shell({ children, title }: { children: React.ReactNode; title: s
   return (
     <div className="cal-root si-root" style={S("display:flex;width:100%;min-height:100vh;box-sizing:border-box;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
       <aside className="si-aside" style={S('flex:0 0 44%;max-width:640px;box-sizing:border-box;background:#0E1116;color:#FFFFFF;padding:56px;display:flex;flex-direction:column;justify-content:space-between;gap:40px')}>
-        <Link href="/" aria-label="Aster home" style={S('align-self:flex-start;display:flex;align-items:center;min-height:44px;color:#FFFFFF;text-decoration:none;font-size:20px;font-weight:600;letter-spacing:-0.02em')}>Aster</Link>
+        <Link href="/" aria-label="Blooma home" style={S('align-self:flex-start;display:flex;align-items:center;min-height:44px;color:#FFFFFF;text-decoration:none;font-size:20px;font-weight:600;letter-spacing:-0.02em')}>Blooma</Link>
         <div style={S('display:flex;flex-direction:column;gap:28px;max-width:440px')}>
           <h2 style={S('margin:0;font-size:44px;line-height:1.08;font-weight:600;letter-spacing:-0.03em')}>You are invited to join the team.</h2>
           <ul style={S('margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:14px;color:#C9CDD5;font-size:16px')}>
@@ -24,7 +24,7 @@ export function Shell({ children, title }: { children: React.ReactNode; title: s
       <main className="si-main" style={S('flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;padding:56px 32px;box-sizing:border-box')}>
         <div data-rise="" style={S('width:100%;max-width:420px;display:flex;flex-direction:column;gap:20px')}>
           <div className="si-mob" style={S('flex-direction:column;gap:20px')}>
-            <Link href="/" aria-label="Aster home" style={S('align-self:flex-start;display:flex;align-items:center;min-height:44px;color:#0E1116;text-decoration:none;font-size:20px;font-weight:600;letter-spacing:-0.02em')}>Aster</Link>
+            <Link href="/" aria-label="Blooma home" style={S('align-self:flex-start;display:flex;align-items:center;min-height:44px;color:#0E1116;text-decoration:none;font-size:20px;font-weight:600;letter-spacing:-0.02em')}>Blooma</Link>
             <div style={S('padding:20px;border-radius:24px;background:#0E1116;color:#FFFFFF;font-size:22px;font-weight:600;letter-spacing:-0.02em;line-height:1.15')}>You are invited to join the team.</div>
           </div>
           <h1 style={S('margin:0;font-size:30px;line-height:1.15;font-weight:600;letter-spacing:-0.025em;overflow-wrap:anywhere')}>{title}</h1>

@@ -18,7 +18,7 @@ export async function reportHealth(): Promise<{ problems: Problem[]; emailed: nu
     if (!salon?.email) continue;
     const lines = list.map((p) => `- ${p.problem} (${p.n})`).join('\n');
     const text = `The daily check found something that needs a look:\n\n${lines}\n\nOpen Sales to see card payments that need review, and check your Windcave dashboard if a card payment looks wrong.`;
-    const r = await sendCustomMessage(salonId, { email: salon.email }, text, { subject: 'Aster: something needs a look', heading: 'Daily check' }).catch(() => null);
+    const r = await sendCustomMessage(salonId, { email: salon.email }, text, { subject: 'Blooma: something needs a look', heading: 'Daily check' }).catch(() => null);
     if (r?.ok) emailed++;
   }
   return { problems, emailed };

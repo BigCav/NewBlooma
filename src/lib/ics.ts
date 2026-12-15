@@ -20,7 +20,7 @@ function fold(line: string) {
 
 export function icsFile(e: CalEvent, now = new Date()) {
   const lines = [
-    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Aster//Booking//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Blooma//Booking//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
     'BEGIN:VEVENT', `UID:${e.uid}`, `DTSTAMP:${stamp(now)}`, `DTSTART:${stamp(e.start)}`, `DTEND:${stamp(e.end)}`, `SUMMARY:${text(e.title)}`,
     ...(e.description ? [`DESCRIPTION:${text(e.description)}`] : []),
     ...(e.location ? [`LOCATION:${text(e.location)}`] : []),
