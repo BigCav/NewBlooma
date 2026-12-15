@@ -13,7 +13,7 @@ import { firstName } from '@/lib/people';
 import { checkPhone, phoneInput } from '@/lib/phone';
 import { TONE } from '@/lib/tones';
 import { S } from '../../../(dash)/calendar/pickers';
-import { DetailRows, ICONS, PeopleStep, ROW, StepShell, TICK } from '../../../(dash)/calendar/wizardUi';
+import { DetailRows, ICONS, PeopleStep, ROW, ROW_ON, StepShell, TICK_ON } from '../../../(dash)/calendar/wizardUi';
 import { SalonHeader } from '../SalonHeader';
 import { useAppEnter } from '@/components/Motion';
 import { clientSignIn, nextAvailable, publicBook, publicSlots, publicWaitlist, type Account, type Slot } from './actions';
@@ -211,18 +211,18 @@ export function BookFlow(p: Props) {
 
   /* ---------- the screens ---------- */
   const wide = narrow === false;
-  const row = (on: boolean) => ROW(on);
+  const row = (on: boolean) => (on ? ROW_ON : ROW(false));
   const svcRow = (s: Svc, extra: boolean) => {
     const on = sel.includes(s.id);
     return (
       <button key={s.id} onClick={() => toggle(s.id)} aria-pressed={on} aria-label={`${s.name}, ${extra ? 'add ' : ''}${duration(s.dur)}, ${money(s.cents)}`} style={S(row(on))}>
         <span style={S('flex:1 1 auto;min-width:0')}>
           <span style={S('display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{s.name}</span>
-          {!!s.desc && <span style={S('display:block;margin-top:2px;font-size:13px;color:#5E6673;overflow-wrap:anywhere')}>{s.desc}</span>}
-          <span style={S('display:block;margin-top:2px;font-size:13px;color:#5E6673')}>{(extra ? '+' : '') + duration(s.dur)}</span>
+          {!!s.desc && <span style={S('display:block;margin-top:2px;font-size:13px;overflow-wrap:anywhere;color:' + (on ? '#C9CED6' : '#5E6673'))}>{s.desc}</span>}
+          <span style={S('display:block;margin-top:2px;font-size:13px;color:' + (on ? '#C9CED6' : '#5E6673'))}>{(extra ? '+' : '') + duration(s.dur)}</span>
         </span>
         <span style={S('flex:0 0 auto;font-size:15px;font-weight:600')}>{(extra ? '+' : '') + money(s.cents)}</span>
-        {on ? TICK : <span aria-hidden="true" style={S('flex:0 0 22px;width:22px;height:22px;border-radius:999px;border:1.5px solid #D5D9E0;display:flex;align-items:center;justify-content:center')}><Icon name="plus" size={12} color="#0E1116" /></span>}
+        {on ? TICK_ON : <span aria-hidden="true" style={S('flex:0 0 22px;width:22px;height:22px;border-radius:999px;border:1.5px solid #D5D9E0;display:flex;align-items:center;justify-content:center')}><Icon name="plus" size={12} color="#0E1116" /></span>}
       </button>
     );
   };
@@ -240,7 +240,7 @@ export function BookFlow(p: Props) {
   ) : here === 'team' ? (
     <div style={S('display:flex;flex-direction:column;gap:14px')}>
       {sel.length > 0 && !!nextAt && note(<>Next available{who && who !== 'any' ? ' with ' + firstName(p.team.find((x) => x.id === who)?.name, 'them') : ''}: {nextAt}</>, 'green')}
-      <PeopleStep any team={p.team} selected={staff} offers={(id) => { const t = p.team.find((x) => x.id === id); return !t || mains.every((s) => t.svc.includes(s.id)); }} onPick={(id) => { setStaff(id || 'any'); setError(''); setTimeNote(''); }} />
+      <PeopleStep any solid team={p.team} selected={staff} offers={(id) => { const t = p.team.find((x) => x.id === id); return !t || mains.every((s) => t.svc.includes(s.id)); }} onPick={(id) => { setStaff(id || 'any'); setError(''); setTimeNote(''); }} />
     </div>
   ) : here === 'time' ? (
     <div style={S('display:flex;flex-direction:column;gap:14px')}>
