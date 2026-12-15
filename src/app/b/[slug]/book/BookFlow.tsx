@@ -303,7 +303,7 @@ export function BookFlow(p: Props) {
     </div>
   ) : (
     <div style={S('display:flex;flex-direction:column;gap:14px')}>
-      <div style={S('display:flex;align-items:center;gap:14px;padding:16px;border:1px solid #E6E8EC;border-radius:22px')}>
+      <div style={S('display:flex;align-items:center;gap:14px;padding:16px;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:22px')}>
         <Avatar name={(form.name || acct?.name || '?').trim()} size="xl" />
         <div style={S('min-width:0;flex:1 1 auto')}><div style={S('font-size:19px;font-weight:600;letter-spacing:-0.02em;overflow-wrap:anywhere')}>{form.name.trim() || acct?.name}</div><div style={S('margin-top:2px;font-size:13.5px;color:#5E6673;overflow-wrap:anywhere')}>{form.email.trim()}</div></div>
         <button onClick={() => jump('details')} style={S('flex:0 0 auto;height:36px;padding:0 14px;border:1px solid #E1E4E9;border-radius:999px;background:#FFFFFF;font:inherit;font-size:13.5px;font-weight:500;cursor:pointer')}>Change</button>
