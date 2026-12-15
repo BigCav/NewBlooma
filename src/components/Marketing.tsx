@@ -48,7 +48,7 @@ function Faq({ items, m, title, sub }: { items: { q: string; a: string }[]; m: b
       {items.map((f, i) => {
         const on = open === i;
         return (
-          <li key={f.q} className={on ? 'faq-item faq-open' : 'faq-item'} style={S('border-top:1px solid #EEF0F3')}>
+          <li key={f.q} className={on ? 'faq-item faq-open' : 'faq-item'} style={S(i ? 'border-top:1px solid #EEF0F3' : '')}>
             <button type="button" className="faq-btn" id={`${uid}-q${i}`} onClick={() => setOpen(on ? -1 : i)} aria-expanded={on} aria-controls={`${uid}-a${i}`} style={S(`display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;box-sizing:border-box;min-height:64px;padding:12px ${m ? 18 : 24}px;border:0;background:transparent;text-align:left;font:inherit;font-size:${m ? 15.5 : 16}px;font-weight:600;color:#0E1116`)}>
               <span>{f.q}</span>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E1116" strokeWidth="1.9" strokeLinecap="round" style={S('flex:0 0 auto')} aria-hidden="true"><path d="M6 12h12" /><path className="faq-v" d="M12 6v12" /></svg>
@@ -64,9 +64,9 @@ function Faq({ items, m, title, sub }: { items: { q: string; a: string }[]; m: b
   );
   if (m || !title) return list;
   return (
-    <section id="faq" aria-label="Questions" style={S('display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start')}>
-      <div style={S('flex:1 1 280px;min-width:0;display:flex;flex-direction:column;gap:10px')}><h2 style={S('margin:0;font-size:40px;line-height:1.1;font-weight:600;letter-spacing:-0.03em')}>{title}</h2><p style={S('margin:0;color:#5E6673;font-size:17px')}>{sub}</p></div>
-      <div style={S('flex:2 1 480px;min-width:0')}>{list}</div>
+    <section id="faq" aria-label="Questions" style={S('display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;align-items:start')}>
+      <div style={S('position:sticky;top:96px;display:flex;flex-direction:column;gap:12px;padding-top:6px')}><h2 style={S('margin:0;font-size:40px;line-height:1.1;font-weight:600;letter-spacing:-0.03em;text-wrap:balance')}>{title}</h2><p style={S('margin:0;color:#5E6673;font-size:17px;line-height:1.45')}>{sub}</p></div>
+      <div style={S('min-width:0')}>{list}</div>
     </section>
   );
 }
