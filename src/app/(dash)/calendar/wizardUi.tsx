@@ -43,7 +43,8 @@ export type StepAction = { label: string; onClick: () => void; secondary?: boole
 export function StepShell({ step, titles, onBack, onClose, error, summary, actions, children, plain, bar, headerExtra, topOnStep }: {
   topOnStep?: boolean; headerExtra?: React.ReactNode; bar?: React.ReactNode; plain?: boolean; step: number; titles: string[]; onBack: () => void; onClose: () => void; error?: string; summary?: React.ReactNode; actions: StepAction[]; children: React.ReactNode;
 }) {
-  const root = useEnter(step);
+  // The customer checkout animates each step once itself (title and body together); the page-wide entrance would stack a second one on top.
+  const root = useEnter(topOnStep ? 'checkout' : step);
   const bodyRef = useRef<HTMLDivElement>(null);
   // The direction is fixed when the step changes and kept while you stay on it, so tapping inside a step never replays the entrance.
   const trip = useRef({ step, dir: '' });
@@ -66,7 +67,7 @@ export function StepShell({ step, titles, onBack, onClose, error, summary, actio
           <button onClick={onClose} aria-label="Close" style={S(RING)}>{CLOSE}</button>
         </div>
         {!plain && <div aria-hidden="true" style={S('display:flex;gap:6px;margin-top:12px')}>{titles.map((t, i) => <span key={t} style={S('flex:1 1 0;height:4px;border-radius:999px;background:' + (i <= step ? '#0E1116' : '#E6E8EC'))} />)}</div>}
-        <h2 className="mo-rise" style={S('margin:16px 0 0;font-size:26px;line-height:1.15;font-weight:600;letter-spacing:-0.03em')}>{titles[step]}</h2>
+        <h2 key={topOnStep ? step : undefined} className={topOnStep ? dir : 'mo-rise'} style={S('margin:16px 0 0;font-size:26px;line-height:1.15;font-weight:600;letter-spacing:-0.03em')}>{titles[step]}</h2>
       </div>
       <div key={step} ref={bodyRef} data-rise="" className={'step-body ' + dir} style={S('flex:1 1 0;min-height:0;overflow-y:auto;overflow-anchor:none;padding:4px 20px 16px;display:flex;flex-direction:column;gap:14px')}>
         {children}

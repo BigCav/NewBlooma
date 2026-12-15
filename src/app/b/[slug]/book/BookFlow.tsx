@@ -331,9 +331,9 @@ export function BookFlow(p: Props) {
       <DayStrip days={days} selected={day} width={wide ? 84 : 60} pickClosed onPick={(d) => { setDay(d); setMin(null); setSlotKey(''); setTimeNote(''); setError(''); }} />
       {!hoursToday ? <div style={S('font-size:14px;color:#5E6673')}>We are closed on {dayInfo(day).weekday}s. Pick another day.</div> : <>
         {got !== slotsKey ? (
-          <div aria-busy="true" aria-label="Checking availability" style={S(`display:grid;grid-template-columns:${wide ? 'repeat(auto-fill,minmax(104px,1fr))' : 'repeat(3,minmax(0,1fr))'};gap:8px`)}>{Array.from({ length: 12 }, (_, i) => <div key={i} className="sk" style={S('height:52px;border-radius:16px')} />)}</div>
+          <div aria-busy="true" aria-label="Checking availability" style={S(`display:grid;grid-template-columns:${wide ? 'repeat(auto-fill,minmax(104px,1fr))' : 'repeat(3,minmax(0,1fr))'};gap:8px`)}>{Array.from({ length: 12 }, (_, i) => <div key={i} className="sk" style={S('height:44px;border-radius:14px')} />)}</div>
         ) : (
-                  <div key={slotsKey} className="bk-reveal"><TimeGrid times={grid.map((m) => ({ min: m, ok: open.has(m) }))} selected={min} cols={wide ? 'repeat(auto-fill,minmax(104px,1fr))' : 'repeat(3,minmax(0,1fr))'} onPick={(m) => { setMin(m); setSlotKey(open.get(m) ?? ''); setTimeNote(''); setError(''); }} /></div>
+                  <div><TimeGrid times={grid.map((m) => ({ min: m, ok: open.has(m) }))} selected={min} cols={wide ? 'repeat(auto-fill,minmax(104px,1fr))' : 'repeat(3,minmax(0,1fr))'} onPick={(m) => { setMin(m); setSlotKey(open.get(m) ?? ''); setTimeNote(''); setError(''); }} /></div>
         )}
         {got !== slotsKey ? null : slotErr ? <div style={S('font-size:14px;color:#B42318')}>{slotErr}</div> : !slots.length ? <div style={S('font-size:14px;color:#5E6673')}>No times left on this day. Try another day.</div> : null}
       </>}

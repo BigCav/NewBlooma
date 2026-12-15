@@ -18,11 +18,13 @@ export function DayStrip({ days, selected, onPick, width = 60, pickClosed, label
   days: PickDay[]; selected: string; onPick: (ymd: string) => void; width?: number; pickClosed?: boolean; label?: string; labelledBy?: string;
 }) {
   const strip = useRef<HTMLDivElement>(null);
+  const firstRun = useRef(true);
   useEffect(() => {
     const el = strip.current?.querySelector<HTMLElement>('[aria-pressed=true]');
     if (!el || !strip.current) return;
     const box = strip.current, left = el.offsetLeft - (box.clientWidth - el.offsetWidth) / 2;
-    box.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+    box.scrollTo({ left: Math.max(0, left), behavior: firstRun.current ? 'auto' : 'smooth' });
+    firstRun.current = false;
   }, [selected]);
   return (
     <div ref={strip} role="group" className="hscroll" aria-label={labelledBy ? undefined : label ?? 'Day'} aria-labelledby={labelledBy} style={S('display:flex;gap:8px;overflow-x:auto;flex:0 0 auto;padding-bottom:2px')}>

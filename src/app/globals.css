@@ -280,3 +280,4 @@ label:has(> input:focus-visible),label:has(> textarea:focus-visible),label:has(>
 .bk-page-out{animation:bkPageOut .26s cubic-bezier(.4,0,.8,.4) forwards}
 @media (prefers-reduced-motion:reduce){.bk-page-in,.bk-page-out{animation:none}}
 .enter .step-body>*,.enter .step-body>:only-child>*{animation:none !important}
+.bk-slide-f,.bk-slide-b{animation-duration:.22s}
