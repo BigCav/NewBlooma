@@ -45,9 +45,10 @@ export function StepShell({ step, titles, onBack, onClose, error, summary, actio
 }) {
   const root = useEnter(step);
   const bodyRef = useRef<HTMLDivElement>(null);
-  const prev = useRef(step);
-  const dir = step < prev.current ? 'bk-slide-b' : step > prev.current ? 'bk-slide-f' : '';
-  useEffect(() => { prev.current = step; }, [step]);
+  // The direction is fixed when the step changes and kept while you stay on it, so tapping inside a step never replays the entrance.
+  const trip = useRef({ step, dir: '' });
+  if (trip.current.step !== step) trip.current = { step, dir: step < trip.current.step ? 'bk-slide-b' : 'bk-slide-f' };
+  const dir = trip.current.dir;
   // Each new step opens at the top of its body: set before the first paint, and again on the next frame in case the new content settles late.
   useLayoutEffect(() => {
     if (!topOnStep) return;
