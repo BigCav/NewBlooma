@@ -5,7 +5,7 @@ import { SalonHeader } from './SalonHeader';
 import { clockStr, plural, timeRange } from '@/lib/display';
 import { WEEKDAYS_FULL } from '@/lib/cal';
 import { firstName } from '@/lib/people';
-import { Avatar, BLACK, CHEV, KV_ROW, Note, OUTLINE, filterChipCss } from '@/components/ui';
+import { Avatar, BLACK, CHEV, KV_ROW, Note, OUTLINE } from '@/components/ui';
 import { DrawerKeys } from '@/components/DrawerKeys';
 import Link from 'next/link';
 import { useEffect, useState, type ReactNode } from 'react';
@@ -40,7 +40,10 @@ function Tile({ k, label, style }: { k: string; label?: string; style: string })
   return <div role="img" aria-label={(label ?? 'Salon') + ', illustration'} style={S('position:relative;overflow:hidden;border-radius:24px;' + style)}><div style={S('width:100%;height:100%')} dangerouslySetInnerHTML={{ __html: ART[k].replace('<svg ', '<svg width="100%" height="100%" aria-hidden="true" preserveAspectRatio="xMidYMid slice" style="display:block" ') }} />{!!label && <span style={S(LABEL)}>{label}</span>}</div>;
 }
 
-function Body({ p, m, cat, setCat, today, openMember, onDemo }: { p: Props; m: boolean; cat: string; setCat: (c: string) => void; today: number; openMember: (id: string) => void; onDemo: () => void }) {
+/** How many services the page lists before "View more". */
+const FIRST = 6;
+
+function Body({ p, m, all, showAll, today, openMember, onDemo }: { p: Props; m: boolean; all: boolean; showAll: () => void; today: number; openMember: (id: string) => void; onDemo: () => void }) {
   const demo = !!p.demo;
   const hoursKnown = !demo || p.demo!.hoursKnown;
   /** Book now: a link on a real page, a button that opens the preview note on a preview page. */
@@ -53,8 +56,7 @@ function Body({ p, m, cat, setCat, today, openMember, onDemo }: { p: Props; m: b
   const matched = TILES.filter(([, n]) => p.cats.some((c) => c.toLowerCase() === n.toLowerCase())).map(([k, n]) => [k, n] as [string, string | undefined]);
   // The design always shows four tiles next to the salon picture; a salon with fewer categories gets unlabelled illustrations in the gaps.
   const tiles = matched.concat(TILES.filter(([k]) => !matched.some(([x]) => x === k)).map(([k]) => [k, undefined] as [string, string | undefined])).slice(0, 4);
-  const chips = ['All', ...p.cats].map((c) => ({ c, label: c === 'All' ? 'All services' : c, on: cat === c }));
-  const shown = p.services.filter((s) => cat === 'All' || s.cat === cat);
+  const shown = all ? p.services : p.services.slice(0, FIRST);
   const photos = (
     <section aria-label="Photos of the salon and our work" style={S(m ? 'display:flex;gap:12px;overflow-x:auto;flex:0 0 auto;margin:0 -20px;padding:0 20px 4px' : 'display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:repeat(2,minmax(0,1fr));gap:12px;height:440px')}>
       {p.photos[0] ? <Photo src={p.photos[0]} n={1} first style={m ? 'flex:0 0 260px;height:320px' : 'grid-row:span 2'} /> : <Tile k="salon" label="The salon" style={m ? 'flex:0 0 260px;height:320px' : 'grid-row:span 2'} />}
@@ -64,13 +66,11 @@ function Body({ p, m, cat, setCat, today, openMember, onDemo }: { p: Props; m: b
   const services = (
     <section aria-label="Services" style={S(CARD(m ? 20 : 24, 16) + ';flex:0 0 auto')}>
       <h2 style={S('margin:0;font-size:20px;font-weight:600;letter-spacing:-0.02em')}>Services</h2>
-      <div role="group" className="hscroll" aria-label="Filter services" style={S('display:flex;gap:8px;overflow-x:auto;flex:0 0 auto;padding-bottom:2px')}>
-        {chips.map((x) => <button key={x.c} onClick={() => setCat(x.c)} aria-pressed={x.on} style={S(filterChipCss(x.on, m))}>{x.label}</button>)}
-      </div>
       {shown.length === 0 && <span style={S('color:#5E6673;font-size:14px')}>No services are open for online booking yet.</span>}
       <ul style={S('flex:0 0 auto;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px')}>
         {shown.map((s) => <ServiceRow key={s.id} s={s} m={m} href={p.bookable ? book(s.id) : undefined} onPick={demo ? onDemo : undefined} />)}
       </ul>
+      {shown.length < p.services.length && <button type="button" onClick={showAll} style={S(BLACK + ';flex:0 0 auto;width:100%')}>View more</button>}
     </section>
   );
   const team = !!p.team.length && (
@@ -206,7 +206,9 @@ function Body({ p, m, cat, setCat, today, openMember, onDemo }: { p: Props; m: b
 
 export function ProfileView(p: Props) {
   const [narrow, setNarrow] = useState<boolean | null>(null);
-  const [cat, setCat] = useState('All');
+  // held here, not in Body, so the list stays open when the screen changes between the phone and computer layouts
+  const [all, setAll] = useState(false);
+  const showAll = () => setAll(true);
   const [who, setWho] = useState<string | null>(null);
   const [demoNote, setDemoNote] = useState(false);
   const onDemo = () => setDemoNote(true);
@@ -219,9 +221,9 @@ export function ProfileView(p: Props) {
   const member = p.team.find((t) => t.id === who);
   const sheet = (drawer: boolean) => member && <StaffSheet key={member.id} t={member} slug={p.slug} salon={p.name} services={p.services} bookable={p.bookable} drawer={drawer} onClose={() => setWho(null)} />;
   return (<>
-    {narrow !== false && <div className="only-m m-cal cal-root" style={S("position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}><Body p={p} m={true} cat={cat} setCat={setCat} today={p.today} openMember={setWho} onDemo={onDemo} />{sheet(false)}</div>}
+    {narrow !== false && <div className="only-m m-cal cal-root" style={S("position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}><Body p={p} m={true} all={all} showAll={showAll} today={p.today} openMember={setWho} onDemo={onDemo} />{sheet(false)}</div>}
     {demoNote && <DemoNote name={p.name} onClose={() => setDemoNote(false)} />}
-    {narrow !== true && <div className="only-d d-cal cal-root" style={S("box-sizing:border-box;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4;min-height:100vh")}><Body p={p} m={false} cat={cat} setCat={setCat} today={p.today} openMember={setWho} onDemo={onDemo} />{!!member && <div className="m-cal cal-root m-drawer">{sheet(true)}</div>}<DrawerKeys /></div>}
+    {narrow !== true && <div className="only-d d-cal cal-root" style={S("box-sizing:border-box;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4;min-height:100vh")}><Body p={p} m={false} all={all} showAll={showAll} today={p.today} openMember={setWho} onDemo={onDemo} />{!!member && <div className="m-cal cal-root m-drawer">{sheet(true)}</div>}<DrawerKeys /></div>}
   </>);
 }
 
