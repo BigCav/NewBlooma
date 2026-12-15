@@ -51,6 +51,6 @@ export function ServiceRow({ s, href, onPick, m }: { s: Svc; href?: string; onPi
     </span>
   </>);
   const label = s.name + (s.dur > 0 ? ', ' + duration(s.dur) : '') + ', ' + s.price + '. Book';
-  if (onPick) return <li><button type="button" onClick={onPick} aria-label={label} className="s-card" style={S(card + ';cursor:pointer')}>{inner}</button></li>;
-  return <li>{href ? <Link href={href} aria-label={label} className="s-card" style={S(card)}>{inner}</Link> : <div style={S(card)}>{inner}</div>}</li>;
+  if (onPick) return <li style={S('flex:0 0 auto')}><button type="button" onClick={onPick} aria-label={label} className="s-card" style={S(card + ';cursor:pointer')}>{inner}</button></li>;
+  return <li style={S('flex:0 0 auto')}>{href ? <Link href={href} aria-label={label} className="s-card" style={S(card)}>{inner}</Link> : <div style={S(card)}>{inner}</div>}</li>;
 }

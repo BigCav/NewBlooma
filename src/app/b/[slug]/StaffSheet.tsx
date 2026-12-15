@@ -45,7 +45,7 @@ export function StaffSheet({ t, slug, salon, services, bookable, drawer, onClose
         <section aria-label="Services" style={S(CARD(20, 16))}>
           <h2 style={S(H2)}>Services</h2>
           {mine.length === 0 && <span style={S('color:#5E6673;font-size:14px')}>No services are open for online booking yet.</span>}
-          <ul style={S('margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px')}>
+          <ul style={S('flex:0 0 auto;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px')}>
             {mine.map((s) => <ServiceRow key={s.id} s={s} m={!drawer} href={bookable ? bookHref(slug, s.id, t.id) : undefined} />)}
           </ul>
         </section>

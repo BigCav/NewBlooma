@@ -62,13 +62,13 @@ function Body({ p, m, cat, setCat, today, openMember, onDemo }: { p: Props; m: b
     </section>
   );
   const services = (
-    <section aria-label="Services" style={S(CARD(m ? 20 : 24, 16))}>
+    <section aria-label="Services" style={S(CARD(m ? 20 : 24, 16) + ';flex:0 0 auto')}>
       <h2 style={S('margin:0;font-size:20px;font-weight:600;letter-spacing:-0.02em')}>Services</h2>
       <div role="group" className="hscroll" aria-label="Filter services" style={S('display:flex;gap:8px;overflow-x:auto;flex:0 0 auto;padding-bottom:2px')}>
         {chips.map((x) => <button key={x.c} onClick={() => setCat(x.c)} aria-pressed={x.on} style={S(filterChipCss(x.on, m))}>{x.label}</button>)}
       </div>
       {shown.length === 0 && <span style={S('color:#5E6673;font-size:14px')}>No services are open for online booking yet.</span>}
-      <ul style={S('margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px')}>
+      <ul style={S('flex:0 0 auto;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px')}>
         {shown.map((s) => <ServiceRow key={s.id} s={s} m={m} href={p.bookable ? book(s.id) : undefined} onPick={demo ? onDemo : undefined} />)}
       </ul>
     </section>
