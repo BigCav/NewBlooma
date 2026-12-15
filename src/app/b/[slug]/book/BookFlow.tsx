@@ -285,7 +285,7 @@ export function BookFlow(p: Props) {
     <div style={S('display:flex;flex-direction:column;gap:14px')}>
       <DayStrip days={days} selected={day} width={wide ? 84 : 60} pickClosed onPick={(d) => { setDay(d); setMin(null); setSlotKey(''); setTimeNote(''); setError(''); }} />
       {!hoursToday ? <div style={S('font-size:14px;color:#5E6673')}>We are closed on {dayInfo(day).weekday}s. Pick another day.</div> : <>
-        <TimeGrid times={grid.map((m) => ({ min: m, ok: open.has(m) }))} selected={min} cols={wide ? 'repeat(auto-fill,minmax(104px,1fr))' : 'repeat(3,minmax(0,1fr))'} onPick={(m) => { setMin(m); setSlotKey(open.get(m) ?? ''); setTimeNote(''); setError(''); }} />
+        <div key={day} className="bk-reveal"><TimeGrid times={grid.map((m) => ({ min: m, ok: open.has(m) }))} selected={min} cols={wide ? 'repeat(auto-fill,minmax(104px,1fr))' : 'repeat(3,minmax(0,1fr))'} onPick={(m) => { setMin(m); setSlotKey(open.get(m) ?? ''); setTimeNote(''); setError(''); }} /></div>
         {loading ? <div style={S('font-size:14px;color:#5E6673')}>Checking availability…</div> : slotErr ? <div style={S('font-size:14px;color:#B42318')}>{slotErr}</div> : !slots.length ? <div style={S('font-size:14px;color:#5E6673')}>No times left on this day. Try another day.</div> : null}
       </>}
       {!!timeNote && note(timeNote)}

@@ -267,3 +267,10 @@ label:has(> input:focus-visible),label:has(> textarea:focus-visible),label:has(>
 .step-body button{transition:background-color .18s ease,border-color .18s ease,color .18s ease,transform .12s ease}
 .step-body button:active{transform:scale(.985)}
 @media (prefers-reduced-motion:reduce){.bk-reveal{animation:none}.step-body button{transition:none}}
+@keyframes bkSlideF{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes bkSlideB{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+.bk-slide-f{animation:bkSlideF .26s cubic-bezier(.2,.8,.2,1)}
+.bk-slide-b{animation:bkSlideB .26s cubic-bezier(.2,.8,.2,1)}
+.bk-scroll button,.hscroll button{transition:background-color .18s ease,border-color .18s ease,color .18s ease,transform .12s ease}
+.bk-scroll button:active:not(:disabled),.hscroll button:active:not(:disabled){transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){.bk-slide-f,.bk-slide-b{animation:none}.bk-scroll button,.hscroll button{transition:none}}

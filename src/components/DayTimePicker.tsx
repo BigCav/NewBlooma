@@ -1,6 +1,7 @@
 'use client';
 // Picking a day and a time, drawn once: the row of days and the grid of times under it. The dashboard's booking wizards, the client
 // "Book appointment" panel, the public booking page and the Manage page's reschedule all use these, so a day and a time look the same everywhere.
+import { useEffect, useRef } from 'react';
 import { S } from '@/app/(dash)/calendar/s';
 import { clock12 } from '@/lib/display';
 
@@ -16,8 +17,15 @@ const dayCss = (on: boolean, closed: boolean, width: number) =>
 export function DayStrip({ days, selected, onPick, width = 60, pickClosed, label, labelledBy }: {
   days: PickDay[]; selected: string; onPick: (ymd: string) => void; width?: number; pickClosed?: boolean; label?: string; labelledBy?: string;
 }) {
+  const strip = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = strip.current?.querySelector<HTMLElement>('[aria-pressed=true]');
+    if (!el || !strip.current) return;
+    const box = strip.current, left = el.offsetLeft - (box.clientWidth - el.offsetWidth) / 2;
+    box.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+  }, [selected]);
   return (
-    <div role="group" className="hscroll" aria-label={labelledBy ? undefined : label ?? 'Day'} aria-labelledby={labelledBy} style={S('display:flex;gap:8px;overflow-x:auto;flex:0 0 auto;padding-bottom:2px')}>
+    <div ref={strip} role="group" className="hscroll" aria-label={labelledBy ? undefined : label ?? 'Day'} aria-labelledby={labelledBy} style={S('display:flex;gap:8px;overflow-x:auto;flex:0 0 auto;padding-bottom:2px')}>
       {days.map((d) => {
         const on = selected === d.ymd;
         const sub = on ? '#D5D9E0' : d.closed ? '#8A93A0' : '#5E6673';

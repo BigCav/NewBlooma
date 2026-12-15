@@ -45,6 +45,9 @@ export function StepShell({ step, titles, onBack, onClose, error, summary, actio
 }) {
   const root = useEnter(step);
   const bodyRef = useRef<HTMLDivElement>(null);
+  const prev = useRef(step);
+  const dir = step < prev.current ? 'bk-slide-b' : step > prev.current ? 'bk-slide-f' : '';
+  useEffect(() => { prev.current = step; }, [step]);
   // Each new step opens at the top of its body: set before the first paint, and again on the next frame in case the new content settles late.
   useLayoutEffect(() => {
     if (!topOnStep) return;
@@ -64,7 +67,7 @@ export function StepShell({ step, titles, onBack, onClose, error, summary, actio
         {!plain && <div aria-hidden="true" style={S('display:flex;gap:6px;margin-top:12px')}>{titles.map((t, i) => <span key={t} style={S('flex:1 1 0;height:4px;border-radius:999px;background:' + (i <= step ? '#0E1116' : '#E6E8EC'))} />)}</div>}
         <h2 className="mo-rise" style={S('margin:16px 0 0;font-size:26px;line-height:1.15;font-weight:600;letter-spacing:-0.03em')}>{titles[step]}</h2>
       </div>
-      <div ref={bodyRef} data-rise="" className="step-body" style={S('flex:1 1 0;min-height:0;overflow-y:auto;overflow-anchor:none;padding:4px 20px 16px;display:flex;flex-direction:column;gap:14px')}>
+      <div key={step} ref={bodyRef} data-rise="" className={'step-body ' + dir} style={S('flex:1 1 0;min-height:0;overflow-y:auto;overflow-anchor:none;padding:4px 20px 16px;display:flex;flex-direction:column;gap:14px')}>
         {children}
         {error ? <FieldError>{error}</FieldError> : null}
       </div>
