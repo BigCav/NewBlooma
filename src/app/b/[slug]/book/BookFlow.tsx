@@ -30,8 +30,8 @@ const TITLES: Record<Kind, string> = { services: 'Choose your services', team: '
 const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
 const same = (a: string[], b: string[]) => a.length === b.length && a.every((x) => b.includes(x));
 
-/** Keeps something mounted while it animates away. */
-function usePresence(open: boolean, ms = 260) {
+/** Keeps something mounted while it animates away. `ms` must be at least as long as the closing animation (--t-base, 0.2s). */
+function usePresence(open: boolean, ms = 240) {
   const [mounted, setMounted] = useState(open);
   const [leaving, setLeaving] = useState(false);
   useEffect(() => {
@@ -47,7 +47,7 @@ function usePresence(open: boolean, ms = 260) {
 
 /** Opens and closes a block of content smoothly (height and fade both ways). */
 function Collapse({ open, children }: { open: boolean; children: ReactNode }) {
-  const { mounted } = usePresence(open, 280);
+  const { mounted } = usePresence(open, 240);
   const [on, setOn] = useState(false);
   useEffect(() => {
     if (!open) { setOn(false); return; }
@@ -57,7 +57,7 @@ function Collapse({ open, children }: { open: boolean; children: ReactNode }) {
   }, [open]);
   if (!mounted) return null;
   return (
-    <div style={S('display:grid;transition:grid-template-rows .26s cubic-bezier(.2,.8,.2,1),opacity .2s ease;grid-template-rows:' + (on ? '1fr' : '0fr') + ';opacity:' + (on ? 1 : 0))}>
+    <div style={S('display:grid;transition:grid-template-rows var(--t-base) var(--ease),opacity var(--t-base) var(--ease);grid-template-rows:' + (on ? '1fr' : '0fr') + ';opacity:' + (on ? 1 : 0))}>
       <div style={S('overflow:hidden;min-height:0')}>{children}</div>
     </div>
   );
@@ -65,7 +65,7 @@ function Collapse({ open, children }: { open: boolean; children: ReactNode }) {
 
 /** A full-screen page that slides in over the checkout and slides back out, leaving the steps exactly as they were. */
 function Overlay({ open, children }: { open: boolean; children: ReactNode }) {
-  const { mounted, leaving } = usePresence(open, 260);
+  const { mounted, leaving } = usePresence(open, 240);
   if (!mounted) return null;
   return <div className={leaving ? 'bk-page-out' : 'bk-page-in'} style={S('position:fixed;top:0;right:0;bottom:0;left:0;z-index:60;background:#FFFFFF')}>{children}</div>;
 }
@@ -93,7 +93,7 @@ function SummaryBar({ open, count, dur, cents, money }: { open: boolean; count: 
     return () => { cancelAnimationFrame(raf); from.current = to; };
   }, [shown.cents]);
   return (
-    <div aria-hidden={!open} style={S('display:grid;transition:grid-template-rows .28s cubic-bezier(.2,.8,.2,1),opacity .22s ease,margin .28s ease;grid-template-rows:' + (open ? '1fr' : '0fr') + ';opacity:' + (open ? 1 : 0) + ';margin-bottom:' + (open ? '0' : '-12px'))}>
+    <div aria-hidden={!open} style={S('display:grid;transition:grid-template-rows var(--t-base) var(--ease),opacity var(--t-base) var(--ease),margin var(--t-base) var(--ease);grid-template-rows:' + (open ? '1fr' : '0fr') + ';opacity:' + (open ? 1 : 0) + ';margin-bottom:' + (open ? '0' : '-12px'))}>
       <div style={S('overflow:hidden;min-height:0')}>
         <div style={S('display:flex;justify-content:space-between;align-items:baseline;gap:12px')}>
           <span style={S('color:#5E6673;font-size:14px')}>{plural(shown.count, 'service') + ', ' + duration(shown.dur)}</span>
@@ -133,7 +133,7 @@ export function BookFlow(p: Props) {
   const pwRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!save) return;
-    // Wait for the field to open (it grows over about a quarter of a second), then scroll it into view.
+    // Wait for the field to open (it grows over 0.2 seconds), then scroll it into view.
     const t = setTimeout(() => pwRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300);
     return () => clearTimeout(t);
   }, [save]);

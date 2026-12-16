@@ -1,20 +1,20 @@
-:root{--bg:#F4F5F7;--card:#fff;--ink:#0E1116;--muted:#5E6673;--line:#E6E8EC;--line2:#E1E4E9;--accent:#5B3DF5;--accent-ink:#fff;--ok:#12805C;--okbg:#E7F6EF;--warn:#B25E09;--warnbg:#FFF4E5;--bad:#B42318;--badbg:#FDECEA;--r:24px}
+:root{--t-fast:.12s;--t-base:.2s;--t-slow:.3s;--ease:cubic-bezier(.2,.8,.2,1);--bg:#F4F5F7;--card:#fff;--ink:#0E1116;--muted:#5E6673;--line:#E6E8EC;--line2:#E1E4E9;--accent:#5B3DF5;--accent-ink:#fff;--ok:#12805C;--okbg:#E7F6EF;--warn:#B25E09;--warnbg:#FFF4E5;--bad:#B42318;--badbg:#FDECEA;--r:24px}
 *{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--font-geist-sans),ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}h1{font-size:26px;letter-spacing:-.02em;margin:0}h2{font-size:17px;margin:0}h3{font-size:15px;margin:0}
 .muted{color:var(--muted)}.small{font-size:13px}.row{display:flex;align-items:center;gap:12px}
 .shell{display:flex;min-height:100dvh}
 .rail{position:sticky;top:0;height:100dvh;width:72px;flex:0 0 72px;box-sizing:border-box;padding:24px 0;display:flex;flex-direction:column;align-items:center;gap:8px;background:#F4F5F7}
 .rail-link:hover{background:#E8EAEE !important}
-.rail{border-right:1px solid #E6E8EC;transition:width .2s ease,flex-basis .2s ease;align-items:flex-start;padding-left:14px;padding-right:14px;overflow:hidden}
+.rail{border-right:1px solid #E6E8EC;transition:width var(--t-base) var(--ease),flex-basis var(--t-base) var(--ease);align-items:flex-start;padding-left:14px;padding-right:14px;overflow:hidden}
 .rail-head{display:flex;align-items:center;gap:12px;margin:0 0 20px 2px;flex:0 0 auto}
-.rail-name{font-size:19px;font-weight:600;letter-spacing:-0.02em;color:#0E1116;white-space:nowrap;opacity:0;transition:opacity .15s ease}
-.rail-link{width:44px !important;box-sizing:border-box;overflow:hidden;justify-content:flex-start !important;gap:12px;padding:0 12px;flex:0 0 auto;transition:width .2s ease,background .12s ease}
+.rail-name{font-size:19px;font-weight:600;letter-spacing:-0.02em;color:#0E1116;white-space:nowrap;opacity:0;transition:opacity var(--t-base) var(--ease)}
+.rail-link{width:44px !important;box-sizing:border-box;overflow:hidden;justify-content:flex-start !important;gap:12px;padding:0 12px;flex:0 0 auto;transition:width var(--t-base) var(--ease),background var(--t-fast) var(--ease)}
 .rail-link>svg{flex:0 0 auto}
-.rail-label{font-size:14.5px;font-weight:500;white-space:nowrap;opacity:0;transition:opacity .15s ease}
-.rail-badge{position:absolute;top:0;right:0;transition:top .2s ease,right .2s ease}
+.rail-label{font-size:14.5px;font-weight:500;white-space:nowrap;opacity:0;transition:opacity var(--t-base) var(--ease)}
+.rail-badge{position:absolute;top:0;right:0;transition:top var(--t-base) var(--ease),right var(--t-base) var(--ease)}
 .rail.wide{width:224px;flex-basis:224px}
 .rail.wide .rail-link{width:196px !important}
-.rail.wide .rail-label,.rail.wide .rail-name{opacity:1;transition-delay:.06s}
+.rail.wide .rail-label,.rail.wide .rail-name{opacity:1;transition-delay:calc(var(--t-base)*.3)}
 .rail.wide .rail-badge{top:12px;right:10px}
 .rail-link:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid #5B3DF5;outline-offset:2px}
 .only-m{display:none}
@@ -24,9 +24,9 @@ button:disabled{cursor:default}
 .hscroll{scrollbar-width:none}.hscroll::-webkit-scrollbar{display:none}
 .main{padding:28px 32px 64px 8px;flex:1 1 0;min-width:0}.main:has(.cal-root){padding:0}
 .tabs-bar{display:none}
-.subpanel{position:sticky;top:0;height:100dvh;flex:0 0 auto;width:0;overflow:hidden;background:#F4F5F7;transition:width .22s cubic-bezier(.4,0,.2,1),margin-right .22s cubic-bezier(.4,0,.2,1)}.subpanel.open{width:217px;margin-right:16px}
-.subpanel-in{box-sizing:border-box;width:217px;height:100%;padding:28px 12px 24px;border-right:1px solid #E6E8EC;display:flex;flex-direction:column;gap:2px;opacity:0;visibility:hidden;transform:translateX(-8px);transition:opacity .16s ease,transform .22s cubic-bezier(.4,0,.2,1),visibility 0s .22s}
-.subpanel.open .subpanel-in{opacity:1;visibility:visible;transform:none;transition:opacity .2s ease .06s,transform .22s cubic-bezier(.4,0,.2,1),visibility 0s}
+.subpanel{position:sticky;top:0;height:100dvh;flex:0 0 auto;width:0;overflow:hidden;background:#F4F5F7;transition:width var(--t-base) var(--ease),margin-right var(--t-base) var(--ease)}.subpanel.open{width:217px;margin-right:16px}
+.subpanel-in{box-sizing:border-box;width:217px;height:100%;padding:28px 12px 24px;border-right:1px solid #E6E8EC;display:flex;flex-direction:column;gap:2px;opacity:0;visibility:hidden;transform:translateX(-8px);transition:opacity var(--t-base) var(--ease),transform var(--t-base) var(--ease),visibility 0s var(--t-base)}
+.subpanel.open .subpanel-in{opacity:1;visibility:visible;transform:none;transition:opacity var(--t-base) var(--ease) calc(var(--t-base)*.3),transform var(--t-base) var(--ease),visibility 0s}
 .subpanel-title{font-size:19px;font-weight:600;letter-spacing:-.02em;margin:0 0 14px 14px;white-space:nowrap}
 .subpanel-link{display:flex;align-items:center;flex:0 0 auto;min-height:42px;padding:0 14px;border-radius:14px;font-size:14.5px;font-weight:500;color:#4A525E;white-space:nowrap}
 .subpanel-link:hover{background:#E8EAEE}.subpanel-link[aria-current=page]{background:#E8EAEE;color:#0E1116;font-weight:600}
@@ -51,7 +51,7 @@ input[type=checkbox],input[type=radio]{width:auto;min-height:0}
 }
 
 .m-cal button:disabled{opacity:1}
-.m-cal .sheet{animation:sheetUp .22s ease-out}
+.m-cal .sheet{animation:sheetUp var(--t-slow) var(--ease)}
 /* Every phone sheet is a full page, so they all look and behave the same whatever they hold. */
 .sheet{top:0 !important;max-height:none !important;border-radius:0 !important;padding:20px 20px 40px !important}
 .sheet>div:first-child:empty{display:none}
@@ -131,25 +131,24 @@ html[data-theme=dark] [style*="background-image"]{filter:hue-rotate(180deg) inve
 .m-drawer{position:fixed !important;left:0;right:0;top:0;bottom:0;width:auto !important;height:auto !important;z-index:50;display:block !important;background:transparent !important;overflow:visible !important;pointer-events:none}
 .m-drawer>header,.m-drawer>main,.m-drawer>nav{display:none !important}
 .m-drawer>div{pointer-events:auto;z-index:50 !important}
-.m-drawer>div>button[aria-label^="Close"],.m-drawer>div>button[data-close]{background:rgba(14,17,22,.22) !important;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:drFade .2s ease-out}
-.m-drawer>[role="dialog"]{left:auto !important;right:0 !important;width:min(520px,100vw) !important;box-shadow:-16px 0 48px rgba(14,17,22,.16);animation:drIn .26s cubic-bezier(.2,.8,.2,1);pointer-events:auto}
-.m-drawer:has(>[role="dialog"]){pointer-events:auto;background:rgba(14,17,22,.22) !important;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:drFade .2s ease-out}
+.m-drawer>div>button[aria-label^="Close"],.m-drawer>div>button[data-close]{background:rgba(14,17,22,.22) !important;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:fadeIn var(--t-base) var(--ease)}
+.m-drawer>[role="dialog"]{left:auto !important;right:0 !important;width:min(520px,100vw) !important;box-shadow:-16px 0 48px rgba(14,17,22,.16);animation:drIn var(--t-slow) var(--ease);pointer-events:auto}
+.m-drawer:has(>[role="dialog"]){pointer-events:auto;background:rgba(14,17,22,.22) !important;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:fadeIn var(--t-base) var(--ease)}
 html:has(.m-drawer:not(.m-drawer-out)){overflow:hidden;scrollbar-gutter:stable}
 .m-drawer *{overscroll-behavior:contain}
-.m-drawer .sheet{left:auto !important;right:0 !important;width:min(520px,100vw) !important;box-shadow:-16px 0 48px rgba(14,17,22,.16);animation:drIn .26s cubic-bezier(.2,.8,.2,1) !important}
+.m-drawer .sheet{left:auto !important;right:0 !important;width:min(520px,100vw) !important;box-shadow:-16px 0 48px rgba(14,17,22,.16);animation:drIn var(--t-slow) var(--ease) !important}
 }
 @keyframes drIn{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
-@keyframes drFade{from{opacity:0}to{opacity:1}}
 @keyframes drOut{from{transform:none;opacity:1}to{transform:translateX(40px);opacity:0}}
-@keyframes drFadeOut{from{opacity:1}to{opacity:0}}
+@keyframes fadeOut{from{opacity:1}to{opacity:0}}
 /* A closed drawer's copy plays the opening in reverse, then is removed. */
 @media (min-width:901px){
 .m-drawer-out,.m-drawer-out *{pointer-events:none !important}
-.m-drawer-out .sheet,.m-drawer-out>[role="dialog"]{animation:drOut .2s cubic-bezier(.4,0,1,1) forwards !important}
-.m-drawer-out>div>button[aria-label^="Close"],.m-drawer-out>div>button[data-close],.m-drawer-out:has(>[role="dialog"]){animation:drFadeOut .2s ease-in forwards !important}
+.m-drawer-out .sheet,.m-drawer-out>[role="dialog"]{animation:drOut var(--t-base) var(--ease) forwards !important}
+.m-drawer-out>div>button[aria-label^="Close"],.m-drawer-out>div>button[data-close],.m-drawer-out:has(>[role="dialog"]){animation:fadeOut var(--t-base) var(--ease) forwards !important}
 .sheet-out,.sheet-out *{pointer-events:none !important}
-.sheet-out.sheet,.sheet-out .sheet{animation:drOut .2s cubic-bezier(.4,0,1,1) forwards !important}
-button.sheet-out,.sheet-out>button[aria-label^="Close"],.sheet-out>button[data-close]{animation:drFadeOut .2s ease-in forwards !important}
+.sheet-out.sheet,.sheet-out .sheet{animation:drOut var(--t-base) var(--ease) forwards !important}
+button.sheet-out,.sheet-out>button[aria-label^="Close"],.sheet-out>button[data-close]{animation:fadeOut var(--t-base) var(--ease) forwards !important}
 }
 @media (prefers-reduced-motion:reduce){.m-drawer .sheet,.m-drawer>div>button{animation:none !important}}
 
@@ -167,7 +166,7 @@ button.sheet-out,.sheet-out>button[aria-label^="Close"],.sheet-out>button[data-c
 .d-cal .s-card:hover{background:#FAFAFB !important;border-color:#D5D9E0 !important}
 
 /* With a submenu open the page sits closer to it (the submenu already leaves its own gap). */
-.d-cal{transition:padding-left .22s cubic-bezier(.4,0,.2,1)}
+.d-cal{transition:padding-left var(--t-base) var(--ease)}
 .shell:has(.subpanel.open) .d-cal{padding-left:8px !important}
 @media (prefers-reduced-motion:reduce){.d-cal{transition:none}}
 
@@ -175,18 +174,18 @@ button.sheet-out,.sheet-out>button[aria-label^="Close"],.sheet-out>button[data-c
 @media (min-width:901px){
 .main:has(.sk-desk){padding:0}
 .sk-page{display:none !important}
-.sk-desk{transition:padding-left .22s cubic-bezier(.4,0,.2,1)}
+.sk-desk{transition:padding-left var(--t-base) var(--ease)}
 .shell:has(.subpanel.open) .sk-desk{padding-left:8px !important}
 }
 /* A labelled box (a label around a borderless input) shows the focus ring on the box, so every field in the app shows where you are typing. */
 label:has(> input:focus-visible),label:has(> textarea:focus-visible),label:has(> select:focus-visible){outline:2px solid #5B3DF5;outline-offset:2px}
 /* Landing and pricing questions: a hand cursor and a soft tint on hover, and the answer slides open (height and fade) and shuts the same way back. The plus turns into a minus. */
-.faq-btn{cursor:pointer;transition:background-color .15s ease}
+.faq-btn{cursor:pointer;transition:background-color var(--t-fast) var(--ease)}
 @media (hover:hover){.faq-btn:hover{background:#F7F8FA !important}}
 .faq-btn:focus-visible{outline-offset:-3px}
-.faq-v{transform-origin:12px 12px;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .2s ease}
+.faq-v{transform-origin:12px 12px;transition:transform var(--t-base) var(--ease),opacity var(--t-base) var(--ease)}
 .faq-open .faq-v{transform:rotate(90deg);opacity:0}
-.faq-panel{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .3s cubic-bezier(.2,.8,.2,1),opacity .22s ease,visibility 0s linear .3s}
+.faq-panel{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows var(--t-base) var(--ease),opacity var(--t-base) var(--ease),visibility 0s linear var(--t-base)}
 .faq-panel>div{overflow:hidden;min-height:0}
 .faq-open .faq-panel{grid-template-rows:1fr;opacity:1;visibility:visible;transition-delay:0s}
 @media (prefers-reduced-motion:reduce){.faq-btn,.faq-v,.faq-panel{transition:none !important}}
@@ -197,12 +196,11 @@ label:has(> input:focus-visible),label:has(> textarea:focus-visible),label:has(>
    Quiet and quick (0.15s to 0.35s), nothing loops. The animations run when an `enter` class is on a container: the page's own container
    (#app) gets it on every route change, and a wizard gets it on its own root on every step change (see components/Motion.tsx); it comes off
    again after about 700ms. Only a `from` keyframe is used, so every element ends exactly where its own style puts it. */
-@keyframes moRise{from{opacity:0;transform:translateY(10px)}}
-@keyframes moPop{from{opacity:0;transform:scale(.96)}}
-@keyframes moFade{from{opacity:0}}
-@keyframes moToast{from{opacity:0;transform:translateY(12px)}}
+@keyframes riseIn{from{opacity:0;transform:translateY(12px)}}
+@keyframes popIn{from{opacity:0;transform:scale(.96)}}
+@keyframes fadeIn{from{opacity:0}}
 /* Cards, tiles, stat boxes, rows and form fields: the children of a page's sections rise in, the first few staggered by 40ms. */
-.enter :is(main,section,form,fieldset,.page,.flow,.d-cal,.bk-flow,.acct-wrap,[data-rise])>:where(:not(nav,.sk,.sk-desk,.sk-page,.cal-root,.sheet,[hidden],[aria-hidden=true],[data-close],script,style)):nth-child(-n+12){animation:moRise .34s cubic-bezier(.2,.7,.2,1) backwards}
+.enter :is(main,section,form,fieldset,.page,.flow,.d-cal,.bk-flow,.acct-wrap,[data-rise])>:where(:not(nav,.sk,.sk-desk,.sk-page,.cal-root,.sheet,[hidden],[aria-hidden=true],[data-close],script,style)):nth-child(-n+12){animation:riseIn var(--t-slow) var(--ease) backwards}
 .enter :is(main,section,form,fieldset,.page,.flow,.d-cal,.bk-flow,.acct-wrap,[data-rise])>:where(:not(nav,.sk,.sk-desk,.sk-page,.cal-root,.sheet,[hidden],[aria-hidden=true],[data-close],script,style)):nth-child(2){animation-delay:40ms}
 .enter :is(main,section,form,fieldset,.page,.flow,.d-cal,.bk-flow,.acct-wrap,[data-rise])>:where(:not(nav,.sk,.sk-desk,.sk-page,.cal-root,.sheet,[hidden],[aria-hidden=true],[data-close],script,style)):nth-child(3){animation-delay:80ms}
 .enter :is(main,section,form,fieldset,.page,.flow,.d-cal,.bk-flow,.acct-wrap,[data-rise])>:where(:not(nav,.sk,.sk-desk,.sk-page,.cal-root,.sheet,[hidden],[aria-hidden=true],[data-close],script,style)):nth-child(4){animation-delay:120ms}
@@ -211,7 +209,7 @@ label:has(> input:focus-visible),label:has(> textarea:focus-visible),label:has(>
 .enter :is(main,section,form,fieldset,.page,.flow,.d-cal,.bk-flow,.acct-wrap,[data-rise])>:where(:not(nav,.sk,.sk-desk,.sk-page,.cal-root,.sheet,[hidden],[aria-hidden=true],[data-close],script,style)):nth-child(n+7){animation-delay:240ms}
 /* A step whose whole body is one wrapper: the wrapper stays still and its own children rise instead. */
 .enter [data-rise]>:only-child{animation:none}
-.enter [data-rise]>:only-child>:where(:not(nav,.sk,[hidden],[aria-hidden=true])):nth-child(-n+12){animation:moRise .34s cubic-bezier(.2,.7,.2,1) backwards}
+.enter [data-rise]>:only-child>:where(:not(nav,.sk,[hidden],[aria-hidden=true])):nth-child(-n+12){animation:riseIn var(--t-slow) var(--ease) backwards}
 .enter [data-rise]>:only-child>:nth-child(2){animation-delay:40ms}
 .enter [data-rise]>:only-child>:nth-child(3){animation-delay:80ms}
 .enter [data-rise]>:only-child>:nth-child(4){animation-delay:120ms}
@@ -219,18 +217,18 @@ label:has(> input:focus-visible),label:has(> textarea:focus-visible),label:has(>
 .enter [data-rise]>:only-child>:nth-child(6){animation-delay:200ms}
 .enter [data-rise]>:only-child>:nth-child(n+7){animation-delay:240ms}
 /* Headings and the line under them, form fields, and cards that sit outside a section. */
-.enter :is(h1,.mo-rise,.card,.field){animation:moRise .34s cubic-bezier(.2,.7,.2,1) backwards}
-.enter h1+:where(p,div,span){animation:moRise .34s cubic-bezier(.2,.7,.2,1) 40ms backwards}
+.enter :is(h1,.mo-rise,.card,.field){animation:riseIn var(--t-slow) var(--ease) backwards}
+.enter h1+:where(p,div,span){animation:riseIn var(--t-slow) var(--ease) 40ms backwards}
 /* Something that appears on its own after the page is up: a full-page overlay (chat, form editor), a confirm box, a message. */
-.mo-in{animation:moRise .34s cubic-bezier(.2,.7,.2,1) backwards}
-.mo-pop{animation:moPop .2s cubic-bezier(.2,.7,.2,1) backwards}
-.mo-toast{animation:moToast .25s cubic-bezier(.2,.7,.2,1) backwards}
+.mo-in{animation:riseIn var(--t-slow) var(--ease) backwards}
+.mo-pop{animation:popIn var(--t-base) var(--ease) backwards}
+.mo-toast{animation:riseIn var(--t-base) var(--ease) backwards}
 /* A dimmed backdrop fades in (the desktop drawer's own rule is more specific and keeps its fade). */
-[data-close]{animation:moFade .2s ease-out backwards}
+[data-close]{animation:fadeIn var(--t-base) var(--ease) backwards}
 /* Press feedback. Press.tsx marks whatever is being tapped or clicked with data-press for at least 150ms, so even a quick tap on a
    phone shows: a soft grey tint on every kind (it lightens a black button and greys a white row), and rounded buttons, chips and cards
    also shrink a little. Full-width rows only tint; inline text links fade. The tint is a background layer, so shadows stay put. */
-:where(a[href],button,summary,[role=button],[role=tab],[role=option],[role=menuitem],[role=switch],[role=checkbox],[role=radio],.s-row,.s-card){touch-action:manipulation;transition:transform .12s cubic-bezier(.2,.7,.2,1),opacity .12s ease}
+:where(a[href],button,summary,[role=button],[role=tab],[role=option],[role=menuitem],[role=switch],[role=checkbox],[role=radio],.s-row,.s-card){touch-action:manipulation;transition:transform var(--t-fast) var(--ease),opacity var(--t-fast) var(--ease)}
 [data-press=pill],[data-press=wide]{background-image:linear-gradient(rgba(120,126,138,.18),rgba(120,126,138,.18)) !important}
 [data-press=pill]{transform:scale(.96)}
 [data-press=wide]{transform:scale(.985)}
@@ -263,21 +261,20 @@ label:has(> input:focus-visible),label:has(> textarea:focus-visible),label:has(>
  .rail .rail-link>svg{width:19px;height:19px}
 }
 @keyframes bkReveal{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
-.bk-reveal{animation:bkReveal .24s cubic-bezier(.2,.8,.2,1)}
-.step-body button{transition:background-color .18s ease,border-color .18s ease,color .18s ease,transform .12s ease}
+.bk-reveal{animation:bkReveal var(--t-base) var(--ease)}
+.step-body button{transition:background-color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease),transform var(--t-fast) var(--ease)}
 .step-body button:active{transform:scale(.985)}
 @media (prefers-reduced-motion:reduce){.bk-reveal{animation:none}.step-body button{transition:none}}
 @keyframes bkSlideF{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
 @keyframes bkSlideB{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
-.bk-slide-f{animation:bkSlideF .26s cubic-bezier(.2,.8,.2,1)}
-.bk-slide-b{animation:bkSlideB .26s cubic-bezier(.2,.8,.2,1)}
-.bk-scroll button,.hscroll button{transition:background-color .18s ease,border-color .18s ease,color .18s ease,transform .12s ease}
+.bk-slide-f{animation:bkSlideF var(--t-base) var(--ease)}
+.bk-slide-b{animation:bkSlideB var(--t-base) var(--ease)}
+.bk-scroll button,.hscroll button{transition:background-color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease),transform var(--t-fast) var(--ease)}
 .bk-scroll button:active:not(:disabled),.hscroll button:active:not(:disabled){transform:scale(.97)}
 @media (prefers-reduced-motion:reduce){.bk-slide-f,.bk-slide-b{animation:none}.bk-scroll button,.hscroll button{transition:none}}
 @keyframes bkPageIn{from{transform:translateX(100%)}to{transform:none}}
 @keyframes bkPageOut{from{transform:none}to{transform:translateX(100%)}}
-.bk-page-in{animation:bkPageIn .3s cubic-bezier(.2,.8,.2,1)}
-.bk-page-out{animation:bkPageOut .26s cubic-bezier(.4,0,.8,.4) forwards}
+.bk-page-in{animation:bkPageIn var(--t-slow) var(--ease)}
+.bk-page-out{animation:bkPageOut var(--t-base) var(--ease) forwards}
 @media (prefers-reduced-motion:reduce){.bk-page-in,.bk-page-out{animation:none}}
 .enter .step-body>*,.enter .step-body>:only-child>*{animation:none !important}
-.bk-slide-f,.bk-slide-b{animation-duration:.22s}
