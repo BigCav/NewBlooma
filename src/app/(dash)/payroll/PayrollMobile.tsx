@@ -64,6 +64,7 @@ export function PayRows({ c, onOpen }: { c: PayrollCtl; onOpen: (id: string) => 
 export function PayrollMobile({ c, drawer, startId, onClose }: { c: PayrollCtl; drawer?: boolean; startId?: string; onClose?: () => void }) {
   const [openId, setOpenId] = useState<string | null>(startId ?? null);
   useEffect(() => { if (drawer && openId === null) onClose?.(); }, [openId]); // eslint-disable-line react-hooks/exhaustive-deps
+  const shut = () => { if (drawer && onClose) onClose(); else setOpenId(null); }; // the desktop panel goes in one piece, so it can slide out
   const [editId, setEditId] = useState<string | null>(null);
   const tabs: [('time' | 'comm'), string][] = c.owner ? [['time', 'Timesheets'], ['comm', 'Commission']] : [['time', 'Timesheets']];
   const open = openId ? c.rows.find((r) => r.id === openId) ?? null : null;
@@ -92,8 +93,8 @@ export function PayrollMobile({ c, drawer, startId, onClose }: { c: PayrollCtl; 
         <PayRows c={c} onOpen={setOpenId} />
       </main>
       <MobileTabs active="more" />
-      {open && c.tab === 'time' && <TimePage c={c} p={open} onBack={() => setOpenId(null)} onEdit={() => setEditId(open.id)} />}
-      {open && c.tab === 'comm' && <CommPage c={c} p={open} onBack={() => setOpenId(null)} />}
+      {open && c.tab === 'time' && <TimePage c={c} p={open} onBack={shut} onEdit={() => setEditId(open.id)} />}
+      {open && c.tab === 'comm' && <CommPage c={c} p={open} onBack={shut} />}
       {edit && <EditPage c={c} p={edit} onBack={() => setEditId(null)} />}
     </div>
   );

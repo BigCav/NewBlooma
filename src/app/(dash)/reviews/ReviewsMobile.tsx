@@ -74,7 +74,7 @@ export function ReviewsMobile({ c, filters, drawer, startId, onClose }: { c: Rev
       <MobileTabs active="more" />
       {fopen && <FilterSheet title="Filter reviews" options={filters.map(([id, label]) => ({ id, label }))} value={c.filter} onPick={c.pickFilter} onClose={() => setFopen(false)} />}
 
-      {open && <ReviewPage c={c} r={open} onBack={() => { setOpenId(null); c.closeReply(); }} />}
+      {open && <ReviewPage c={c} r={open} onBack={() => { if (drawer && onClose) onClose(); else setOpenId(null); c.closeReply(); /* the desktop panel goes in one piece, so it can slide out */ }} />}
       {replying && <ReplyPage c={c} r={replying} />}
     </div>
   );
