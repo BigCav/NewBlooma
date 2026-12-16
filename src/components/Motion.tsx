@@ -17,7 +17,7 @@ function stage(): HTMLElement | null {
 function release(el: Element, ms: number) {
   const t = timers.get(el);
   if (t) window.clearTimeout(t);
-  timers.set(el, window.setTimeout(() => { el.classList.remove('enter'); timers.delete(el); }, ms));
+  timers.set(el, window.setTimeout(() => { el.classList.remove('enter', 'whole'); timers.delete(el); }, ms));
 }
 
 /** Plays the fade on the element (starting it over if it is still running). */
@@ -49,14 +49,22 @@ export function useAppEnter(key: unknown, ready = true) {
 export function AppEnter() {
   const path = usePathname();
   const last = useRef(path);
+  const inShell = useRef(false); // was the dashboard already on screen?
   useLayoutEffect(() => {
+    const app = document.getElementById('app');
+    const shell = !!app?.querySelector(':scope > .shell'); const arrived = shell && !inShell.current;
+    inShell.current = shell;
     if (last.current === path) {
       // First load: the server sent `enter` on the container, so the first paint already fades; this only takes the class off afterwards.
       for (const el of [document.getElementById('app'), document.querySelector('#app > .shell > .main')]) if (el?.classList.contains('enter')) release(el, KEEP_MS);
       return;
     }
     last.current = path;
-    fade(stage());
+    if (arrived && app) { // from sign-in: the rail and the page fade in together, once
+      app.querySelector(':scope > .shell > .main')?.classList.remove('enter');
+      app.classList.add('whole'); fade(app);
+    }
+    else fade(stage());
   }, [path]);
   return null;
 }

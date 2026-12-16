@@ -3,7 +3,6 @@
 // "new" is the one extra mode: choosing a new password after following the reset email.
 import Link from 'next/link';
 import { useState } from 'react';
-import { useAppEnter } from '@/components/Motion';
 import { S } from '@/app/(dash)/calendar/pickers';
 import { requestReset, setNewPassword, signIn, signUp } from '@/app/auth-actions';
 import { BLACK, FieldError, INPUT, Icon, LabelledField, OUTLINE, PasswordInput, dim } from '@/components/ui';
@@ -40,9 +39,11 @@ export function AuthView({ mode: initial, invite }: { mode: Mode; invite?: { tok
   const [email, setEmail] = useState(''); const [pw, setPw] = useState(''); const [name, setName] = useState('');
   const [show, setShow] = useState(false); const [error, setError] = useState('');
   const [done, setDone] = useState<null | 'created' | 'confirm' | 'sent'>(null);
-  useAppEnter(mode + (done ?? ''));
+  // Sign in, create account, forgot password and "check your email" are steps of one page: the form slides forward, or back on the way back
+  // to sign in, and the words beside it fade. Nothing moves on the first load, when the whole page is already fading in.
+  const [dir, setDir] = useState<'' | 'bk-slide-f' | 'bk-slide-b'>('');
   const [busy, setBusy] = useState(false);
-  const goMode = (m: Mode) => { setMode(m); setError(''); setDone(null); };
+  const goMode = (m: Mode) => { setDir(m === 'in' ? 'bk-slide-b' : 'bk-slide-f'); setMode(m); setError(''); setDone(null); };
   const submit = async (e: React.FormEvent) => {
     e.preventDefault(); if (busy) return;
     if (mode === 'up' && !invite && !name.trim()) { setError('Add your name.'); return; }
@@ -52,13 +53,14 @@ export function AuthView({ mode: initial, invite }: { mode: Mode; invite?: { tok
     setBusy(true);
     try {
       const r = mode === 'in' ? await signIn({ email, password: pw, invite: invite?.token }) : mode === 'up' ? await signUp({ name, email, password: pw, invite: invite?.token }) : mode === 'reset' ? await requestReset({ email }) : await setNewPassword({ password: pw });
-      if (r?.error) setError(r.error); else if (r?.status) { setDone(r.status); setError(''); }
+      if (r?.error) setError(r.error); else if (r?.status) { setDir('bk-slide-f'); setDone(r.status); setError(''); }
     } catch (err: any) { if (err?.digest?.startsWith?.('NEXT_REDIRECT')) throw err; setError('Something went wrong. Please try again.'); } finally { setBusy(false); }
   };
   const joining = !!invite && (mode === 'in' || mode === 'up');
   const c = joining ? { ...COPY[mode], sub: mode === 'up' ? `You are joining ${invite.salon} as ${invite.name}.` : `Sign in to join ${invite.salon}.` } : COPY[mode];
   const aside = joining ? ['You are invited to join the team.', 'See your appointments as soon as you are in.'] : ASIDE[mode];
   const alt = ALT[mode];
+  const view = mode + (done ?? ''); const words = dir ? 'fade-in' : undefined;
   const first = firstName(name);
   const dc = done === 'created' ? { t: 'Account created', p: 'Welcome, ' + first + '. Next, tell us about your salon.', href: '/setup', label: 'Set up your salon' }
     : done === 'confirm' ? { t: 'Check your email', p: 'We sent a confirmation link to ' + email.trim() + '. Open it to finish creating your account.', href: '', label: '' }
@@ -68,19 +70,20 @@ export function AuthView({ mode: initial, invite }: { mode: Mode; invite?: { tok
       <aside className="si-aside" style={S('flex:0 0 44%;max-width:640px;box-sizing:border-box;background:#0E1116;color:#FFFFFF;padding:56px;display:flex;flex-direction:column;justify-content:space-between;gap:40px')}>
         <Link href="/" aria-label="Blooma home" style={S('align-self:flex-start;display:flex;align-items:center;min-height:44px;color:#FFFFFF;text-decoration:none;font-size:20px;font-weight:600;letter-spacing:-0.02em')}>Blooma</Link>
         <div style={S('display:flex;flex-direction:column;gap:28px;max-width:440px')}>
-          <h2 style={S('margin:0;font-size:44px;line-height:1.08;font-weight:600;letter-spacing:-0.03em')}>{aside[0]}</h2>
+          <h2 key={mode} className={words} style={S('margin:0;font-size:44px;line-height:1.08;font-weight:600;letter-spacing:-0.03em')}>{aside[0]}</h2>
           <ul style={S('margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:14px;color:#C9CDD5;font-size:16px')}>
             {(joining ? TEAM_POINTS : SALON_POINTS).map((t) => <li key={t} style={S('display:flex;gap:12px;align-items:center')}>{BULLET}{t}</li>)}
           </ul>
         </div>
         <div aria-hidden="true" style={S('color:#8A93A0;font-size:13px')}>{' '}</div>
       </aside>
-      <main className="si-main" style={S('flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;padding:56px 32px;box-sizing:border-box')}>
+      <main className="si-main" style={S('flex:1 1 auto;min-width:0;overflow-x:clip;display:flex;align-items:center;justify-content:center;padding:56px 32px;box-sizing:border-box')}>
         <div style={S('display:flex;flex-direction:column;gap:24px;width:100%;max-width:420px')}>
           <div className="si-mob" style={S('flex-direction:column;gap:20px')}>
             <Link href="/" aria-label="Blooma home" style={S('align-self:flex-start;display:flex;align-items:center;min-height:44px;color:#0E1116;text-decoration:none;font-size:20px;font-weight:600;letter-spacing:-0.02em')}>Blooma</Link>
-            <div style={S('display:flex;flex-direction:column;gap:6px;padding:20px;border-radius:24px;background:#0E1116;color:#FFFFFF')}><div style={S('font-size:22px;font-weight:600;letter-spacing:-0.02em;line-height:1.15')}>{aside[0]}</div><div style={S('color:#C9CDD5;font-size:14px')}>{aside[1]}</div></div>
+            <div style={S('display:flex;flex-direction:column;gap:6px;padding:20px;border-radius:24px;background:#0E1116;color:#FFFFFF')}><div key={mode} className={words} style={S('display:flex;flex-direction:column;gap:6px')}><div style={S('font-size:22px;font-weight:600;letter-spacing:-0.02em;line-height:1.15')}>{aside[0]}</div><div style={S('color:#C9CDD5;font-size:14px')}>{aside[1]}</div></div></div>
           </div>
+          <div key={view} className={dir || undefined} style={S('display:flex;flex-direction:column;gap:24px')}>
           <div style={S('display:flex;flex-direction:column;gap:8px')}>
             <h1 style={S('margin:0;font-size:30px;line-height:1.15;font-weight:600;letter-spacing:-0.025em')}>{c.title}</h1>
             <p style={S('margin:0;color:#5E6673;font-size:15px')}>{c.sub}</p>
@@ -115,6 +118,7 @@ export function AuthView({ mode: initial, invite }: { mode: Mode; invite?: { tok
               <button onClick={() => goMode('in')} style={S(OUTLINE + ';flex:0 0 auto;padding:0 24px')}>Back to sign in</button>
             </div>
           )}
+          </div>
         </div>
       </main>
     </div>

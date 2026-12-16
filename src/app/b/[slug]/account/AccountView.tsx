@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { S } from '@/app/(dash)/calendar/pickers';
 import { phoneInput } from '@/lib/phone';
+import { useAppEnter } from '@/components/Motion';
 import { Chip, FieldError, Notice, BLACK, OUTLINE, dim } from '@/components/ui';
 import { TONE, type ToneName } from '@/lib/tones';
 import { clientSignIn } from '../book/actions';
@@ -69,6 +70,7 @@ function SignIn({ slug, salon }: { slug: string; salon: string }) {
 }
 
 export function AccountView(props: Props) {
+  useAppEnter(props.account ? 'in' : 'out'); // signing in here swaps the form for the account without changing page
   return <AccountInner key={props.account?.email ?? 'signed-out'} {...props} />;
 }
 

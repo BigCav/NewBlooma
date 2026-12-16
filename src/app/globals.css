@@ -198,8 +198,11 @@ label:has(> input:focus-visible),label:has(> textarea:focus-visible),label:has(>
 @keyframes riseIn{from{opacity:0;transform:translateY(12px)}}
 @keyframes popIn{from{opacity:0;transform:scale(.96)}}
 .enter{animation:fadeIn var(--t-base) var(--ease)}
-/* In the dashboard the shell is the whole of #app, and its rail and tab bar never fade: only `.main` does. */
-#app.enter:has(>.shell){animation:none}
+/* In the dashboard the shell is the whole of #app, and its rail and tab bar never fade: only `.main` does.
+   Except (`whole`) when the dashboard has just appeared, coming from the sign-in page: then all of it fades in together. */
+#app.enter:has(>.shell):not(.whole){animation:none}
+/* Words that change while the page around them stays still (sign-in). */
+.fade-in{animation:fadeIn var(--t-base) var(--ease)}
 /* Something that appears on its own after the page is up: a confirm box, a message. */
 .mo-pop{animation:popIn var(--t-base) var(--ease) backwards}
 .mo-toast{animation:riseIn var(--t-base) var(--ease) backwards}
@@ -256,7 +259,7 @@ label:has(> input:focus-visible),label:has(> textarea:focus-visible),label:has(>
 :is([role=button],[role=tab],[role=option],[role=menuitem],[role=switch],[role=checkbox],[role=radio],summary,.s-row,.s-card,[tabindex]:not([tabindex="-1"])):focus-visible{outline:2px solid #5B3DF5;outline-offset:2px}
 /* Reduced motion: no animation, no shrink and no sliding bar; the tint and fade still show the tap. */
 @media (prefers-reduced-motion:reduce){
- .enter,.mo-pop,.mo-toast,[data-close],[data-layer]{animation:none !important}
+ .enter,.fade-in,.mo-pop,.mo-toast,[data-close],[data-layer]{animation:none !important}
  :where(a[href],button,summary,[role=button],[role=tab],[role=option],[role=menuitem],[role=switch],[role=checkbox],[role=radio],.s-row,.s-card){transition:none !important}
  [data-press]{transform:none !important}
  .nav-bar[data-on="1"]{animation:none;transform:scaleX(1);opacity:.6}

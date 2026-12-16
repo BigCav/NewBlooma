@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import { LandingView } from '@/components/Marketing';
 import { JsonLd } from '@/components/JsonLd';
 import { supabaseServer } from '@/lib/supabase/server';
-import { clientHome } from '@/lib/session';
 import { isMobileRequest } from '@/lib/device';
 import { LANDING_FAQ, faqJsonLd } from '@/lib/marketing-content';
 import { graph, organization, software, website } from '@/lib/schema';
@@ -24,6 +23,6 @@ export default async function Home() {
   // Signed-in owners can still see the landing page; the header offers a way back to the dashboard.
   return <>
     <JsonLd data={graph(organization(), website(), software(), faqJsonLd(LANDING_FAQ))} />
-    <LandingView dash={user && !clientHome(user.user_metadata) ? '/calendar' : null} mobile={await isMobileRequest()} />
+    <LandingView dash={user ? '/calendar' : null} mobile={await isMobileRequest()} />
   </>;
 }

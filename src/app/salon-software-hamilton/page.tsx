@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import { HamiltonView } from '@/components/Marketing';
 import { JsonLd } from '@/components/JsonLd';
 import { supabaseServer } from '@/lib/supabase/server';
-import { clientHome } from '@/lib/session';
 import { isMobileRequest } from '@/lib/device';
 import { HAMILTON_FAQ, faqJsonLd } from '@/lib/marketing-content';
 import { graph, software } from '@/lib/schema';
@@ -25,6 +24,6 @@ export default async function Page() {
   const crumbs = { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL + '/' }, { '@type': 'ListItem', position: 2, name: 'Hamilton', item: SITE_URL + '/salon-software-hamilton' }] };
   return <>
     <JsonLd data={graph(software({ areaServed: area }), crumbs, faqJsonLd(HAMILTON_FAQ))} />
-    <HamiltonView dash={user && !clientHome(user.user_metadata) ? '/calendar' : null} mobile={await isMobileRequest()} />
+    <HamiltonView dash={user ? '/calendar' : null} mobile={await isMobileRequest()} />
   </>;
 }

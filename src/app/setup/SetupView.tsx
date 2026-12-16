@@ -9,6 +9,7 @@ import { Avatar, BLACK, CLOSE, FieldError, INPUT, Icon, KV_ROW, LabelledField, O
 import Link from 'next/link';
 import { useEffect, useState, useTransition } from 'react';
 import { S } from '../(dash)/calendar/pickers';
+import { signOut } from '@/app/auth-actions';
 import { createSalon } from './actions';
 import { CATS, DAYS, PRESETS, ROLES, STARTERS, STEPS, currencyFor, slugOf } from './shared';
 
@@ -17,7 +18,7 @@ const TITLES = ['Tell us about your salon', 'What do you offer?', 'When are you 
 const SUBS = ['This shows on your booking page and receipts.', 'Pick your categories. We add starter services you can edit later.', 'Clients can only book inside these hours.', 'Add the people who take bookings. You can invite them to sign in later.', ''];
 type Member = { name: string; role: string };
 
-function useSetup() {
+function useSetup(email: string) {
   const [narrow, setNarrow] = useState<boolean | null>(null);
   useEffect(() => {
     const mq = window.matchMedia('(max-width:900px)');
@@ -60,7 +61,7 @@ function useSetup() {
     if (!tname.trim()) { setError("Add the team member's name."); return; }
     setTeam([...team, { name: tname.trim(), role: trole }]); setTname(''); setError('');
   };
-  return { narrow, busy, step, setStep, name, setName, phone, setPhone, address, setAddress, cats, setCats, preset, setPreset, open, setOpen, team, setTeam, tname, setTname, trole, setTrole, error, setError, slug, pr, starters, openCount, next, addMember };
+  return { email, narrow, busy, step, setStep, name, setName, phone, setPhone, address, setAddress, cats, setCats, preset, setPreset, open, setOpen, team, setTeam, tname, setTname, trole, setTrole, error, setError, slug, pr, starters, openCount, next, addMember };
 }
 type C = ReturnType<typeof useSetup>;
 
@@ -152,6 +153,12 @@ function Done({ c, m }: { c: C; m: boolean }) {
 }
 
 const Brand = () => <div style={S('display:flex;align-items:center;gap:10px')}><span aria-hidden="true" style={S('width:36px;height:36px;border-radius:12px;background:#0E1116;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600')}>B</span><span style={S('font-size:18px;font-weight:600;letter-spacing:-0.02em')}>Blooma</span></div>;
+/** First step only: which login this is, and a way out for someone who meant to use another one. */
+const WhoAmI = ({ c }: { c: C }) => c.step === 0 ? (
+  <form action={signOut} style={S('display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 6px;font-size:14px;color:#5E6673;text-align:center')}>
+    <span style={S('min-width:0;overflow-wrap:anywhere')}>{c.email ? 'Signed in as ' + c.email : 'Wrong account?'}</span>
+    <button type="submit" style={S('min-height:44px;border:0;background:transparent;padding:0 4px;color:#5B3DF5;font-size:14px;font-weight:600')}>Sign out</button>
+  </form>) : null;
 const Err = ({ c }: { c: C }) => !!c.error ? <FieldError>{c.error}</FieldError> : null;
 const Head = ({ c, m }: { c: C; m: boolean }) => <div style={S('display:flex;flex-direction:column;gap:6px')}><div style={S('font-size:13px;color:#5E6673')}>{'Step ' + (c.step + 1) + ' of 5'}</div><h1 style={S(`margin:0;font-size:${m ? 22 : 28}px;line-height:1.15;font-weight:600;letter-spacing:-0.025em`)}>{TITLES[c.step]}</h1>{!!SUBS[c.step] && <p style={S('margin:0;color:#5E6673;font-size:15px')}>{SUBS[c.step]}</p>}</div>;
 
@@ -170,7 +177,7 @@ function Desktop({ c }: { c: C }) {
       </aside>
       <main style={S('flex:1 1 auto;min-width:0;display:flex;justify-content:center;padding:48px 32px 64px 0;box-sizing:border-box')}>
         <div style={S('width:100%;max-width:640px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px;padding:40px;display:flex;flex-direction:column;gap:28px;align-self:flex-start')}>
-          {c.step < 4 ? (<><Head c={c} m={false} /><StepBody c={c} m={false} /><Err c={c} /><Buttons c={c} m={false} /></>) : <Done c={c} m={false} />}
+          {c.step < 4 ? (<><Head c={c} m={false} /><StepBody c={c} m={false} /><Err c={c} /><Buttons c={c} m={false} /><WhoAmI c={c} /></>) : <Done c={c} m={false} />}
         </div>
       </main>
     </div>
@@ -185,15 +192,15 @@ function Mobile({ c }: { c: C }) {
         <div role="progressbar" aria-label="Setup progress" aria-valuemin={1} aria-valuemax={5} aria-valuenow={c.step + 1} style={S('height:6px;border-radius:999px;background:#E6E8EC;overflow:hidden')}><div style={S('width:' + ((c.step + 1) / 5 * 100) + '%;height:100%;border-radius:999px;background:#0E1116')} /></div>
       </header>
       {c.step < 4 ? (<>
-        <div className="page" style={S('flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:20px;padding:12px 20px 20px')}><Head c={c} m={true} /><StepBody c={c} m={true} /><Err c={c} /></div>
+        <div className="page" style={S('flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:20px;padding:12px 20px 20px')}><Head c={c} m={true} /><StepBody c={c} m={true} /><Err c={c} /><WhoAmI c={c} /></div>
         <div style={S('flex:0 0 auto;padding:12px 20px 24px;background:#F4F5F7;border-top:1px solid #E6E8EC')}><Buttons c={c} m={true} /></div>
       </>) : <div className="page" style={S('flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:20px;padding:12px 20px 24px')}><Done c={c} m={true} /></div>}
     </div>
   );
 }
 
-export function SetupView() {
-  const c = useSetup();
+export function SetupView({ email = '' }: { email?: string }) {
+  const c = useSetup(email);
   return (<>
     {c.narrow !== false && <Mobile c={c} />}
     {c.narrow !== true && <Desktop c={c} />}
