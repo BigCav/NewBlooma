@@ -83,6 +83,8 @@ input[type=checkbox],input[type=radio]{width:auto;min-height:0}
 .bk-app *::-webkit-scrollbar{display:none;width:0;height:0}
 
 /* Customer account page: same width, padding and gap as the salon page */
+/* The customer sign-in card: as tall as its first step, so the page does not shift when a shorter step slides in. */
+.cs-card{min-height:486px}@media (max-width:900px){.cs-card{min-height:525px}}
 .acct-wrap{max-width:1180px;margin:0 auto;box-sizing:border-box;padding:24px 32px 56px;display:flex;flex-direction:column;gap:32px}
 @media (max-width:900px){.acct-wrap{padding:24px 20px 24px;gap:20px}}
 

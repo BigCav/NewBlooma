@@ -8,66 +8,22 @@ import { S } from '@/app/(dash)/calendar/pickers';
 import { phoneInput } from '@/lib/phone';
 import { useAppEnter } from '@/components/Motion';
 import { Chip, FieldError, Notice, BLACK, OUTLINE, dim } from '@/components/ui';
-import { TONE, type ToneName } from '@/lib/tones';
-import { clientSignIn } from '../book/actions';
+import type { ToneName } from '@/lib/tones';
 import { SalonHeader } from '../SalonHeader';
+import { SignInView } from './SignInView';
+import { card, input, page } from './styles';
 import { changePassword, saveDetails } from './actions';
 
 export type BookingRow = { id: string; date: string; when: string; what: string; who: string; meta: string; price: string; status: string; statusLabel: string; statusTone: ToneName; manage: string | null; again: string | null };
 type Acct = { name: string; email: string; phone: string };
 type Props = { slug: string; salon: string; account: Acct | null; upcoming: BookingRow[]; past: BookingRow[] };
 
-const page: React.CSSProperties = { minHeight: '100dvh', background: '#F4F5F7', color: '#0E1116', fontFamily: "var(--font-geist-sans), system-ui, sans-serif", fontSize: 14, lineHeight: 1.4 };
-const wrap: React.CSSProperties = { maxWidth: 1180, margin: '0 auto', padding: '24px 20px 56px', display: 'flex', flexDirection: 'column', gap: 28, boxSizing: 'border-box' };
-const card: React.CSSProperties = { boxSizing: 'border-box', background: '#FFFFFF', border: '1px solid #E6E8EC', borderRadius: 24, padding: 24, display: 'flex', flexDirection: 'column', gap: 16 };
 // The big pills from the shared buttons, at 44px for the small ones in headers and rows.
 const pill = (css: string): React.CSSProperties => ({ ...S(css), flex: '0 0 auto', width: 'auto', height: 44, padding: '0 22px' });
 const dark = pill(BLACK);
 const light = pill(OUTLINE);
-const input: React.CSSProperties = { boxSizing: 'border-box', width: '100%', height: 48, minHeight: 0, padding: '0 14px', border: '1px solid #E1E4E9', borderRadius: 14, font: 'inherit', fontSize: 16, color: '#0E1116', background: '#FFFFFF' };
 const label: React.CSSProperties = { fontSize: 14, fontWeight: 600 };
 const field: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 8 };
-
-function SignIn({ slug, salon }: { slug: string; salon: string }) {
-  const router = useRouter();
-  const [email, setEmail] = useState(''); const [pw, setPw] = useState(''); const [error, setError] = useState(''); const [busy, setBusy] = useState(false);
-  const go = async () => {
-    setBusy(true); setError('');
-    try { const r = await clientSignIn({ slug, email, password: pw }); if (r.error) setError(r.error); else router.refresh(); } catch { setError('Something went wrong. Please try again.'); }
-    setBusy(false);
-  };
-  return (
-    <div style={{ ...page, display: 'flex', alignItems: 'center' }}><div style={{ ...wrap, maxWidth: 1000, width: '100%', gap: 20 }}>
-      <Link href={`/b/${slug}`} className="only-m" style={{ fontSize: 20, fontWeight: 600, letterSpacing: '-0.02em', color: '#0E1116', textDecoration: 'none' }}>{salon}</Link>
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'stretch', gap: 20 }}>
-        <aside className="only-d" style={{ display: 'flex', flex: '1 1 0', minWidth: 0, boxSizing: 'border-box', borderRadius: 28, background: '#0E1116', color: '#FFFFFF', padding: 40, flexDirection: 'column', justifyContent: 'space-between', gap: 40 }}>
-          <Link href={`/b/${slug}`} style={{ fontSize: 20, fontWeight: 600, letterSpacing: '-0.02em', color: '#FFFFFF', textDecoration: 'none' }}>{salon}</Link>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-            <h2 style={{ margin: 0, fontSize: 32, lineHeight: 1.15, fontWeight: 600, letterSpacing: '-0.03em' }}>Your appointments, all in one place.</h2>
-            <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 12 }}>
-              {['See your upcoming visits', 'Change or cancel in a tap', 'Rebook your favourites faster', 'Your details saved for next time'].map((t) => (
-                <li key={t} style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 15, color: '#D5D9E0' }}>
-                  <span aria-hidden style={{ flex: '0 0 auto', width: 22, height: 22, borderRadius: 999, background: TONE.purple.bg, color: TONE.purple.fg, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700 }}>✓</span>{t}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </aside>
-        <form onSubmit={(e) => { e.preventDefault(); go(); }} style={{ ...card, flex: '1 1 0', minWidth: 0, padding: 32 }}>
-          <div><h1 style={{ margin: 0, fontSize: 28, fontWeight: 600, letterSpacing: '-0.03em' }}>Your account</h1>
-            <p style={{ margin: '6px 0 0', color: '#5E6673' }}>Sign in to see and manage your appointments.</p></div>
-          <input aria-label="Email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" style={input} />
-          <input aria-label="Password" type="password" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} placeholder="Password" style={input} />
-          {!!error && <FieldError>{error}</FieldError>}
-          <button type="submit" disabled={busy} style={{ ...S(BLACK + ';flex:0 0 auto' + dim(busy)) }}>{busy ? 'Signing in…' : 'Sign in'}</button>
-          <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start', padding: '14px 16px', borderRadius: 16, background: '#F4F5F7', fontSize: 13.5, color: '#5E6673', lineHeight: 1.45 }}>
-            <span><strong style={{ color: '#0E1116', fontWeight: 600 }}>New here?</strong> <Link href={`/b/${slug}/book`} style={{ color: '#5B3DF5', fontWeight: 600, textDecoration: 'none' }}>Book an appointment</Link> and tick “Save my details for next time” to create your account.</span>
-          </div>
-        </form>
-      </div>
-    </div></div>
-  );
-}
 
 export function AccountView(props: Props) {
   useAppEnter(props.account ? 'in' : 'out'); // signing in here swaps the form for the account without changing page
@@ -82,7 +38,7 @@ function AccountInner({ slug, salon, account, upcoming, past }: Props) {
   const [pwOpen, setPwOpen] = useState(false); const [pw, setPw] = useState(''); const [pw2, setPw2] = useState(''); const [show, setShow] = useState(false);
   const [pwError, setPwError] = useState(''); const [pwNote, setPwNote] = useState('');
   const t1 = useRef<ReturnType<typeof setTimeout>>(undefined); const t2 = useRef<ReturnType<typeof setTimeout>>(undefined);
-  if (!account) return <SignIn slug={slug} salon={salon} />;
+  if (!account) return <SignInView slug={slug} salon={salon} />;
 
   const dirty = f.name !== saved.name || f.email !== saved.email || f.phone !== saved.phone;
   const setField = (k: keyof Acct, v: string) => { setF({ ...f, [k]: k === 'phone' ? phoneInput(v) : v }); setError(''); setNote(''); };

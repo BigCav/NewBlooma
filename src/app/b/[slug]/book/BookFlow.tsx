@@ -15,6 +15,7 @@ import { S } from '../../../(dash)/calendar/pickers';
 import { DetailRows, ICONS, PeopleStep, ROW, ROW_ON, StepShell, TICK_ON } from '../../../(dash)/calendar/wizardUi';
 import { SalonHeader } from '../SalonHeader';
 import { useAppEnter } from '@/components/Motion';
+import { requestClientReset } from '../account/actions';
 import { clientSignIn, nextAvailable, publicBook, publicSlots, publicWaitlist, type Account, type Slot } from './actions';
 
 type Svc = { id: string; name: string; desc: string; cat: string; dur: number; cents: number };
@@ -27,6 +28,7 @@ type Props = {
 };
 type Kind = 'services' | 'team' | 'time' | 'details' | 'summary';
 const TITLES: Record<Kind, string> = { services: 'Choose your services', team: 'Choose a team member', time: 'Pick a date and time', details: 'Your details', summary: 'Check and confirm' };
+const AU_TITLES = ['Sign in', 'Reset your password', 'Check your email'];
 const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
 const same = (a: string[], b: string[]) => a.length === b.length && a.every((x) => b.includes(x));
 
@@ -139,7 +141,8 @@ export function BookFlow(p: Props) {
   }, [save]);
   const [showPw, setShowPw] = useState(false);
   const [hp, setHp] = useState('');
-  const [au, setAu] = useState({ open: false, email: '', pw: '', show: false, error: '', busy: false });
+  // `step`: 0 sign in, 1 ask for a reset link, 2 check your email. Forgetting a password never costs a customer the booking they were making.
+  const [au, setAu] = useState({ open: false, step: 0, dir: '', email: '', pw: '', show: false, error: '', busy: false });
   const [wl, setWl] = useState({ open: false, done: false, name: '', phone: '', error: '' });
   // On a phone the waitlist is its own page, opened from a round button beside the close button on the time step.
   const [wlPage, setWlPage] = useState(false);
@@ -224,7 +227,7 @@ export function BookFlow(p: Props) {
     if (!/\S+@\S+\.\S+/.test(form.email)) return 'Please add a valid email so we can confirm your booking.';
     if (!(acct && acct.phone)) { const ph = checkPhone(form.phone, true); if (ph.error) return ph.error; }
     if (!acct && save && savePw.length < 8) return 'Choose a password with at least 8 characters.';
-    if (au.open) return 'Sign in above, or choose Continue as guest.';
+    if (au.open) return au.step ? 'Go back to sign in above, or choose Continue as guest.' : 'Sign in above, or choose Continue as guest.';
     return '';
   };
   const problem = (k: Kind) => k === 'services' ? (sel.length ? '' : 'Choose a service.') : k === 'team' ? (noOne ? 'Nobody on the team does all of these in one visit. Take a service off, or book them separately.' : who ? '' : 'Choose a team member.') : k === 'time' ? (slotKey ? '' : 'Choose a time.') : k === 'details' ? detailsError() : '';
@@ -278,6 +281,15 @@ export function BookFlow(p: Props) {
       setAu((a) => ({ ...a, open: false, pw: '', show: false, error: '', busy: false }));
     } catch { setAu((a) => ({ ...a, busy: false, error: 'Something went wrong. Please try again.' })); }
   };
+  const auStep = (step: number) => setAu((a) => ({ ...a, step, dir: step < a.step ? 'bk-slide-b' : 'bk-slide-f', pw: '', show: false, error: '' }));
+  const auClose = () => setAu((a) => ({ ...a, open: false, error: '' }));
+  const sendReset = async () => {
+    if (au.busy) return;
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(au.email.trim())) { setAu({ ...au, error: 'Enter a valid email address.' }); return; }
+    setAu({ ...au, busy: true, error: '' });
+    const r = await requestClientReset(p.slug, au.email).catch(() => ({ error: 'Something went wrong. Please try again.' }));
+    setAu((a) => (r.error ? { ...a, busy: false, error: r.error } : { ...a, busy: false, step: 2, dir: 'bk-slide-f' }));
+  };
   const joinWaitlist = async () => {
     if (!wl.name.trim()) { setWl({ ...wl, error: 'Add your name.' }); return; }
     if (wl.phone.replace(/\D/g, '').length < 7) { setWl({ ...wl, error: 'Add a mobile number so we can reach you.' }); return; }
@@ -319,6 +331,17 @@ export function BookFlow(p: Props) {
     );
   };
   const note = (children: ReactNode, tone: 'green' | 'grey' = 'grey') => <div role="status" style={S(`box-sizing:border-box;border-radius:16px;padding:12px 16px;font-size:14px;background:${TONE[tone].bg};color:${TONE[tone].fg}`)}>{children}</div>;
+  // The sign-in panel's fields, the same on a phone (its own sheet) and a computer (a card on the details step).
+  const authFields = au.step === 2 ? (
+    <p role="status" style={S('margin:0;font-size:15px;line-height:1.45;color:#5E6673;overflow-wrap:anywhere')}>If {au.email.trim()} has an account at {p.name}, a reset link is on its way. Choose a new password from the email, then come back here to finish your booking.</p>
+  ) : (<>
+    {au.step === 1 && <p style={S('margin:0;font-size:15px;line-height:1.45;color:#5E6673')}>We will email you a link to choose a new one. Your booking stays as it is.</p>}
+    <Field label="Email" htmlFor="ac-email"><input id="ac-email" type="email" inputMode="email" autoComplete="email" value={au.email} onChange={(e) => setAu({ ...au, email: e.target.value, error: '' })} onKeyDown={(e) => { if (e.key === 'Enter' && au.step === 1) void sendReset(); }} style={FIELD_IN} /></Field>
+    {au.step === 0 && <div style={S('display:flex;flex-direction:column')}>
+      <LabelledField id="ac-pw" label="Password"><PasswordInput id="ac-pw" value={au.pw} onChange={(v) => setAu({ ...au, pw: v, error: '' })} show={au.show} onToggle={() => setAu({ ...au, show: !au.show })} placeholder="Your password" autoComplete="current-password" onEnter={signIn} /></LabelledField>
+      <button type="button" onClick={() => auStep(1)} style={S('align-self:flex-end;margin-bottom:-8px;border:0;background:transparent;padding:0;min-height:44px;color:#5B3DF5;font:inherit;font-size:14px;font-weight:600')}>Forgot password?</button>
+    </div>}
+  </>);
 
   const body: ReactNode = here === 'services' ? (
     <div style={S('display:flex;flex-direction:column;gap:14px')}>
@@ -369,16 +392,23 @@ export function BookFlow(p: Props) {
         </div>
       ) : au.open && wide ? (
         <div style={S('display:flex;flex-direction:column;gap:12px;padding:16px;border:1px solid #E6E8EC;border-radius:22px')}>
-          <div style={S('font-size:15px;font-weight:600')}>Sign in</div>
-          <Field label="Email" htmlFor="ac-email"><input id="ac-email" type="email" inputMode="email" autoComplete="email" value={au.email} onChange={(e) => setAu({ ...au, email: e.target.value, error: '' })} style={FIELD_IN} /></Field>
-          <LabelledField id="ac-pw" label="Password"><PasswordInput id="ac-pw" value={au.pw} onChange={(v) => setAu({ ...au, pw: v, error: '' })} show={au.show} onToggle={() => setAu({ ...au, show: !au.show })} placeholder="Your password" autoComplete="current-password" onEnter={signIn} /></LabelledField>
-          {!!au.error && <FieldError>{au.error}</FieldError>}
-          <div style={S('display:flex;gap:10px')}><button onClick={signIn} disabled={au.busy} style={S(BLACK + ';height:48px' + dim(au.busy))}>{au.busy ? 'Signing in…' : 'Sign in'}</button><button className="ghost" onClick={() => setAu({ ...au, open: false, error: '' })} style={S(OUTLINE + ';height:48px')}>Continue as guest</button></div>
+          <div key={au.step} className={au.dir || undefined} style={S('display:flex;flex-direction:column;gap:12px')}>
+            <div style={S('font-size:15px;font-weight:600')}>{AU_TITLES[au.step]}</div>
+            {authFields}
+            {!!au.error && <FieldError>{au.error}</FieldError>}
+            <div style={S('display:flex;gap:10px')}>
+              {au.step === 0 ? <button onClick={signIn} disabled={au.busy} style={S(BLACK + ';height:48px' + dim(au.busy))}>{au.busy ? 'Signing in…' : 'Sign in'}</button>
+                : au.step === 1 ? <button onClick={sendReset} disabled={au.busy} style={S(BLACK + ';height:48px' + dim(au.busy))}>{au.busy ? 'Please wait…' : 'Send reset link'}</button>
+                : <button onClick={() => auStep(0)} style={S(BLACK + ';height:48px')}>Back to sign in</button>}
+              {au.step === 1 ? <button className="ghost" onClick={() => auStep(0)} style={S(OUTLINE + ';height:48px')}>Back to sign in</button>
+                : <button className="ghost" onClick={auClose} style={S(OUTLINE + ';height:48px')}>Continue as guest</button>}
+            </div>
+          </div>
         </div>
       ) : (<>
         <div style={S('display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:12px 16px;border-radius:16px;background:#F4F5F7')}>
           <span style={S('flex:1 1 200px;font-size:14px;color:#5E6673')}>Have an account? Sign in to use your saved details.</span>
-          <button className="ghost" onClick={() => { setError(''); setAu({ ...au, open: true }); }} style={S(OUTLINE + ';flex:0 0 auto;height:44px;padding:0 20px')}>Sign in</button>
+          <button className="ghost" onClick={() => { setError(''); setAu({ ...au, open: true, step: 0, dir: '' }); }} style={S(OUTLINE + ';flex:0 0 auto;height:44px;padding:0 20px')}>Sign in</button>
         </div>
         <Field label="Full name" htmlFor="bk-name"><input id="bk-name" type="text" autoComplete="name" value={form.name} onChange={(e) => { setForm({ ...form, name: e.target.value }); setError(''); }} placeholder="Your name" style={FIELD_IN} /></Field>
         <Field label="Email" htmlFor="bk-email"><input id="bk-email" type="email" inputMode="email" autoComplete="email" value={form.email} onChange={(e) => { setForm({ ...form, email: e.target.value }); setError(''); }} placeholder="you@example.com" style={FIELD_IN} /></Field>
@@ -493,11 +523,10 @@ export function BookFlow(p: Props) {
     const waitBtn = here === 'time' && !wl.done ? <button type="button" onClick={() => { setWl((w) => ({ ...w, error: '' })); setWlPage(true); }} aria-label="Join the waitlist" style={S(RING)}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E1116" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z" /><path d="M10 20a2 2 0 0 0 4 0" /></svg></button> : undefined;
     const authEl = (
       <div className="cal-root" style={S(`height:100dvh;box-sizing:border-box;background:#FFFFFF;padding:20px 20px 40px;display:flex;flex-direction:column;overflow:hidden;${fontCss}`)}>
-        <StepShell plain step={0} titles={['Sign in']} onBack={() => setAu((a) => ({ ...a, open: false, error: '' }))} onClose={() => setAu((a) => ({ ...a, open: false, error: '' }))} error={au.error}
-          actions={[{ label: au.busy ? 'Signing in…' : 'Sign in', onClick: signIn, disabled: au.busy }]}>
-          <p style={S('margin:0;font-size:15px;line-height:1.45;color:#5E6673')}>Use your saved details for this booking. Press back to carry on as a guest.</p>
-          <Field label="Email" htmlFor="ac-email"><input id="ac-email" type="email" inputMode="email" autoComplete="email" value={au.email} onChange={(e) => setAu({ ...au, email: e.target.value, error: '' })} style={FIELD_IN} /></Field>
-          <LabelledField id="ac-pw" label="Password"><PasswordInput id="ac-pw" value={au.pw} onChange={(v) => setAu({ ...au, pw: v, error: '' })} show={au.show} onToggle={() => setAu({ ...au, show: !au.show })} placeholder="Your password" autoComplete="current-password" onEnter={signIn} /></LabelledField>
+        <StepShell plain step={au.step} titles={AU_TITLES} onBack={() => (au.step ? auStep(0) : auClose())} onClose={auClose} error={au.error}
+          actions={[au.step === 0 ? { label: au.busy ? 'Signing in…' : 'Sign in', onClick: signIn, disabled: au.busy } : au.step === 1 ? { label: au.busy ? 'Please wait…' : 'Send reset link', onClick: sendReset, disabled: au.busy } : { label: 'Back to sign in', onClick: () => auStep(0) }]}>
+          {au.step === 0 && <p style={S('margin:0;font-size:15px;line-height:1.45;color:#5E6673')}>Use your saved details for this booking. Press back to carry on as a guest.</p>}
+          {authFields}
         </StepShell>
       </div>
     );

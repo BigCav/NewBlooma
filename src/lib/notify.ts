@@ -188,6 +188,18 @@ export async function sendWelcomeEmail(to: string, name: string) {
   } catch { /* welcome emails are a courtesy */ }
 }
 
+/** Password reset email for a customer's account at one salon, sent as that salon. Throws when it could not be sent. */
+export async function sendClientResetEmail(salonId: string, to: string, link: string) {
+  const { data: salon } = await supabaseAdmin().from('salons').select('name,phone,email').eq('id', salonId).single();
+  if (!salon) throw new Error('salon not found');
+  const intro = `We got a request to reset the password for your account at ${salon.name}.`;
+  const note = 'If you did not ask for this, you can ignore this email and your password stays the same. The link works once and lasts for one hour.';
+  const foot = footerFor(salon);
+  const text = `Reset your password\n\n${intro}\n\nChoose a new password: ${link}\n\n${note}\n\n${foot}`;
+  const html = mailShell({ brand: salon.name, heading: 'Reset your password', body: mailP(intro) + mailButton('Choose a new password', link) + mailNote(note), footer: foot, preheader: intro });
+  await sendEmail(to, { subject: `Reset your password at ${salon.name}`, text, html, from: fromFor(salon.name), replyTo: salon.email || undefined });
+}
+
 /** Password reset email through Resend. Returns false when it could not be sent so the caller can fall back. */
 export async function sendPasswordResetEmail(to: string, link: string): Promise<boolean> {
   if (!emailConfigured()) return false;

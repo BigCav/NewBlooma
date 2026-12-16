@@ -126,7 +126,8 @@ export function Press() {
       const btn = (e.submitter as HTMLElement | null) ?? form.querySelector<HTMLElement>('button:not([type=button]),input[type=submit]');
       // Marked once the event has gone through, so a form whose own code stops it (a check that failed) isn't marked at all.
       window.setTimeout(() => {
-        if (!form.isConnected) return;
+        // An error already on show means the form checked itself and sent nothing, so the next tap must work.
+        if (!form.isConnected || form.querySelector('[role=alert]')) return;
         markBusy(form);
         if (btn && btn.isConnected) markBusy(btn);
         // The form's own code showing a result (an error, its own "Please wait…") ends our busy mark.
