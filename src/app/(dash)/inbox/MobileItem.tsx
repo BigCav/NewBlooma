@@ -92,7 +92,7 @@ export function MobileItem({ c, onClose }: { c: InboxCtl; onClose: () => void })
   </>);
 
   return (
-    <div role="dialog" aria-label="Inbox item" style={S(PAGE)}>
+    <div role="dialog" data-layer="right" aria-label="Inbox item" style={S(PAGE)}>
       {chat ? (<>
         <ChatPanel fill key={sel.id + c.mode} clientId={sel.clientId} name={sel.client} first={first}
           initial={isMsg ? sel.thread.map((m, i) => ({ id: String(i), mine: m.mine, text: m.text, day: '', time: m.at })) : undefined}

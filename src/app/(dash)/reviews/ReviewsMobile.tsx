@@ -82,7 +82,7 @@ export function ReviewsMobile({ c, filters, drawer, startId, onClose }: { c: Rev
 
 function ReviewPage({ c, r, onBack }: { c: ReviewsCtl; r: ReviewRow; onBack: () => void }) {
   return (
-    <div role="dialog" aria-label="Review" style={S(PAGE)}>
+    <div role="dialog" data-layer="right" aria-label="Review" style={S(PAGE)}>
       <ScreenHeader title={r.name} avatar={r.name} onBack={onBack} />
       <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:16px 20px 24px;display:flex;flex-direction:column;gap:16px')}>
         <div>
@@ -113,7 +113,7 @@ function ReviewPage({ c, r, onBack }: { c: ReviewsCtl; r: ReviewRow; onBack: () 
 function ReplyPage({ c, r }: { c: ReviewsCtl; r: ReviewRow }) {
   const [ask, setAsk] = useState(false);
   return (
-    <div role="dialog" aria-label="Reply" style={S(PAGE + ';z-index:6')}>
+    <div role="dialog" data-layer="right" aria-label="Reply" style={S(PAGE + ';z-index:6')}>
       <ScreenHeader title={'Reply to ' + firstName(r.name)} onBack={c.closeReply} />
       <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:16px 20px 24px;display:flex;flex-direction:column;gap:14px')}>
         <div style={S('box-sizing:border-box;padding:14px 16px;border:1px solid #E6E8EC;border-radius:20px;background:#FFFFFF;display:flex;flex-direction:column;gap:6px')}>

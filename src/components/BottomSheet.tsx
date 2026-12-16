@@ -27,7 +27,7 @@ export function BottomSheet({ label, onClose, backdropLabel = 'Close', z = 5, fi
     <div style={S('position:' + (fixed ? 'fixed' : 'absolute') + ';left:0;right:0;top:0;bottom:0;z-index:' + z)}>
       {/* Click-to-close only: hidden from the accessibility tree and the tab order so the sheet exposes ONE Close. */}
       <button type="button" data-close="" onClick={onClose} aria-label={backdropLabel} aria-hidden="true" tabIndex={-1} style={S('position:absolute;left:0;right:0;top:0;bottom:0;width:100%;height:100%;padding:0;border:0;background:rgba(14,17,22,0.4);cursor:pointer')} />
-      <div className="sheet" role="dialog" aria-modal="true" aria-label={label} style={S('position:absolute;left:0;right:0;bottom:0;box-sizing:border-box;overflow-y:auto;background:' + bg + ';display:flex;flex-direction:column;gap:' + gap + 'px' + (extraStyle ? ';' + extraStyle : ''))}>
+      <div className="sheet" data-layer="up" role="dialog" aria-modal="true" aria-label={label} style={S('position:absolute;left:0;right:0;bottom:0;box-sizing:border-box;overflow-y:auto;background:' + bg + ';display:flex;flex-direction:column;gap:' + gap + 'px' + (extraStyle ? ';' + extraStyle : ''))}>
         {children}
       </div>
     </div>

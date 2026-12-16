@@ -83,7 +83,7 @@ export function SectionPage({ c }: { c: SettingsCtl }) {
   const key = pick as keyof Values;
   const showBar = s !== 'appearance' && s !== 'photos';
   return (
-    <div role="dialog" aria-label={cur.label} style={S(PAGE)}>
+    <div role="dialog" data-layer="right" aria-label={cur.label} style={S(PAGE)}>
       <ScreenHeader title={cur.label} sub={cur.desc} onBack={c.close} />
       <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:16px 20px 24px;display:flex;flex-direction:column;gap:14px')}>
         {s === 'business' && (<>

@@ -51,12 +51,9 @@ input[type=checkbox],input[type=radio]{width:auto;min-height:0}
 }
 
 .m-cal button:disabled{opacity:1}
-.m-cal .sheet{animation:sheetUp var(--t-slow) var(--ease)}
 /* Every phone sheet is a full page, so they all look and behave the same whatever they hold. */
 .sheet{top:0 !important;max-height:none !important;border-radius:0 !important;padding:20px 20px 40px !important}
 .sheet>div:first-child:empty{display:none}
-@keyframes sheetUp{from{transform:translateY(32px);opacity:0}to{transform:none;opacity:1}}
-@media (prefers-reduced-motion:reduce){.m-cal .sheet{animation:none}}
 .m-cal .page>*,.m-cal .sheet>*{flex:0 0 auto}
 .m-cal *{scrollbar-width:none;-ms-overflow-style:none}.m-cal *::-webkit-scrollbar{display:none;width:0;height:0}.m-cal .hscroll{padding-bottom:2px !important}
 @media (max-width:900px){body:has(.m-cal) .tabs-bar{display:none !important}.main:has(.m-cal){padding:0}}
@@ -203,12 +200,33 @@ label:has(> input:focus-visible),label:has(> textarea:focus-visible),label:has(>
 .enter{animation:fadeIn var(--t-base) var(--ease)}
 /* In the dashboard the shell is the whole of #app, and its rail and tab bar never fade: only `.main` does. */
 #app.enter:has(>.shell){animation:none}
-/* Something that appears on its own after the page is up: a full-page overlay (chat, form editor), a confirm box, a message. */
-.mo-in{animation:riseIn var(--t-slow) var(--ease) backwards}
+/* Something that appears on its own after the page is up: a confirm box, a message. */
 .mo-pop{animation:popIn var(--t-base) var(--ease) backwards}
 .mo-toast{animation:riseIn var(--t-base) var(--ease) backwards}
 /* A dimmed backdrop fades in (the desktop drawer's own rule is more specific and keeps its fade). */
 [data-close]{animation:fadeIn var(--t-base) var(--ease) backwards}
+
+/* ===================== Layers =====================
+   Sheets and full-page dialogs carry data-layer: "up" (BottomSheet's .sheet: slides up from the bottom), "right" (a drill-in page with a
+   back arrow: slides in from the right) or "fade" (a small modal). On a phone they open with one motion and close with its reverse; the
+   closing is a copy of the layer played out and removed (components/layers.ts). A backdrop fades both ways. On a computer the same pages
+   are the right-hand drawer above (its own rules are more specific); a layer nested inside a drawer rises in. */
+@keyframes slideUp{from{transform:translateY(100%)}}
+@keyframes slideDown{to{transform:translateY(100%)}}
+@keyframes slideInRight{from{transform:translateX(100%)}}
+@keyframes slideOutRight{to{transform:translateX(100%)}}
+@media (max-width:900px){
+[data-layer=up]{animation:slideUp var(--t-slow) var(--ease)}
+[data-layer=right]{animation:slideInRight var(--t-slow) var(--ease)}
+}
+@media (min-width:901px){:where([data-layer=up],[data-layer=right]):not(.sheet){animation:riseIn var(--t-slow) var(--ease) backwards}}
+[data-layer=fade]{animation:fadeIn var(--t-base) var(--ease)}
+/* The copy of a closed layer: nothing inside it moves, takes a tap or shows again except the layer going out (every closing is --t-base). */
+.layer-ghost,.layer-ghost *{pointer-events:none !important;animation:none !important}
+.layer-ghost .layer-out[data-layer=up],.layer-ghost.layer-out[data-layer=up]{animation:slideDown var(--t-base) var(--ease) forwards !important}
+.layer-ghost .layer-out[data-layer=right],.layer-ghost.layer-out[data-layer=right]{animation:slideOutRight var(--t-base) var(--ease) forwards !important}
+.layer-ghost .layer-out[data-layer=fade],.layer-ghost.layer-out[data-layer=fade]{animation:fadeOut var(--t-base) var(--ease) forwards !important}
+.layer-ghost [data-close]:has(+ .layer-out){animation:fadeOut var(--t-base) var(--ease) forwards !important}
 
 /* Press feedback. Press.tsx marks whatever is being tapped or clicked with data-press for at least 150ms, so even a quick tap on a
    phone shows: a soft grey tint on every kind (it lightens a black button and greys a white row), and rounded buttons, chips and cards
@@ -228,7 +246,7 @@ label:has(> input:focus-visible),label:has(> textarea:focus-visible),label:has(>
 :is([role=button],[role=tab],[role=option],[role=menuitem],[role=switch],[role=checkbox],[role=radio],summary,.s-row,.s-card,[tabindex]:not([tabindex="-1"])):focus-visible{outline:2px solid #5B3DF5;outline-offset:2px}
 /* Reduced motion: no animation, no shrink and no sliding bar; the tint and fade still show the tap. */
 @media (prefers-reduced-motion:reduce){
- .enter,.mo-in,.mo-pop,.mo-toast,[data-close]{animation:none !important}
+ .enter,.mo-pop,.mo-toast,[data-close],[data-layer]{animation:none !important}
  :where(a[href],button,summary,[role=button],[role=tab],[role=option],[role=menuitem],[role=switch],[role=checkbox],[role=radio],.s-row,.s-card){transition:none !important}
  [data-press]{transform:none !important}
  .nav-bar[data-on="1"]{animation:none;transform:scaleX(1);opacity:.6}

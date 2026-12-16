@@ -2,6 +2,7 @@ import './globals.css';
 import type { Metadata, Viewport } from 'next';
 import { GeistSans } from 'geist/font/sans';
 import { AppEnter } from '@/components/Motion';
+import { DrawerKeys } from '@/components/DrawerKeys';
 import { Press } from '@/components/Press';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site';
 
@@ -18,5 +19,5 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { width: 'device-width', initialScale: 1 };
 
 export default function Root({ children }: { children: React.ReactNode }) {
-  return (<html lang="en-NZ" className={GeistSans.variable}><body><div id="app" className="enter">{children}</div><AppEnter /><Press /></body></html>);
+  return (<html lang="en-NZ" className={GeistSans.variable}><body><div id="app" className="enter">{children}</div><AppEnter /><Press /><DrawerKeys /></body></html>);
 }

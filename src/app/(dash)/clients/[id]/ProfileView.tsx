@@ -378,7 +378,7 @@ function Desktop({ c, initial }: { c: C; initial?: string }) {
       )}
       {page && (
         <div className="m-cal cal-root m-drawer">
-          <div role="dialog" aria-label={SUB_TITLE[page]} style={S(PAGE)}>
+          <div role="dialog" data-layer="right" aria-label={SUB_TITLE[page]} style={S(PAGE)}>
             {page === 'messages'
               ? <ChatPanel fill clientId={row.id} name={row.name} first={c.first} initial={thread} send={(t) => sendClientMessage(row.id, t)} onSent={(m) => setThread((x) => [...x, m])} onBack={back} />
               : (<>
@@ -453,7 +453,7 @@ function Mobile({ c, initial, drawer }: { c: C; initial?: string; drawer?: boole
       </>
     );
     return drawer
-      ? <div className="m-cal cal-root m-drawer"><div role="dialog" aria-label="Edit details" style={S(PAGE)}>{inner}</div></div>
+      ? <div className="m-cal cal-root m-drawer"><div role="dialog" data-layer="right" aria-label="Edit details" style={S(PAGE)}>{inner}</div></div>
       : <div className="only-m m-cal cal-root" style={S(page + 'background:#F4F5F7')}>{inner}</div>;
   }
 

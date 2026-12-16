@@ -60,7 +60,7 @@ export function EntryPage({ c, r }: { c: WaitlistCtl; r: WlRow }) {
   const rowCss = MENU_ROW + ';color:#B42318';
   const prefs = r.prefs.split(', ');
   return (
-    <div role="dialog" aria-label="Waitlist entry" style={S(PAGE)}>
+    <div role="dialog" data-layer="right" aria-label="Waitlist entry" style={S(PAGE)}>
       <ScreenHeader title={r.name} avatar={r.name} onBack={close}>
         <button onClick={() => { setConfirm(false); setQa(true); }} aria-label="More actions" aria-haspopup="dialog" style={S(RING)}>{DOTS}</button>
       </ScreenHeader>

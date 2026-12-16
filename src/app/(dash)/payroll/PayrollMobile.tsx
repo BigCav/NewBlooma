@@ -102,7 +102,7 @@ export function PayrollMobile({ c, drawer, startId, onClose }: { c: PayrollCtl; 
 function TimePage({ c, p, onBack, onEdit }: { c: PayrollCtl; p: PayRow; onBack: () => void; onEdit: () => void }) {
   const clock = c.w === 0 && p.canClock;
   return (
-    <div role="dialog" aria-label="Timesheet" style={S(PAGE)}>
+    <div role="dialog" data-layer="right" aria-label="Timesheet" style={S(PAGE)}>
       <ScreenHeader title={p.name} avatar={p.name} photo={p.photo} onBack={onBack} />
       <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:16px 20px 24px;display:flex;flex-direction:column;gap:16px')}>
         <div>
@@ -134,7 +134,7 @@ function CommPage({ c, p, onBack }: { c: PayrollCtl; p: PayRow; onBack: () => vo
   const t = payTone(c.over, p.paid);
   const stat = (l: string, v: number) => <div key={l} style={S(TILE)}><div style={S('font-size:13px;color:#5E6673')}>{l}</div><div style={S('margin-top:2px;font-size:22px;font-weight:600;letter-spacing:-0.02em')}>{dollars(v)}</div></div>;
   return (
-    <div role="dialog" aria-label="Commission" style={S(PAGE)}>
+    <div role="dialog" data-layer="right" aria-label="Commission" style={S(PAGE)}>
       <ScreenHeader title={p.name} avatar={p.name} photo={p.photo} onBack={onBack} />
       <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:16px 20px 24px;display:flex;flex-direction:column;gap:16px')}>
         <div>
@@ -181,7 +181,7 @@ function EditPage({ c, p, onBack }: { c: PayrollCtl; p: PayRow; onBack: () => vo
   const del = (r: SheetRow & { fresh?: boolean }) => { if (r.fresh) { setRows((rs) => (rs ?? []).filter((x) => x.id !== r.id)); return; } startT(async () => { const res = await deleteTimesheet(r.id); if (res.error) { setError(res.error); setNote(''); return; } setError(''); setNote(res.notice ?? ''); await reload(); router.refresh(); }); };
   const add = () => setRows((rs) => [...(rs ?? []), { id: 'new-' + Date.now(), inAt: c.from + 'T09:00', outAt: c.from + 'T17:00', fresh: true }]);
   return (
-    <div role="dialog" aria-label="Edit times" style={S(PAGE + ';z-index:6')}>
+    <div role="dialog" data-layer="right" aria-label="Edit times" style={S(PAGE + ';z-index:6')}>
       <ScreenHeader title="Edit times" onBack={onBack} />
       <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:16px 20px 24px;display:flex;flex-direction:column;gap:14px')}>
         <div>

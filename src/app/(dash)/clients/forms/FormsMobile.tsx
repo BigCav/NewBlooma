@@ -121,7 +121,7 @@ export function FormsOverlay({ c }: { c: FormsCtl }) {
 
   return (<>
     {c.bk && k && (
-      <div role="dialog" aria-label="Booking" style={S(PAGE)}>
+      <div role="dialog" data-layer="right" aria-label="Booking" style={S(PAGE)}>
         <ScreenHeader title={k.name} avatar={k.name} onBack={() => c.setBk(false)} />
         <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:16px 20px 24px;display:flex;flex-direction:column;gap:16px')}>
           <div>
@@ -161,7 +161,7 @@ export function FormsOverlay({ c }: { c: FormsCtl }) {
       const answers = row.answers.filter((x) => !/^signed$/i.test(x.k) && x.v !== 'No answer');
       const canSend = row.canSend && !!k.email && !wasSent;
       return (
-        <div role="dialog" aria-label={row.name} style={S(PAGE)}>
+        <div role="dialog" data-layer="right" aria-label={row.name} style={S(PAGE)}>
           <ScreenHeader title={row.name} onBack={() => c.setFm('')} />
           <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:16px 20px 24px;display:flex;flex-direction:column;gap:12px')}>
             <div>
@@ -195,7 +195,7 @@ export function FormsOverlay({ c }: { c: FormsCtl }) {
       // Unanswered questions and the signature are left out, as on the profile.
       const answers = a.answers.filter((x) => !/^signed$/i.test(x.k) && x.v !== 'No answer');
       return (
-        <div role="dialog" aria-label={a.name} style={S(PAGE)}>
+        <div role="dialog" data-layer="right" aria-label={a.name} style={S(PAGE)}>
           <ScreenHeader title={a.name} onBack={() => c.setAns(null)} />
           <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:16px 20px 24px;display:flex;flex-direction:column;gap:12px')}>
             <div>
@@ -214,7 +214,7 @@ export function FormsOverlay({ c }: { c: FormsCtl }) {
     })()}
 
     {rec && recTpl && (
-      <div role="dialog" aria-label="Record patch test" style={S(PAGE)}>
+      <div role="dialog" data-layer="right" aria-label="Record patch test" style={S(PAGE)}>
         <ScreenHeader title="Record result" onBack={() => { c.setRec(null); c.setError(''); }} />
         <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:16px 20px 24px;display:flex;flex-direction:column;gap:14px')}>
           <div>

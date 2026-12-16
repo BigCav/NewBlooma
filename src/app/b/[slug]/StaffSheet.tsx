@@ -24,7 +24,7 @@ export function StaffSheet({ t, slug, salon, services, bookable, drawer, onClose
   }, [slug, t.id, canBook]);
   const stars = Math.round(t.rating.avg);
   return (
-    <div role="dialog" aria-label={t.name + ', profile'} style={S(PAGE)}>
+    <div role="dialog" data-layer="right" aria-label={t.name + ', profile'} style={S(PAGE)}>
       <ScreenHeader title={t.name} sub={t.role} onBack={onClose} backLabel="Back" />
       <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:16px 20px 24px;display:flex;flex-direction:column;gap:14px')}>
         <section aria-label="About this team member" style={S(CARD(20, 16))}>

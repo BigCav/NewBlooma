@@ -6,7 +6,6 @@ import { clockStr, plural, timeRange } from '@/lib/display';
 import { WEEKDAYS_FULL } from '@/lib/cal';
 import { firstName } from '@/lib/people';
 import { Avatar, BLACK, CHEV, KV_ROW, Note, OUTLINE, filterChipCss } from '@/components/ui';
-import { DrawerKeys } from '@/components/DrawerKeys';
 import Link from 'next/link';
 import { useEffect, useState, type ReactNode } from 'react';
 import { S } from '../../(dash)/calendar/pickers';
@@ -228,7 +227,7 @@ export function ProfileView(p: Props) {
   return (<>
     {narrow !== false && <div className="only-m m-cal cal-root" style={S("position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}><Body p={p} m={true} cat={cat} setCat={setCat} today={p.today} openMember={setWho} onDemo={onDemo} />{sheet(false)}</div>}
     {demoNote && <DemoNote name={p.name} onClose={() => setDemoNote(false)} />}
-    {narrow !== true && <div className="only-d d-cal cal-root" style={S("box-sizing:border-box;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4;min-height:100vh")}><Body p={p} m={false} cat={cat} setCat={setCat} today={p.today} openMember={setWho} onDemo={onDemo} />{!!member && <div className="m-cal cal-root m-drawer">{sheet(true)}</div>}<DrawerKeys /></div>}
+    {narrow !== true && <div className="only-d d-cal cal-root" style={S("box-sizing:border-box;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4;min-height:100vh")}><Body p={p} m={false} cat={cat} setCat={setCat} today={p.today} openMember={setWho} onDemo={onDemo} />{!!member && <div className="m-cal cal-root m-drawer">{sheet(true)}</div>}</div>}
   </>);
 }
 
@@ -240,7 +239,7 @@ function DemoNote({ name, onClose }: { name: string; onClose: () => void }) {
     return () => window.removeEventListener('keydown', k);
   }, [onClose]);
   return (
-    <div onClick={onClose} style={S('position:fixed;inset:0;z-index:1000;background:rgba(14,17,22,0.45);display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;font-family:var(--font-geist-sans),system-ui,sans-serif;color:#0E1116')}>
+    <div data-layer="fade" onClick={onClose} style={S('position:fixed;inset:0;z-index:1000;background:rgba(14,17,22,0.45);display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;font-family:var(--font-geist-sans),system-ui,sans-serif;color:#0E1116')}>
       <div role="dialog" aria-modal="true" aria-label="This is a preview" onClick={(e) => e.stopPropagation()} style={S('width:100%;max-width:420px;box-sizing:border-box;background:#FFFFFF;border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:14px')}>
         <h2 style={S('margin:0;font-size:22px;font-weight:600;letter-spacing:-0.02em')}>This is a preview</h2>
         <p style={S('margin:0;color:#5E6673;font-size:15px;line-height:1.5')}>Blooma made this sample page to show {name} what online booking could look like. It isn&apos;t {name}&apos;s booking page, so nothing was booked.</p>
