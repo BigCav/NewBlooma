@@ -163,9 +163,14 @@ export function BookFlow(p: Props) {
   const [kind, setKind] = useState<Kind>('services');
   const here: Kind = kinds.includes(kind) ? kind : 'time';
   const stepNo = kinds.indexOf(here);
-  // On a computer the whole page fades once per step (and for the finished screen); on a phone the step shell slides instead. The first key
-  // waits until we know which one this is, so loading the page on a computer does not fade it a second time.
-  useAppEnter(here + (done ? '-done' : ''), narrow === false);
+  // On a computer only the step's title and body fade, once per step (the header, progress bar and "Your booking" card stay still); the
+  // finished screen fades the whole page; on a phone the step shell slides instead. The finished-screen key waits until we know which
+  // one this is, so loading the page on a computer does not fade it a second time.
+  useAppEnter(done ? 'done' : 'steps', narrow === false);
+  const stepId = here + (done ? '-done' : '');
+  const lastStep = useRef(stepId);
+  const fadeStep = useRef(false);
+  if (lastStep.current !== stepId) { fadeStep.current = !done && !lastStep.current.endsWith('-done'); lastStep.current = stepId; }
 
   /* ---------- open times ---------- */
   const [slots, setSlots] = useState<Slot[]>([]);
@@ -528,7 +533,7 @@ export function BookFlow(p: Props) {
             <div style={S('font-size:13px;color:#5E6673')}>Step {stepNo + 1} of {titles.length}</div>
           </nav>
           <div style={S('display:flex;flex-wrap:wrap;align-items:flex-start;gap:24px')}>
-            <div className="bk-scroll" style={S('flex:999 1 400px;min-width:0;display:flex;flex-direction:column;gap:20px')}>
+            <div key={here} className={fadeStep.current ? 'bk-scroll enter' : 'bk-scroll'} style={S('flex:999 1 400px;min-width:0;display:flex;flex-direction:column;gap:20px')}>
               <h1 style={S('margin:0;font-size:34px;line-height:1.1;font-weight:600;letter-spacing:-0.03em')}>{TITLES[here]}</h1>
               <div>{body}</div>
               {!!error && <FieldError>{error}</FieldError>}
