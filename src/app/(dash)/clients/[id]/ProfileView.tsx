@@ -407,8 +407,17 @@ function Mobile({ c, initial, drawer }: { c: C; initial?: string; drawer?: boole
   const [openForm, setOpenForm] = useState('');
   const [eqa, setEqa] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
+  // Messages slides in over the profile by itself, so the profile stays where it is underneath.
+  const shown = view === 'messages' ? 'home' : view;
+  // A section, a form or Edit details slides forward, and back again, like the steps of a booking. The direction is kept with the place it
+  // leads to, so drawing the same page again never replays it. Nothing slides on the first load, when the whole page is fading in.
+  const place = c.mode === 'edit' ? 'edit' : shown + openForm;
+  const depth = place === 'home' ? 0 : openForm && c.mode !== 'edit' ? 2 : 1;
+  const trip = useRef({ place, depth, dir: '' });
+  if (trip.current.place !== place) trip.current = { place, depth, dir: depth < trip.current.depth ? ' bk-slide-b' : ' bk-slide-f' };
+  const slide = drawer ? '' : trip.current.dir;
   // Every page opens at its top, whatever the last one was scrolled to.
-  useEffect(() => { mainRef.current?.scrollTo({ top: 0 }); }, [view, c.mode, openForm]);
+  useEffect(() => { mainRef.current?.scrollTo({ top: 0 }); }, [place]);
   const sheet = (title: string, body: React.ReactNode, onClose: () => void) => (
     <BottomSheet label={title} onClose={onClose} z={6} maxHeight="none" gap={6} handleGap={12}>
         <div style={S('display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px')}><h2 style={S('margin:0;font-size:20px;font-weight:600;letter-spacing:-0.02em')}>{title}</h2><button onClick={onClose} aria-label="Close" style={S(RING)}>{CLOSE}</button></div>
@@ -425,7 +434,7 @@ function Mobile({ c, initial, drawer }: { c: C; initial?: string; drawer?: boole
           <button onClick={() => { c.setMode('view'); c.setError(''); }} aria-label="Back" style={S(RING)}>{BACK}</button>
           <h1 style={S('margin:0;flex:1 1 auto;font-size:22px;font-weight:600;letter-spacing:-0.025em')}>Edit details</h1>
         </header>
-        <main ref={mainRef} className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:8px 20px 20px;display:flex;flex-direction:column;gap:12px')}>
+        <main key={place} ref={mainRef} className={'page' + slide} style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:8px 20px 20px;display:flex;flex-direction:column;gap:12px')}>
           <Field label="Full name"><input type="text" value={c.ed.name} onChange={(e) => { c.setEd({ ...c.ed, name: e.target.value }); c.setError(''); }} style={FIELD_IN} /></Field>
           <Field label="Email"><input type="email" inputMode="email" value={c.ed.email} onChange={(e) => { c.setEd({ ...c.ed, email: e.target.value }); c.setError(''); }} placeholder="name@example.com" style={FIELD_IN} /></Field>
           <Field label="Phone"><input type="tel" inputMode="tel" value={c.ed.phone} onChange={(e) => { c.setEd({ ...c.ed, phone: phoneInput(e.target.value) }); c.setError(''); }} placeholder="Optional" style={FIELD_IN} /></Field>
@@ -460,18 +469,18 @@ function Mobile({ c, initial, drawer }: { c: C; initial?: string; drawer?: boole
   const openPage = (id: Sub) => { c.setError(''); c.setNotice(''); setOpenForm(''); setView(id); };
   return (
     <div className="only-m m-cal cal-root" style={S(page + 'background:#F4F5F7')}>
-      <header style={S('flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:20px 20px 12px;' + (view !== 'home' ? 'border-bottom:1px solid #E6E8EC;margin-bottom:8px' : ''))}>
-        {view === 'home'
+      <header style={S('flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:20px 20px 12px;' + (shown !== 'home' ? 'border-bottom:1px solid #E6E8EC;margin-bottom:8px' : ''))}>
+        {shown === 'home'
           ? <Link href="/clients" aria-label="Back to clients" style={S(RING)}>{BACK}</Link>
           : <button onClick={() => { if (openForm) { setOpenForm(''); return; } setView('home'); c.setError(''); c.setNotice(''); }} aria-label="Back to profile" style={S(RING)}>{BACK}</button>}
-        {view !== 'home' && <><Avatar name={row.name} size="sm" /><div style={S('flex:1 1 auto;min-width:0;font-size:18px;font-weight:600;letter-spacing:-0.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{row.name}</div></>}
-        {view === 'home' && <div style={S('flex:1 1 auto')} />}
+        {shown !== 'home' && <><Avatar name={row.name} size="sm" /><div style={S('flex:1 1 auto;min-width:0;font-size:18px;font-weight:600;letter-spacing:-0.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{row.name}</div></>}
+        {shown === 'home' && <div style={S('flex:1 1 auto')} />}
         <Link href="/clients" aria-label="Close profile" style={S(RING)}>{CLOSE}</Link>
       </header>
-      <main ref={mainRef} className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:0 20px 24px;display:flex;flex-direction:column;gap:16px')}>
+      <main key={place} ref={mainRef} className={'page' + slide} style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:0 20px 24px;display:flex;flex-direction:column;gap:16px')}>
         {!!c.error && <FieldError>{c.error}</FieldError>}
-        {view === 'home' && <ProfileHome c={c} messages={thread.length} rec={rec} setRec={setRec} onOpen={openPage} onMore={() => setQa(true)} />}
-        <ProfilePages c={c} view={view} setView={setView} apFilter={apFilter} setApFilter={setApFilter} openForm={openForm} setOpenForm={setOpenForm} title />
+        {shown === 'home' && <ProfileHome c={c} messages={thread.length} rec={rec} setRec={setRec} onOpen={openPage} onMore={() => setQa(true)} />}
+        <ProfilePages c={c} view={shown} setView={setView} apFilter={apFilter} setApFilter={setApFilter} openForm={openForm} setOpenForm={setOpenForm} title />
       </main>
       <MobileTabs active="clients" />
       {view === 'messages' && <ChatPage label={'Message ' + c.first} clientId={row.id} name={row.name} first={c.first} initial={thread} send={(t) => sendClientMessage(row.id, t)} onSent={(m) => setThread((x) => [...x, m])} onBack={() => { setView('home'); c.setError(''); }} />}
