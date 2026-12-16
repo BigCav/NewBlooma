@@ -193,38 +193,23 @@ label:has(> input:focus-visible),label:has(> textarea:focus-visible),label:has(>
 .m-drawer.swap,.m-drawer.swap *{animation:none !important}
 
 /* ===================== Motion =====================
-   Quiet and quick (0.15s to 0.35s), nothing loops. The animations run when an `enter` class is on a container: the page's own container
-   (#app) gets it on every route change, and a wizard gets it on its own root on every step change (see components/Motion.tsx); it comes off
-   again after about 700ms. Only a `from` keyframe is used, so every element ends exactly where its own style puts it. */
+   Quiet and quick, nothing loops. A page enters with one fade (--t-base) on one stable container: `.main` in the dashboard, otherwise
+   `#app`. The class `enter` switches it on: the server sends it on the first load, and components/Motion.tsx puts it back on at every
+   route change (and when a sign-in, setup or checkout view changes). Children never animate on their own, and a page that arrives late
+   behind its loading placeholder swaps in place without restarting the fade. Rail, submenu and tab bar sit outside the fading container. */
+@keyframes fadeIn{from{opacity:0}}
 @keyframes riseIn{from{opacity:0;transform:translateY(12px)}}
 @keyframes popIn{from{opacity:0;transform:scale(.96)}}
-@keyframes fadeIn{from{opacity:0}}
-/* Cards, tiles, stat boxes, rows and form fields: the children of a page's sections rise in, the first few staggered by 40ms. */
-.enter :is(main,section,form,fieldset,.page,.flow,.d-cal,.bk-flow,.acct-wrap,[data-rise])>:where(:not(nav,.sk,.sk-desk,.sk-page,.cal-root,.sheet,[hidden],[aria-hidden=true],[data-close],script,style)):nth-child(-n+12){animation:riseIn var(--t-slow) var(--ease) backwards}
-.enter :is(main,section,form,fieldset,.page,.flow,.d-cal,.bk-flow,.acct-wrap,[data-rise])>:where(:not(nav,.sk,.sk-desk,.sk-page,.cal-root,.sheet,[hidden],[aria-hidden=true],[data-close],script,style)):nth-child(2){animation-delay:40ms}
-.enter :is(main,section,form,fieldset,.page,.flow,.d-cal,.bk-flow,.acct-wrap,[data-rise])>:where(:not(nav,.sk,.sk-desk,.sk-page,.cal-root,.sheet,[hidden],[aria-hidden=true],[data-close],script,style)):nth-child(3){animation-delay:80ms}
-.enter :is(main,section,form,fieldset,.page,.flow,.d-cal,.bk-flow,.acct-wrap,[data-rise])>:where(:not(nav,.sk,.sk-desk,.sk-page,.cal-root,.sheet,[hidden],[aria-hidden=true],[data-close],script,style)):nth-child(4){animation-delay:120ms}
-.enter :is(main,section,form,fieldset,.page,.flow,.d-cal,.bk-flow,.acct-wrap,[data-rise])>:where(:not(nav,.sk,.sk-desk,.sk-page,.cal-root,.sheet,[hidden],[aria-hidden=true],[data-close],script,style)):nth-child(5){animation-delay:160ms}
-.enter :is(main,section,form,fieldset,.page,.flow,.d-cal,.bk-flow,.acct-wrap,[data-rise])>:where(:not(nav,.sk,.sk-desk,.sk-page,.cal-root,.sheet,[hidden],[aria-hidden=true],[data-close],script,style)):nth-child(6){animation-delay:200ms}
-.enter :is(main,section,form,fieldset,.page,.flow,.d-cal,.bk-flow,.acct-wrap,[data-rise])>:where(:not(nav,.sk,.sk-desk,.sk-page,.cal-root,.sheet,[hidden],[aria-hidden=true],[data-close],script,style)):nth-child(n+7){animation-delay:240ms}
-/* A step whose whole body is one wrapper: the wrapper stays still and its own children rise instead. */
-.enter [data-rise]>:only-child{animation:none}
-.enter [data-rise]>:only-child>:where(:not(nav,.sk,[hidden],[aria-hidden=true])):nth-child(-n+12){animation:riseIn var(--t-slow) var(--ease) backwards}
-.enter [data-rise]>:only-child>:nth-child(2){animation-delay:40ms}
-.enter [data-rise]>:only-child>:nth-child(3){animation-delay:80ms}
-.enter [data-rise]>:only-child>:nth-child(4){animation-delay:120ms}
-.enter [data-rise]>:only-child>:nth-child(5){animation-delay:160ms}
-.enter [data-rise]>:only-child>:nth-child(6){animation-delay:200ms}
-.enter [data-rise]>:only-child>:nth-child(n+7){animation-delay:240ms}
-/* Headings and the line under them, form fields, and cards that sit outside a section. */
-.enter :is(h1,.mo-rise,.card,.field){animation:riseIn var(--t-slow) var(--ease) backwards}
-.enter h1+:where(p,div,span){animation:riseIn var(--t-slow) var(--ease) 40ms backwards}
+.enter{animation:fadeIn var(--t-base) var(--ease)}
+/* In the dashboard the shell is the whole of #app, and its rail and tab bar never fade: only `.main` does. */
+#app.enter:has(>.shell){animation:none}
 /* Something that appears on its own after the page is up: a full-page overlay (chat, form editor), a confirm box, a message. */
 .mo-in{animation:riseIn var(--t-slow) var(--ease) backwards}
 .mo-pop{animation:popIn var(--t-base) var(--ease) backwards}
 .mo-toast{animation:riseIn var(--t-base) var(--ease) backwards}
 /* A dimmed backdrop fades in (the desktop drawer's own rule is more specific and keeps its fade). */
 [data-close]{animation:fadeIn var(--t-base) var(--ease) backwards}
+
 /* Press feedback. Press.tsx marks whatever is being tapped or clicked with data-press for at least 150ms, so even a quick tap on a
    phone shows: a soft grey tint on every kind (it lightens a black button and greys a white row), and rounded buttons, chips and cards
    also shrink a little. Full-width rows only tint; inline text links fade. The tint is a background layer, so shadows stay put. */
@@ -243,7 +228,7 @@ label:has(> input:focus-visible),label:has(> textarea:focus-visible),label:has(>
 :is([role=button],[role=tab],[role=option],[role=menuitem],[role=switch],[role=checkbox],[role=radio],summary,.s-row,.s-card,[tabindex]:not([tabindex="-1"])):focus-visible{outline:2px solid #5B3DF5;outline-offset:2px}
 /* Reduced motion: no animation, no shrink and no sliding bar; the tint and fade still show the tap. */
 @media (prefers-reduced-motion:reduce){
- .enter :is(main,section,form,fieldset,.page,.flow,.d-cal,.bk-flow,.acct-wrap,[data-rise])>*,.enter [data-rise]>:only-child>*,.enter :is(h1,.mo-rise,.card,.field),.enter h1+*,.mo-in,.mo-pop,.mo-toast,[data-close]{animation:none !important}
+ .enter,.mo-in,.mo-pop,.mo-toast,[data-close]{animation:none !important}
  :where(a[href],button,summary,[role=button],[role=tab],[role=option],[role=menuitem],[role=switch],[role=checkbox],[role=radio],.s-row,.s-card){transition:none !important}
  [data-press]{transform:none !important}
  .nav-bar[data-on="1"]{animation:none;transform:scaleX(1);opacity:.6}
@@ -260,11 +245,9 @@ label:has(> input:focus-visible),label:has(> textarea:focus-visible),label:has(>
  .rail-link{height:38px !important}
  .rail .rail-link>svg{width:19px;height:19px}
 }
-@keyframes bkReveal{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
-.bk-reveal{animation:bkReveal var(--t-base) var(--ease)}
 .step-body button{transition:background-color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease),transform var(--t-fast) var(--ease)}
 .step-body button:active{transform:scale(.985)}
-@media (prefers-reduced-motion:reduce){.bk-reveal{animation:none}.step-body button{transition:none}}
+@media (prefers-reduced-motion:reduce){.step-body button{transition:none}}
 @keyframes bkSlideF{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
 @keyframes bkSlideB{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
 .bk-slide-f{animation:bkSlideF var(--t-base) var(--ease)}
@@ -277,4 +260,3 @@ label:has(> input:focus-visible),label:has(> textarea:focus-visible),label:has(>
 .bk-page-in{animation:bkPageIn var(--t-slow) var(--ease)}
 .bk-page-out{animation:bkPageOut var(--t-base) var(--ease) forwards}
 @media (prefers-reduced-motion:reduce){.bk-page-in,.bk-page-out{animation:none}}
-.enter .step-body>*,.enter .step-body>:only-child>*{animation:none !important}

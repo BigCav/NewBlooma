@@ -6,7 +6,6 @@ import { findClients, recentClients, type ClientHit } from './actions';
 import { S } from './s';
 import { Avatar, BACK, BLACK, CLOSE, FieldError, INPUT, Icon, OUTLINE, RING, avatarCss, dim } from '@/components/ui';
 import { DayStrip, TimeGrid } from '@/components/DayTimePicker';
-import { useEnter } from '@/components/Motion';
 
 /* Pieces shared by the phone step-by-step flows (new appointment, walk-in, running late, block time, checkout). */
 
@@ -43,10 +42,9 @@ export type StepAction = { label: string; onClick: () => void; secondary?: boole
 export function StepShell({ step, titles, onBack, onClose, error, summary, actions, children, plain, bar, headerExtra, topOnStep }: {
   topOnStep?: boolean; headerExtra?: React.ReactNode; bar?: React.ReactNode; plain?: boolean; step: number; titles: string[]; onBack: () => void; onClose: () => void; error?: string; summary?: React.ReactNode; actions: StepAction[]; children: React.ReactNode;
 }) {
-  // The customer checkout animates each step once itself (title and body together); the page-wide entrance would stack a second one on top.
-  const root = useEnter(topOnStep ? 'checkout' : step);
   const bodyRef = useRef<HTMLDivElement>(null);
-  // The direction is fixed when the step changes and kept while you stay on it, so tapping inside a step never replays the entrance.
+  // Every wizard, customer or salon, slides one step the same way: the title and the body together, once per step. The direction is fixed when the
+  // step changes and kept while you stay on it, so tapping inside a step never replays it.
   const trip = useRef({ step, dir: '' });
   if (trip.current.step !== step) trip.current = { step, dir: step < trip.current.step ? 'bk-slide-b' : 'bk-slide-f' };
   const dir = trip.current.dir;
@@ -58,7 +56,7 @@ export function StepShell({ step, titles, onBack, onClose, error, summary, actio
     return () => cancelAnimationFrame(id);
   }, [step, topOnStep]);
   return (
-    <div ref={root} style={S('display:flex;flex-direction:column;flex:1 1 auto;min-height:0;margin:0 -20px -40px')}>
+    <div style={S('display:flex;flex-direction:column;flex:1 1 auto;min-height:0;margin:0 -20px -40px')}>
       <div style={S('flex:0 0 auto;padding:0 20px 14px')}>
         <div style={S('display:flex;align-items:center;gap:12px;min-height:44px')}>
           {(step > 0 || plain) && <button onClick={onBack} aria-label="Back" style={S(RING)}>{BACK}</button>}
@@ -67,9 +65,9 @@ export function StepShell({ step, titles, onBack, onClose, error, summary, actio
           <button onClick={onClose} aria-label="Close" style={S(RING)}>{CLOSE}</button>
         </div>
         {!plain && <div aria-hidden="true" style={S('display:flex;gap:6px;margin-top:12px')}>{titles.map((t, i) => <span key={t} style={S('flex:1 1 0;height:4px;border-radius:999px;background:' + (i <= step ? '#0E1116' : '#E6E8EC'))} />)}</div>}
-        <h2 key={topOnStep ? step : undefined} className={topOnStep ? dir : 'mo-rise'} style={S('margin:16px 0 0;font-size:26px;line-height:1.15;font-weight:600;letter-spacing:-0.03em')}>{titles[step]}</h2>
+        <h2 key={step} className={dir} style={S('margin:16px 0 0;font-size:26px;line-height:1.15;font-weight:600;letter-spacing:-0.03em')}>{titles[step]}</h2>
       </div>
-      <div key={step} ref={bodyRef} data-rise="" className={'step-body ' + dir} style={S('flex:1 1 0;min-height:0;overflow-y:auto;overflow-anchor:none;padding:4px 20px 16px;display:flex;flex-direction:column;gap:14px')}>
+      <div key={step} ref={bodyRef} className={'step-body ' + dir} style={S('flex:1 1 0;min-height:0;overflow-y:auto;overflow-anchor:none;padding:4px 20px 16px;display:flex;flex-direction:column;gap:14px')}>
         {children}
         {error ? <FieldError>{error}</FieldError> : null}
       </div>

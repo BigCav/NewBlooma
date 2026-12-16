@@ -22,7 +22,7 @@ export default async function DashLayout({ children }: { children: React.ReactNo
     <div className="shell">
       <ThemeApply dark={dark} />
       <Suspense fallback={<SideNav slug={ctx.salon.slug} unread={0} role={ctx.staff.app_role} />}><LiveNav ctx={ctx} /></Suspense>
-      <main className="main">{children}</main>
+      <main className="main enter">{children}</main>
       <TabBar />
       <NewApptHost />
       <NewMenuHost />

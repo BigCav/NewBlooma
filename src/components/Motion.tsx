@@ -1,67 +1,62 @@
 'use client';
-// The only JavaScript behind the site's motion. The animations themselves are CSS (see "Motion" in globals.css): they run whenever
-// an `enter` class appears on a container. This file adds that class when the page, or a step inside a flow, changes and takes it off
-// again after 0.7 seconds, so a choice made inside one step never replays anything.
-import { useEffect, useRef } from 'react';
+// The only JavaScript behind a page's entrance. The animation itself is CSS (see "Motion" in globals.css): one fade that runs whenever
+// an `enter` class appears on the page's stable container. This file puts that class back on at every route change, and when a
+// whole-page view (sign-in mode, setup step, desktop checkout step) changes, then takes it off again once the fade is over.
+// The class goes on before the browser paints, so the new page is never seen at full strength and then faded in.
+import { useLayoutEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 
-const KEEP_MS = 700;
+const KEEP_MS = 400; // the fade is --t-base (0.2s); the class stays a little longer, then comes off
 const timers = new WeakMap<Element, number>();
 
-/** Puts `enter` on the element (restarting it if it is already there) and removes it again after about 700ms. */
-export function pulseEnter(el: Element | null) {
-  if (!el) return;
+/** The one element that fades: the dashboard's `.main` (its rail, submenu and tab bar stay still), otherwise the page inside `#app`. */
+function stage(): HTMLElement | null {
+  return document.querySelector<HTMLElement>('#app > .shell > .main') ?? document.getElementById('app');
+}
+
+function release(el: Element, ms: number) {
   const t = timers.get(el);
   if (t) window.clearTimeout(t);
+  timers.set(el, window.setTimeout(() => { el.classList.remove('enter'); timers.delete(el); }, ms));
+}
+
+/** Plays the fade on the element (starting it over if it is still running). */
+function fade(el: HTMLElement | null) {
+  if (!el) return;
   el.classList.remove('enter');
-  void (el as HTMLElement).offsetWidth; // lets the browser see it gone, so adding it back starts the animations again
+  void el.offsetWidth; // lets the browser see the class gone, so adding it back starts the fade again
   el.classList.add('enter');
-  timers.set(el, window.setTimeout(() => { el.classList.remove('enter'); timers.delete(el); }, KEEP_MS));
+  release(el, KEEP_MS);
 }
 
-/** For a flow inside a sheet: replays the motion inside the returned element whenever `key` changes (not on first show, the sheet has its own). */
-export function useEnter<T extends HTMLElement = HTMLDivElement>(key: unknown) {
-  const ref = useRef<T>(null);
-  const first = useRef(true);
-  useEffect(() => {
-    if (first.current) { first.current = false; return; }
-    pulseEnter(ref.current);
-  }, [key]);
-  return ref;
+/** For a view that fills the whole page (sign-in modes, setup steps, the desktop booking page): fades the page whenever `key` changes.
+ *  Nothing happens for the first key, and `ready` holds that first key back until the view knows what it is (the booking page learns
+ *  whether it is on a phone only after it has mounted). */
+export function useAppEnter(key: unknown, ready = true) {
+  const seen = useRef<unknown>(undefined);
+  const has = useRef(false);
+  useLayoutEffect(() => {
+    if (!ready) return;
+    if (!has.current) { has.current = true; seen.current = key; return; }
+    if (Object.is(seen.current, key)) return;
+    seen.current = key;
+    fade(stage());
+  }, [key, ready]);
 }
 
-/** For a view that fills the whole page (sign-in modes, setup steps, the booking page): replays the page's motion whenever `key` changes. */
-export function useAppEnter(key: unknown) {
-  const first = useRef(true);
-  useEffect(() => {
-    if (first.current) { first.current = false; return; }
-    pulseEnter(document.getElementById('app'));
-  }, [key]);
-}
-
-/** Rendered once in the root layout: the page animates in on every route change, including a page that arrives late behind its loading placeholder. */
+/** Rendered once in the root layout: the page fades in once on every route change. A page that arrives late behind its loading
+ *  placeholder swaps in place; the fade belongs to the container, so nothing restarts it. */
 export function AppEnter() {
   const path = usePathname();
-  const first = useRef(true);
-  useEffect(() => {
-    const app = document.getElementById('app');
-    if (!app) return;
-    if (first.current) {
-      // The server sent the page with `enter` already on, so the first paint animates; this only takes it off again.
-      first.current = false;
-      const t = window.setTimeout(() => app.classList.remove('enter'), KEEP_MS);
-      return () => window.clearTimeout(t);
+  const last = useRef(path);
+  useLayoutEffect(() => {
+    if (last.current === path) {
+      // First load: the server sent `enter` on the container, so the first paint already fades; this only takes the class off afterwards.
+      for (const el of [document.getElementById('app'), document.querySelector('#app > .shell > .main')]) if (el?.classList.contains('enter')) release(el, KEEP_MS);
+      return;
     }
-    pulseEnter(app);
-    // A page that streams in after its placeholder (and after the 700ms) still rises in: watch briefly for the real page appearing.
-    const mo = new MutationObserver((recs) => {
-      if (app.classList.contains('enter')) return;
-      const isPage = (n: Node) => n instanceof Element && (n.matches('.cal-root:not(.m-drawer)') || !!n.querySelector('.cal-root:not(.m-drawer)'));
-      if (recs.some((r) => Array.from(r.addedNodes).some(isPage))) { mo.disconnect(); pulseEnter(app); }
-    });
-    mo.observe(app, { childList: true, subtree: true });
-    const stop = window.setTimeout(() => mo.disconnect(), 4000);
-    return () => { mo.disconnect(); window.clearTimeout(stop); };
+    last.current = path;
+    fade(stage());
   }, [path]);
   return null;
 }
