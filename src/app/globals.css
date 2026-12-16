@@ -132,10 +132,24 @@ html[data-theme=dark] [style*="background-image"]{filter:hue-rotate(180deg) inve
 .m-drawer>div{pointer-events:auto;z-index:50 !important}
 .m-drawer>div>button[aria-label^="Close"],.m-drawer>div>button[data-close]{background:rgba(14,17,22,.22) !important;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:fadeIn var(--t-base) var(--ease)}
 .m-drawer>[role="dialog"]{left:auto !important;right:0 !important;width:min(520px,100vw) !important;box-shadow:-16px 0 48px rgba(14,17,22,.16);animation:drIn var(--t-slow) var(--ease);pointer-events:auto}
-.m-drawer:has(>[role="dialog"]){pointer-events:auto;background:rgba(14,17,22,.22) !important;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:fadeIn var(--t-base) var(--ease)}
+.m-drawer:has(>[role="dialog"]){pointer-events:auto}
+.m-drawer:has(>[role="dialog"])::before{content:"";position:absolute;left:0;right:0;top:0;bottom:0;background:rgba(14,17,22,.22);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:fadeIn var(--t-base) var(--ease)}
 html:has(.m-drawer:not(.m-drawer-out)){overflow:hidden;scrollbar-gutter:stable}
 .m-drawer *{overscroll-behavior:contain}
 .m-drawer .sheet{left:auto !important;right:0 !important;width:min(520px,100vw) !important;box-shadow:-16px 0 48px rgba(14,17,22,.16);animation:drIn var(--t-slow) var(--ease) !important}
+/* A panel opened from a panel (More actions, Change status, Edit times): one solid panel slides over the first from the window's edge, and
+   nothing else moves. The page behind is already dimmed and blurred, so it is not dimmed or blurred a second time. */
+.m-drawer .sheet:where(.m-drawer [role="dialog"] .sheet,.m-drawer>[role="dialog"]~div>.sheet,.m-drawer>div:not(.sheet-out):has(>.sheet)~div>.sheet){box-shadow:-1px 0 0 #E6E8EC;animation:slideInRight var(--t-slow) var(--ease) !important}
+.m-drawer>[role="dialog"]:not(.sheet-out)~[role="dialog"]{box-shadow:-1px 0 0 #E6E8EC;animation:slideInRight var(--t-slow) var(--ease)}
+.m-drawer div>button[data-close]:has(+.sheet):where(.m-drawer [role="dialog"] *,.m-drawer>[role="dialog"]~div>*,.m-drawer>div:not(.sheet-out):has(>.sheet)~div>*){background:transparent !important;-webkit-backdrop-filter:none;backdrop-filter:none;animation:none !important}
+/* Meanwhile the first backdrop stops at the panel's edge: blurring what the panel hides, again on every frame, halved the frame rate. */
+.m-drawer>div:has(>.sheet):has(~div>.sheet)>button[data-close],.m-drawer>div:has(>.sheet .sheet)>button[data-close]{width:calc(100% - 520px) !important}
+.m-drawer:has(>[role="dialog"]~div>.sheet,>[role="dialog"]~[role="dialog"],>[role="dialog"] .sheet)::before{right:520px}
+/* One panel taking another's place (Message from a booking, and back; components/layers.ts marks it): the panel and the dimmed page stay put and only what is inside slides. */
+.m-drawer[data-swap]::before,.m-drawer[data-swap]>div>button[data-close]{animation:none}
+.m-drawer>[role="dialog"][data-swap],.m-drawer .sheet[data-swap]{animation:none !important}
+.m-drawer [role="dialog"][data-swap]>*{animation:bkSlideF var(--t-base) var(--ease)}
+.m-drawer .sheet[data-swap]>*{animation-name:bkSlideB}
 }
 @keyframes drIn{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
 @keyframes drOut{from{transform:none;opacity:1}to{transform:translateX(40px);opacity:0}}
@@ -144,12 +158,15 @@ html:has(.m-drawer:not(.m-drawer-out)){overflow:hidden;scrollbar-gutter:stable}
 @media (min-width:901px){
 .m-drawer-out,.m-drawer-out *{pointer-events:none !important}
 .m-drawer-out .sheet,.m-drawer-out>[role="dialog"]{animation:drOut var(--t-base) var(--ease) forwards !important}
-.m-drawer-out>div>button[aria-label^="Close"],.m-drawer-out>div>button[data-close],.m-drawer-out:has(>[role="dialog"]){animation:fadeOut var(--t-base) var(--ease) forwards !important}
+.m-drawer-out>div>button[aria-label^="Close"],.m-drawer-out>div>button[data-close],.m-drawer-out:has(>[role="dialog"])::before{animation:fadeOut var(--t-base) var(--ease) forwards !important}
 .sheet-out,.sheet-out *{pointer-events:none !important}
 .sheet-out.sheet,.sheet-out .sheet{animation:drOut var(--t-base) var(--ease) forwards !important}
+/* The panel on top slides back off the one underneath, or, when both close at once, goes with it. */
+.m-drawer .sheet-out .sheet:where(.m-drawer [role="dialog"] .sheet,.m-drawer>[role="dialog"]~div>.sheet,.m-drawer>div:not(.sheet-out):has(>.sheet)~div>.sheet),.m-drawer>.sheet-out[role="dialog"]{animation:slideOutRight var(--t-base) var(--ease) forwards !important}
+.m-drawer-out [role="dialog"] .sheet{animation:none !important}
 button.sheet-out,.sheet-out>button[aria-label^="Close"],.sheet-out>button[data-close]{animation:fadeOut var(--t-base) var(--ease) forwards !important}
 }
-@media (prefers-reduced-motion:reduce){.m-drawer .sheet,.m-drawer>div>button{animation:none !important}}
+@media (prefers-reduced-motion:reduce){.m-drawer .sheet,.m-drawer>div>button,.m-drawer::before,.m-drawer [data-swap]>*{animation:none !important}}
 
 /* Card payment on the terminal: spinner while pending, then a tick or a cross that pops in and draws itself. */
 @keyframes tpSpin{to{transform:rotate(360deg)}}

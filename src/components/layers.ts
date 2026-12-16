@@ -66,6 +66,9 @@ export function watchLayers(doc: Document, o: Opts): () => void {
     win.setTimeout(() => g.ghost.remove(), GHOST_MS);
   };
 
+  /** A desktop closing copy: a swapped-in panel closes like any other. */
+  const plain = (g: HTMLElement) => { [g, ...g.querySelectorAll('[data-swap]')].forEach((e) => e.removeAttribute('data-swap')); return g; };
+
   const mo = new win.MutationObserver((list) => {
     // A route change replaces the page: anything still playing out belongs to the old one, and nothing new may be copied over the new one.
     const path = o.path();
@@ -78,6 +81,18 @@ export function watchLayers(doc: Document, o: Opts): () => void {
     // Layers that came in during this same batch: a layer going out beside one coming in is a swap (one page replacing another), not a close.
     const taken = new Set<Node>();
     for (const m of list) m.addedNodes.forEach((a) => { if (isEl(a) && !isCopy(a) && (a.matches(LAYER) || a.querySelector(LAYER))) taken.add(m.target); });
+
+    // On a computer that swap happens inside a panel that stays open: the new layer is marked so that only what is inside it moves (globals.css).
+    const layerIn = (n: Node) => (!isEl(n) || isCopy(n) ? null : n.matches(LAYER) ? n : n.querySelector<HTMLElement>(LAYER));
+    if (wide) {
+      for (const host of taken) {
+        if (!isEl(host) || !host.matches(LIVE)) continue;
+        const own = list.filter((m) => m.target === host);
+        if (!own.some((m) => [...m.removedNodes].some((n) => !n.isConnected && layerIn(n)))) { taken.delete(host); continue; }
+        host.setAttribute('data-swap', '');
+        for (const m of own) m.addedNodes.forEach((a) => { if (a.isConnected) layerIn(a)?.setAttribute('data-swap', ''); });
+      }
+    }
 
     for (const m of list) {
       m.removedNodes.forEach((n) => {
@@ -95,7 +110,7 @@ export function watchLayers(doc: Document, o: Opts): () => void {
         if (wide) {
           // The desktop drawer, and a sheet inside it: copied back and played out to the right.
           if (n.classList.contains('m-drawer')) {
-            const ghost = n.cloneNode(true) as HTMLElement;
+            const ghost = plain(n.cloneNode(true) as HTMLElement);
             ghost.classList.add('m-drawer-out');
             ghost.setAttribute('aria-hidden', 'true');
             doc.body.appendChild(ghost);
@@ -103,9 +118,12 @@ export function watchLayers(doc: Document, o: Opts): () => void {
             return;
           }
           if (!host || !host.isConnected || !host.closest(LIVE) || n.querySelector('.m-drawer')) return;
+          if (taken.has(host) && host.matches(LIVE)) return;
           const backdrop = n.tagName === 'BUTTON' && (n.hasAttribute('data-close') || (n.getAttribute('aria-label') ?? '').startsWith('Close'));
-          if (!backdrop && !n.matches('.sheet') && !n.querySelector('.sheet')) return;
-          const ghost = n.cloneNode(true) as HTMLElement;
+          // A page over another page of the same panel (Edit times over a timesheet).
+          const over = n.matches('[data-layer=right]') && host.matches(LIVE) && !!host.querySelector(':scope>[role="dialog"]:not(.sheet-out)');
+          if (!backdrop && !over && !n.matches('.sheet') && !n.querySelector('.sheet')) return;
+          const ghost = plain(n.cloneNode(true) as HTMLElement);
           ghost.classList.add('sheet-out');
           ghost.setAttribute('aria-hidden', 'true');
           host.insertBefore(ghost, m.nextSibling && m.nextSibling.parentNode === host ? m.nextSibling : null);
