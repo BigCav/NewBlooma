@@ -64,7 +64,7 @@ function Closed({ c }: { c: SettingsCtl }) {
       <Field label="First day" htmlFor="cd-from"><input id="cd-from" type="date" value={from} onChange={(e) => { setFrom(e.target.value); setMsg(null); }} style={FIELD_IN} /></Field>
       <Field label="Last day (optional)" htmlFor="cd-to"><input id="cd-to" type="date" value={to} min={from || undefined} onChange={(e) => { setTo(e.target.value); setMsg(null); }} style={FIELD_IN} /></Field>
       <Field label="Reason (optional)" htmlFor="cd-why"><input id="cd-why" type="text" maxLength={80} value={why} onChange={(e) => { setWhy(e.target.value); setMsg(null); }} placeholder="For example, Christmas" style={FIELD_IN} /></Field>
-      {msg && (msg.ok ? <Notice>{msg.text}</Notice> : <FieldError>{msg.text}</FieldError>)}
+      {msg && (msg.ok ? <Notice inline>{msg.text}</Notice> : <FieldError>{msg.text}</FieldError>)}
       <button onClick={add} disabled={busy || !from} className="ghost" style={S(OUTLINE + ';flex:0 0 auto' + dim(busy || !from))}>{busy ? 'Adding…' : 'Add closed dates'}</button>
     </section>
   </>);

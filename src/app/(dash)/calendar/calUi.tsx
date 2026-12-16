@@ -31,9 +31,9 @@ export const DLROW = KV_ROW;
 /** @deprecated Use CLOSE from components/ui. */
 export function CloseX() { return CLOSE; }
 
-/** A success message under the header on the calendar, or inside an open sheet. It fades by itself. */
+/** A success message on the calendar: it floats above the page and goes by itself. */
 export function NoticeBar({ text, onDismiss }: { text: string; onDismiss: () => void }) {
-  return <div style={S('display:flex;flex:0 0 auto')}><Notice onDone={onDismiss}>{text}</Notice></div>;
+  return <Notice onDone={onDismiss}>{text}</Notice>;
 }
 export const Mag = ({ size, color }: { size: number; color: string }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg>;
 

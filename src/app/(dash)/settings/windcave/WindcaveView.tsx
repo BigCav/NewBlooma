@@ -110,7 +110,7 @@ function Mobile({ c, drawer }: { c: C; drawer?: boolean }) {
       </main>
       <div style={S(BAR)}>
         {!!c.error && <FieldError>{c.error}</FieldError>}
-        {!!c.notice && <Notice>{c.notice}</Notice>}
+        {!!c.notice && <Notice inline>{c.notice}</Notice>}
         <button onClick={c.save} disabled={c.busy} style={S(BLACK + ';flex:0 0 auto' + dim(c.busy))}>{c.busy ? 'Saving…' : 'Save payment settings'}</button>
       </div>
     </div>

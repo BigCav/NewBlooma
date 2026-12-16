@@ -141,7 +141,7 @@ function ProfileHome({ c, messages, rec, setRec, onOpen, onMore }: { c: C; messa
       <h1 style={S('margin:12px 0 0;font-size:26px;line-height:1.15;font-weight:600;letter-spacing:-0.03em;overflow-wrap:anywhere')}>{row.name}</h1>
       <div style={S('display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px')}><Chip tone={TAG_TONE[row.tag]}>{row.tag}</Chip>{!!row.email && <span style={S('font-size:14px;color:#5E6673;overflow-wrap:anywhere')}>{row.email}</span>}</div>
     </div>
-    {!!c.notice && <div style={S('align-self:center')}><Notice>{c.notice}</Notice></div>}
+    {!!c.notice && <Notice>{c.notice}</Notice>}
     <div style={S('display:flex;gap:10px')}>
       <button onClick={onMore} aria-label="More actions" aria-haspopup="dialog" style={S(ring)}>{DOTS}</button>
       <button onClick={() => onOpen('messages')} aria-label={'Messages with ' + c.first} style={S(ring)}>{MAIL_ICON}</button>
