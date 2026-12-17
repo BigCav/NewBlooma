@@ -5,6 +5,7 @@ import { SideNav, TabBar, UnreadSync } from '@/components/Nav';
 import { NewApptHost } from '@/components/NewApptHost';
 import { LiveSync } from '@/components/LiveSync';
 import { NewMenuHost } from '@/components/NewMenu';
+import { SearchHost } from '@/components/SearchBox';
 import { ThemeApply } from '@/components/Theme';
 
 type Ctx = Awaited<ReturnType<typeof requireCtx>>;
@@ -26,6 +27,7 @@ export default async function DashLayout({ children }: { children: React.ReactNo
       <TabBar />
       <NewApptHost />
       <NewMenuHost />
+      <SearchHost />
       <LiveSync salonId={ctx.salon.id} />
     </div>
   );

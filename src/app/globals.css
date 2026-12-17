@@ -308,6 +308,13 @@ label:has(> input:focus-visible),label:has(> textarea:focus-visible),label:has(>
  .rail-link{height:38px !important}
  .rail .rail-link>svg{width:19px;height:19px}
 }
+/* Search everywhere (SearchBox.tsx): a field at the top of the rail, and the box it opens. Over everything but the floating messages; the whole screen on a phone. */
+.rail-find{height:44px;border:1px solid #E1E4E9 !important;border-radius:14px;background:#fff;color:#5E6673;font:inherit;cursor:pointer;display:flex;align-items:center;padding:0 11px}
+.rail-find kbd{margin-left:auto;font-family:inherit;font-size:12px;color:#5E6673}
+.find-layer{position:fixed;left:0;right:0;top:0;bottom:0;z-index:1000;box-sizing:border-box;padding:min(12vh,110px) 20px 20px;background:rgba(14,17,22,.35);display:flex;justify-content:center;align-items:flex-start;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4;color:#0E1116}
+.find-box{position:relative;width:100%;max-width:640px;max-height:min(640px,100%);box-sizing:border-box;background:#fff;border-radius:24px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 64px rgba(14,17,22,.22)}
+html:has(.find-layer:not(.layer-ghost)){overflow:hidden}
+@media (max-width:900px){.find-layer{padding:0;background:#fff}.find-box{max-width:none;height:100%;max-height:none;border-radius:0;box-shadow:none}}
 .step-body button{transition:background-color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease),transform var(--t-fast) var(--ease)}
 .step-body button:active{transform:scale(.985)}
 @media (prefers-reduced-motion:reduce){.step-body button{transition:none}}

@@ -1,5 +1,6 @@
 'use client';
 import { CHEV, OUTLINE, ROW_LIST } from '@/components/ui';
+import { MoreSearch } from '@/components/SearchBox';
 import { NAV, UnreadBadge, salonHref, visibleTo } from '@/components/Nav';
 import Link from 'next/link';
 import { MobileHeader, MobileTabs } from '@/components/Chrome';
@@ -30,6 +31,7 @@ export function MoreView({ slug, role, signOut }: { slug: string; role: string; 
     <div className="m-cal cal-root" style={S("display:flex;position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
       <MobileHeader title="More" subtitle="Everything else in one place" showSearch={false} />
       <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:0 20px 20px;display:flex;flex-direction:column;gap:20px')}>
+        <MoreSearch />
         <ul style={S(ROW_LIST)}>
           {items.map(([id, icon], i) => {
             const booking = id === 'store';

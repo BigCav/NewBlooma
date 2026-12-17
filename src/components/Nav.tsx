@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { openNewMenu } from '@/components/NewMenu';
+import { RailSearch } from '@/components/SearchBox';
 import { signOut } from '@/app/auth-actions';
 
 const S = (children: ReactNode, size = 20, sw = 1.7) => (
@@ -144,6 +145,7 @@ export function SideNav({ slug, unread, role }: { slug: string; unread: number; 
       <span className="rail-name" aria-hidden="true">Blooma</span>
       </div>
       {/* The pages scroll if the window is too short for them; Your salon page, Settings and Sign out stay pinned at the bottom whatever the window height. */}
+      <RailSearch />
       <div className="rail-main">{RAIL.filter((id) => visibleTo(id, role)).map((id) => item(id))}</div>
       <div className="rail-foot">
       {item('store')}

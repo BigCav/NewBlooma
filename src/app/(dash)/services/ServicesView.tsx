@@ -8,7 +8,7 @@ import { initialsOf } from '@/lib/people';
 import { BLACK, Chip, DESK_LIST, FilterChip, Icon, Note, Notice, ROW_LIST, Stat } from '@/components/ui';
 import { rootCls } from '@/components/drawer';
 import { useNewParam } from '@/components/useNewParam';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState, useTransition } from 'react';
 import { MobileHeader, MobileTabs, PageHeader } from '@/components/Chrome';
 import { S } from '../calendar/pickers';
@@ -52,6 +52,9 @@ function useServices(props: Props) {
 
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => { setDraft((d) => ({ ...d, [k]: v })); setError(''); setNotice(''); };
   const select = (id: string) => { const s = services.find((x) => x.id === id); if (!s) return; setSelectedId(id); setMode('edit'); setDraft(draftOf(s)); setConfirm(false); setError(''); setNotice(''); setOpen(true); setNc({ open: false, name: '' }); };
+  // ?s= opens that service (the search box's links; `o` makes each one new, so the same service can be opened again).
+  const sp = useSearchParams(), askedFor = sp.get('s'), openKey = sp.get('o');
+  useEffect(() => { if (askedFor) { setFilter('all'); setQuery(''); select(askedFor); } }, [askedFor, openKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const startNew = () => { setSelectedId(null); setMode('new'); setDraft(blank()); setConfirm(false); setError(''); setNotice(''); setOpen(true); setNc({ open: false, name: '' }); };
   const catName = (id: string) => cats.find((c) => c.id === id)?.name ?? '';
 

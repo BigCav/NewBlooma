@@ -2,7 +2,7 @@
 
 // Shared calendar state and handlers. Desktop and mobile layouts both render from this one hook.
 import { NO_DISC, discountCents, type DiscPick } from '../sales/shared';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { useTerminal } from '../sales/useTerminal';
 import { TONE_LIST, addDaysYmd, dayInfo, fmtMin, weekStartOf, type CalBlock, type CalBooking, type CalHours, type CalService, type CalSettings, type CalStaff, BLOCK_KINDS, slotsBetween, serviceRules } from '@/lib/cal';
@@ -441,8 +441,9 @@ export function useCalendar(props: Props) {
   useEffect(() => { if (props.initialNew) { openNew(); if (props.initialClient) setNf((n) => ({ ...n, client: props.initialClient!, clientId: props.initialClientId ?? null })); } // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   // Opened from a link (for example the inbox): show that booking.
+  const openKey = useSearchParams().get('o'); // the search box marks each link, so the same booking can be opened again
   useEffect(() => { if (props.initialSel) { setSelId(props.initialSel); setOpen(true); setMode('view'); setError(''); setNotice(''); } // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [props.initialSel]);
+  }, [props.initialSel, openKey]);
   const createNew = () => {
     const p = nPlan(); const name = nf.client.trim();
     if (!name) { setError("Add the client's name."); return; }

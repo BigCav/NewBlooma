@@ -21,8 +21,9 @@ export default async function Sales({ searchParams }: { searchParams: Promise<{ 
   await settleTerminals(salon.id);
   // A stylist sees their own sales, and any still open so a checkout can be finished, but not the rest of the salon's takings.
   const scope = staff.app_role === 'stylist' ? `and(created_at.gte.${since},staff_id.eq.${staff.id}),status.eq.pending` : `created_at.gte.${since},status.eq.pending`;
-  const [{ data: sales }, { data: svcs }, { data: pay }, { data: flagged }, { data: prods }, { data: sa }, { data: ss }] = await Promise.all([
-    sb.from('sales').select('id,status,method,subtotal_cents,discount_cents,discount_note,tax_rate,tip_cents,tax_cents,tax_inclusive,total_cents,created_at,paid_at,clients(id,name),staff(id,name,photo_url),bookings(id,ref_no,starts_at,ends_at),sale_items(label,qty,price_cents,service_id,product_id),card_payments(surcharge_cents,status,txn_ref,kind,created_at)')
+  const COLS = 'id,status,method,subtotal_cents,discount_cents,discount_note,tax_rate,tip_cents,tax_cents,tax_inclusive,total_cents,created_at,paid_at,clients(id,name),staff(id,name,photo_url),bookings(id,ref_no,starts_at,ends_at),sale_items(label,qty,price_cents,service_id,product_id),card_payments(surcharge_cents,status,txn_ref,kind,created_at)';
+  const [{ data: recent }, { data: svcs }, { data: pay }, { data: flagged }, { data: prods }, { data: sa }, { data: ss }] = await Promise.all([
+    sb.from('sales').select(COLS)
       .or(scope).order('created_at', { ascending: false }).limit(300),
     sb.from('services').select('id,name,price_cents,duration_min,is_addon,service_categories(name,sort)').eq('active', true).order('name'),
     sb.from('salon_payment_settings').select('online_cards_enabled,terminal_enabled').eq('salon_id', salon.id).maybeSingle(),
@@ -32,6 +33,11 @@ export default async function Sales({ searchParams }: { searchParams: Promise<{ 
     sb.from('service_addons').select('addon_id,service_id'),
     sb.from('service_staff').select('service_id,staff_id'),
   ]);
+  // A link to a sale from before the last two weeks (a client's history, the search box): that one sale is added to the list, under the same rule for stylists.
+  const want = /^[0-9a-f-]{36}$/i.test(sp.sale ?? '') && !(recent ?? []).some((s: any) => s.id === sp.sale) ? sp.sale! : null;
+  const one = want ? sb.from('sales').select(COLS).eq('id', want) : null;
+  const older = one ? (await (staff.app_role === 'stylist' ? one.eq('staff_id', staff.id) : one).maybeSingle()).data : null;
+  const sales = older ? [...(recent ?? []), older] : recent;
   // Prepaid packages a client has with visits left: they can cover a service at checkout, as on the calendar.
   const cids = [...new Set(((sales ?? []) as any[]).filter((s) => s.status === 'pending').map((s) => s.clients?.id).filter(Boolean))] as string[];
   const { data: cpk } = cids.length ? await sb.from('client_package_status').select('id,client_id,service_id,name,uses_left,expires_at').in('client_id', cids).eq('sale_status', 'paid').gt('uses_left', 0) : { data: [] as any[] };

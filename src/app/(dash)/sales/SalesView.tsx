@@ -5,12 +5,13 @@ import { BottomSheet } from '@/components/BottomSheet';
 import { ConfirmBox } from '@/components/ConfirmBox';
 import { rootCls } from '@/components/drawer';
 import { useNewParam } from '@/components/useNewParam';
+import { postToast } from '@/components/toast';
 import { decimalInput } from '@/lib/numeric';
 import { Avatar, BLACK, CLOSE, Chip, FIELD_IN, Field, FieldError, FilterChip, Icon, Note, Notice, OUTLINE, RING, Stat, StatCard, dim } from '@/components/ui';
 import { dollars } from '@/lib/format';
 import { duration, refDigits } from '@/lib/display';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { serviceRules, type CalService } from '@/lib/cal';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { MobileHeader, MobileTabs, PageHeader } from '@/components/Chrome';
@@ -48,13 +49,14 @@ function useSales(props: Props) {
   const tipPctOf = (r?: { amount: number; tip: number }) => (r && r.amount > 0 && r.tip > 0 ? String(Math.round((r.tip * 100) / r.amount)) : '0');
   const blankNew = () => ({ client: '', clientId: null as string | null, service: null as string | null, method: first as PayMethod['id'], tip: '0', code: '', disc: NO_DISC as DiscPick });
   const rows = props.rows;
-  const startSel = props.initial.sale && rows.some((r) => r.id === props.initial.sale) ? props.initial.sale : rows[0]?.id ?? null;
-  const startPay = !!props.initial.pay && rows.find((r) => r.id === startSel)?.status === 'Pending';
+  const asked = props.initial.sale && rows.some((r) => r.id === props.initial.sale) ? props.initial.sale : null;
+  const startSel = asked ?? rows[0]?.id ?? null;
+  const startPay = !!asked && !!props.initial.pay && rows.find((r) => r.id === startSel)?.status === 'Pending';
   const [selectedId, setSelectedId] = useState<string | null>(startSel);
   const [filter, setFilter] = useState('all');
   const [query, setQuery] = useState('');
   const [mode, setMode] = useState<Mode>(startPay ? 'pay' : 'view');
-  const [open, setOpen] = useState(!!props.initial.sale);
+  const [open, setOpen] = useState(!!asked);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState(props.initial.card ? CARD_MSG[props.initial.card] ?? '' : '');
   const [confirmRefund, setConfirmRefund] = useState(false);
@@ -92,6 +94,18 @@ function useSales(props: Props) {
   useEffect(() => { if (sel?.txn && term.phase === 'idle') { term.resume(sel.txn); setMode(sel.txn.startsWith('RF') ? 'refund' : 'pay'); setOpen(true); } }, [sel?.id, sel?.txn, term.phase]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pick = (id: string) => { setSelectedId(id); setMode('view'); setConfirmRefund(false); setNotice(''); setError(''); setProdEdit(null); setExt(null); setOpen(true); };
+  // A link to another sale followed while this page is already open (the search box). The first one is already open from the start.
+  const openKey = (props.initial.sale ?? '') + '|' + (useSearchParams().get('o') ?? ''), seenKey = useRef(openKey);
+  useEffect(() => {
+    if (seenKey.current === openKey) return;
+    seenKey.current = openKey;
+    if (!props.initial.sale || props.initial.pay || term.phase === 'pending') return;
+    setFilter('all'); setQuery('');
+    if (asked) pick(asked); else setOpen(false);
+  }, [openKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The linked sale is gone, or is not this person's to see: say so instead of opening another one.
+  const missing = !!props.initial.sale && !asked;
+  useEffect(() => { if (!missing) return; const t = setTimeout(() => postToast('That sale could not be found', 4000), 0); return () => clearTimeout(t); }, [missing, openKey]);
   const openNew = () => { setMode('new'); setNw(blankNew()); setError(''); setNotice(''); setConfirmRefund(false); setOpen(true); };
   const cancel = () => {
     if (term.phase === 'pending') return; // the terminal is working: leave it be
