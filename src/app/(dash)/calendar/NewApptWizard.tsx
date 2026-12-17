@@ -3,6 +3,11 @@ import { dayInfo, fmtMin } from '@/lib/cal';
 import { S } from './s';
 import { ServicePicker } from './pickers';
 import { noteTone, spanText } from './calUi';
+import { RepeatDone, everyText, useRepeat } from './RepeatPick';
+import { BottomSheet } from '@/components/BottomSheet';
+import { CLOSE, RING } from '@/components/ui';
+import { gapsOf, waitsOf } from '@/lib/gaps';
+import { useState } from 'react';
 import { dollars } from '@/lib/format';
 import { duration, plural } from '@/lib/display';
 import { firstName } from '@/lib/people';
@@ -11,6 +16,8 @@ import { useSteps, StepShell, ClientStep, PeopleStep, DayTimeStep, ClientCard, D
 import type { useCalendar } from './useCalendar';
 import type { Props } from './calUi';
 
+/** Not a step: its row in the summary opens a sheet. */
+const REPEAT = 9;
 const TITLES = ['Select client', 'Select services', 'Select team member', 'Select time', 'Summary'];
 
 /** Phone version of "New appointment": client, services (and extras), team member, time, then a summary like the booking view. */
@@ -30,11 +37,16 @@ export function NewApptWizard({ c, props, onCancel }: { c: ReturnType<typeof use
   const canNext = step === 0 ? !!typed : step === 1 ? plan.sel.length > 0 : step === 2 ? !!nf.staff : step === 3 ? nf.time !== null && !nWhy(nf.time) : true;
   const next = () => { if (!canNext) { setError(step === 0 ? "Add the client's name." : step === 1 ? 'Choose a service.' : step === 2 ? 'Choose a team member.' : 'Choose a time.'); return; } forward(); };
   const shut = onCancel ?? close;
+  // Repeating: the same visit every few weeks, its separate bookings with other people included.
+  const [pick, setPick] = useState(false);
+  const start = nf.time ?? 0;
+  const rep = useRepeat([{ staffId: nf.staff, startMin: start, dur: plan.dur, gaps: plan.gaps }, ...plan.others.filter((o) => o.sid).map((o) => ({ staffId: o.sid!, startMin: start, dur: o.svc.dur, gaps: gapsOf([o.svc]) }))], nf.day, step === 4 && nf.time !== null);
+  const n = rep.starts.length + 1, waits = nf.time !== null ? waitsOf(start, plan.gaps) : [];
 
   return (
     <StepShell step={shown.at} titles={shown.titles} onBack={back} onClose={shut} error={hasError ? error : ''}
       summary={<>{nKept && step < 2 && <div style={S('display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500')}>{ico(ICONS.time)}{at}</div>}{step >= 1 && plan.sel.length > 0 ? <div style={S('display:flex;justify-content:space-between;align-items:baseline;gap:12px')}><span style={S('color:#5E6673;font-size:14px')}>{plural(plan.sel.length, 'service') + ', ' + duration(plan.mins)}</span><span style={S('font-size:20px;font-weight:600;letter-spacing:-0.02em')}>{dollars(plan.priceC)}</span></div> : null}</>}
-      actions={[step === 4 ? { label: busy ? 'Adding…' : 'Add appointment', onClick: createNew, disabled: busy } : { label: 'Continue', onClick: next, disabled: !canNext }]}>
+      actions={[step === 4 ? { label: busy ? 'Adding…' : rep.every && !rep.ready ? 'Checking dates…' : n > 1 && rep.every ? 'Add ' + n + ' appointments' : 'Add appointment', onClick: () => createNew(rep.every ? rep.starts : []), disabled: busy || (!!rep.every && !rep.ready) } : { label: 'Continue', onClick: next, disabled: !canNext }]}>
       {step === 0 && <ClientStep name={nf.client} clientId={nf.clientId} recent={props.recent ?? []} onChange={(name, id) => { setNf({ ...nf, client: name, clientId: id }); setError(''); }} />}
 
       {step === 1 && (
@@ -48,10 +60,12 @@ export function NewApptWizard({ c, props, onCancel }: { c: ReturnType<typeof use
 
       {step === 4 && (<>
         <ClientCard name={nf.client} existing={!!nf.clientId} onChange={fixed ? undefined : () => jump(0)} />
-        <DetailRows go={jump} rows={[
+        <DetailRows go={(to) => (to === REPEAT ? setPick(true) : jump(to))} rows={[
           { icon: ICONS.day, text: dayInfo(nf.day).full, step: 3 },
           { icon: ICONS.time, text: nf.time !== null ? spanText(nf.time, nf.time + plan.dur) : '', step: 3 },
+          ...(waits.length ? [{ icon: ICONS.wait, text: 'Processing ' + waits.map((w) => spanText(w.s, w.e)).join(' and ') }] : []),
           ...(nLone ? [] : [{ icon: ICONS.person, text: staffName(nf.staff), step: 2 }]),
+          { icon: ICONS.repeat, text: !rep.every ? 'Does not repeat' : everyText(rep.every) + ', ' + (rep.ready && n <= rep.rows.length ? n + ' of ' + (rep.rows.length + 1) + ' dates' : plural(rep.more + 1, 'appointment')), step: REPEAT },
         ]} />
         <div style={S('display:flex;flex-direction:column;gap:10px')}>
           <div style={S('display:flex;align-items:center;justify-content:space-between')}><h3 style={S('margin:0;font-size:17px;font-weight:600;letter-spacing:-0.01em')}>Services</h3><button onClick={() => jump(1)} style={S('border:0;background:transparent;font:inherit;font-size:14px;font-weight:500;text-decoration:underline;cursor:pointer;color:#0E1116')}>Edit</button></div>
@@ -64,6 +78,12 @@ export function NewApptWizard({ c, props, onCancel }: { c: ReturnType<typeof use
           ))}
         </div>
       </>)}
+      {pick && step === 4 && (
+        <BottomSheet label="Repeat" onClose={() => setPick(false)} z={7}>
+          <div style={S('display:flex;align-items:center;justify-content:space-between;gap:12px')}><h2 style={S('margin:0;font-size:22px;font-weight:600;letter-spacing:-0.02em')}>Repeat</h2><button onClick={() => setPick(false)} aria-label="Close" style={S(RING)}>{CLOSE}</button></div>
+          <RepeatDone r={rep} onDone={() => setPick(false)} />
+        </BottomSheet>
+      )}
     </StepShell>
   );
 }

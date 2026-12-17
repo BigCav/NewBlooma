@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { moveProblem, slotFree, snapDown, snapTo, workWindow, type Movable, type MoveWorld } from '@/lib/cal-move';
+import { moveProblem, slotAt, slotFree, snapDown, snapTo, workWindow, type Movable, type MoveWorld } from '@/lib/cal-move';
 
 const D = '2026-12-17', T = '2026-12-18';
 const b: Movable = { id: 'b1', client: 'Cav', staffId: 'luna', dayYmd: D, start: 780, end: 900, serviceIds: ['cut', 'spikes'], hasSale: false, live: false };
@@ -66,4 +66,27 @@ it('works out when someone can be booked', () => {
   expect(workWindow(h, null)).toBeNull();
   expect(workWindow({ ...h, open: false }, [600, 1080])).toBeNull();
   expect(workWindow(h, [1020, 1100])).toBeNull();
+});
+
+describe('a wait in the middle of a visit', () => {
+  const colour = { id: 'b3', who: 'Mia', staffId: 'luna', dayYmd: T, start: 600, end: 720, gaps: [[50, 80]] as [number, number][] }; // wait from 10:50 to 11:20
+  const world = { ...w, busy: [colour] };
+  it('takes a short appointment, not a long one or one that starts too soon', () => {
+    const cut = { ...b, start: 900, end: 930 };
+    expect(moveProblem(cut, to({ dayYmd: T, start: 650, end: 680 }), world)).toBe('');
+    expect(moveProblem(cut, to({ dayYmd: T, start: 645, end: 675 }), world)).toBe('Luna has Mia at 10:00am');
+    expect(moveProblem(cut, to({ dayYmd: T, start: 650, end: 695 }), world)).toBe('Luna has Mia at 10:00am');
+  });
+  it('can be dropped around someone else', () => {
+    const small = { ...w, busy: [{ id: 'b4', who: 'Jo', staffId: 'luna', dayYmd: T, start: 650, end: 680 }] };
+    expect(moveProblem({ ...b, gaps: colour.gaps }, to({ dayYmd: T, start: 600, end: 720, gaps: colour.gaps }), small)).toBe('');
+    expect(moveProblem(b, to({ dayYmd: T, start: 600, end: 720 }), small)).toBe('Luna has Jo at 10:50am');
+  });
+  it('offers the moment the wait begins when it is not on a quarter hour', () => {
+    expect(slotAt('luna', T, 652, world)).toBe(650);
+    expect(slotAt('luna', T, 648, world)).toBe(null);
+    expect(slotAt('luna', T, 661, world)).toBe(660);
+    expect(slotAt('luna', T, 679, world)).toBe(null); // only five minutes left
+    expect(slotAt('luna', T, 733, world)).toBe(720);
+  });
 });

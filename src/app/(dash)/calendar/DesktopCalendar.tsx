@@ -6,7 +6,7 @@ import { CalGrid } from './CalGrid';
 import { DayPick } from './DayPick';
 import { dayInfo, fmtMin, addDaysYmd } from '@/lib/cal';
 import { S } from './pickers';
-import { STEP, NoticeBar } from './calUi';
+import { NoticeBar } from './calUi';
 import { dollars } from '@/lib/format';
 import { plural } from '@/lib/display';
 import { firstName } from '@/lib/people';
@@ -34,12 +34,7 @@ export function DesktopCalendar({ c, props }: { c: ReturnType<typeof useCalendar
   const dayClosed = view === 'day' && !dayHrs?.open;
   const subtitle = view === 'week' ? wkRange + ', ' + staffName(wkStaff) : di.full;
 
-  let nextOpening = dayHrs?.open ? 'None left' : 'Closed';
-  if (dayHrs?.open) {
-    for (let t = Math.max(dayHrs.from, day === today ? Math.ceil(now / STEP) * STEP : 0); t + STEP <= dayHrs.to; t += STEP) {
-      if (pool.some((m) => !dayB.some((b) => b.staffId === m.id && t < b.end && b.start < t + STEP) && !blocks.some((b) => b.staffId === m.id && b.dayYmd === day && t < b.end && b.start < t + STEP))) { nextOpening = fmtMin(t); break; }
-    }
-  }
+  const nextOpening = c.nextOpening(pool);
   const revenue = dollars(events.reduce((a, b) => a + b.priceCents, 0));
 
   const stepDay = (dir: number) => go(addDaysYmd(day, dir * (view === 'week' ? 7 : 1)));

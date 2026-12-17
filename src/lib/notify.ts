@@ -33,9 +33,9 @@ async function compose(r: Row): Promise<Mail | null> {
   if (!salon) return null;
   if (MARKETING_TEMPLATES.has(r.template)) { const m = await composeMarketing(r, salon); return m && { ...m, from: fromFor(salon.name), replyTo: salon.email || undefined }; }
   let service = '', staffName = '', date = '', time = '', bref = '', clientName = '';
-  let manage = '', token = '';
+  let manage = '', token = '', others: string[] = [];
   if (r.booking_id) {
-    const { data: b } = await sb.from('bookings').select('ref_no,starts_at,status,staff(name),clients(name,reminders),booking_services(services(name))').eq('id', r.booking_id).single();
+    const { data: b } = await sb.from('bookings').select('ref_no,starts_at,status,series_id,staff(name),clients(name,reminders),booking_services(services(name))').eq('id', r.booking_id).single();
     if (!b) return null;
     const cancelledTpl = r.template === 'booking_cancelled' || r.template === 'owner_booking_cancelled';
     if (!cancelledTpl && ['cancelled', 'no_show'].includes(b.status)) return null; // nothing to tell them
@@ -48,14 +48,23 @@ async function compose(r: Row): Promise<Mail | null> {
     service = (b as any).booking_services.map((x: any) => x.services.name).join(', ');
     staffName = (b as any).staff?.name ?? '';
     const { data: t } = await sb.from('booking_tokens').select('token').eq('booking_id', r.booking_id).eq('purpose', 'manage_booking').maybeSingle();
+    // A repeat books or cancels several dates at once, and one email covers all of them.
+    const when = (x: string) => `${dateShort(x, salon.timezone)}, ${time12(x, salon.timezone)}`;
+    if (r.template === 'booking_cancelled' && Array.isArray(r.payload?.also)) others = r.payload.also.map(when);
+    if (r.template === 'booking_confirmation' && r.payload?.series && (b as any).series_id) {
+      const { data: more } = await sb.from('bookings').select('starts_at').eq('series_id', (b as any).series_id).neq('id', r.booking_id).eq('status', 'confirmed').gt('starts_at', new Date().toISOString()).order('starts_at');
+      others = ((more ?? []) as { starts_at: string }[]).map((x) => when(x.starts_at));
+    }
     if (t) { manage = `${base()}/manage/${t.token}`; token = t.token; }
   }
   const first = firstName(clientName);
   const visit: [string, string][] = [['Service', service], ['With', staffName], ['Date', date], ['Time', time], ['Booking', bref]];
   let subject = '', heading = '', intro = '', details: [string, string | null | undefined][] = visit, outro = '', link = manage, cta = 'View or change your appointment';
   switch (r.template) {
-    case 'booking_confirmation': subject = `Booking confirmed at ${salon.name}`; heading = 'You are booked in'; intro = `Hi ${first}, your appointment is confirmed. Here are the details.`; break;
-    case 'booking_cancelled': subject = `Your booking at ${salon.name} was cancelled`; heading = 'Appointment cancelled'; intro = `Hi ${first}, your appointment has been cancelled.`; outro = 'If this was a mistake, or you would like another time, you can book again online.'; link = `${base()}/b/${salon.slug}`; cta = 'Book again'; break;
+    case 'booking_confirmation': subject = `Booking confirmed at ${salon.name}`; heading = 'You are booked in'; intro = `Hi ${first}, your appointment is confirmed. Here are the details.`; if (others.length) outro = `This appointment repeats. You are also booked for:\n${others.join('\n')}`; break;
+    case 'booking_cancelled': subject = `Your booking at ${salon.name} was cancelled`; heading = 'Appointment cancelled'; intro = `Hi ${first}, your appointment has been cancelled.`; outro = 'If this was a mistake, or you would like another time, you can book again online.'; link = `${base()}/b/${salon.slug}`; cta = 'Book again';
+      if (others.length) { subject = `Your bookings at ${salon.name} were cancelled`; heading = 'Appointments cancelled'; intro = `Hi ${first}, your appointments have been cancelled.`; outro = `These were cancelled too:\n${others.join('\n')}\n\nIf this was a mistake, or you would like another time, you can book again online.`; }
+      break;
     case 'owner_new_booking': subject = `New booking: ${clientName || 'a client'}`; heading = 'New online booking'; intro = `${clientName || 'A client'} booked online.`; details = [['Client', clientName], ...visit]; link = `${base()}/inbox`; cta = 'Open your inbox'; break;
     case 'owner_booking_cancelled': subject = `Cancellation: ${clientName || 'a client'}`; heading = 'Booking cancelled'; intro = `${clientName || 'A client'} cancelled their appointment.`; details = [['Client', clientName], ...visit]; link = `${base()}/calendar`; cta = 'Open your calendar'; break;
     case 'owner_booking_moved': subject = `Moved: ${clientName || 'a client'}`; heading = 'Appointment moved'; intro = `${clientName || 'A client'} moved their appointment. These are the new details.`; details = [['Client', clientName], ...visit]; link = `${base()}/calendar`; cta = 'Open your calendar'; break;

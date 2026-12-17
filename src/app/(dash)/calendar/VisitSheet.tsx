@@ -3,15 +3,17 @@
 import { BottomSheet } from '@/components/BottomSheet';
 import type { ReactNode } from 'react';
 import { S } from './s';
-import { Avatar, RING, CLOSE, DOTS } from '@/components/ui';
+import { Avatar, Icon, RING, CLOSE, DOTS } from '@/components/ui';
 
-export type VisitDetail = { label: string; value: string; icon: ReactNode; photo?: string | null };
+export type VisitDetail = { label: string; value: string; icon: ReactNode; photo?: string | null; /** Opens more about it. */ onPick?: () => void };
 export type VisitLine = { key: string; name: string; sub?: string; price: string };
 
 const ROUND = 'flex:0 0 52px;width:52px;height:52px;border:1px solid #E1E4E9;border-radius:999px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;cursor:pointer';
 
 const Ico = ({ children }: { children: ReactNode }) => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5E6673" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" style={S('flex:0 0 auto')} aria-hidden="true">{children}</svg>;
 export const ICON_TIME = <><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></>;
+export const ICON_WAIT = <><path d="M7 3.5h10M7 20.5h10M8 3.5v3.2c0 2.2 4 3.6 4 5.3s-4 3.1-4 5.3v3.2M16 3.5v3.2c0 2.2-4 3.6-4 5.3s4 3.1 4 5.3v3.2" /></>;
+export const ICON_REPEAT = <><path d="M4 11.5V10a3.5 3.5 0 0 1 3.5-3.5H19M16 3.5l3 3-3 3M20 12.5V14a3.5 3.5 0 0 1-3.5 3.5H5M8 20.5l-3-3 3-3" /></>;
 export const ICON_PERSON = <><circle cx="12" cy="8.5" r="3.5" /><path d="M5 20c.6-3.4 3.3-5 7-5s6.4 1.6 7 5" /></>;
 export const ICON_CARD = <><rect x="3.5" y="6" width="17" height="12" rx="2.5" /><path d="M3.5 10.5h17" /></>;
 
@@ -70,12 +72,14 @@ export function VisitSheet(p: {
     </div>
     {p.banner}
     <div className="sum-rows" style={S('padding:2px 16px;border:1px solid #E6E8EC;border-radius:22px;background:#FFFFFF')}>
-      {p.details.map((d) => (
-        <div key={d.label} style={S('display:flex;align-items:center;gap:12px;padding:14px 0;font-size:15px')}>
+      {p.details.map((d) => {
+        const inner = (<>
           {d.photo !== undefined ? <span style={S('display:flex;margin:-4px 0')}><Avatar name={d.value} photo={d.photo} size="xs" /></span> : <Ico>{d.icon}</Ico>}
-          <span style={S('min-width:0;overflow-wrap:anywhere')} aria-label={d.label}>{d.value}</span>
-        </div>
-      ))}
+          <span style={S('min-width:0;overflow-wrap:anywhere')} aria-label={d.onPick ? undefined : d.label}>{d.value}</span>
+          {d.onPick && <Icon name="next" color="#8A93A0" style={S('flex:0 0 auto;margin-left:auto')} />}
+        </>), row = 'display:flex;align-items:center;gap:12px;padding:14px 0;font-size:15px';
+        return d.onPick ? <button key={d.label} onClick={d.onPick} style={S(row + ';width:100%;box-sizing:border-box;border:0;background:transparent;font-family:inherit;color:#0E1116;text-align:left;cursor:pointer')}>{inner}</button> : <div key={d.label} style={S(row)}>{inner}</div>;
+      })}
     </div>
     <div style={S('display:flex;flex-direction:column;gap:10px')}>
       <h3 style={S('margin:0;font-size:17px;font-weight:600;letter-spacing:-0.01em')}>Services</h3>

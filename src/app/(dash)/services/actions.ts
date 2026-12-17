@@ -2,8 +2,9 @@
 import { revalidatePath } from 'next/cache';
 import { requireOwner, friendly } from '@/lib/session';
 import { toCents } from '@/lib/format';
+import { gapProblem } from '@/lib/gaps';
 
-export type SvcInput = { id?: string; name: string; categoryId: string; dur: number; price: string; desc: string; online: boolean; staffIds: string[]; addon: boolean; parentIds: string[] };
+export type SvcInput = { id?: string; name: string; categoryId: string; dur: number; gapAfter: number; gap: number; price: string; desc: string; online: boolean; staffIds: string[]; addon: boolean; parentIds: string[] };
 
 export async function addCategory(name: string): Promise<{ error?: string; id?: string; name?: string }> {
   const { sb, salon } = await requireOwner();
@@ -48,6 +49,7 @@ export async function saveService(i: SvcInput): Promise<{ error?: string; id?: s
   }
   if (!categoryId) return { error: 'Choose a category.' };
   if (!(i.dur > 0)) return { error: 'Choose how long it takes.' };
+  if (i.gap || i.gapAfter) { const why = gapProblem(i.dur, i.gapAfter, i.gap); if (why) return { error: why }; }
   if (i.addon && !i.parentIds.length) return { error: 'Choose at least one service this add-on goes with.' };
   // Alone in the salon there is no one to choose: the service is theirs.
   if (!i.addon && !i.staffIds.length) {
@@ -55,7 +57,7 @@ export async function saveService(i: SvcInput): Promise<{ error?: string; id?: s
     if (only?.length === 1) i = { ...i, staffIds: [only[0].id] };
   }
   if (!i.addon && !i.staffIds.length) return { error: 'Choose who does this service, so clients can book it.' };
-  const row = { salon_id: salon.id, category_id: categoryId, name, description: i.desc.trim() || null, duration_min: i.dur, price_cents: cents, online_bookable: i.online, is_addon: i.addon };
+  const row = { salon_id: salon.id, category_id: categoryId, name, description: i.desc.trim() || null, duration_min: i.dur, gap_after_min: i.gapAfter, gap_min: i.gap, price_cents: cents, online_bookable: i.online, is_addon: i.addon };
   let id = i.id;
   if (id) {
     const { error } = await sb.from('services').update(row).eq('id', id); if (error) return { error: friendly(error.message) };

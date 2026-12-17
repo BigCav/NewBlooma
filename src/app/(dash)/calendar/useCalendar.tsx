@@ -5,8 +5,9 @@ import { NO_DISC, discountCents, type DiscPick } from '../sales/shared';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { useTerminal } from '../sales/useTerminal';
-import { TONE_LIST, addDaysYmd, dayInfo, fmtMin, weekStartOf, type CalBlock, type CalBooking, type CalHours, type CalService, type CalSettings, type CalStaff, BLOCK_KINDS, slotsBetween, serviceRules } from '@/lib/cal';
-import { delayStaffDay, noShowBooking, messageBookingClient, addWalkIn, approveBooking, cancelBooking, checkInBooking, checkoutBooking, createBlock, dayAvailability, deleteBlock, editBooking, rebookBooking, rescheduleBooking, walkinPlan, createNewAppointment, startCardForSale, payNowBooking, searchBookings, type SearchHit } from './actions';
+import { TONE_LIST, addDaysYmd, dayInfo, fmtMin, weekStartOf, type CalBlock, type CalBooking, type CalHours, type CalService, type CalSettings, type CalStaff, BLOCK_KINDS, serviceRules } from '@/lib/cal';
+import { busyParts, firstFree, gapsOf, handsOn, hit, startTimes, waitsOf, type Gap } from '@/lib/gaps';
+import { delayStaffDay, noShowBooking, messageBookingClient, addWalkIn, approveBooking, cancelBooking, checkInBooking, checkoutBooking, createBlock, dayAvailability, deleteBlock, editBooking, rebookBooking, rescheduleBooking, walkinPlan, createNewAppointment, startCardForSale, payNowBooking, searchBookings, loadSeries, type SearchHit, type SeriesDate } from './actions';
 
 import { STEP, kindOf, note, noteTone, spanText, type Avail, type CalBk, type Props } from './calUi';
 import { refundSale } from '../sales/actions';
@@ -27,7 +28,7 @@ export function useCalendar(props: Props) {
   const [query, setQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
   const [open, setOpen] = useState(false);
-  const [mode, setMode] = useState<'view' | 'new' | 'checkout' | 'edit' | 'blockview' | 'block' | 'late' | 'walkin' | 'resched' | 'message' | 'refund'>('view');
+  const [mode, setMode] = useState<'view' | 'new' | 'checkout' | 'edit' | 'blockview' | 'block' | 'late' | 'walkin' | 'resched' | 'repeat' | 'message' | 'refund'>('view');
   const [selId, setSelId] = useState<string | null>(null);
   const [blockId, setBlockId] = useState<string | null>(null);
   const [notice, setNotice] = useState('');
@@ -74,15 +75,15 @@ export function useCalendar(props: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [availKey]);
   const av = avail && avail.key === availKey ? avail : null;
-  const reason = (d: string, t: number, dur: number) => {
+  const reason = (d: string, t: number, dur: number, gaps: Gap[] = []) => {
     if (!av) return 'loading';
     if (!av.open) return 'closed';
     if (d === today && t < now) return 'past';
     if (t < av.from || t + dur > av.to) return 'late';
-    if (av.busy.some((x) => t < x.e && x.s < t + dur)) return 'busy';
+    if (hit(busyParts(t, t + dur, gaps), av.busy)) return 'busy';
     return '';
   };
-  const slotsFor = av && av.open ? Array.from({ length: Math.max(0, Math.floor((av.to - av.from) / STEP)) }, (_, i) => av.from + i * STEP) : [];
+  const slotsFor = av && av.open ? startTimes(av.from, av.to, av.waits, STEP) : [];
   const days14 = Array.from({ length: 14 }, (_, i) => { const d = addDaysYmd(today, i); const info = dayInfo(d); return { ...info, closed: !hrsOf(d)?.open }; });
 
   /* ---------- walk-in plan ---------- */
@@ -98,11 +99,14 @@ export function useCalendar(props: Props) {
     const k = kindOf(b.status), status = bookingStatus(b.status), tone = TONE_LIST[b.tone % 4];
     const time = spanText(b.start, b.end);
     const f = firstName(staffName(b.staffId), '');
+    const waits = waitsOf(b.start, b.gaps);
     return {
+      /** When it is processing ("10:45am to 11:15am"), if it has a wait in it. */
+      wait: waits.map((w) => spanText(w.s, w.e)).join(' and '),
       b, k, tone, time, f,
       line: b.services + ' with ' + f + ', ' + (k === 'live' ? 'until ' + fmtMin(b.end) : time),
       sub: b.services + ' with ' + f, priceText: dollars(b.priceCents),
-      label: b.client + ', ' + b.services + ', ' + time,
+      label: b.client + ', ' + b.services + ', ' + time + (waits.length ? ', processing ' + waits.map((w) => spanText(w.s, w.e)).join(' and ') : ''),
       // One label and one colour per status, from lib/status: the card and the sheet say the same thing.
       status,
       primaryLabel: k === 'live' ? 'Start checkout' : k === 'confirmed' ? 'Check in' : k === 'pending' ? 'Approve' : b.saleId ? 'View sale' : 'Done',
@@ -164,21 +168,29 @@ export function useCalendar(props: Props) {
     label: (BLOCK_KINDS.find((k) => k[0] === b.kind)?.[1] ?? 'Blocked') + ', ' + firstName(staffName(b.staffId), '') + ', ' + fmtMin(b.start) + ' to ' + fmtMin(b.end),
     id: b.id, isBlock: true as const,
   }));
+  /** When someone is needed on the day on screen: visits without their waits, and blocked time. */
+  const busyOn = (staffId: string) => [...dayB.filter((b) => b.staffId === staffId).flatMap((b) => busyParts(b.start, b.end, b.gaps)), ...blocks.filter((b) => b.staffId === staffId && b.dayYmd === day).map((b) => ({ s: b.start, e: b.end }))];
+  // While a colour develops its team member is free, so on the phone's list that time shows as a place to book someone.
+  const waitRows = sq || day < today ? [] : dayB.flatMap((b) => waitsOf(b.start, b.gaps).map((w) => ({ b, w }))).filter(({ b, w }) => w.e - w.s >= 15 && (day > today || w.s >= now) && !hit([w], busyOn(b.staffId))).map(({ b, w }) => ({
+    start: w.s, startText: fmtMin(w.s), client: 'Free for ' + duration(w.e - w.s), priceText: '', sub: firstName(staffName(b.staffId), '') + ', while ' + firstName(b.client, 'a client') + ' is processing',
+    label: 'Book ' + firstName(staffName(b.staffId), '') + ' at ' + fmtMin(w.s) + ', free for ' + duration(w.e - w.s), id: 'wait' + b.id + w.s, isBlock: false as const, book: () => openAt(b.staffId, b.dayYmd, w.s),
+  }));
   const row = (x: (typeof todayList)[number]) => ({ start: x.b.start, startText: fmtMin(x.b.start), client: x.b.client, sub: x.sub, priceText: x.priceText, label: x.label, id: x.b.id, style: x.style, isBlock: false as const });
-  const laterAll = [...laterBk.map(row), ...blockRows].sort((a, b) => a.start - b.start), laterDone = doneBk.map(row);
+  const laterAll = [...laterBk.map(row), ...blockRows, ...waitRows].sort((a, b) => a.start - b.start), laterDone = doneBk.map(row);
   // Today's appointments whose start time has passed but who were never checked in.
-  const laterLate = day === today ? laterAll.filter((r) => !r.isBlock && r.start <= now) : [];
+  const laterLate = day === today ? laterAll.filter((r) => !r.isBlock && !('book' in r) && r.start <= now) : [];
   const laterUp = laterAll.filter((r) => !laterLate.includes(r));
   const later = [...laterLate, ...laterUp, ...laterDone];
 
   const dayHrs = hrsOf(day);
   const statCount = dayB.length, statRevenue = dollars(dayB.reduce((a, b) => a + b.priceCents, 0));
-  let statNext = dayHrs?.open ? 'None left' : 'Closed';
-  if (dayHrs?.open) {
-    for (let t = Math.max(dayHrs.from, day === today ? Math.ceil(now / STEP) * STEP : 0); t + STEP <= dayHrs.to; t += STEP) {
-      if (team.some((m) => !dayB.some((b) => b.staffId === m.id && t < b.end && b.start < t + STEP) && !blocks.some((b) => b.staffId === m.id && b.dayYmd === day && t < b.end && b.start < t + STEP))) { statNext = fmtMin(t); break; }
-    }
-  }
+  const nextOpening = (people: { id: string }[]) => {
+    if (!dayHrs?.open) return 'Closed';
+    const from = Math.max(dayHrs.from, day === today ? Math.ceil(now / STEP) * STEP : 0);
+    const t = firstFree(people.map((m) => busyOn(m.id)), from, dayHrs.to, dayB.filter((b) => people.some((m) => m.id === b.staffId)).flatMap((b) => waitsOf(b.start, b.gaps)), STEP);
+    return t === undefined ? 'None left' : fmtMin(t);
+  };
+  const statNext = nextOpening(team);
 
   const di = dayInfo(day);
   const ws = weekStartOf(day), thisWs = weekStartOf(today);
@@ -268,34 +280,35 @@ export function useCalendar(props: Props) {
     const removed = cur.serviceIds.filter((id) => svcMap.has(id) && !ed.ids.includes(id));
     const added = ed.ids.filter((id) => !cur.serviceIds.includes(id) && offered(id, cur.staffId));
     const extraIds = ed.ids.filter((id) => !cur.serviceIds.includes(id) && !offered(id, cur.staffId));
+    const gaps = gapsOf([...(cur.lines ?? []).filter((l) => !removed.includes(l.id)), ...added.map((id) => svcMap.get(id)!).map((x) => ({ id: x.id, dur: x.dur, gapAfter: x.gapAfter, gap: x.gap }))]);
     const dur = (cur.end - cur.start) - removed.reduce((a, id) => a + (cur.lineMins?.[id] ?? svcMap.get(id)!.dur), 0) + added.reduce((a, id) => a + (svcMap.get(id)?.dur ?? 0), 0);
     const priceC = cur.priceCents - removed.reduce((a, id) => a + svcMap.get(id)!.priceCents, 0) + added.reduce((a, id) => a + (svcMap.get(id)?.priceCents ?? 0), 0);
     const start = ed.start ?? cur.start;
     const occ = (staffId: string, except?: string) => [
-      ...bookings.filter((x) => x.dayYmd === cur.dayYmd && x.staffId === staffId && x.id !== except).map((x) => ({ s: x.start, e: x.end, who: x.client })),
+      ...bookings.filter((x) => x.dayYmd === cur.dayYmd && x.staffId === staffId && x.id !== except).flatMap((x) => busyParts(x.start, x.end, x.gaps).map((p) => ({ ...p, who: x.client }))),
       ...blocks.filter((x) => x.dayYmd === cur.dayYmd && x.staffId === staffId).map((x) => ({ s: x.start, e: x.end, who: 'a blocked period' })),
     ];
     const clash = (t: number) => {
       if (t + dur > close) return { kind: 'late' as const };
-      const c = occ(cur.staffId, cur.id).find((e) => t < e.e && e.s < t + dur);
+      const c = hit(busyParts(t, t + dur, gaps), occ(cur.staffId, cur.id));
       return c ? { kind: 'busy' as const, with: c } : null;
     };
     const problem = dur > 0 ? clash(start) : null;
-    const slots: number[] = []; for (let t = openAt; t + STEP <= close; t += STEP) slots.push(t);
+    const slots = startTimes(openAt, close, bookings.filter((x) => x.dayYmd === cur.dayYmd).flatMap((x) => waitsOf(x.start, x.gaps)), STEP);
     const alts = problem ? slots.filter((t) => !clash(t) && !(cur.dayYmd === today && t < now)).sort((x, y) => Math.abs(x - cur.start) - Math.abs(y - cur.start)).slice(0, 8).sort((x, y) => x - y) : [];
     const mainEnd = start + dur;
-    const taken: { s: string; start: number; end: number }[] = [];
+    const taken: { who: string; s: number; e: number }[] = [];
     const extras = extraIds.map((id) => {
       const svc = svcMap.get(id)!, sid = (offers[id] ?? [])[0];
       let at: number | undefined;
       if (sid) {
-        const free = (t: number) => (cur.dayYmd !== today || t >= now) && t + svc.dur <= close && !occ(sid).some((e) => t < e.e && e.s < t + svc.dur) && !taken.some((k) => k.s === sid && t < k.end && k.start < t + svc.dur);
+        const free = (t: number) => (cur.dayYmd !== today || t >= now) && t + svc.dur <= close && !hit(busyParts(t, t + svc.dur, gapsOf([svc])), [...occ(sid), ...taken.filter((k) => k.who === sid)]);
         at = slots.find((t) => t >= mainEnd && free(t)) ?? slots.find((t) => t + svc.dur <= start && free(t));
-        if (at !== undefined) taken.push({ s: sid, start: at, end: at + svc.dur });
+        if (at !== undefined) taken.push(...busyParts(at, at + svc.dur, gapsOf([svc])).map((p) => ({ ...p, who: sid })));
       }
       return { svc, sid, member: sid ? staffName(sid) : '', f: sid ? firstName(staffName(sid), '') : '', at };
     });
-    return { removed, added, extras, dur, priceC, start, problem, alts, mainEnd, f: firstName(staffName(cur.staffId), ''), empty: dur <= 0 };
+    return { removed, added, extras, dur, gaps, priceC, start, problem, alts, mainEnd, f: firstName(staffName(cur.staffId), ''), empty: dur <= 0 };
   };
   const saveEdit = () => {
     const pl = editPlan(); if (!pl || !cur) return;
@@ -328,10 +341,13 @@ export function useCalendar(props: Props) {
   };
 
   /* ---------- reschedule ---------- */
+  // Booking again uses each service as it is now; a move keeps the appointment exactly as long as it is.
+  const again = rs.rebook && cur ? cur.serviceIds.map((id) => services.find((x) => x.id === id)).filter((x): x is CalService => !!x) : [];
+  const rsDur = again.length ? again.reduce((a, x) => a + x.dur, 0) : cur ? cur.end - cur.start : 0, rsGaps = again.length ? gapsOf(again) : cur?.gaps ?? [];
   const moveBooking = () => {
     if (!cur) return;
     if (rs.time === null) { setError('Choose a new time from the list.'); return; }
-    if (reason(rs.day, rs.time, cur.end - cur.start)) { setError('That time is no longer free. Pick another from the list.'); return; }
+    if (reason(rs.day, rs.time, rsDur, rsGaps)) { setError('That time is no longer free. Pick another from the list.'); return; }
     const when = dayInfo(rs.day).short + ', ' + fmtMin(rs.time);
     if (rs.rebook) act(() => rebookBooking(cur.id, rs.day, rs.time!), firstName(cur.client, '') + ' booked again for ' + when, () => { setOpen(false); setMode('view'); });
     else act(() => rescheduleBooking(cur.id, rs.day, rs.time!), firstName(cur.client, '') + ' moved to ' + when, () => { setOpen(false); setMode('view'); });
@@ -367,20 +383,20 @@ export function useCalendar(props: Props) {
   const firstOpenDay = (from: string) => { for (let i = 0; i < 14; i++) { const d = addDaysYmd(from, i); if (hrsOf(d)?.open) return d; } return from; };
   const blank = (d: string) => ({ client: '', clientId: null as string | null, services: [] as string[], staff: '', day: d, time: null as number | null, /** Started by clicking an empty time on the calendar: who and when are already chosen. */ pre: null as { staff: string; day: string; time: number } | null });
   const [nf, setNf] = useState(blank(firstOpenDay(day < today ? today : day)));
-  const [amap, setAmap] = useState<Record<string, { busy: { s: number; e: number }[]; open: boolean; from: number; to: number }>>({});
-  const chk = (a: { busy: { s: number; e: number }[]; open: boolean; from: number; to: number } | undefined, d: string, t: number, dur: number) => {
+  const [amap, setAmap] = useState<Record<string, NonNullable<Avail> extends infer A ? Omit<A, 'key'> : never>>({});
+  const chk = (a: (typeof amap)[string] | undefined, d: string, t: number, dur: number, gaps: Gap[] = []) => {
     if (!a) return 'loading';
     if (!a.open) return 'closed';
     if (d === today && t < now) return 'past';
     if (t < a.from || t + dur > a.to) return 'late';
-    if (a.busy.some((x) => t < x.e && x.s < t + dur)) return 'busy';
+    if (hit(busyParts(t, t + dur, gaps), a.busy)) return 'busy';
     return '';
   };
   const nPlan = () => {
     const sel = nf.services.map((i) => svcMap.get(i)).filter(Boolean) as CalService[];
     const same = nf.staff ? sel.filter((x) => offered(x.id, nf.staff)) : sel;
     const others = nf.staff ? sel.filter((x) => !offered(x.id, nf.staff)).map((x) => ({ svc: x, sid: (offers[x.id] ?? [])[0] as string | undefined })) : [];
-    return { sel, same, others, dur: same.length ? same.reduce((a, x) => a + x.dur, 0) : 30, priceC: sel.reduce((a, x) => a + x.priceCents, 0), mins: sel.reduce((a, x) => a + x.dur, 0) };
+    return { sel, same, others, gaps: gapsOf(same), dur: same.length ? same.reduce((a, x) => a + x.dur, 0) : 30, priceC: sel.reduce((a, x) => a + x.priceCents, 0), mins: sel.reduce((a, x) => a + x.dur, 0) };
   };
   // With no team member picked yet, a slot is free if anyone who offers every chosen service is free.
   const nCands = () => team.filter((t) => nf.services.every((id) => offered(id, t.id))).map((t) => t.id);
@@ -397,19 +413,19 @@ export function useCalendar(props: Props) {
     const p = nPlan();
     if (!nf.staff) {
       const h = hrsOf(nf.day); if (!h?.open) return 'closed'; if (nf.day === today && t < now) return 'past'; if (t + p.dur > h.to) return 'late';
-      const ws = nCands().map((sid) => chk(amap[`${nf.day}|${sid}`], nf.day, t, p.dur));
+      const ws = nCands().map((sid) => chk(amap[`${nf.day}|${sid}`], nf.day, t, p.dur, p.gaps));
       if (!ws.length) return 'busy';
       return ws.includes('') ? '' : ws.includes('loading') ? 'loading' : 'busy';
     }
-    const w = chk(amap[`${nf.day}|${nf.staff}`], nf.day, t, p.dur); if (w) return w;
-    for (const o of p.others) { if (!o.sid || chk(amap[`${nf.day}|${o.sid}`], nf.day, t, o.svc.dur)) return 'busy'; }
+    const w = chk(amap[`${nf.day}|${nf.staff}`], nf.day, t, p.dur, p.gaps); if (w) return w;
+    for (const o of p.others) { if (!o.sid || chk(amap[`${nf.day}|${o.sid}`], nf.day, t, o.svc.dur, gapsOf([o.svc]))) return 'busy'; }
     return '';
   };
   // The time that was clicked may sit between the half hours, so it joins the list.
   const withPre = (l: number[]) => (nf.pre && nf.pre.day === nf.day && nf.pre.staff === nf.staff && !l.includes(nf.pre.time) ? [...l, nf.pre.time].sort((a, b) => a - b) : l);
   const nSlots = (() => {
-    if (nf.staff) { const a = amap[`${nf.day}|${nf.staff}`]; return a && a.open ? withPre(slotsBetween(a.from, a.to)) : []; }
-    const h = hrsOf(nf.day); return h?.open ? slotsBetween(h.from, h.to) : [];
+    if (nf.staff) { const a = amap[`${nf.day}|${nf.staff}`]; return a && a.open ? withPre(startTimes(a.from, a.to, a.waits, STEP)) : []; }
+    const h = hrsOf(nf.day); return h?.open ? startTimes(h.from, h.to, nCands().flatMap((sid) => amap[`${nf.day}|${sid}`]?.waits ?? []), STEP) : [];
   })();
   const nFirstSvc = svcMap.get(nf.services[0]);
   // A team member is available to pick if they offer any chosen service, so the order the services were chosen in does not matter.
@@ -444,7 +460,7 @@ export function useCalendar(props: Props) {
   const openKey = useSearchParams().get('o'); // the search box marks each link, so the same booking can be opened again
   useEffect(() => { if (props.initialSel) { setSelId(props.initialSel); setOpen(true); setMode('view'); setError(''); setNotice(''); } // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.initialSel, openKey]);
-  const createNew = () => {
+  const createNew = (repeat: { dayYmd: string; startMin: number }[] = []) => {
     const p = nPlan(); const name = nf.client.trim();
     if (!name) { setError("Add the client's name."); return; }
     if (!p.sel.length) { setError('Choose a service.'); return; }
@@ -456,11 +472,12 @@ export function useCalendar(props: Props) {
     const known = nf.clientId ? { id: nf.clientId } : null;
     startT(async () => {
       setError('');
-      const r = await createNewAppointment(name, known?.id ?? null, nf.staff, nf.day, nf.time!, p.same.map((x) => x.id), p.others.map((o) => ({ serviceId: o.svc.id, staffId: o.sid! })));
+      const r = await createNewAppointment(name, known?.id ?? null, nf.staff, nf.day, nf.time!, p.same.map((x) => x.id), p.others.map((o) => ({ serviceId: o.svc.id, staffId: o.sid! })), repeat);
       if (r.error) { setError(r.error); if (r.id) refresh(); return; }
       const d = nf.day;
       if (props.onCreated) { props.onCreated({ id: r.id, day: d }); return; }
       setSelId(r.id ?? null); setPendingSel(r.id ?? null); setNf(blank(d)); setAmap({}); setMode('view'); setOpen(false); setError('');
+      if (repeat.length) setNotice(name + ' booked for ' + (repeat.length + 1) + ' dates');
       if (d !== day) router.push(`/calendar?d=${d}&v=${view === 'week' ? 'week' : 'day'}`); else refresh();
     });
   };
@@ -491,8 +508,22 @@ export function useCalendar(props: Props) {
     if (cur) { had.current = cur.id; return; }
     const gone = had.current !== null && had.current === selId; if (busy) return;
     had.current = null;
-    if (gone && open && term.phase !== 'pending' && ['view', 'edit', 'resched', 'message', 'checkout'].includes(mode)) { setOpen(false); setMode('view'); setError(''); setTimeout(() => { if (!newsJustShown()) setNotice('That appointment was just cancelled or moved to another day'); }, 1200); } // "Mia cancelled Fri 18 Dec" says more, so it goes first
+    if (gone && open && term.phase !== 'pending' && ['view', 'edit', 'resched', 'repeat', 'message', 'checkout'].includes(mode)) { setOpen(false); setMode('view'); setError(''); setTimeout(() => { if (!newsJustShown()) setNotice('That appointment was just cancelled or moved to another day'); }, 1200); } // "Mia cancelled Fri 18 Dec" says more, so it goes first
   }, [cur, selId, open, mode, busy, term.phase]);
+
+  // The other dates of a repeat, for the panel and for cancelling the rest of them.
+  const [series, setSeries] = useState<{ id: string; list: SeriesDate[] } | null>(null);
+  const seriesId = open ? cur?.seriesId ?? null : null;
+  useEffect(() => {
+    if (!seriesId) return;
+    let live = true;
+    loadSeries(seriesId).then((list) => { if (live) setSeries({ id: seriesId, list }); }).catch(() => {});
+    return () => { live = false; };
+  }, [seriesId, props.bookings]);
+  const dates = cur?.seriesId && series?.id === cur.seriesId ? series.list : [];
+  const seriesAt = cur ? dates.findIndex((x) => x.id === cur.id) : -1;
+  /** How many after this one would go with it. */
+  const seriesLater = seriesAt < 0 ? 0 : dates.slice(seriesAt + 1).filter((x) => x.status === 'pending' || x.status === 'confirmed').length;
 
   const close = () => { if (term.phase === 'pending') return; setOpen(false); setMode('view'); setError(''); };
   const backToView = () => { setMode('view'); setError(''); };
@@ -504,7 +535,7 @@ export function useCalendar(props: Props) {
   const wkCards = view === 'week' ? weekDays.map((d) => {
     const hrs = hrsOf(d.ymd);
     const bk = bookings.filter((b) => b.dayYmd === d.ymd);
-    const revenue = bk.reduce((a, b) => a + b.priceCents, 0), booked = bk.reduce((a, b) => a + (b.end - b.start), 0);
+    const revenue = bk.reduce((a, b) => a + b.priceCents, 0), booked = bk.reduce((a, b) => a + handsOn(b.start, b.end, b.gaps), 0);
     const rows = [
       ...bk.map((b) => { const v = vm(b); return { start: b.start, startText: fmtMin(b.start), client: b.client, sub: b.services + ' with ' + v.f + (b.walkin ? ', walk-in' : ''), priceText: v.priceText, dot: v.tone.fg, isBlock: false, pick: () => openBooking(b.id) }; }),
       ...blocks.filter((b) => b.dayYmd === d.ymd).map((b) => ({ start: b.start, startText: fmtMin(b.start), client: BLOCK_KINDS.find((k) => k[0] === b.kind)?.[1] ?? 'Blocked', sub: firstName(staffName(b.staffId), '') + ', until ' + fmtMin(b.end), priceText: '', dot: '#B5BBC5', isBlock: true, pick: () => openBlock(b.id) })),
@@ -516,5 +547,5 @@ export function useCalendar(props: Props) {
   }) : [];
 
   const nLock = lockFor(nf.services), edLock = lockFor(ed.ids);
-  return { changeStatus, openAt, nKept, nLone, wiLone, solo: team.length === 1, laterUp, laterLate, laterDone, nLock, edLock, lockFor, HOUR_PX, act, activeCards, addWalkin, amap, av, avail, availKey, backToView, bf, bfDur, blank, blockId, blockRows, blocks, bookings, busy, bvB, cards, cfg, charge, chk, close, co, coMath, createNew, cur, day, dayB, dayHrs, days14, di, doneBk, ed, editPlan, error, firstOpenDay, gEnd, gHours, gStart, go, hasError, hours, hrsOf, closedWhy, cancelAsk, setCancelAsk, later, laterBk, minutesFromIso, mode, moveBooking, nFirstSvc, nKeyStr, nKeys, nOffers, nPickSvc, nPlan, nSlots, nWhy, nf, notice, now, nowTop, offered, offers, open, openBlock, openBooking, openDays, openNew, pageSubtitle, pageTitle, pendingSel, plan, primary, query, reason, refresh, router, row, rs, saveBlock, saveEdit, searchOpen, seg, sel, selId, services, setAmap, setAvail, setBf, setBlockId, setCo, setEd, setError, setMode, setNf, setNotice, setNow, setOpen, setPendingSel, setPlan, setQuery, setRs, setSearchOpen, setSelId, setSres, setStaffSel, setWi, setWkOpen, slotsFor, sq, sres, staffName, staffSel, startCheckout, startResched, startT, statCount, statRevenue, statNext, strip, svcMap, team, today, todayList, tz, upcoming, view, viewEvents, vm, weekDays, wi, wiPlanText, wiPlanCss, wiSvc, wkCards, wkOpen, wkRange, wkStaff, wkTitle, ws, msg, setMsg, startMessage, sendMessage, started, markNoShow, lf, setLf, openLate, lateList, saveLate, confirmRefund, setConfirmRefund, doRefund, finishRefund, backFromRefund, products: props.products ?? [], packages: props.packages ?? {}, term, retryCard, finishCard, payNow, toggleSvc };
+  return { nextOpening, rsDur, rsGaps, dates, seriesAt, seriesLater, changeStatus, openAt, nKept, nLone, wiLone, solo: team.length === 1, laterUp, laterLate, laterDone, nLock, edLock, lockFor, HOUR_PX, act, activeCards, addWalkin, amap, av, avail, availKey, backToView, bf, bfDur, blank, blockId, blockRows, blocks, bookings, busy, bvB, cards, cfg, charge, chk, close, co, coMath, createNew, cur, day, dayB, dayHrs, days14, di, doneBk, ed, editPlan, error, firstOpenDay, gEnd, gHours, gStart, go, hasError, hours, hrsOf, closedWhy, cancelAsk, setCancelAsk, later, laterBk, minutesFromIso, mode, moveBooking, nFirstSvc, nKeyStr, nKeys, nOffers, nPickSvc, nPlan, nSlots, nWhy, nf, notice, now, nowTop, offered, offers, open, openBlock, openBooking, openDays, openNew, pageSubtitle, pageTitle, pendingSel, plan, primary, query, reason, refresh, router, row, rs, saveBlock, saveEdit, searchOpen, seg, sel, selId, services, setAmap, setAvail, setBf, setBlockId, setCo, setEd, setError, setMode, setNf, setNotice, setNow, setOpen, setPendingSel, setPlan, setQuery, setRs, setSearchOpen, setSelId, setSres, setStaffSel, setWi, setWkOpen, slotsFor, sq, sres, staffName, staffSel, startCheckout, startResched, startT, statCount, statRevenue, statNext, strip, svcMap, team, today, todayList, tz, upcoming, view, viewEvents, vm, weekDays, wi, wiPlanText, wiPlanCss, wiSvc, wkCards, wkOpen, wkRange, wkStaff, wkTitle, ws, msg, setMsg, startMessage, sendMessage, started, markNoShow, lf, setLf, openLate, lateList, saveLate, confirmRefund, setConfirmRefund, doRefund, finishRefund, backFromRefund, products: props.products ?? [], packages: props.packages ?? {}, term, retryCard, finishCard, payNow, toggleSvc };
 }

@@ -4,6 +4,7 @@
 import { BottomSheet } from '@/components/BottomSheet';
 import { dollars, toCents } from '@/lib/format';
 import { duration } from '@/lib/display';
+import { gapProblem } from '@/lib/gaps';
 import { initialsOf } from '@/lib/people';
 import { BLACK, Chip, DESK_LIST, FilterChip, Icon, Note, Notice, ROW_LIST, Stat } from '@/components/ui';
 import { rootCls } from '@/components/drawer';
@@ -18,12 +19,13 @@ import { categoryTone } from '../products/shared';
 import { ActiveFilter, FilterButton, FilterSheet } from '@/components/FilterBits';
 import { addCategory, deleteCategory, deleteService, renameCategory, saveService } from './actions';
 
-export type SvcRow = { id: string; name: string; desc: string; catId: string; cat: string; catIdx: number; dur: number; priceCents: number; online: boolean; staffIds: string[]; addon: boolean; parentIds: string[] };
+export type SvcRow = { id: string; name: string; desc: string; catId: string; cat: string; catIdx: number; dur: number; gapAfter: number; gap: number; priceCents: number; online: boolean; staffIds: string[]; addon: boolean; parentIds: string[] };
 type Props = { services: SvcRow[]; cats: { id: string; name: string }[]; team: { id: string; name: string }[]; canEdit: boolean };
-type Draft = { name: string; catId: string; dur: number; price: string; desc: string; online: boolean; staff: string[]; addon: boolean; parents: string[] };
+/** `wait`: it has processing time, `gapAfter` minutes in and `gap` minutes long. */
+type Draft = { name: string; catId: string; dur: number; wait: boolean; gapAfter: number; gap: number; price: string; desc: string; online: boolean; staff: string[]; addon: boolean; parents: string[] };
 
 const DURS = [15, 30, 45, 60, 75, 90, 120, 150, 180];
-const draftOf = (s: SvcRow): Draft => ({ name: s.name, catId: s.catId, dur: s.dur, price: String(s.priceCents / 100), desc: s.desc, online: s.online, staff: s.staffIds.slice(), addon: s.addon, parents: s.parentIds.slice() });
+const draftOf = (s: SvcRow): Draft => ({ name: s.name, catId: s.catId, dur: s.dur, wait: s.gap > 0, gapAfter: s.gapAfter, gap: s.gap, price: String(s.priceCents / 100), desc: s.desc, online: s.online, staff: s.staffIds.slice(), addon: s.addon, parents: s.parentIds.slice() });
 
 function useServices(props: Props) {
   const router = useRouter();
@@ -31,7 +33,7 @@ function useServices(props: Props) {
   const { services, team } = props;
   const [extraCats, setExtraCats] = useState<{ id: string; name: string }[]>([]);
   const cats = [...props.cats, ...extraCats.filter((e) => !props.cats.some((c) => c.id === e.id))];
-  const blank = (): Draft => ({ name: '', catId: cats[0]?.id ?? '', dur: 60, price: '', desc: '', online: true, staff: team.length === 1 ? [team[0].id] : [], addon: false, parents: [] });
+  const blank = (): Draft => ({ name: '', catId: cats[0]?.id ?? '', dur: 60, wait: false, gapAfter: 0, gap: 0, price: '', desc: '', online: true, staff: team.length === 1 ? [team[0].id] : [], addon: false, parents: [] });
   const [selectedId, setSelectedId] = useState<string | null>(services[0]?.id ?? null);
   const [mode, setMode] = useState<'edit' | 'new'>(services.length ? 'edit' : 'new');
   const [draft, setDraft] = useState<Draft>(services[0] ? draftOf(services[0]) : blank());
@@ -65,10 +67,11 @@ function useServices(props: Props) {
     if (cents <= 0) { setError('Enter a price above zero, like 45 or 45.50.'); return; }
     if (!draft.addon && !draft.catId) { setError('Choose a category.'); return; }
     if (!(draft.dur > 0)) { setError('Enter how many minutes it takes.'); return; }
+    const bad = draft.wait ? gapProblem(draft.dur, draft.gapAfter, draft.gap) : ''; if (bad) { setError('Check the processing time. ' + bad); return; }
     if (draft.addon && !draft.parents.length) { setError('Choose at least one service this add-on goes with.'); return; }
     if (!draft.addon && !draft.staff.length && team.length !== 1) { setError('Choose who does this service, so clients can book it.'); return; }
     startT(async () => {
-      const r = await saveService({ id: mode === 'edit' ? selectedId ?? undefined : undefined, name, categoryId: draft.catId, dur: draft.dur, price: draft.price, desc: draft.desc, online: draft.online, staffIds: draft.staff.length || team.length !== 1 ? draft.staff : [team[0].id], addon: draft.addon, parentIds: draft.parents });
+      const r = await saveService({ id: mode === 'edit' ? selectedId ?? undefined : undefined, name, categoryId: draft.catId, dur: draft.dur, gapAfter: draft.wait ? draft.gapAfter : 0, gap: draft.wait ? draft.gap : 0, price: draft.price, desc: draft.desc, online: draft.online, staffIds: draft.staff.length || team.length !== 1 ? draft.staff : [team[0].id], addon: draft.addon, parentIds: draft.parents });
       if (r.error) { setError(r.error); return; }
       setError(''); setConfirm(false); setFilter('all');
       if (r.created) { setSelectedId(r.id!); setMode('edit'); setNotice('Service added'); } else setNotice('Service saved');

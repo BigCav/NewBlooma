@@ -6,7 +6,8 @@ import { dropEmptyThread, ensureThread, logStaffMessage, replyUrl } from '@/lib/
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { requireCtx, friendly } from '@/lib/session';
-import { CANCEL_REASONS, dayInfo } from '@/lib/cal';
+import { CANCEL_REASONS, addDaysYmd, dayInfo } from '@/lib/cal';
+import { busyParts, gapsOf, hit, parseGaps, resizeLines, startTimes, waitsOf, type Gap, type GapLine, type Part } from '@/lib/gaps';
 import { zonedToUtc, minutesOfDay, ymd as ymdOf, time12, toCents } from '@/lib/format';
 import { duration, refDigits, plural } from '@/lib/display';
 import { firstName } from '@/lib/people';
@@ -71,13 +72,21 @@ export async function approveBooking(id: string): Promise<R> {
   sendSoon();
   revalidatePath('/calendar'); return { ok: true };
 }
-export async function cancelBooking(id: string, reason: string): Promise<R> {
+/** Cancels an appointment. With `later`, every one after it in the same repeat goes too, and the client gets one email about all of them. */
+export async function cancelBooking(id: string, reason: string, later = false): Promise<R> {
   const { sb } = await requireCtx();
   if (!(CANCEL_REASONS as readonly string[]).includes(reason)) return { error: 'Choose why it is being cancelled.' };
-  const { error } = await sb.from('bookings').update({ status: 'cancelled', cancelled_at: new Date().toISOString(), cancel_reason: reason }).eq('id', id);
-  if (error) return { error: friendly(error.message) };
+  let n = 1;
+  if (later) {
+    const r = await sb.rpc('cancel_series', { p_booking: id, p_reason: reason });
+    if (r.error) return { error: friendly(r.error.message) };
+    n = Number(r.data);
+  } else {
+    const { error } = await sb.from('bookings').update({ status: 'cancelled', cancelled_at: new Date().toISOString(), cancel_reason: reason }).eq('id', id);
+    if (error) return { error: friendly(error.message) };
+  }
   await flushOutbox();
-  revalidatePath('/calendar'); return { ok: true };
+  revalidatePath('/calendar'); return { ok: true, note: n > 1 ? `${n} appointments cancelled` : undefined };
 }
 export async function noShowBooking(id: string): Promise<R> {
   const { sb } = await requireCtx();
@@ -117,7 +126,7 @@ export async function loadNewAppt() {
   const [{ data: team }, { data: oh }, { data: svc }, { data: ss }, { data: sa }, { data: rc }, { data: cp }] = await Promise.all([
     sb.from('staff').select('id,name,role_title,photo_url').eq('active', true).order('name'),
     sb.from('opening_hours').select('*'),
-    sb.from('services').select('id,name,duration_min,price_cents,is_addon,service_categories(name)').eq('active', true).order('name'),
+    sb.from('services').select('id,name,duration_min,gap_after_min,gap_min,price_cents,is_addon,service_categories(name)').eq('active', true).order('name'),
     sb.from('service_staff').select('service_id,staff_id'),
     sb.from('service_addons').select('addon_id,service_id'),
     sb.from('bookings').select('client_id,clients(name,phone)').not('client_id', 'is', null).order('starts_at', { ascending: false }).limit(80),
@@ -146,42 +155,62 @@ export async function messageBookingClient(bookingId: string, text: string): Pro
   return { ok: true, note: `Message sent to ${firstName(c.name, 'the client')}` };
 }
 
-export async function dayAvailability(dayYmd: string, staffId: string, ignoreBooking?: string) {
-  const { sb, salon } = await requireCtx();
-  const a = zonedToUtc(dayYmd, '00:00', salon.timezone), b = zonedToUtc(dayYmd, '23:59:59', salon.timezone);
-  const wd = (new Date(`${dayYmd}T00:00:00Z`).getUTCDay() + 6) % 7;
+type Ctx = Awaited<ReturnType<typeof requireCtx>>;
+type DayAvail = { busy: Part[]; /** The waits in other clients' visits, when this person is free. */ waits: Part[]; open: boolean; from: number; to: number; closedWhy?: string };
+
+/** When some team members are busy, and the hours they work, on some days. Asked for in one go, so a long repeat does not mean a query for every date. */
+async function availability({ sb, salon }: Pick<Ctx, 'sb' | 'salon'>, staffIds: string[], days: string[], ignore: string[] = []): Promise<(staffId: string, ymd: string) => DayAvail> {
+  const tz = salon.timezone, list = [...new Set(days)].sort(), who = [...new Set(staffIds)];
+  const on = list.map((d) => `and(starts_at.lt.${zonedToUtc(addDaysYmd(d, 1), '00:00', tz).toISOString()},ends_at.gt.${zonedToUtc(d, '00:00', tz).toISOString()})`).join(',');
   const [{ data: bk }, { data: bl }, { data: oh }, { data: sh }, { data: cl }] = await Promise.all([
-    sb.from('bookings').select('id,starts_at,ends_at').eq('staff_id', staffId).lt('starts_at', b.toISOString()).gt('ends_at', a.toISOString()).not('status', 'in', '(cancelled,no_show)'),
-    sb.from('staff_blocks').select('starts_at,ends_at').eq('staff_id', staffId).lt('starts_at', b.toISOString()).gt('ends_at', a.toISOString()),
-    sb.from('opening_hours').select('*').eq('weekday', wd).maybeSingle(),
-    sb.from('staff_shifts').select('start_time,end_time').eq('staff_id', staffId).eq('weekday', wd).maybeSingle(),
-    sb.from('closed_periods').select('reason').lte('starts_on', dayYmd).gte('ends_on', dayYmd).limit(1),
+    sb.from('bookings').select('id,staff_id,starts_at,ends_at,gaps').in('staff_id', who).not('status', 'in', '(cancelled,no_show)').or(on),
+    sb.from('staff_blocks').select('staff_id,starts_at,ends_at').in('staff_id', who).or(on),
+    sb.from('opening_hours').select('*'),
+    sb.from('staff_shifts').select('staff_id,weekday,start_time,end_time').in('staff_id', who),
+    sb.from('closed_periods').select('starts_on,ends_on,reason').lte('starts_on', list[list.length - 1]).gte('ends_on', list[0]),
   ]);
   const mm = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
-  const busy = [...(bk ?? []).filter((x: any) => x.id !== ignoreBooking), ...(bl ?? [])].map((x) => ({ s: minutesOfDay(x.starts_at, salon.timezone), e: minutesOfDay(x.ends_at, salon.timezone) }));
-  const closedWhy = cl?.length ? (cl[0].reason ?? '') : undefined;
-  const open = !!oh?.is_open && !!sh && closedWhy === undefined;
-  let from = oh?.is_open ? mm(oh.open_time) : 0, to = oh?.is_open ? mm(oh.close_time) : 0;
-  if (sh) { from = Math.max(from, mm(sh.start_time)); to = Math.min(to, mm(sh.end_time)); }
-  return { busy, open, from, to, closedWhy };
+  const len = (x: any) => Math.round((new Date(x.ends_at).getTime() - new Date(x.starts_at).getTime()) / 60000);
+  return (staffId, ymd) => {
+    const wd = dayInfo(ymd).wd, mine = (x: any) => x.staff_id === staffId;
+    const visits = ((bk ?? []) as any[]).filter((x) => mine(x) && !ignore.includes(x.id) && ymdOf(x.starts_at, tz) === ymd).map((x) => { const s = minutesOfDay(x.starts_at, tz); return { s, e: s + len(x), gaps: parseGaps(x.gaps) }; });
+    const a = zonedToUtc(ymd, '00:00', tz).getTime(), z = zonedToUtc(addDaysYmd(ymd, 1), '00:00', tz).getTime();
+    const blocks = ((bl ?? []) as any[]).filter((x) => mine(x) && new Date(x.starts_at).getTime() < z && new Date(x.ends_at).getTime() > a)
+      .map((x) => ({ s: new Date(x.starts_at).getTime() <= a ? 0 : minutesOfDay(x.starts_at, tz), e: new Date(x.ends_at).getTime() >= z ? 1440 : minutesOfDay(x.ends_at, tz) }));
+    const h = ((oh ?? []) as any[]).find((x) => x.weekday === wd), shift = ((sh ?? []) as any[]).find((x) => mine(x) && x.weekday === wd), shut = ((cl ?? []) as any[]).find((x) => x.starts_on <= ymd && ymd <= x.ends_on);
+    const closedWhy: string | undefined = shut ? (shut.reason ?? '') : undefined;
+    let from = h?.is_open ? mm(h.open_time) : 0, to = h?.is_open ? mm(h.close_time) : 0;
+    if (shift) { from = Math.max(from, mm(shift.start_time)); to = Math.min(to, mm(shift.end_time)); }
+    return { busy: [...visits.flatMap((v) => busyParts(v.s, v.e, v.gaps)), ...blocks], waits: visits.flatMap((v) => waitsOf(v.s, v.gaps)), open: !!h?.is_open && !!shift && closedWhy === undefined, from, to, closedWhy };
+  };
 }
 
-/** Why a staff member cannot take [startMin, startMin + dur) on a day, or '' if they can. */
-async function slotProblem(dayYmd: string, staffId: string, startMin: number, dur: number, ignoreBooking?: string) {
-  const a = await dayAvailability(dayYmd, staffId, ignoreBooking);
+export async function dayAvailability(dayYmd: string, staffId: string, ignoreBooking?: string) {
+  return (await availability(await requireCtx(), [staffId], [dayYmd], ignoreBooking ? [ignoreBooking] : []))(staffId, dayYmd);
+}
+
+/** Why someone cannot take a visit on a day they have this much on, or '' if they can. `gaps` are the waits in it. */
+function whyNot(a: DayAvail, startMin: number, dur: number, gaps: Gap[] = []): string {
   if (a.closedWhy !== undefined) return 'The salon is closed that day' + (a.closedWhy ? ` (${a.closedWhy})` : '') + '.';
   if (!a.open) return 'That team member is not working that day.';
   if (startMin < a.from || startMin + dur > a.to) return 'That would run past closing time. Pick an earlier time.';
-  if (a.busy.some((x) => startMin < x.e && x.s < startMin + dur)) return 'That time is already booked. Pick another time.';
+  if (hit(busyParts(startMin, startMin + dur, gaps), a.busy)) return 'That time is already booked. Pick another time.';
   return '';
 }
+async function slotProblem(dayYmd: string, staffId: string, startMin: number, dur: number, ignoreBooking?: string, gaps: Gap[] = []) {
+  return whyNot(await dayAvailability(dayYmd, staffId, ignoreBooking), startMin, dur, gaps);
+}
+const LINE_COLS = 'service_id,duration_min,gap_after_min,gap_min';
+const lineOf = (l: any): GapLine => ({ id: l.service_id ?? l.id, dur: l.duration_min, gapAfter: l.gap_after_min ?? 0, gap: l.gap_min ?? 0 });
+const total = (l: GapLine[]) => l.reduce((a, x) => a + x.dur, 0);
+const hhmm = (m: number) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
 
 export async function rescheduleBooking(id: string, dayYmd: string, startMin: number): Promise<R> {
   const { sb, salon } = await requireCtx();
-  const { data: b } = await sb.from('bookings').select('starts_at,ends_at,staff_id').eq('id', id).single();
+  const { data: b } = await sb.from('bookings').select('starts_at,ends_at,staff_id,gaps').eq('id', id).single();
   if (!b) return { error: 'Appointment not found.' };
   const dur = Math.round((new Date(b.ends_at).getTime() - new Date(b.starts_at).getTime()) / 60000);
-  const why = await slotProblem(dayYmd, b.staff_id, startMin, dur, id); if (why) return { error: why };
+  const why = await slotProblem(dayYmd, b.staff_id, startMin, dur, id, parseGaps(b.gaps)); if (why) return { error: why };
   const hh = String(Math.floor(startMin / 60)).padStart(2, '0'), mi = String(startMin % 60).padStart(2, '0');
   const s = zonedToUtc(dayYmd, `${hh}:${mi}`, salon.timezone);
   const e = new Date(s.getTime() + dur * 60000);
@@ -198,14 +227,14 @@ export async function placeBooking(id: string, to: { staffId: string; dayYmd: st
   const { sb, salon } = await requireCtx();
   const tz = salon.timezone, { staffId, dayYmd, startMin, durMin } = to;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dayYmd) || ![startMin, durMin].every(Number.isInteger) || startMin < 0 || startMin > 1439 || durMin < 5 || durMin > 720) return { error: 'That is not a time on the calendar.' };
-  const { data: b } = await sb.from('bookings').select('starts_at,ends_at,staff_id,client_id,status,clients(name,email,phone),booking_services(services(name))').eq('id', id).maybeSingle();
+  const { data: b } = await sb.from('bookings').select('starts_at,ends_at,staff_id,client_id,status,clients(name,email,phone),booking_services(service_id,duration_min,gap_after_min,gap_min,services(name))').eq('id', id).maybeSingle();
   if (!b) return { error: 'That appointment no longer exists.' };
   const was = new Date(b.starts_at), sameTime = ymdOf(b.starts_at, tz) === dayYmd && minutesOfDay(b.starts_at, tz) === startMin;
   const hh = String(Math.floor(startMin / 60)).padStart(2, '0'), mi = String(startMin % 60).padStart(2, '0');
   // An unchanged start is kept exactly as it was.
   const at = sameTime ? was : zonedToUtc(dayYmd, `${hh}:${mi}`, tz);
   if (!sameTime && at.getTime() < Date.now() - 15 * 60000) return { error: 'That time has already passed.' };
-  const why = await slotProblem(dayYmd, staffId, startMin, durMin, id); if (why) return { error: why };
+  const why = await slotProblem(dayYmd, staffId, startMin, durMin, id, gapsOf(resizeLines(((b.booking_services ?? []) as any[]).map(lineOf), durMin))); if (why) return { error: why };
   const { error } = await sb.rpc('move_booking', { p_booking: id, p_staff: staffId, p_starts_at: at.toISOString(), p_minutes: durMin });
   if (error) return { error: friendly(error.message) };
   const c = b.clients as any, who = firstName(c?.name, 'The client');
@@ -233,8 +262,11 @@ export async function createBlock(staffId: string, dayYmd: string, startMin: num
   const s = zonedToUtc(dayYmd, `${hh}:${mi}`, salon.timezone);
   const e = new Date(s.getTime() + durMin * 60000);
   // Blocking time over booked clients would leave them there with no warning.
-  const { data: under } = await sb.from('bookings').select('clients(name)').eq('staff_id', staffId).in('status', ['pending', 'confirmed', 'checked_in', 'in_progress']).lt('starts_at', e.toISOString()).gt('ends_at', s.toISOString());
-  if (under?.length) return { error: `${under.length === 1 ? 'There is an appointment' : 'There are ' + under.length + ' appointments'} in that time (${under.slice(0, 3).map((u: any) => firstName(u.clients?.name, 'Client')).join(', ')}${under.length > 3 ? ' and more' : ''}). Move or cancel ${under.length === 1 ? 'it' : 'them'} first, or use Running late.` };
+  const { data: near } = await sb.from('bookings').select('starts_at,ends_at,gaps,clients(name)').eq('staff_id', staffId).in('status', ['pending', 'confirmed', 'checked_in', 'in_progress']).lt('starts_at', e.toISOString()).gt('ends_at', s.toISOString());
+  // Time while a colour develops can be blocked, for a break say.
+  const mins = (d: string | Date) => Math.round((new Date(d).getTime() - s.getTime()) / 60000);
+  const under = ((near ?? []) as any[]).filter((x) => hit([{ s: 0, e: durMin }], busyParts(mins(x.starts_at), mins(x.ends_at), parseGaps(x.gaps))));
+  if (under.length) return { error: `${under.length === 1 ? 'There is an appointment' : 'There are ' + under.length + ' appointments'} in that time (${under.slice(0, 3).map((u: any) => firstName(u.clients?.name, 'Client')).join(', ')}${under.length > 3 ? ' and more' : ''}). Move or cancel ${under.length === 1 ? 'it' : 'them'} first, or use Running late.` };
   const { error } = await sb.from('staff_blocks').insert({ salon_id: salon.id, staff_id: staffId, kind, starts_at: s.toISOString(), ends_at: e.toISOString() });
   if (error) return { error: friendly(error.message) };
   revalidatePath('/calendar'); return { ok: true };
@@ -354,16 +386,16 @@ export async function editBooking(id: string, dayYmd: string, startMin: number, 
   const { sb, salon } = await requireCtx();
   const { data: b } = await sb.from('bookings').select('id,client_id,staff_id,starts_at,ends_at').eq('id', id).single();
   if (!b) return { error: 'Appointment not found.' };
-  const { data: lines } = await sb.from('booking_services').select('service_id,duration_min,price_cents').eq('booking_id', id);
-  const keep = (lines ?? []).filter((l) => !remove.includes(l.service_id));
-  const { data: adds } = add.length ? await sb.from('services').select('id,duration_min,price_cents').in('id', add) : { data: [] as any[] };
-  const dur = keep.reduce((a, l) => a + l.duration_min, 0) + (adds ?? []).reduce((a: number, l: any) => a + l.duration_min, 0);
+  const { data: lines } = await sb.from('booking_services').select(LINE_COLS).eq('booking_id', id);
+  const keep = ((lines ?? []) as any[]).filter((l) => !remove.includes(l.service_id));
+  const { data: adds } = add.length ? await sb.from('services').select('id,duration_min,gap_after_min,gap_min').in('id', add) : { data: [] as any[] };
+  const all = [...keep, ...((adds ?? []) as any[]).filter((x) => !keep.some((l) => l.service_id === x.id))].map(lineOf), dur = total(all);
   if (!keep.length && !(adds ?? []).length && !extras.length) return { error: 'Keep at least one service on the appointment.' };
   // The database only stops two bookings overlapping, so opening hours, shifts and blocked time are checked here.
-  if (dur > 0) { const why = await slotProblem(dayYmd, b.staff_id, startMin, dur, id); if (why) return { error: why }; }
+  if (dur > 0) { const why = await slotProblem(dayYmd, b.staff_id, startMin, dur, id, gapsOf(all)); if (why) return { error: why }; }
   if (extras.length) {
-    const { data: xs } = await sb.from('services').select('id,duration_min').in('id', extras.map((x) => x.serviceId));
-    for (const x of extras) { const why = await slotProblem(dayYmd, x.staffId, x.startMin, (xs ?? []).find((s: any) => s.id === x.serviceId)?.duration_min ?? 0); if (why) return { error: why }; }
+    const { data: xs } = await sb.from('services').select('id,duration_min,gap_after_min,gap_min').in('id', extras.map((x) => x.serviceId));
+    for (const x of extras) { const l = ((xs ?? []) as any[]).filter((s) => s.id === x.serviceId).map(lineOf), why = await slotProblem(dayYmd, x.staffId, x.startMin, total(l), undefined, gapsOf(l)); if (why) return { error: why }; }
   }
   if (dur > 0) {
     const hh = String(Math.floor(startMin / 60)).padStart(2, '0'), mi = String(startMin % 60).padStart(2, '0');
@@ -385,9 +417,11 @@ export async function editBooking(id: string, dayYmd: string, startMin: number, 
 export async function rebookBooking(id: string, dayYmd: string, startMin: number): Promise<R> {
   const { sb, salon } = await requireCtx();
   const { data: b } = await sb.from('bookings').select('client_id,staff_id').eq('id', id).single();
-  const { data: lines } = await sb.from('booking_services').select('service_id,duration_min').eq('booking_id', id);
+  const { data: lines } = await sb.from('booking_services').select('service_id,services(id,duration_min,gap_after_min,gap_min)').eq('booking_id', id);
   if (!b || !lines?.length) return { error: 'Appointment not found.' };
-  const why = await slotProblem(dayYmd, b.staff_id, startMin, lines.reduce((a, l) => a + l.duration_min, 0)); if (why) return { error: why };
+  // It is booked at the length each service has now, which can differ from last time.
+  const now = (lines as any[]).map((l) => l.services).filter(Boolean).map(lineOf);
+  const why = await slotProblem(dayYmd, b.staff_id, startMin, total(now), undefined, gapsOf(now)); if (why) return { error: why };
   const hh = String(Math.floor(startMin / 60)).padStart(2, '0'), mi = String(startMin % 60).padStart(2, '0');
   const { error } = await sb.rpc('create_booking', { p_salon: salon.id, p_client: b.client_id, p_staff: b.staff_id, p_starts_at: zonedToUtc(dayYmd, `${hh}:${mi}`, salon.timezone).toISOString(), p_service_ids: lines.map((l) => l.service_id), p_source: 'staff', p_notes: null, p_mode: 'staff' });
   if (error) return { error: friendly(error.message) };
@@ -439,14 +473,15 @@ export async function searchBookings(q: string): Promise<SearchHit[]> {
 }
 
 /** New appointment: finds or creates the client, books the main services with one team member, and any other services as separate bookings. */
-export async function createNewAppointment(name: string, clientId: string | null, staffId: string, dayYmd: string, startMin: number, serviceIds: string[], extras: { serviceId: string; staffId: string }[]): Promise<R> {
-  const { sb, salon } = await requireCtx();
+export async function createNewAppointment(name: string, clientId: string | null, staffId: string, dayYmd: string, startMin: number, serviceIds: string[], extras: { serviceId: string; staffId: string }[], repeat: When[] = []): Promise<R> {
+  const ctx = await requireCtx(), { sb, salon } = ctx;
   name = name.trim(); if (!name) return { error: "Add the client's name." };
   if (!serviceIds.length) return { error: 'Choose a service.' };
-  const durOf = async (ids: string[]) => ((await sb.from('services').select('duration_min').in('id', ids)).data ?? []).reduce((t: number, x: any) => t + x.duration_min, 0);
-  for (const [sid, ids] of [[staffId, serviceIds], ...extras.map((x) => [x.staffId, [x.serviceId]] as const)] as const) {
-    const why = await slotProblem(dayYmd, sid, startMin, await durOf([...ids])); if (why) return { error: why };
-  }
+  const { data: svc } = await sb.from('services').select('id,duration_min,gap_after_min,gap_min').in('id', [...serviceIds, ...extras.map((x) => x.serviceId)]);
+  const visits: Visit[] = [{ staffId, ids: serviceIds }, ...extras.map((x) => ({ staffId: x.staffId, ids: [x.serviceId] }))].map((v) => { const l = ((svc ?? []) as any[]).filter((x) => v.ids.includes(x.id)).map(lineOf); return { staffId: v.staffId, startMin, dur: total(l), gaps: gapsOf(l) }; });
+  // Every date is checked before anything is saved, so a repeat never leaves half of itself behind.
+  for (const v of visits) { const why = await slotProblem(dayYmd, v.staffId, startMin, v.dur, undefined, v.gaps); if (why) return { error: why }; }
+  if (repeat.length) { const why = await whenProblem(ctx, visits, repeat); if (why) return { error: why }; }
   let cid = clientId;
   if (!cid) {
     // Never merge on name alone: two people can share one. An existing client is only used when picked from the list.
@@ -457,9 +492,15 @@ export async function createNewAppointment(name: string, clientId: string | null
   const main = await sb.rpc('create_booking', { p_salon: salon.id, p_client: cid, p_staff: staffId, p_starts_at: at, p_service_ids: serviceIds, p_source: 'staff', p_notes: null, p_mode: 'staff' });
   if (main.error) return { error: friendly(main.error.message) };
   sendSoon();
+  const made = [main.data as string];
   for (const x of extras) {
     const r = await sb.rpc('create_booking', { p_salon: salon.id, p_client: cid, p_staff: x.staffId, p_starts_at: at, p_service_ids: [x.serviceId], p_source: 'staff', p_notes: null, p_mode: 'staff' });
     if (r.error) return { error: 'The main appointment was added, but one extra service could not be booked: ' + friendly(r.error.message), id: main.data as string };
+    made.push(r.data as string);
+  }
+  for (const id of repeat.length ? made : []) {
+    const r = await sb.rpc('repeat_booking', { p_booking: id, p_starts: repeat.map((w) => zonedToUtc(w.dayYmd, hhmm(w.startMin), salon.timezone).toISOString()), p_tell: false });
+    if (r.error) { revalidatePath('/calendar'); return { error: 'The first appointment was added, but not the repeats: ' + friendly(r.error.message), id: main.data as string }; }
   }
   revalidatePath('/calendar');
   return { ok: true, id: main.data as string };
@@ -468,7 +509,8 @@ export async function createNewAppointment(name: string, clientId: string | null
 
 /**
  * A team member is running late: push everything that has not started on a day back by some minutes.
- * Checked first (closing time, shift end, blocked time, anyone already in the chair), then moved newest first so nothing overlaps on the way.
+ * Checked first (closing time, shift end, blocked time, anyone already in the chair), then moved all together: someone booked while a colour
+ * develops sits inside that visit, so they could not be moved one at a time.
  */
 export async function delayStaffDay(staffId: string, dayYmd: string, minutes: number, tell: boolean): Promise<R> {
   const { sb, salon } = await requireCtx();
@@ -476,7 +518,7 @@ export async function delayStaffDay(staffId: string, dayYmd: string, minutes: nu
   if (![10, 15, 20, 30, 45, 60, 90, 120].includes(minutes)) return { error: 'Choose how late they are running.' };
   const a = zonedToUtc(dayYmd, '00:00', tz), z = zonedToUtc(dayYmd, '23:59:59', tz);
   const [{ data: all }, { data: blocks }, { data: st }, av] = await Promise.all([
-    sb.from('bookings').select('id,client_id,starts_at,ends_at,status,clients(name,email,phone),booking_services(services(name))').eq('staff_id', staffId).not('status', 'in', '(cancelled,no_show)').gte('starts_at', a.toISOString()).lt('starts_at', z.toISOString()).order('starts_at', { ascending: false }),
+    sb.from('bookings').select('id,client_id,starts_at,ends_at,gaps,status,clients(name,email,phone),booking_services(services(name))').eq('staff_id', staffId).not('status', 'in', '(cancelled,no_show)').gte('starts_at', a.toISOString()).lt('starts_at', z.toISOString()).order('starts_at', { ascending: false }),
     sb.from('staff_blocks').select('starts_at,ends_at').eq('staff_id', staffId).lt('starts_at', z.toISOString()).gt('ends_at', a.toISOString()),
     sb.from('staff').select('name').eq('id', staffId).maybeSingle(),
     dayAvailability(dayYmd, staffId),
@@ -488,22 +530,17 @@ export async function delayStaffDay(staffId: string, dayYmd: string, minutes: nu
   if (!av.open) return { error: 'That team member is not working that day.' };
   const ms = minutes * 60000;
   const mm = (iso: string) => minutesOfDay(iso, tz);
+  const parts = (b: any, by = 0) => busyParts(0, Math.round((Date.parse(b.ends_at) - Date.parse(b.starts_at)) / 60000), parseGaps(b.gaps)).map((p) => ({ s: Date.parse(b.starts_at) + p.s * 60000 + by, e: Date.parse(b.starts_at) + p.e * 60000 + by }));
   for (const b of move) {
-    const ns = new Date(new Date(b.starts_at).getTime() + ms), ne = new Date(new Date(b.ends_at).getTime() + ms);
+    const ne = new Date(new Date(b.ends_at).getTime() + ms);
     const who = firstName(b.clients?.name, 'A client');
     if (mm(ne.toISOString()) > av.to || ymdOf(ne.toISOString(), tz) !== dayYmd) return { error: `${who}'s appointment would finish after closing (${time12(ne.toISOString(), tz)}). Move or cancel it first, or choose a shorter delay.` };
-    if ((blocks ?? []).some((k: any) => ns < new Date(k.ends_at) && new Date(k.starts_at) < ne)) return { error: `${who}'s new time would land on blocked time. Remove the block first or choose a different delay.` };
-    if (stay.some((o) => ns < new Date(o.ends_at) && new Date(o.starts_at) < ne)) return { error: `${who}'s new time would clash with an appointment that is already under way.` };
+    const then = parts(b, ms);
+    if (hit(then, (blocks ?? []).map((k: any) => ({ s: Date.parse(k.starts_at), e: Date.parse(k.ends_at) })))) return { error: `${who}'s new time would land on blocked time. Remove the block first or choose a different delay.` };
+    if (hit(then, stay.flatMap((o) => parts(o)))) return { error: `${who}'s new time would clash with an appointment that is already under way.` };
   }
-  const done: any[] = [];
-  for (const b of move) {
-    const { error } = await sb.from('bookings').update({ starts_at: new Date(new Date(b.starts_at).getTime() + ms).toISOString(), ends_at: new Date(new Date(b.ends_at).getTime() + ms).toISOString() }).eq('id', b.id);
-    if (error) {
-      for (const d of done.reverse()) await sb.from('bookings').update({ starts_at: d.starts_at, ends_at: d.ends_at }).eq('id', d.id);
-      return { error: friendly(error.message) };
-    }
-    done.push(b);
-  }
+  const { error } = await sb.rpc('shift_bookings', { p_ids: move.map((b) => b.id), p_minutes: minutes });
+  if (error) return { error: friendly(error.message) };
   let told = 0, noContact = 0, failed = 0;
   if (tell) {
     const stylist = firstName(st?.name, 'Your team member');
@@ -521,9 +558,78 @@ export async function delayStaffDay(staffId: string, dayYmd: string, minutes: nu
     }
   }
   revalidatePath('/calendar'); revalidatePath('/inbox');
-  const parts = [`${plural(move.length, 'appointment')} moved ${minutes} minutes later`];
-  if (tell) parts.push(`${plural(told, 'client')} told`);
-  if (noContact) parts.push(`${noContact} with no email or phone`);
-  if (failed) parts.push(`${failed} could not be messaged`);
-  return { ok: true, note: parts.join(', ') };
+  const said = [`${plural(move.length, 'appointment')} moved ${minutes} minutes later`];
+  if (tell) said.push(`${plural(told, 'client')} told`);
+  if (noContact) said.push(`${noContact} with no email or phone`);
+  if (failed) said.push(`${failed} could not be messaged`);
+  return { ok: true, note: said.join(', ') };
+}
+
+/* ---------- repeat bookings ---------- */
+type When = { dayYmd: string; startMin: number };
+/** A visit to repeat. The first is the appointment itself; the others are its services done by someone else at the same visit. */
+type Visit = { staffId: string; startMin: number; dur: number; gaps: Gap[] };
+const MOST_WEEKS = 104, MOST = 25;
+const okWhen = (w: When) => /^\d{4}-\d{2}-\d{2}$/.test(w.dayYmd) && Number.isInteger(w.startMin) && w.startMin >= 0 && w.startMin < 1440;
+
+/** The first date that cannot be booked, in words, or ''. */
+async function whenProblem(ctx: Ctx, visits: Visit[], list: When[]): Promise<string> {
+  if (!visits.length || !list.length || list.length > MOST || !list.every(okWhen)) return 'Choose the dates again.';
+  const av = await availability(ctx, visits.map((v) => v.staffId), list.map((w) => w.dayYmd));
+  for (const w of list) for (const v of visits) {
+    const why = whyNot(av(v.staffId, w.dayYmd), w.startMin + v.startMin - visits[0].startMin, v.dur, v.gaps);
+    if (why) return dayInfo(w.dayYmd).short + ': ' + why.charAt(0).toLowerCase() + why.slice(1);
+  }
+  return '';
+}
+
+export type RepeatRow = { dayYmd: string; start: number; /** Why it cannot be booked then, or '' when it can. */ why: string; /** The nearest time that day that does work. */ alt?: number };
+/** What repeating a visit every few weeks would book: each date, whether it is free, and the nearest other time when it is not. */
+export async function repeatPlan(visits: Visit[], dayYmd: string, every: number, more: number): Promise<{ rows: RepeatRow[]; error?: string }> {
+  const ctx = await requireCtx(), tz = ctx.salon.timezone;
+  if (!visits.length || visits.length > 12 || !okWhen({ dayYmd, startMin: visits[0].startMin }) || ![every, more].every(Number.isInteger) || every < 1 || more < 1 || more > MOST || every * more > MOST_WEEKS) return { rows: [], error: 'Choose how often and how many.' };
+  const now = new Date(), today = ymdOf(now, tz), mins = minutesOfDay(now, tz), main = visits[0];
+  const days: string[] = [];
+  // Repeating something from a while ago carries on from today.
+  for (let k = 1; days.length < more && k < 600; k++) { const d = addDaysYmd(dayYmd, k * every * 7); if (d > today || (d === today && main.startMin > mins)) days.push(d); }
+  const [av, { data: st }] = await Promise.all([availability(ctx, visits.map((v) => v.staffId), days), ctx.sb.from('staff').select('id,name').in('id', visits.map((v) => v.staffId))]);
+  const first = (id: string) => firstName((st ?? []).find((x) => x.id === id)?.name, 'They');
+  const why = (d: string, start: number) => {
+    for (const v of visits) {
+      const a = av(v.staffId, d), at = start + v.startMin - main.startMin;
+      if (a.closedWhy !== undefined) return 'Closed' + (a.closedWhy ? ', ' + a.closedWhy : '');
+      if (!a.open) return first(v.staffId) + " isn't working";
+      if (at < a.from || at + v.dur > a.to) return first(v.staffId) + " isn't working then";
+      if (hit(busyParts(at, at + v.dur, v.gaps), a.busy)) return first(v.staffId) + ' is booked then';
+    }
+    return '';
+  };
+  return { rows: days.map((d) => {
+    const w = why(d, main.startMin); if (!w) return { dayYmd: d, start: main.startMin, why: '' };
+    const a = av(main.staffId, d);
+    const alt = a.open ? startTimes(a.from, a.to, a.waits, 15).filter((t) => Math.abs(t - main.startMin) <= 240 && (d > today || t > mins)).sort((x, y) => Math.abs(x - main.startMin) - Math.abs(y - main.startMin)).find((t) => !why(d, t)) : undefined;
+    return { dayYmd: d, start: main.startMin, why: w, alt };
+  }) };
+}
+
+/** Book an appointment that is already on the calendar again on these dates, linked to it. With `tell` the client gets one email with all of them. */
+export async function repeatBooking(id: string, list: When[], tell: boolean): Promise<R> {
+  const ctx = await requireCtx(), { sb, salon } = ctx;
+  const { data: b } = await sb.from('bookings').select('staff_id,starts_at,ends_at,gaps,clients(name)').eq('id', id).maybeSingle();
+  if (!b) return { error: 'That appointment no longer exists.' };
+  const dur = Math.round((Date.parse(b.ends_at) - Date.parse(b.starts_at)) / 60000);
+  const why = await whenProblem(ctx, [{ staffId: b.staff_id, startMin: 0, dur, gaps: parseGaps(b.gaps) }], list); if (why) return { error: why };
+  const { error } = await sb.rpc('repeat_booking', { p_booking: id, p_starts: list.map((w) => zonedToUtc(w.dayYmd, hhmm(w.startMin), salon.timezone).toISOString()), p_tell: tell });
+  if (error) return { error: friendly(error.message) };
+  sendSoon();
+  revalidatePath('/calendar');
+  return { ok: true, note: `${firstName((b.clients as any)?.name, 'The client')} booked ${list.length === 1 ? 'one more time' : list.length + ' more times'}` };
+}
+
+export type SeriesDate = { id: string; dayYmd: string; start: number; status: string };
+/** Every appointment in a repeat that is still standing, first to last. */
+export async function loadSeries(seriesId: string): Promise<SeriesDate[]> {
+  const { sb, salon } = await requireCtx();
+  const { data } = await sb.from('bookings').select('id,starts_at,status').eq('series_id', seriesId).not('status', 'in', '(cancelled,no_show)').order('starts_at').limit(500);
+  return ((data ?? []) as any[]).map((x) => ({ id: x.id, dayYmd: ymdOf(x.starts_at, salon.timezone), start: minutesOfDay(x.starts_at, salon.timezone), status: x.status }));
 }

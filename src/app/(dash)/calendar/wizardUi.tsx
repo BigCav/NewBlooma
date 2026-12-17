@@ -1,4 +1,5 @@
 'use client';
+import { ICON_REPEAT, ICON_WAIT } from './VisitSheet';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { hop } from '@/lib/steps';
 import { fmtMin } from '@/lib/cal';
@@ -33,6 +34,8 @@ export const ICONS = {
   time: <><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></>,
   person: <><circle cx="12" cy="8.5" r="3.5" /><path d="M5 20c.6-3.4 3.3-5 7-5s6.4 1.6 7 5" /></>,
   tag: <><path d="M4 4h7l9 9-7 7-9-9z" /><circle cx="8.5" cy="8.5" r="1.2" /></>,
+  repeat: ICON_REPEAT,
+  wait: ICON_WAIT,
   scissors: <><circle cx="6" cy="7" r="2.5" /><circle cx="6" cy="17" r="2.5" /><path d="M8 8.5 20 18M8 15.5 20 6" /></>,
 };
 

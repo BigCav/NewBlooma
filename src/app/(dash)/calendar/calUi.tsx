@@ -5,6 +5,7 @@ import { bookingStatus } from '@/lib/status';
 import { duration, timeRange } from '@/lib/display';
 import { S } from './pickers';
 import type { Shifts } from '@/lib/cal-move';
+import type { Gap, GapLine, Part } from '@/lib/gaps';
 import type { CoPackage, CoProduct } from '../sales/shared';
 import { fmtMin, type CalBlock, type CalBooking, type CalHours, type CalService, type CalSettings, type CalStaff } from '@/lib/cal';
 export const HATCH = 'repeating-linear-gradient(135deg,#F7F8FA 0,#F7F8FA 8px,#ECEEF2 8px,#ECEEF2 16px)';
@@ -39,8 +40,10 @@ export function NoticeBar({ text, onDismiss }: { text: string; onDismiss: () => 
 export const Mag = ({ size, color }: { size: number; color: string }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg>;
 
 /** A booking as the calendar page builds it: the usual fields plus what its sale came to (tip and discount included), for the refund. */
-export type CalBk = CalBooking & { saleCents?: number; /** Minutes booked per service (it can differ from the price list once an appointment has been stretched). */ lineMins?: Record<string, number>; /** There is an email or phone to tell them on. */ canTell?: boolean };
-export type Avail = { key: string; busy: { s: number; e: number }[]; open: boolean; from: number; to: number } | null;
+export type CalBk = CalBooking & { saleCents?: number; /** Minutes booked per service (it can differ from the price list once an appointment has been stretched). */ lineMins?: Record<string, number>; /** There is an email or phone to tell them on. */ canTell?: boolean; hasEmail?: boolean;
+  /** The waits in it, in minutes from its start, and the services they come from. */ gaps?: Gap[]; lines?: GapLine[];
+  /** Set when it repeats: every date of the repeat has the same one. */ seriesId?: string | null };
+export type Avail = { key: string; busy: Part[]; waits: Part[]; open: boolean; from: number; to: number } | null;
 export type Props = {
   day: string; today: string; view: 'day' | 'week'; nowMin: number; team: CalStaff[]; bookings: CalBk[]; blocks: CalBlock[]; hours: CalHours[]; services: CalService[];
   /** Days the salon is closed (date to reason), on top of the weekly hours. */

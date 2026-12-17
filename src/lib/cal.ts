@@ -34,7 +34,7 @@ export type CalBooking = {
   priceCents: number; paid: boolean; refunded?: boolean; paidText: string; saleId: string | null; ref: number; serviceIds: string[]; tone: number; walkin: boolean; notes: string | null; forms?: { level: 'todo' | 'alert'; text: string } | null;
 };
 export type CalBlock = { id: string; staffId: string; dayYmd: string; start: number; end: number; kind: string; note: string | null };
-export type CalService = { id: string; name: string; dur: number; priceCents: number; cat: string; addon?: boolean; parents?: string[] };
+export type CalService = { id: string; name: string; dur: number; /** Hands-on minutes, then minutes of waiting in which the team member is free (a colour developing). */ gapAfter?: number; gap?: number; priceCents: number; cat: string; addon?: boolean; parents?: string[] };
 export type CalSettings = { taxRate: number; taxInclusive: boolean; askTip: boolean; tipDefault: number; acceptCard: boolean; acceptCash: boolean; acceptGift: boolean; canDiscount: boolean };
 export type CalHours = { wd: number; open: boolean; from: number; to: number };
 /** Why a booking is cancelled from the calendar. The first is the common case. */

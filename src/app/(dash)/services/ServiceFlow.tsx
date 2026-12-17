@@ -4,6 +4,7 @@ import { BottomSheet } from '@/components/BottomSheet';
 import { ConfirmBox } from '@/components/ConfirmBox';
 import { dollars, toCents } from '@/lib/format';
 import { duration } from '@/lib/display';
+import { gapProblem } from '@/lib/gaps';
 import { useState } from 'react';
 import { decimalInput, digitsInput } from '@/lib/numeric';
 import { S } from '../calendar/pickers';
@@ -12,7 +13,7 @@ import type { ServicesCtl } from './ServicesView';
 
 
 /**
- * The phone's service editor as steps: details, category, length, price, who does it, online booking, then a summary.
+ * The phone's service editor as steps: details, category, length, processing time, price, who does it, online booking, then a summary.
  * A new service goes through them in order. An existing one opens on the summary, and a row there jumps to that step.
  */
 export function ServiceFlow({ c }: { c: ServicesCtl }) {
@@ -20,7 +21,7 @@ export function ServiceFlow({ c }: { c: ServicesCtl }) {
   const isNew = mode === 'new';
   // With one person in the salon there is no one to choose, so "who does it" is not asked.
   const solo = team.length === 1;
-  const kinds = ['details', ...(d.addon ? [] : ['category']), 'duration', 'price', ...(d.addon ? ['with'] : solo ? [] : ['who']), 'online', 'summary'] as const;
+  const kinds = ['details', ...(d.addon ? [] : ['category']), 'duration', 'wait', 'price', ...(d.addon ? ['with'] : solo ? [] : ['who']), 'online', 'summary'] as const;
   const last = kinds.length - 1;
   const { step, go, jump, forward, back } = useSteps(last, () => setError(''), isNew ? 0 : last);
   const [custom, setCustom] = useState(false);
@@ -28,7 +29,7 @@ export function ServiceFlow({ c }: { c: ServicesCtl }) {
   const [menu, setMenu] = useState(false);
   const kind = kinds[Math.min(step, last)];
   const at = (k: string) => (kinds as readonly string[]).indexOf(k);
-  const titles: Record<string, string> = { details: 'Details', category: 'Category', duration: 'Length', price: 'Price', who: 'Who does it', with: 'Offered with', online: 'Online booking', summary: isNew ? 'Summary' : 'Edit service' };
+  const titles: Record<string, string> = { details: 'Details', category: 'Category', duration: 'Length', wait: 'Processing time', price: 'Price', who: 'Who does it', with: 'Offered with', online: 'Online booking', summary: isNew ? 'Summary' : 'Edit service' };
   const isCustom = custom || !c.durs.includes(d.dur);
   const cents = toCents(d.price);
   const catName = c.catName(d.catId);
@@ -37,6 +38,7 @@ export function ServiceFlow({ c }: { c: ServicesCtl }) {
     if (kind === 'details') return d.name.trim() ? '' : 'Give the service a name.';
     if (kind === 'category') return d.catId ? '' : 'Choose a category.';
     if (kind === 'duration') return d.dur > 0 ? '' : 'Enter how many minutes it takes.';
+    if (kind === 'wait') return d.wait ? gapProblem(d.dur, d.gapAfter, d.gap) : '';
     if (kind === 'price') return cents > 0 ? '' : 'Enter a price above zero, like 45 or 45.50.';
     if (kind === 'who') return d.staff.length ? '' : 'Choose who does this service, so clients can book it.';
     if (kind === 'with') return d.parents.length ? '' : 'Choose at least one service this add-on goes with.';
@@ -116,6 +118,17 @@ export function ServiceFlow({ c }: { c: ServicesCtl }) {
           )}
         </>)}
 
+        {kind === 'wait' && (<>
+          <p style={S('margin:0;font-size:13px;color:#5E6673')}>Time when the client waits and the team member is free to take someone else, like while a colour develops.</p>
+          <Tiles label="Processing time" options={[['no', 'No processing'], ['yes', 'Has processing']] as const} value={d.wait ? 'yes' : 'no'} onPick={(v) => set('wait', v === 'yes')} />
+          {d.wait && (<>
+            <Field label="Hands-on first (minutes)" htmlFor="sv-after"><input id="sv-after" type="text" inputMode="numeric" value={d.gapAfter || ''} onChange={(e) => set('gapAfter', Number(digitsInput(e.target.value).slice(0, 3)))} placeholder="For example, 45" style={FIELD_IN} /></Field>
+            <Field label="Then processing (minutes)" htmlFor="sv-gap"><input id="sv-gap" type="text" inputMode="numeric" value={d.gap || ''} onChange={(e) => set('gap', Number(digitsInput(e.target.value).slice(0, 3)))} placeholder="For example, 30" style={FIELD_IN} /></Field>
+            <p role="status" style={S('margin:0;font-size:14px')}>{!gapProblem(d.dur, d.gapAfter, d.gap) ? 'Then ' + duration(d.dur - d.gapAfter - d.gap) + ' hands-on to finish. ' + duration(d.dur) + ' in total.' : 'The whole service takes ' + duration(d.dur || 0) + '.'}</p>
+          </>)}
+          {!isNew && <p style={S('margin:0;font-size:13px;color:#5E6673')}>Changes apply to new appointments. Ones already booked stay as they are.</p>}
+        </>)}
+
         {kind === 'price' && (
           <Field label="Price" htmlFor="sv-price">
             <span style={S('display:flex;align-items:center;gap:6px;margin-top:2px;font-size:16px')}><span style={S('color:#5E6673')}>$</span><input id="sv-price" type="text" inputMode="decimal" value={d.price} onChange={(e) => set('price', decimalInput(e.target.value))} placeholder="0" style={BARE} /></span>
@@ -169,6 +182,7 @@ export function ServiceFlow({ c }: { c: ServicesCtl }) {
             { icon: ICONS.scissors, text: (d.name.trim() || 'No name') + (d.addon ? ' (add-on)' : ''), step: canEdit ? at('details') : undefined },
             ...(d.addon ? [] : [{ icon: ICONS.tag, text: catName || 'No category', step: canEdit ? at('category') : undefined }]),
             { icon: ICONS.time, text: duration(d.dur || 0), step: canEdit ? at('duration') : undefined },
+            { icon: ICONS.wait, text: d.wait && d.gap ? duration(d.gap) + ' processing, after ' + duration(d.gapAfter) : 'No processing time', step: canEdit ? at('wait') : undefined },
             { icon: ICONS.tag, text: dollars(cents), step: canEdit ? at('price') : undefined },
             ...(solo && !d.addon ? [] : [{ icon: d.addon ? ICONS.scissors : ICONS.person, text: d.addon ? (people ? 'Offered with ' + people : 'No services chosen') : (people || 'No one chosen'), step: canEdit ? at(d.addon ? 'with' : 'who') : undefined }]),
             { icon: ICONS.day, text: d.online ? 'Bookable online' : 'Hidden online', step: canEdit ? at('online') : undefined },

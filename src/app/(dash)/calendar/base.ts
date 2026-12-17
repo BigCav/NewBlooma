@@ -28,7 +28,7 @@ export function buildShifts(rows: any[] | null): Shifts {
 }
 
 export function buildServices(svc: any[] | null, sa: any[] | null): CalService[] {
-  return (svc ?? []).map((s: any) => ({ id: s.id, name: s.name, dur: s.duration_min, priceCents: s.price_cents, cat: s.service_categories?.name ?? 'Services', addon: !!s.is_addon, parents: (sa ?? []).filter((l: any) => l.addon_id === s.id).map((l: any) => l.service_id) }));
+  return (svc ?? []).map((s: any) => ({ id: s.id, name: s.name, dur: s.duration_min, gapAfter: s.gap_after_min ?? 0, gap: s.gap_min ?? 0, priceCents: s.price_cents, cat: s.service_categories?.name ?? 'Services', addon: !!s.is_addon, parents: (sa ?? []).filter((l: any) => l.addon_id === s.id).map((l: any) => l.service_id) }));
 }
 
 export function buildOffers(ss: any[] | null): Record<string, string[]> {

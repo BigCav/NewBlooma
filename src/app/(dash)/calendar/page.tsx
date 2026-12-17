@@ -2,6 +2,7 @@ import { requireCtx } from '@/lib/session';
 import { settleTerminals } from '@/lib/windcave';
 import { dollars, minutesOfDay, ymd, zonedToUtc } from '@/lib/format';
 import { weekStartOf, addDaysYmd, toneFor, TONE_LIST, type CalBlock } from '@/lib/cal';
+import { parseGaps } from '@/lib/gaps';
 import { loadSubs, loadTemplates } from '@/lib/forms';
 import { formRows } from '@/lib/forms-shared';
 import { CalendarView } from './CalendarView';
@@ -26,10 +27,10 @@ export default async function Calendar({ searchParams }: { searchParams: Promise
 
   const [{ data: team }, { data: bk }, { data: bl }, { data: oh }, { data: svc }, { data: ss }, { data: sa }, { data: rc }, { data: cp }, { data: pr }, { data: sh }] = await Promise.all([
     sb.from('staff').select('id,name,role_title,photo_url').eq('active', true).order('name'),
-    sb.from('bookings').select('id,ref_no,staff_id,client_id,starts_at,ends_at,status,source,notes,clients(name,email,phone),booking_services(service_id,price_cents,duration_min,services(name,category_id,service_categories(name)))').gte('starts_at', a.toISOString()).lt('starts_at', b.toISOString()).not('status', 'in', '(cancelled,no_show)'),
+    sb.from('bookings').select('id,ref_no,staff_id,client_id,starts_at,ends_at,gaps,series_id,status,source,notes,clients(name,email,phone),booking_services(service_id,price_cents,duration_min,gap_after_min,gap_min,services(name,category_id,service_categories(name)))').gte('starts_at', a.toISOString()).lt('starts_at', b.toISOString()).not('status', 'in', '(cancelled,no_show)'),
     sb.from('staff_blocks').select('id,staff_id,starts_at,ends_at,kind,note').lt('starts_at', b.toISOString()).gt('ends_at', a.toISOString()),
     sb.from('opening_hours').select('*'),
-    sb.from('services').select('id,name,duration_min,price_cents,is_addon,service_categories(name)').eq('active', true).order('name'),
+    sb.from('services').select('id,name,duration_min,gap_after_min,gap_min,price_cents,is_addon,service_categories(name)').eq('active', true).order('name'),
     sb.from('service_staff').select('service_id,staff_id'),
     sb.from('service_addons').select('addon_id,service_id'),
     sb.from('bookings').select('client_id,clients(name,phone)').not('client_id', 'is', null).order('starts_at', { ascending: false }).limit(80),
@@ -60,7 +61,8 @@ export default async function Calendar({ searchParams }: { searchParams: Promise
       id: x.id, ref: x.ref_no, staffId: x.staff_id, clientId: x.client_id, client: x.clients?.name ?? 'Client',
       services: lines.map((l) => l.services?.name).filter(Boolean).join(' + '),
       dayYmd: ymd(x.starts_at, salon.timezone), start: minutesOfDay(x.starts_at, salon.timezone), end: minutesOfDay(x.ends_at, salon.timezone) || 24 * 60,
-      status: x.status, priceCents: lines.reduce((s, l) => s + l.price_cents, 0), paid: sale?.status === 'paid', refunded: sale?.status === 'refunded', paidText: sale?.status === 'paid' ? `Paid ${dollars(sale.total_cents)}${sale.method ? ' by ' + ({ card: 'Card', cash: 'Cash', gift_card: 'Gift card', package: 'Package' } as Record<string, string>)[sale.method] : ''}` : '', saleId: sale?.id ?? null, saleCents: sale?.total_cents as number | undefined, serviceIds: lines.map((l) => l.service_id), lineMins: Object.fromEntries(lines.map((l) => [l.service_id, l.duration_min])), canTell: !!(x.clients?.email || x.clients?.phone),
+      status: x.status, priceCents: lines.reduce((s, l) => s + l.price_cents, 0), paid: sale?.status === 'paid', refunded: sale?.status === 'refunded', paidText: sale?.status === 'paid' ? `Paid ${dollars(sale.total_cents)}${sale.method ? ' by ' + ({ card: 'Card', cash: 'Cash', gift_card: 'Gift card', package: 'Package' } as Record<string, string>)[sale.method] : ''}` : '', saleId: sale?.id ?? null, saleCents: sale?.total_cents as number | undefined, serviceIds: lines.map((l) => l.service_id), lineMins: Object.fromEntries(lines.map((l) => [l.service_id, l.duration_min])), canTell: !!(x.clients?.email || x.clients?.phone), hasEmail: !!x.clients?.email,
+      gaps: parseGaps(x.gaps), lines: lines.map((l) => ({ id: l.service_id, dur: l.duration_min, gapAfter: l.gap_after_min ?? 0, gap: l.gap_min ?? 0 })), seriesId: x.series_id ?? null,
       tone: Math.max(0, TONE_LIST.indexOf(toneFor(cname, cid ? catIdx.get(cid)! : 0))), walkin: x.notes === 'Walk-in', notes: x.notes,
       forms: (() => {
         if (!tpls.length || !x.client_id || x.status === 'completed') return null;

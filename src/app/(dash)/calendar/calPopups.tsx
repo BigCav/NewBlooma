@@ -14,7 +14,7 @@ import type { useCalendar } from './useCalendar';
 
 /** An appointment being dragged (or stretched), and where it would land. `why` says why it cannot go there. */
 export type Drag = { b: CalBk; kind: 'move' | 'size'; to: Place; why: string };
-export const placeOf = (b: CalBk): Place => ({ staffId: b.staffId, dayYmd: b.dayYmd, start: b.start, end: b.end });
+export const placeOf = (b: CalBk): Place => ({ staffId: b.staffId, dayYmd: b.dayYmd, start: b.start, end: b.end, gaps: b.gaps });
 export const kindName = (k: string) => BLOCK_KINDS.find((x) => x[0] === k)?.[1] ?? 'Blocked';
 
 const CARD_W = 300, GAP = 10, EDGE = 12;
@@ -33,8 +33,10 @@ export function HoverCard({ b, v, staff, box }: { b: CalBk; v: ReturnType<Return
         <span style={S('font-size:15.5px;font-weight:600;letter-spacing:-0.01em;min-width:0;overflow-wrap:anywhere')}>{b.client}</span><Chip tone={v.status.tone}>{v.status.label}</Chip>
       </div>
       {row('Time', v.time)}
+      {!!v.wait && row('Processing', v.wait)}
       {row('With', staff)}
       {row('Services', b.services)}
+      {b.seriesId && row('Repeats', 'Yes')}
       {row('Total', dollars(b.priceCents) + (b.paid ? ', paid' : ''))}
       {b.forms && <div style={S(noteTone(b.forms.level === 'alert' ? 'red' : 'amber'))}>{b.forms.text}</div>}
       {b.notes && <div style={S('border-top:1px solid #EEF0F3;padding-top:10px;font-size:13.5px;line-height:1.45;color:#4A525E;white-space:pre-wrap;overflow-wrap:anywhere;max-height:130px;overflow:hidden')}>{b.notes}</div>}
@@ -89,6 +91,7 @@ export function MoveAsk({ d, staffName, onClose, onDone }: { d: Drag; staffName:
         </div>
         <div style={S('display:flex;flex-direction:column;gap:8px;padding:14px 16px;border-radius:16px;background:#F4F5F7')}>{line('From', say(from), false)}{line('To', say(to), true)}</div>
         {canTell && <SwitchRow id="move-tell" title={'Tell ' + firstName(b.client, 'the client') + (newTime ? ' about the new time' : ' about the change')} on={tell} toggle={() => setTell(!tell)} last />}
+        {b.seriesId && <p style={S('margin:0;color:#5E6673;font-size:13.5px')}>Only this date changes. The other dates it repeats on stay as they are.</p>}
         {!!err && <FieldError>{err}</FieldError>}
         <div style={S('display:flex;gap:10px')}>
           <button onClick={shut} disabled={busy} style={S(OUTLINE + dim(busy))}>Cancel</button>

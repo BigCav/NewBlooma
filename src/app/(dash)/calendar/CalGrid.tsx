@@ -4,8 +4,9 @@
 // person says yes in the box that follows a drag (MoveAsk).
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as RPointer, type ReactNode } from 'react';
 import { dayInfo, fmtMin } from '@/lib/cal';
-import { SNAP, moveProblem, samePlace, slotFree, snapDown, snapTo, workWindow, type Movable, type MoveWorld, type Place } from '@/lib/cal-move';
+import { SNAP, moveProblem, samePlace, slotAt, snapTo, workWindow, type Movable, type MoveWorld, type Place } from '@/lib/cal-move';
 import { duration } from '@/lib/display';
+import { busyParts, gapsOf, hit, resizeLines, waitsOf } from '@/lib/gaps';
 import { firstName } from '@/lib/people';
 import { Avatar, Icon } from '@/components/ui';
 import { HATCH, spanText, type CalBk, type Props } from './calUi';
@@ -85,9 +86,9 @@ export function CalGrid({ c, props }: { c: ReturnType<typeof useCalendar>; props
   }, [card]);
 
   const minAt = (col: number, clientY: number) => { const r = colEls.current[col]?.getBoundingClientRect(); return r ? from0 + (clientY - r.top) / HOUR_PX * 60 : from0; };
-  const freeAt = (col: number, clientY: number) => { const k = cols[col], start = snapDown(minAt(col, clientY)); return slotFree(k.staffId, k.ymd, start, world) ? start : null; };
+  const freeAt = (col: number, clientY: number) => { const k = cols[col]; return slotAt(k.staffId, k.ymd, minAt(col, clientY), world); };
 
-  const press = (e: RPointer<HTMLButtonElement>, b: CalBk, colAt: number) => {
+  const press = (e: RPointer<HTMLElement>, b: CalBk, colAt: number) => {
     if (e.button !== 0 || e.pointerType === 'touch' || !canDrag(b) || ask) return;
     const kind = (e.target as HTMLElement).closest('[data-size]') ? 'size' as const : 'move' as const;
     const x0 = e.clientX, y0 = e.clientY, min0 = minAt(colAt, y0), len = b.end - b.start, m = movable(b), home = placeOf(b);
@@ -105,8 +106,8 @@ export function CalGrid({ c, props }: { c: ReturnType<typeof useCalendar>; props
       // A small wobble leaves the time as it is, even one that is not on a quarter hour.
       const by = minAt(col, py) - min0, near = Math.abs(by) <= SNAP / 2;
       let to: Place;
-      if (kind === 'size') to = { ...home, end: Math.min(to0, Math.max(b.start + SNAP, near ? b.end : snapTo(b.end + by))) };
-      else { const start = Math.max(from0, Math.min(to0 - len, near ? b.start : snapTo(b.start + by))); to = { staffId: k.staffId, dayYmd: k.ymd, start, end: start + len }; }
+      if (kind === 'size') { const end = Math.min(to0, Math.max(b.start + SNAP, near ? b.end : snapTo(b.end + by))); to = { ...home, end, gaps: end === b.end ? b.gaps : gapsOf(resizeLines(b.lines ?? [], end - b.start)) }; }
+      else { const start = Math.max(from0, Math.min(to0 - len, near ? b.start : snapTo(b.start + by))); to = { ...home, staffId: k.staffId, dayYmd: k.ymd, start, end: start + len }; }
       if (last && samePlace(last.to, to)) return;
       last = { b, kind, to, why: samePlace(to, home) ? '' : moveProblem(m, to, latest.current.world) };
       setDrag(last);
@@ -154,22 +155,46 @@ export function CalGrid({ c, props }: { c: ReturnType<typeof useCalendar>; props
   /* ---------- pieces ---------- */
   const shown = drag ?? ask;
   const booking = (b: CalBk, i: number) => {
-    const v = vm(b), tone = v.tone, mins = b.end - b.start, compact = mins <= 30, tiny = mins <= 15, grab = canDrag(b);
+    const v = vm(b), tone = v.tone, all = b.end - b.start, parts = busyParts(b.start, b.end, b.gaps), split = parts.length > 1;
+    // With a wait in it, the text goes in the first part someone is needed for.
+    const mins = split ? parts[0].e - parts[0].s : all, compact = mins <= 30, tiny = mins <= 15, grab = canDrag(b);
     const selected = c.open && mode === 'view' && cur?.id === b.id, accent = tone.fg.toUpperCase() === '#FFFFFF' ? '#5B3DF5' : tone.fg;
     const pad = week ? (compact ? '0 8px' : '6px 8px') : compact ? '0 10px' : '7px 10px', one = compact && !week, edge = week ? 3 : 5;
     const line = (size: number, extra = '') => S('max-width:100%;min-width:0;font-size:' + size + 'px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis' + extra);
+    const open = () => { if (skipClick.current) return; hideCard(); openBooking(b.id); };
+    const acts = {
+      className: 'cal-bk' + (glow.has(b.id) ? ' cal-new' : ''), 'data-grab': grab ? '' : undefined, 'aria-label': v.label + (b.paid ? ', paid' : ''),
+      onPointerDown: (e: RPointer<HTMLElement>) => press(e, b, i), onClick: open, onPointerLeave: hideCard,
+      onPointerEnter: (e: RPointer<HTMLElement>) => { setSlot(null); if (e.pointerType !== 'touch' && !stopDrag.current && !ask && !c.open) showCard(b.id, e.currentTarget); },
+    };
+    const grip = grab && <span data-size="" aria-hidden="true" style={S('position:absolute;left:0;right:0;bottom:0;height:' + (tiny ? 5 : 9) + 'px;cursor:ns-resize')}><span className="cal-grip" /></span>;
+    const body = (<>
+      {b.paid && <span aria-hidden="true" style={S('position:absolute;top:' + (tiny ? 1 : 6) + 'px;right:6px;width:' + (tiny ? 12 : 16) + 'px;height:' + (tiny ? 12 : 16) + 'px;border-radius:999px;background:#14624A;display:flex;align-items:center;justify-content:center')}>{CHECK}</span>}
+      <span style={line(tiny ? 11.5 : week ? 12.5 : 13, ';font-weight:600' + (one ? ';flex:0 1 auto' : ''))}>{b.client}</span>
+      {(!week || !compact) && <span style={line(tiny ? 11 : week ? 11.5 : 12, one ? ';flex:0 100000 auto' : '')}>{b.services}</span>}
+      {!week && mins >= 60 && <span style={S('font-size:12px;line-height:1.25;margin-top:2px')}>{v.time}</span>}
+    </>);
+    const r = tiny ? 7 : week ? 10 : 12, colour = 'box-sizing:border-box;overflow:hidden;border-radius:' + r + 'px;background:' + tone.bg + ';color:' + tone.fg + ';display:flex;';
+    const text = colour + 'text-align:left;padding:' + pad + ';flex-direction:' + (one ? 'row' : 'column') + ';align-items:' + (one ? 'center' : 'flex-start') + ';justify-content:' + (compact && week ? 'center' : 'flex-start') + ';gap:' + (one ? 8 : 1) + 'px';
+    const pos = 'position:absolute;left:' + edge + 'px;right:' + edge + 'px;top:' + (y(b.start) + 2) + 'px;height:' + (all / 60 * HOUR_PX - 4) + 'px' + (shown?.b.id === b.id ? ';opacity:.4' : '') + ';';
+    if (!split) return <button key={b.id} {...acts} style={S(pos + text + ';border:0;font-family:inherit' + (selected ? ';box-shadow:inset 4px 0 0 ' + accent + ',0 8px 18px -8px ' + accent + ';z-index:2' : ''))}>{body}{grip}</button>;
+    // While a colour develops the team member is free: that part is striped and lets the pointer through to the empty time under it, so
+    // someone else can be booked there. A button cannot have a hole in it, so this one is put together from its parts.
+    const others = world.busy.filter((x) => x.id !== b.id && x.staffId === b.staffId && x.dayYmd === b.dayYmd).flatMap((x) => busyParts(x.start, x.end, x.gaps));
+    const at = (p: { s: number; e: number }) => 'position:absolute;left:0;right:0;top:' + (p.s - b.start) / 60 * HOUR_PX + 'px;height:' + ((p.e - p.s) / 60 * HOUR_PX - (p.e === b.end ? 4 : 2)) + 'px;';
     return (
-      <button key={b.id} className={'cal-bk' + (glow.has(b.id) ? ' cal-new' : '')} data-grab={grab ? '' : undefined} aria-label={v.label + (b.paid ? ', paid' : '')}
-        onPointerDown={(e) => press(e, b, i)} onClick={() => { if (skipClick.current) return; hideCard(); openBooking(b.id); }}
-        onPointerEnter={(e) => { setSlot(null); if (e.pointerType !== 'touch' && !stopDrag.current && !ask && !c.open) showCard(b.id, e.currentTarget); }} onPointerLeave={hideCard}
-        style={S('position:absolute;left:' + edge + 'px;right:' + edge + 'px;top:' + (y(b.start) + 2) + 'px;height:' + (mins / 60 * HOUR_PX - 4) + 'px;box-sizing:border-box;border:0;border-radius:' + (tiny ? 7 : week ? 10 : 12) + 'px;text-align:left;overflow:hidden;font:inherit;background:' + tone.bg + ';color:' + tone.fg + ';padding:' + pad + ';display:flex;flex-direction:' + (one ? 'row' : 'column') + ';align-items:' + (one ? 'center' : 'flex-start') + ';justify-content:' + (compact && week ? 'center' : 'flex-start') + ';gap:' + (one ? 8 : 1) + 'px'
-          + (shown?.b.id === b.id ? ';opacity:.4' : '') + (selected ? ';box-shadow:inset 4px 0 0 ' + accent + ',0 8px 18px -8px ' + accent + ';z-index:2' : ''))}>
-        {b.paid && <span aria-hidden="true" style={S('position:absolute;top:' + (tiny ? 1 : 6) + 'px;right:6px;width:' + (tiny ? 12 : 16) + 'px;height:' + (tiny ? 12 : 16) + 'px;border-radius:999px;background:#14624A;display:flex;align-items:center;justify-content:center')}>{CHECK}</span>}
-        <span style={line(tiny ? 11.5 : week ? 12.5 : 13, ';font-weight:600' + (one ? ';flex:0 1 auto' : ''))}>{b.client}</span>
-        {(!week || !compact) && <span style={line(tiny ? 11 : week ? 11.5 : 12, one ? ';flex:0 100000 auto' : '')}>{b.services}</span>}
-        {!week && mins >= 60 && <span style={S('font-size:12px;line-height:1.25;margin-top:2px')}>{v.time}</span>}
-        {grab && <span data-size="" aria-hidden="true" style={S('position:absolute;left:0;right:0;bottom:0;height:' + (tiny ? 5 : 9) + 'px;cursor:ns-resize')}><span className="cal-grip" /></span>}
-      </button>
+      <div key={b.id} {...acts} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } }} style={S(pos + 'pointer-events:none')}>
+        {waitsOf(b.start, b.gaps).map((w) => (
+          <span key={w.s} aria-hidden="true" style={S(at(w) + 'box-sizing:border-box;border-radius:6px;background:repeating-linear-gradient(135deg,' + tone.bg + ' 0,' + tone.bg + ' 5px,transparent 5px,transparent 11px);display:flex;align-items:center;justify-content:flex-end;padding:0 8px')}>
+            {w.e - w.s >= 15 && !hit([w], others) && <span style={line(11.5, ';background:#FFFFFF;color:#4A525E;border-radius:999px;padding:0 8px')}>Processing</span>}
+          </span>
+        ))}
+        {parts.map((p, n) => { const short = p.e - p.s <= 30; return (
+          <span key={p.s} style={S(at(p) + 'pointer-events:auto;cursor:inherit;' + (n ? colour + 'padding:' + (short ? '0' : '6px') + ' 10px;align-items:' + (short ? 'center' : 'flex-start') : text) + (selected ? ';box-shadow:inset 4px 0 0 ' + accent : ''))}>
+            {n ? <span style={line(p.e - p.s <= 15 ? 11 : 12)}>{b.client}</span> : body}{n === parts.length - 1 && grip}
+          </span>
+        ); })}
+      </div>
     );
   };
   const block = (b: (typeof blocks)[number]) => {
@@ -184,8 +209,11 @@ export function CalGrid({ c, props }: { c: ReturnType<typeof useCalendar>; props
   /** Where the appointment would land, with its new time (or why it cannot go there) beside it. */
   const ghost = (d: Drag, i: number) => {
     const tone = vm(d.b).tone, bad = !!d.why, low = d.to.start - from0 < 30, right = cols.length > 1 && i >= cols.length / 2, mins = d.to.end - d.to.start;
+    // See-through while it is processing, so whoever is booked there stays in view.
+    const fill = bad ? '#FDE7E4' : tone.bg, px = (m: number) => m / 60 * HOUR_PX + 'px';
+    const paint = d.to.gaps?.length ? 'linear-gradient(' + [...busyParts(0, mins, d.to.gaps).map((p) => ({ ...p, c: fill })), ...waitsOf(0, d.to.gaps).map((p) => ({ ...p, c: 'transparent' }))].sort((a, b) => a.s - b.s).map((p) => p.c + ' ' + px(p.s) + ' ' + px(p.e)).join(',') + ')' : fill;
     return (
-      <div aria-hidden="true" style={S('position:absolute;left:3px;right:3px;top:' + y(d.to.start) + 'px;height:' + (mins / 60 * HOUR_PX) + 'px;box-sizing:border-box;border:2px solid ' + (bad ? '#B42318' : '#5B3DF5') + ';border-radius:' + (mins <= 15 ? 7 : 12) + 'px;background:' + (bad ? '#FDE7E4' : tone.bg) + ';color:' + (bad ? '#B42318' : tone.fg) + ';padding:' + (mins <= 30 ? '0 8px' : '5px 8px') + ';z-index:4;pointer-events:none;box-shadow:0 12px 28px -10px rgba(14,17,22,.35);display:flex;flex-direction:column;justify-content:' + (mins <= 30 ? 'center' : 'flex-start'))}>
+      <div aria-hidden="true" style={S('position:absolute;left:3px;right:3px;top:' + y(d.to.start) + 'px;height:' + (mins / 60 * HOUR_PX) + 'px;box-sizing:border-box;border:2px solid ' + (bad ? '#B42318' : '#5B3DF5') + ';border-radius:' + (mins <= 15 ? 7 : 12) + 'px;background:' + paint + ';color:' + (bad ? '#B42318' : tone.fg) + ';padding:' + (mins <= 30 ? '0 8px' : '5px 8px') + ';z-index:4;pointer-events:none;box-shadow:0 12px 28px -10px rgba(14,17,22,.35);display:flex;flex-direction:column;justify-content:' + (mins <= 30 ? 'center' : 'flex-start'))}>
         <span style={S('font-size:' + (mins <= 15 ? 11 : 13) + 'px;font-weight:600;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{d.b.client}</span>
         <span style={S('position:absolute;' + (low ? 'top:calc(100% + 6px)' : 'bottom:calc(100% + 6px)') + ';' + (right ? 'right:-2px' : 'left:-2px') + ';padding:4px 10px;border-radius:999px;background:' + (bad ? '#B42318' : '#0E1116') + ';color:#FFFFFF;font-size:12.5px;font-weight:500;line-height:1.4;white-space:nowrap')}>{d.why || (d.kind === 'size' ? duration(mins) + ', until ' + fmtMin(d.to.end) : spanText(d.to.start, d.to.end))}</span>
       </div>
@@ -206,8 +234,9 @@ export function CalGrid({ c, props }: { c: ReturnType<typeof useCalendar>; props
         onClick={(e) => { if (skipClick.current || e.target !== e.currentTarget) return; const t = freeAt(i, e.clientY); if (t !== null) { setSlot(null); openAt(k.staffId, k.ymd, t); } }}>
         {w ? <>{shade(from0, Math.min(w[0], to0))}{shade(Math.max(w[1], from0), to0)}</> : shade(from0, to0)}
         {!w && <span style={S('position:absolute;left:0;right:0;top:12px;text-align:center;font-size:12.5px;color:#5E6673;pointer-events:none')}>{closed ? 'Closed' : 'Not working'}</span>}
-        {slot?.col === i && <div aria-hidden="true" style={S('position:absolute;left:3px;right:3px;top:' + (y(slot.start) + 1) + 'px;height:' + (SNAP / 60 * HOUR_PX - 1) + 'px;box-sizing:border-box;border-radius:6px;background:#EEEAFE;color:#3A2BB5;padding:0 8px;font-size:12px;line-height:17px;font-weight:600;pointer-events:none')}>{fmtMin(slot.start)}</div>}
-        {bookings.filter((b) => b.staffId === k.staffId && b.dayYmd === k.ymd).map((b) => booking(b, i))}
+        {slot?.col === i && <div aria-hidden="true" style={S('position:absolute;left:3px;right:3px;top:' + (y(slot.start) + 1) + 'px;height:' + (SNAP / 60 * HOUR_PX - 1) + 'px;box-sizing:border-box;z-index:1;border-radius:6px;background:#EEEAFE;color:#3A2BB5;padding:0 8px;font-size:12px;line-height:17px;font-weight:600;pointer-events:none')}>{fmtMin(slot.start)}</div>}
+        {/* Anyone booked while someone else is processing is drawn over that visit, so visits with a wait come first. */}
+        {bookings.filter((b) => b.staffId === k.staffId && b.dayYmd === k.ymd).sort((a, b) => (b.gaps?.length ? 1 : 0) - (a.gaps?.length ? 1 : 0)).map((b) => booking(b, i))}
         {blocks.filter((b) => b.staffId === k.staffId && b.dayYmd === k.ymd).map(block)}
         {shown && shown.to.staffId === k.staffId && shown.to.dayYmd === k.ymd && ghost(shown, i)}
       </div>

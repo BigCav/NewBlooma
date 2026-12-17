@@ -13,14 +13,16 @@ import Link from 'next/link';
 import { dayInfo, fmtMin, addDaysYmd, BLOCK_KINDS } from '@/lib/cal';
 import { cancelBooking, deleteBlock, messageBookingClient, setBookingStatus } from './actions';
 import { sendReceipt } from '../sales/actions';
-import { VisitSheet, MoreButton, QuickActions, QaGroup, QA_ITEM, ICON_TIME, ICON_PERSON } from './VisitSheet';
+import { VisitSheet, MoreButton, QuickActions, QaGroup, QA_ITEM, ICON_TIME, ICON_PERSON, ICON_WAIT, ICON_REPEAT } from './VisitSheet';
 import { dollars } from '@/lib/format';
 import { duration, plural, bookingRef } from '@/lib/display';
+import { waitsOf } from '@/lib/gaps';
 import { firstName } from '@/lib/people';
 import { bookingStatus, PAYMENT_STATUS } from '@/lib/status';
 import { TONE } from '@/lib/tones';
 import { BLACK, BLACK_MD, CLOSE, Chip, DANGER, DOTS, FieldError, FilterChip, Icon, Note, Notice, OUTLINE_SM, RING, TILE, dim } from '@/components/ui';
 import { CancelPick } from './CancelPick';
+import { RepeatPanel } from './RepeatPanel';
 import { TerminalStatus } from './TerminalStatus';
 import { S, ServicePicker } from './pickers';
 import { DayStrip, TimeGrid } from '@/components/DayTimePicker';
@@ -62,10 +64,10 @@ export function MobileCalendar({ c, props, drawer }: { c: ReturnType<typeof useC
   const renderLater = (b: (typeof later)[number]) => (
               <div key={b.id} style={S('display:flex;align-items:center;gap:12px')}>
                 <span style={S('flex:0 0 60px;white-space:nowrap;font-size:13px;color:#5E6673')}>{b.startText}</span>
-                <button onClick={() => (b.isBlock ? openBlock(b.id) : openBooking(b.id))} aria-label={b.label}
-                  style={S(b.isBlock ? 'flex:1 1 0;min-width:0;min-height:64px;box-sizing:border-box;padding:10px 16px;border:1px solid #DDE0E6;border-radius:18px;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;font:inherit;color:#4A525E;background:' + HATCH : (b as any).style)}>
+                <button onClick={() => ('book' in b ? b.book() : b.isBlock ? openBlock(b.id) : openBooking(b.id))} aria-label={b.label}
+                  style={S(b.isBlock ? 'flex:1 1 0;min-width:0;min-height:64px;box-sizing:border-box;padding:10px 16px;border:1px solid #DDE0E6;border-radius:18px;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;font:inherit;color:#4A525E;background:' + HATCH : 'book' in b ? 'flex:1 1 0;min-width:0;min-height:56px;box-sizing:border-box;padding:8px 16px;border:1px dashed #C9CED6;border-radius:18px;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;font:inherit;color:#0E1116;background:transparent' : (b as any).style)}>
                   <span style={S('min-width:0')}><span style={S('display:block;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{b.client}</span><span style={S('display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{b.sub}</span></span>
-                  <span style={S('flex:0 0 auto;font-size:13.5px;font-weight:500')}>{b.priceText}</span>
+                  <span style={S('flex:0 0 auto;font-size:13.5px;font-weight:500')}>{'book' in b ? 'Book' : b.priceText}</span>
                 </button>
               </div>
   );
@@ -195,7 +197,7 @@ export function MobileCalendar({ c, props, drawer }: { c: ReturnType<typeof useC
           <section aria-label="Later today" style={S('flex-direction:column;gap:12px;display:' + (sq || (c.laterUp.length === 0 && cards.length > 0) ? 'none' : 'flex'))}>
             <div style={S('display:flex;align-items:baseline;justify-content:space-between;gap:12px')}>
               <h2 style={S('margin:0;font-size:17px;font-weight:600;letter-spacing:-0.01em')}>{day === today ? 'Later today' : 'Appointments'}</h2>
-              <span style={S('color:#5E6673;font-size:13px')}>{c.laterUp.length === 0 ? '' : plural(c.laterUp.length, 'appointment')}</span>
+              <span style={S('color:#5E6673;font-size:13px')}>{((n) => (n ? plural(n, 'appointment') : ''))(c.laterUp.filter((r) => !r.isBlock && !('book' in r)).length)}</span>
             </div>
             {c.laterUp.length === 0 && <p style={S('margin:0;padding:18px 16px;border:1px dashed #D5D9E0;border-radius:18px;text-align:center;color:#5E6673;font-size:14px')}>{day === today ? 'Nothing else booked for today.' : 'Nothing booked for this day.'}</p>}
             {c.laterUp.map(renderLater)}
@@ -253,7 +255,9 @@ export function MobileCalendar({ c, props, drawer }: { c: ReturnType<typeof useC
                 banner={sel.b.forms && <a href={'/clients/forms?c=' + sel.b.clientId} style={S('display:block;border-radius:16px;text-decoration:none;padding:12px 14px;font-size:13.5px;font-weight:500;background:' + TONE[sel.b.forms.level === 'alert' ? 'red' : 'amber'].bg + ';color:' + TONE[sel.b.forms.level === 'alert' ? 'red' : 'amber'].fg)}>{sel.b.forms.text}<span style={S('display:block;margin-top:2px;font-size:12.5px;font-weight:600;text-decoration:underline')}>Open forms</span></a>}
                 details={[
                   { label: 'Time', value: sel.time, icon: ICON_TIME },
+                  ...(sel.wait ? [{ label: 'Processing', value: 'Processing ' + sel.wait, icon: ICON_WAIT }] : []),
                   { label: 'With', value: staffName(sel.b.staffId), icon: ICON_PERSON, photo: c.team.find((t) => t.id === sel.b.staffId)?.photo ?? null },
+                  ...(sel.b.seriesId ? [{ label: 'Repeats', value: 'Repeats' + (c.seriesAt >= 0 ? ', ' + (c.seriesAt + 1) + ' of ' + c.dates.length : ''), icon: ICON_REPEAT, onPick: () => { setMode('repeat'); setError(''); setNotice(''); } }] : []),
                 ]}
                 lines={(sel.b.serviceIds.map((id) => svcMap.get(id)).filter(Boolean) as NonNullable<ReturnType<typeof svcMap.get>>[]).map((v) => ({ key: v.id, name: v.name, sub: duration(sel.b.lineMins?.[v.id] ?? v.dur), price: dollars(v.priceCents) }))}
                 fallback={sel.b.services}
@@ -290,6 +294,7 @@ export function MobileCalendar({ c, props, drawer }: { c: ReturnType<typeof useC
               const oldDur = cur.end - cur.start;
               const dur = pl.dur === oldDur ? duration(pl.dur) : duration(oldDur) + ' to ' + duration(pl.dur);
               const end = fmtMin(pl.mainEnd) + (pl.dur !== oldDur || pl.start !== cur.start ? ' (was ' + fmtMin(cur.end) + ')' : '');
+              const waits = waitsOf(pl.start, pl.gaps).map((w) => spanText(w.s, w.e)).join(' and ');
               const price = pl.priceC === cur.priceCents ? dollars(pl.priceC) : dollars(cur.priceCents) + ' to ' + dollars(pl.priceC);
               let blockText = '';
               if (pl.problem) {
@@ -304,6 +309,7 @@ export function MobileCalendar({ c, props, drawer }: { c: ReturnType<typeof useC
                 <div style={S('display:flex;flex-direction:column;border:1px solid #E6E8EC;border-radius:16px;padding:4px 16px')}>
                   <div style={S('display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #EEF0F3')}><span style={S('color:#5E6673')}>Length</span><span style={S('font-weight:500;text-align:right')}>{dur}</span></div>
                   <div style={S('display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #EEF0F3')}><span style={S('color:#5E6673')}>Finishes</span><span style={S('font-weight:500;text-align:right')}>{end}</span></div>
+                  {!!waits && <div style={S('display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #EEF0F3')}><span style={S('color:#5E6673')}>Processing</span><span style={S('font-weight:500;text-align:right')}>{waits}</span></div>}
                   <div style={S('display:flex;justify-content:space-between;gap:12px;padding:10px 0')}><span style={S('color:#5E6673')}>Price</span><span style={S('font-weight:500;text-align:right')}>{price}</span></div>
                 </div>
                 {!!pl.problem && <div role="alert" style={S(noteTone('red'))}>{blockText}</div>}
@@ -321,7 +327,7 @@ export function MobileCalendar({ c, props, drawer }: { c: ReturnType<typeof useC
                   <button onClick={backToView} style={S(SECOND)}>Back</button>
                 </div>
                 {sel && sel.canEdit && sel.k !== 'live' && (c.cancelAsk
-                  ? <CancelPick name={firstName(cur.client, '')} mobile busy={busy} onBack={() => c.setCancelAsk(false)} onConfirm={(why) => c.changeStatus(cur, 'cancelled', () => cancelBooking(cur.id, why), firstName(cur.client, '') + "'s appointment cancelled", () => { c.setCancelAsk(false); setOpen(false); setMode('view'); })} />
+                  ? <CancelPick name={firstName(cur.client, '')} mobile busy={busy} later={c.seriesLater > 0} onBack={() => c.setCancelAsk(false)} onConfirm={(why, rest) => c.changeStatus(cur, 'cancelled', () => cancelBooking(cur.id, why, rest), firstName(cur.client, '') + "'s appointment cancelled", () => { c.setCancelAsk(false); setOpen(false); setMode('view'); })} />
                   : <button onClick={() => c.setCancelAsk(true)} style={S(DANGER + ';flex:0 0 auto;width:100%')}>Cancel appointment</button>)}
               </>);
             })()}
@@ -352,15 +358,18 @@ export function MobileCalendar({ c, props, drawer }: { c: ReturnType<typeof useC
 
             {mode === 'new' && <NewApptForm c={c} props={props} onCancel={close} />}
 
+            {mode === 'repeat' && cur && <RepeatPanel key={cur.id} c={c} cur={cur} />}
+
             {mode === 'resched' && cur && (<>
               <div style={S('display:flex;align-items:center;justify-content:space-between;gap:12px')}>
-                <div style={S('min-width:0')}><h2 style={S(H2S)}>{rs.rebook ? 'Book again' : 'Reschedule'}</h2><p style={S('margin:4px 0 0;color:#5E6673;font-size:14px;overflow-wrap:anywhere')}>{rs.rebook ? cur.client + ', ' + cur.services + ' with ' + firstName(staffName(cur.staffId), '') + ', ' + duration(cur.end - cur.start) + ', ' + dollars(cur.priceCents) + '.' : cur.client + ', ' + cur.services + ' with ' + firstName(staffName(cur.staffId), '') + '.'}</p></div>
+                <div style={S('min-width:0')}><h2 style={S(H2S)}>{rs.rebook ? 'Book again' : 'Reschedule'}</h2><p style={S('margin:4px 0 0;color:#5E6673;font-size:14px;overflow-wrap:anywhere')}>{rs.rebook ? cur.client + ', ' + cur.services + ' with ' + firstName(staffName(cur.staffId), '') + ', ' + duration(c.rsDur) + ', ' + dollars(cur.priceCents) + '.' : cur.client + ', ' + cur.services + ' with ' + firstName(staffName(cur.staffId), '') + '.'}</p></div>
                 <button onClick={close} aria-label="Close" style={S(RING)}>{CLOSE}</button>
               </div>
               <div style={S('display:flex;flex-direction:column;gap:8px')}><span id="rs-day-label" style={S('font-size:14px;font-weight:600')}>{rs.rebook ? 'Day' : 'New day'}</span>
                 <DayStrip days={days14} selected={rs.day} onPick={(ymd) => { setRs({ ...rs, day: ymd, time: null }); setError(''); }} labelledBy="rs-day-label" /></div>
               <div style={S('display:flex;flex-direction:column;gap:8px')}><span id="rs-time-label" style={S('font-size:14px;font-weight:600')}>{rs.rebook ? 'Time' : 'New time'}</span>
-                <TimeGrid times={slotsFor.map((min) => ({ min, ok: !reason(rs.day, min, cur.end - cur.start) }))} selected={rs.time} onPick={(min) => { setRs({ ...rs, time: min }); setError(''); }} labelledBy="rs-time-label" /></div>
+                <TimeGrid times={slotsFor.map((min) => ({ min, ok: !reason(rs.day, min, c.rsDur, c.rsGaps) }))} selected={rs.time} onPick={(min) => { setRs({ ...rs, time: min }); setError(''); }} labelledBy="rs-time-label" /></div>
+              {!rs.rebook && cur.seriesId && <Note>Only this date moves. The other dates it repeats on stay as they are.</Note>}
               {errP()}
               <div style={S('display:flex;gap:10px')}>
                 <button onClick={moveBooking} disabled={busy} style={S(PRIMARY + dim(busy))}>{busy ? 'Saving…' : rs.rebook ? 'Book again' : 'Move appointment'}</button>
@@ -383,6 +392,7 @@ export function MobileCalendar({ c, props, drawer }: { c: ReturnType<typeof useC
           <QaGroup>
             {sel.canEdit && <button onClick={() => { setQa(false); setEd({ ids: sel.b.serviceIds.slice(), start: null }); setMode('edit'); setError(''); setNotice(''); }} style={S(QA_ITEM)}>Edit or cancel appointment</button>}
             <button onClick={() => { setQa(false); startResched(sel.b, sel.k === 'done'); }} style={S(QA_ITEM)}>{sel.secondaryLabel}</button>
+            {(sel.b.seriesId || sel.b.status !== 'pending') && <button onClick={() => { setQa(false); setMode('repeat'); setError(''); setNotice(''); }} style={S(QA_ITEM)}>{sel.b.seriesId ? 'See all repeat dates' : 'Repeat appointment'}</button>}
           </QaGroup>
         </QuickActions>
       )}
@@ -390,7 +400,7 @@ export function MobileCalendar({ c, props, drawer }: { c: ReturnType<typeof useC
       {st && open && mode === 'view' && sel && (
         <BottomSheet label="Change status" onClose={() => setSt('')} backdropLabel="Close status" z={6} gap={6} handleGap={12}>
             {st === 'cancel'
-              ? <CancelPick name={firstName(sel.b.client, '')} mobile busy={busy} onBack={() => setSt('list')} onConfirm={(why) => c.changeStatus(sel.b, 'cancelled', () => cancelBooking(sel.b.id, why), firstName(sel.b.client, '') + "'s appointment cancelled", () => { setSt(''); setOpen(false); setMode('view'); })} />
+              ? <CancelPick name={firstName(sel.b.client, '')} mobile busy={busy} later={c.seriesLater > 0} onBack={() => setSt('list')} onConfirm={(why, rest) => c.changeStatus(sel.b, 'cancelled', () => cancelBooking(sel.b.id, why, rest), firstName(sel.b.client, '') + "'s appointment cancelled", () => { setSt(''); setOpen(false); setMode('view'); })} />
               : (() => {
                 const ITEM = 'display:flex;align-items:center;gap:14px;width:100%;min-height:56px;box-sizing:border-box;padding:0;border:0;background:transparent;font:inherit;font-size:16px;text-align:left;color:#0E1116;cursor:pointer';
                 const ico = (children: React.ReactNode) => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" style={S('flex:0 0 auto')} aria-hidden="true">{children}</svg>;
