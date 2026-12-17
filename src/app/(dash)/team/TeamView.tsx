@@ -9,6 +9,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, useTransition } from 'react';
 import { MobileHeader, MobileTabs, PageHeader } from '@/components/Chrome';
+import { DeskTable, Lead, useSorted, type Col } from '@/components/DeskTable';
 import { S } from '../calendar/pickers';
 import { ActiveFilter, FilterButton, FilterSheet } from '@/components/FilterBits';
 import { TeamFlow } from './TeamFlow';
@@ -111,7 +112,15 @@ export type TeamCtl = C;
 
 const EMPTY = (c: C) => (c.query.trim() ? `Nothing matches "${c.query.trim()}".` : 'No team members yet.');
 
+const cols = (todayWd: number): Col<TeamRow>[] => [
+  { id: 'name', label: 'Team member', flex: 2.2, min: 96, sort: 'text', value: (m) => m.name, cell: (m) => <Lead pic={<Avatar name={m.name} photo={m.photo} size="md" />} name={m.name} sub={m.role} /> },
+  ...DAYS.map((label, i): Col<TeamRow> => ({ id: label, label, flex: 1, min: 46, align: 'center', strong: i === todayWd, sort: 'clock', value: (m) => (m.days.includes(i) ? m.times[i].join(' ') : null), css: 'font-size:13px',
+    cell: (m) => <span style={S(m.cells[i] === 'Off' ? 'color:#6B7380' : 'font-weight:500')}>{m.cells[i]}</span> })),
+  { id: 'online', label: 'Online', flex: 1.1, min: 72, align: 'right', sort: 'rank', value: (m) => (m.online ? 0 : 1), cell: (m) => <Chip tone={m.online ? 'green' : 'grey'}>{m.online ? 'Online' : 'Hidden'}</Chip> },
+];
+
 function Desktop({ c }: { c: C }) {
+  const list = cols(c.todayWd), sorted = useSorted(c.list, list);
   const stat = (label: string, v: number) => (
     <Stat label={label} value={v} />
   );
@@ -130,29 +139,8 @@ function Desktop({ c }: { c: C }) {
             </div>
             <span style={S('color:#5E6673;font-size:13.5px')}>{`Showing ${c.list.length} of ${c.items.length}`}</span>
           </div>
-          <div style={S('overflow-x:auto')}>
-            <div style={S('min-width:1000px')}>
-              <div style={S('display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid #EEF0F3;color:#5E6673;font-size:12.5px;font-weight:500')}>
-                <div style={S('flex:2.6 1 0;min-width:0')}>Team member</div>
-                {DAYS.map((n, i) => <div key={n} style={S('flex:1 1 0;min-width:0;text-align:center;' + (i === c.todayWd ? 'color:#0E1116;font-weight:600' : ''))}>{n}</div>)}
-                <div style={S('flex:1.1 1 0;min-width:0;text-align:right')}>Online</div>
-              </div>
-              {c.list.map((m) => (
-                <button key={m.id} className="s-row" onClick={() => c.select(m.id)} aria-label={`${m.name}, ${m.role}, ${m.todayOn ? 'working today' : 'off today'}, ${m.online ? 'bookable online' : 'hidden online'}`}
-                  style={S('display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:64px;padding:8px 20px;border:0;border-bottom:1px solid #EEF0F3;text-align:left;font:inherit;font-size:14px;color:#0E1116;background:' + (c.open && c.mode === 'edit' && c.selectedId === m.id ? '#F4F5F7' : 'transparent'))}>
-                  <span style={S('flex:2.6 1 0;min-width:0;display:flex;align-items:center;gap:12px')}>
-                    <Avatar name={m.name} photo={m.photo} size="md" />
-                    <span style={S('min-width:0')}>
-                      <span style={S('display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{m.name}</span>
-                      <span style={S('display:block;font-size:12.5px;color:#5E6673;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{m.role}</span>
-                    </span>
-                  </span>
-                  {m.cells.map((t, i) => <span key={i} style={S('flex:1 1 0;min-width:0;text-align:center;font-size:13px;font-weight:' + (t !== 'Off' ? 500 : 400) + ';color:' + (t !== 'Off' ? '#0E1116' : '#8A93A0'))}>{t}</span>)}
-                  <span style={S('flex:1.1 1 0;min-width:0;text-align:right')}><Chip tone={m.online ? 'green' : 'grey'}>{m.online ? 'Online' : 'Hidden'}</Chip></span>
-                </button>
-              ))}
-            </div>
-          </div>
+          <DeskTable cols={list} sorted={sorted} onPick={c.select} isOn={(m) => c.open && c.mode === 'edit' && c.selectedId === m.id}
+            label={(m) => `${m.name}, ${m.role}, ${m.todayOn ? 'working today' : 'off today'}, ${m.online ? 'bookable online' : 'hidden online'}`} />
           {c.list.length === 0 && <Note inList>{EMPTY(c)}</Note>}
         </section>
       </div>

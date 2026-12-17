@@ -3,6 +3,8 @@ import { clock12 } from '@/lib/display';
 export type Dir = 'up' | 'down' | 'flat';
 export type Period = {
   id: 'today' | 'week' | 'month' | 'year'; label: string; prev: string; sentence: string;
+  /** The days it covers, and the booked revenue of each day that has any (the spreadsheet lists them all; the chart groups them). */
+  from: string; to: string; days: [string, number][];
   revenue: number; appts: number; rebook: number; d: { revenue: [string, Dir]; appts: [string, Dir]; avg: [string, Dir]; rebook: [string, Dir] };
   hi: number; bars: [string, number][]; services: [string, number, number][]; /** name, cents, percent of time booked, staff id (empty when the report does not send one) */ team: [string, number, number, string][]; fresh: number; hasClients: boolean;
 };
@@ -72,7 +74,7 @@ export function buildPeriod(def: (typeof PERIOD_DEFS)[number], r: any, from: str
   const team: [string, number, number, string][] = (r.team as any[]).map((t) => [t.name, Number(t.cents), t.avail_min ? Math.min(100, Math.round(t.booked_min / t.avail_min * 100)) : 0, String(t.staff_id ?? t.id ?? '')]);
   const clients = Number(cur.clients);
   return {
-    id: def.id, label: def.label, prev: def.prev, sentence: def.sentence, revenue: rev, appts, rebook: rate(cur),
+    id: def.id, label: def.label, prev: def.prev, sentence: def.sentence, from, to, days: Object.entries(day), revenue: rev, appts, rebook: rate(cur),
     d: { revenue: pctText(rev, prevRev), appts: pctText(appts, prevAppts), avg: pctText(Math.round(avg), Math.round(prevAvg)), rebook: ptsText(rate(cur), rate(prev)) },
     hi, bars,
     services: (r.services as any[]).map((s) => [s.name, s.count, Number(s.cents)] as [string, number, number]),

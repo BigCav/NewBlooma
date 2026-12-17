@@ -308,6 +308,24 @@ label:has(> input:focus-visible),label:has(> textarea:focus-visible),label:has(>
  .rail-link{height:38px !important}
  .rail .rail-link>svg{width:19px;height:19px}
 }
+/* Lists on a computer (DeskTable.tsx): every column fits however narrow the window is, so nothing hides off to the side where no scrollbar shows. */
+.dt{container:dt/inline-size}
+.dt-in{--dt-gap:16px;--dt-pad:20px;position:relative}
+.dt-head,.dt-row{display:flex;align-items:center;gap:var(--dt-gap);width:100%;box-sizing:border-box;border:0;border-bottom:1px solid #EEF0F3}
+.dt-head{padding:0 var(--dt-pad);align-items:stretch}
+.dt-head>button{box-sizing:border-box;display:block;margin:0;padding:12px 0;border:0;border-radius:8px;background:transparent;color:#5E6673;font:inherit;font-size:12.5px;font-weight:500;line-height:1.35;text-align:left;min-height:0}
+.dt-head>button>span{position:relative}
+.dt-head svg{position:absolute;left:100%;bottom:2px;margin-left:2px;opacity:0;transition:opacity var(--t-fast) var(--ease)}
+.dt-head svg.on{opacity:1}
+.dt-head>button:focus-visible svg:not(.on){opacity:.45}
+@media (hover:hover){.dt-head>button:hover{color:#0E1116}.dt-head>button:hover svg:not(.on){opacity:.45}}
+.dt-row{min-height:64px;padding:8px var(--dt-pad);background:transparent;text-align:left;font:inherit;font-size:14px;color:#0E1116}
+.dt-pic{flex:0 0 auto;display:flex}
+.dt-say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@container dt (max-width:900px){.dt-in{--dt-gap:12px;--dt-pad:16px}}
+@container dt (max-width:720px){.dt-in{--dt-gap:8px;--dt-pad:14px}.dt-pic{display:none}.dt-row,.dt-row>span{font-size:13px !important}.dt-row>.dt-mid{font-size:12px !important}}
+/* Next to a second side menu in a small window: the name takes a line of its own, with the other columns under it. */
+@container dt (max-width:600px){.dt-in{--dt-gap:6px;--dt-pad:12px}.dt-head,.dt-row{flex-wrap:wrap;row-gap:4px}.dt-head>button:first-child,.dt-row>span:first-child{flex:1 0 100% !important}.dt-head{padding-block:8px}.dt-head>button{padding:4px 0}.dt-row{padding-block:12px}.dt-row,.dt-row>span{font-size:12.5px !important}}
 /* Search everywhere (SearchBox.tsx): a field at the top of the rail, and the box it opens. Over everything but the floating messages; the whole screen on a phone. */
 .rail-find{height:44px;border:1px solid #E1E4E9 !important;border-radius:14px;background:#fff;color:#5E6673;font:inherit;cursor:pointer;display:flex;align-items:center;padding:0 11px}
 .rail-find kbd{margin-left:auto;font-family:inherit;font-size:12px;color:#5E6673}

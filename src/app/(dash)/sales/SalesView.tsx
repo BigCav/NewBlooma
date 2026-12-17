@@ -15,6 +15,8 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { serviceRules, type CalService } from '@/lib/cal';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { MobileHeader, MobileTabs, PageHeader } from '@/components/Chrome';
+import { DeskTable, Lead, useSorted, type Col } from '@/components/DeskTable';
+import { SalesDownload } from '@/components/Download';
 import { ActiveFilter, FilterButton, FilterSheet } from '@/components/FilterBits';
 import { S } from '../calendar/pickers';
 import { CheckoutFlow } from '../calendar/CheckoutFlow';
@@ -28,7 +30,7 @@ import { FILTERS, NO_DISC, STATUS, discOf, type CoPackage, type CoProduct, type 
 
 type Props = {
   rows: SaleRow[]; bars: { day: string; cents: number; today: boolean }[]; todayTotal: number; paidCount: number; subtitle: string;
-  methods: PayMethod[]; acceptCard: boolean; services: SvcOpt[]; products: CoProduct[]; catalog: CalService[]; offers: Record<string, string[]>; packages: Record<string, CoPackage[]>; askTip: boolean; canDiscount: boolean; initial: { sale: string | null; pay: boolean; card: string };
+  methods: PayMethod[]; acceptCard: boolean; services: SvcOpt[]; products: CoProduct[]; catalog: CalService[]; offers: Record<string, string[]>; packages: Record<string, CoPackage[]>; askTip: boolean; canDiscount: boolean; /** Only the owner can download sales. `yearFrom`: the month the financial year starts in. */ owner: boolean; today: string; yearFrom: number; initial: { sale: string | null; pay: boolean; card: string };
 };
 type Mode = 'view' | 'pay' | 'edit' | 'new' | 'refund' | 'receipt';
 const CARD_MSG: Record<string, string> = { declined: 'The card payment was not completed.', pending: 'Still waiting for the bank. Refresh in a moment.', unknown: 'The card payment could not be confirmed.' };
@@ -263,7 +265,18 @@ function Panel({ c }: { c: C }) {
   return <MobileSale c={c} s={s} />;
 }
 
+const COLS: Col<SaleRow>[] = [
+  { id: 'client', label: 'Client', flex: 2.2, min: 100, sort: 'text', value: (t) => t.client, cell: (t) => <Lead pic={<Avatar name={t.client} size="md" />} name={t.client} /> },
+  { id: 'ref', label: 'Booking', flex: 0.8, min: 54, sort: 'number', value: (t) => (t.ref ? Number(t.ref.replace(/\D/g, '')) : null), cell: (t) => t.ref || '—', css: 'color:#5E6673' },
+  { id: 'service', label: 'Service', flex: 1.6, min: 56, clip: true, sort: 'text', value: (t) => t.service, cell: (t) => t.service },
+  { id: 'staff', label: 'Staff', flex: 1, min: 40, clip: true, sort: 'text', value: (t) => t.staffName, cell: (t) => t.firstName },
+  { id: 'time', label: 'Time', flex: 1, min: 58, sort: 'date', value: (t) => t.at, cell: (t) => t.time },
+  { id: 'total', label: 'Total', flex: 0.9, min: 58, sort: 'number', value: (t) => t.total, cell: (t) => dollars(t.total), css: 'font-weight:500' },
+  { id: 'status', label: 'Status', flex: 1, min: 80, sort: 'rank', value: (t) => ['Pending', 'Paid', 'Refunded'].indexOf(t.status), cell: (t) => <Chip tone={STATUS[t.status]}>{t.status}</Chip> },
+];
+
 function Desktop({ c }: { c: C }) {
+  const sorted = useSorted(c.list, COLS);
   const stat = (label: string, v: string) => <Stat label={label} value={v} />;
   const max = Math.max(1, ...c.bars.map((b) => b.cents));
   const week = c.bars.reduce((a, b) => a + b.cents, 0);
@@ -288,28 +301,12 @@ function Desktop({ c }: { c: C }) {
           <section aria-label="Sales list" style={S('min-width:0;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px;overflow:hidden')}>
             <div style={S('display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid #E6E8EC')}>
               <div role="group" aria-label="Filter sales" style={S('display:flex;flex-wrap:wrap;gap:8px')}>{FILTERS.map((f) => <FilterChip key={f.id} on={c.filter === f.id} onClick={() => c.setFilter(f.id)}>{f.label}</FilterChip>)}</div>
-              <span style={S('color:#5E6673;font-size:13.5px')}>{`Showing ${c.list.length} of ${c.rows.length}`}</span>
-            </div>
-            <div style={S('overflow-x:auto')}><div style={S('min-width:880px')}>
-              <div style={S('display:flex;align-items:center;gap:16px;padding:12px 20px;border-bottom:1px solid #EEF0F3;color:#5E6673;font-size:12.5px;font-weight:500')}>
-                {([['2.2', 'Client'], ['0.8', 'Booking'], ['1.6', 'Service'], ['1', 'Staff'], ['1', 'Time'], ['0.9', 'Total'], ['1', 'Status']] as const).map(([f, l]) => <div key={l} style={S(`flex:${f} 1 0;min-width:0`)}>{l}</div>)}
+              <div style={S('display:flex;align-items:center;gap:16px')}>
+                <span style={S('color:#5E6673;font-size:13.5px')}>{`Showing ${c.list.length} of ${c.rows.length}`}</span>
+                {c.owner && <SalesDownload today={c.today} yearFrom={c.yearFrom} />}
               </div>
-              {c.list.map((t) => (
-                <button key={t.id} className="s-row" onClick={() => c.pick(t.id)} aria-label={`${t.client}, ${t.service}, ${dollars(t.total)}, ${t.status}`}
-                  style={S('display:flex;align-items:center;gap:16px;width:100%;box-sizing:border-box;min-height:64px;padding:8px 20px;border:0;border-bottom:1px solid #EEF0F3;text-align:left;font:inherit;font-size:14px;color:#0E1116;background:' + (c.open && c.selectedId === t.id ? '#F4F5F7' : 'transparent'))}>
-                  <span style={S('flex:2.2 1 0;min-width:0;display:flex;align-items:center;gap:12px')}>
-                    <Avatar name={t.client} size="md" />
-                    <span style={S('min-width:0;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{t.client}</span>
-                  </span>
-                  <span style={S('flex:0.8 1 0;min-width:0;white-space:nowrap;color:#5E6673')}>{t.ref || '—'}</span>
-                  <span style={S('flex:1.6 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{t.service}</span>
-                  <span style={S('flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{t.firstName}</span>
-                  <span style={S('flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{t.time}</span>
-                  <span style={S('flex:0.9 1 0;min-width:0;font-weight:500')}>{dollars(t.total)}</span>
-                  <span style={S('flex:1 1 0;min-width:0')}><Chip tone={STATUS[t.status]}>{t.status}</Chip></span>
-                </button>
-              ))}
-            </div></div>
+            </div>
+            <DeskTable cols={COLS} sorted={sorted} onPick={c.pick} isOn={(t) => c.open && c.selectedId === t.id} label={(t) => `${t.client}, ${t.service}, ${dollars(t.total)}, ${t.status}`} />
             {c.list.length === 0 && <Note inList>{c.query.trim() ? `Nothing matches "${c.query.trim()}".` : 'No sales yet.'}</Note>}
           </section>
         </div>

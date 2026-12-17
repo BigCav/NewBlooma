@@ -11,6 +11,7 @@ import { BLACK, Chip, DESK_LIST, FilterChip, Icon, Note, Notice, ROW_LIST, Stat 
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, useTransition } from 'react';
 import { MobileHeader, MobileTabs, PageHeader } from '@/components/Chrome';
+import { DeskTable, Lead, useSorted, type Col } from '@/components/DeskTable';
 import { S } from '../calendar/pickers';
 import { ActiveFilter, FilterButton, FilterSheet } from '@/components/FilterBits';
 import { adjustStock, createProduct, removeProduct, saveProduct } from './actions';
@@ -82,7 +83,17 @@ export type ProductsCtl = C;
 const tile = (c: C, cat: string, size: number, r: number, fs: number) => { const t = toneOf(c.cats, cat); return `flex:0 0 ${size}px;width:${size}px;height:${size}px;border-radius:${r}px;display:flex;align-items:center;justify-content:center;font-size:${fs}px;font-weight:600;background:${t.bg};color:${t.fg}`; };
 
 
+const cols = (c: C): Col<ProductRow>[] => [
+  { id: 'name', label: 'Product', flex: 2.6, min: 130, sort: 'text', value: (p) => p.name, cell: (p) => <Lead pic={<span style={S(tile(c, p.cat, 40, 12, 13))}>{initialsOf(p.name)}</span>} name={p.name} sub={p.brand} /> },
+  { id: 'cat', label: 'Category', flex: 1, min: 64, clip: true, sort: 'text', value: (p) => p.cat, cell: (p) => p.cat },
+  { id: 'price', label: 'Price', flex: 0.8, min: 56, sort: 'number', value: (p) => p.priceCents, cell: (p) => dollars(p.priceCents) },
+  { id: 'stock', label: 'In stock', flex: 0.8, min: 54, sort: 'number', value: (p) => p.stock, cell: (p) => p.stock, css: 'font-weight:500' },
+  { id: 'sold', label: 'Sold this week', flex: 1, min: 62, sort: 'number', value: (p) => p.sold, cell: (p) => p.sold },
+  { id: 'status', label: 'Status', flex: 1.1, min: 96, sort: 'rank', value: (p) => ['Out of stock', 'Low stock', 'In stock'].indexOf(p.status), cell: (p) => <Chip tone={STATUS[p.status].tone}>{p.status}</Chip> },
+];
+
 function Desktop({ c }: { c: C }) {
+  const list = cols(c), sorted = useSorted(c.list, list);
   const stat = (label: string, v: number) => <Stat label={label} value={v} />;
   return (
     <div className="only-d d-cal cal-root" style={S("flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px 32px 40px 32px;display:flex;flex-direction:column;gap:28px;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
@@ -95,25 +106,7 @@ function Desktop({ c }: { c: C }) {
             <div role="group" aria-label="Filter products" style={S('display:flex;flex-wrap:wrap;gap:8px')}>{FILTERS.map((f) => <FilterChip key={f.id} on={c.filter === f.id} onClick={() => c.setFilter(f.id)}>{f.label}</FilterChip>)}</div>
             <span style={S('color:#5E6673;font-size:13.5px')}>{`Showing ${c.list.length} of ${c.rows.length}`}</span>
           </div>
-          <div style={S('overflow-x:auto')}><div style={S('min-width:780px')}>
-            <div style={S('display:flex;align-items:center;gap:16px;padding:12px 20px;border-bottom:1px solid #EEF0F3;color:#5E6673;font-size:12.5px;font-weight:500')}>
-              {([['2.6', 'Product'], ['1', 'Category'], ['0.8', 'Price'], ['0.8', 'In stock'], ['1', 'Sold this week'], ['1.1', 'Status']] as const).map(([f, l]) => <div key={l} style={S(`flex:${f} 1 0;min-width:0`)}>{l}</div>)}
-            </div>
-            {c.list.map((p) => (
-              <button key={p.id} className="s-row" onClick={() => c.pick(p.id)} aria-label={`${p.name}, ${p.brand}, ${p.stock} in stock, ${p.status}`}
-                style={S('display:flex;align-items:center;gap:16px;width:100%;box-sizing:border-box;min-height:64px;padding:8px 20px;border:0;border-bottom:1px solid #EEF0F3;text-align:left;font:inherit;font-size:14px;color:#0E1116;background:' + (c.open && c.sel?.id === p.id ? '#F4F5F7' : 'transparent'))}>
-                <span style={S('flex:2.6 1 0;min-width:0;display:flex;align-items:center;gap:12px')}>
-                  <span style={S(tile(c, p.cat, 40, 12, 13))}>{initialsOf(p.name)}</span>
-                  <span style={S('min-width:0')}><span style={S('display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{p.name}</span><span style={S('display:block;font-size:12.5px;color:#5E6673;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{p.brand}</span></span>
-                </span>
-                <span style={S('flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{p.cat}</span>
-                <span style={S('flex:0.8 1 0;min-width:0')}>{dollars(p.priceCents)}</span>
-                <span style={S('flex:0.8 1 0;min-width:0;font-weight:500')}>{p.stock}</span>
-                <span style={S('flex:1 1 0;min-width:0')}>{p.sold}</span>
-                <span style={S('flex:1.1 1 0;min-width:0')}><Chip tone={STATUS[p.status].tone}>{p.status}</Chip></span>
-              </button>
-            ))}
-          </div></div>
+          <DeskTable cols={list} sorted={sorted} onPick={c.pick} isOn={(p) => c.open && c.sel?.id === p.id} label={(p) => `${p.name}, ${p.brand}, ${p.stock} in stock, ${p.status}`} />
           {c.list.length === 0 && <Note inList>{c.query.trim() ? `Nothing matches "${c.query.trim()}".` : 'No products yet.'}</Note>}
         </section>
       </div>

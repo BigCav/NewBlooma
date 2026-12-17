@@ -1,5 +1,6 @@
 import { requireCtx } from '@/lib/session';
 import { emailConfigured, smsConfigured } from '@/lib/notify';
+import { ymd } from '@/lib/format';
 import { loadOverview } from './data';
 import { ClientsView } from './ClientsView';
 
@@ -12,6 +13,7 @@ export default async function Clients() {
   return (
     <ClientsView
       clients={ov.rows} count={ov.count} newThisMonth={ov.newThisMonth} rebookRate={ov.rebookRate}
+      owner={ctx.staff.app_role === 'owner'} today={ymd(new Date(), ctx.salon.timezone)}
       channels={{ sms: smsConfigured(), email: emailConfigured() }}
     />
   );

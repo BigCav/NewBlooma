@@ -11,6 +11,7 @@ import { useNewParam } from '@/components/useNewParam';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState, useTransition } from 'react';
 import { MobileHeader, MobileTabs, PageHeader } from '@/components/Chrome';
+import { DeskTable, Lead, useSorted, type Col } from '@/components/DeskTable';
 import { S } from '../calendar/pickers';
 import { ServiceFlow } from './ServiceFlow';
 import { categoryTone } from '../products/shared';
@@ -129,9 +130,18 @@ const tile = (cIdx: number, cat: string) => { const t = categoryTone(cat, cIdx);
 const rowLabel = (s: SvcRow) => s.name + (s.addon ? ' (add-on)' : '') + ', ' + s.dur + ' minutes, ' + dollars(s.priceCents) + ', ' + (s.online ? 'bookable online' : 'hidden online');
 
 
+const COLS: Col<SvcRow>[] = [
+  { id: 'name', label: 'Service', flex: 3, min: 130, sort: 'text', value: (s) => s.name, cell: (s) => <Lead pic={<span style={S(tile(s.catIdx, s.cat))}>{initialsOf(s.name, { fallback: 'S' })}</span>} name={s.name} sub={s.desc} after={s.addon && <span style={S('margin-left:8px')}><Chip size="xs" tone="purple">Add-on</Chip></span>} /> },
+  { id: 'cat', label: 'Category', flex: 1, min: 64, clip: true, sort: 'text', value: (s) => s.cat, cell: (s) => s.cat },
+  { id: 'dur', label: 'Duration', flex: 0.9, min: 62, sort: 'number', value: (s) => s.dur, cell: (s) => duration(s.dur) },
+  { id: 'price', label: 'Price', flex: 0.8, min: 56, sort: 'number', value: (s) => s.priceCents, cell: (s) => dollars(s.priceCents), css: 'font-weight:500' },
+  { id: 'online', label: 'Online', flex: 1, min: 72, sort: 'rank', value: (s) => (s.online ? 0 : 1), cell: (s) => <Chip tone={s.online ? 'green' : 'grey'}>{s.online ? 'Online' : 'Hidden'}</Chip> },
+];
+
 function Desktop({ c }: { c: C }) {
   const { services, rows, cats, mode, selectedId, filter, setFilter, notice } = c;
   const online = services.filter((s) => s.online).length;
+  const sorted = useSorted(rows, COLS);
   const catCount = cats.filter((x) => services.some((s) => s.catId === x.id)).length;
   const chips = [{ id: 'all', label: 'All services' }, ...cats.map((x) => ({ id: x.id, label: x.name }))];
   return (
@@ -154,28 +164,7 @@ function Desktop({ c }: { c: C }) {
             </div>
             <span style={S('color:#5E6673;font-size:13.5px')}>{'Showing ' + rows.length + ' of ' + services.length}</span>
           </div>
-          <div style={S('overflow-x:auto')}>
-            <div style={S('min-width:760px')}>
-              <div style={S('display:flex;align-items:center;gap:16px;padding:12px 20px;border-bottom:1px solid #EEF0F3;color:#5E6673;font-size:12.5px;font-weight:500')}>
-                <div style={S('flex:3 1 0;min-width:0')}>Service</div><div style={S('flex:1 1 0;min-width:0')}>Category</div><div style={S('flex:0.9 1 0;min-width:0')}>Duration</div><div style={S('flex:0.8 1 0;min-width:0')}>Price</div><div style={S('flex:1 1 0;min-width:0')}>Online</div>
-              </div>
-              {rows.map((s) => (
-                <button key={s.id} className="s-row" onClick={() => c.select(s.id)} aria-label={rowLabel(s)} style={S('display:flex;align-items:center;gap:16px;width:100%;box-sizing:border-box;min-height:64px;padding:8px 20px;border:0;border-bottom:1px solid #EEF0F3;text-align:left;font:inherit;font-size:14px;color:#0E1116;background:' + (c.open && mode === 'edit' && selectedId === s.id ? '#F4F5F7' : 'transparent'))}>
-                  <span style={S('flex:3 1 0;min-width:0;display:flex;align-items:center;gap:12px')}>
-                    <span style={S(tile(s.catIdx, s.cat))}>{initialsOf(s.name, { fallback: 'S' })}</span>
-                    <span style={S('min-width:0')}>
-                      <span style={S('display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{s.name}{s.addon && <span style={S('margin-left:8px')}><Chip size="xs" tone="purple">Add-on</Chip></span>}</span>
-                      <span style={S('display:block;font-size:12.5px;color:#5E6673;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{s.desc}</span>
-                    </span>
-                  </span>
-                  <span style={S('flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{s.cat}</span>
-                  <span style={S('flex:0.9 1 0;min-width:0')}>{duration(s.dur)}</span>
-                  <span style={S('flex:0.8 1 0;min-width:0;font-weight:500')}>{dollars(s.priceCents)}</span>
-                  <span style={S('flex:1 1 0;min-width:0')}><Chip tone={s.online ? 'green' : 'grey'}>{s.online ? 'Online' : 'Hidden'}</Chip></span>
-                </button>
-              ))}
-            </div>
-          </div>
+          <DeskTable cols={COLS} sorted={sorted} onPick={c.select} isOn={(s) => c.open && mode === 'edit' && selectedId === s.id} label={rowLabel} />
           {rows.length === 0 && <Note inList>{services.length === 0 ? (c.canEdit ? 'No services yet. Add a category, then your first service.' : 'No services yet.') : 'Nothing matches "' + c.query.trim() + '".'}</Note>}
         </section>
 

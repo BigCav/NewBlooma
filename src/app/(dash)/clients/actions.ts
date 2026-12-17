@@ -25,7 +25,7 @@ export async function createClient(name: string, email: string, phone: string): 
   const { data, error } = await sb.from('clients').insert({ salon_id: salon.id, name, email: email || null, phone: phone || null }).select('id').single();
   if (error) return { error: error.code === '23505' ? 'A client with that email already exists.' : friendly(error.message) };
   revalidatePath('/clients');
-  return { ok: true, row: { id: data.id, name, email, phone, tag: 'New', last: 'None yet', lastService: 'No visits', next: 'Not booked', staff: 'Not set', visits: 0, spentCents: 0 } };
+  return { ok: true, row: { id: data.id, name, email, phone, tag: 'New', last: 'None yet', lastService: 'No visits', next: 'Not booked', staff: 'Not set', visits: 0, spentCents: 0, lastAt: null, nextAt: null, since: ymd(new Date(), salon.timezone) } };
 }
 
 /** Change a client's name, email, phone and birthday. Email is optional, but must be valid and not used by another client. */

@@ -13,13 +13,15 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { MobileHeader, MobileTabs, PageHeader } from '@/components/Chrome';
+import { DeskTable, Lead, useSorted, type Col } from '@/components/DeskTable';
+import { ClientsDownload } from '@/components/Download';
 import { S } from '../calendar/pickers';
 import { createClient } from './actions';
 import { ActiveFilter, FilterButton, FilterSheet } from '@/components/FilterBits';
 import { NewClientFlow } from './NewClientFlow';
 import { FILTERS, TAG_TONE, type Channels, type ClientRow } from './shared';
 
-type Props = { clients: ClientRow[]; count: number; newThisMonth: number; rebookRate: string; channels: Channels };
+type Props = { clients: ClientRow[]; count: number; newThisMonth: number; rebookRate: string; channels: Channels; /** Only the owner can download the list. */ owner: boolean; today: string };
 type Mode = 'view' | 'new';
 const SHOW_MAX = 300;
 
@@ -124,10 +126,18 @@ function Panel({ c }: { c: C }) {
   </>);
 }
 
+const COLS: Col<ClientRow>[] = [
+  { id: 'name', label: 'Client', flex: 2.4, min: 120, sort: 'text', value: (r) => r.name, cell: (r) => <Lead pic={<Avatar name={r.name} size="md" />} name={r.name} sub={r.email || 'No email'} /> },
+  { id: 'last', label: 'Last visit', flex: 1.2, min: 58, sort: 'date', value: (r) => r.lastAt, cell: (r) => r.last },
+  { id: 'next', label: 'Next appointment', flex: 1.4, min: 84, sort: 'clock', value: (r) => r.nextAt, cell: (r) => r.next },
+  { id: 'visits', label: 'Visits', flex: 0.7, min: 44, sort: 'number', value: (r) => r.visits, cell: (r) => r.visits },
+  { id: 'spent', label: 'Spent', flex: 0.9, min: 62, sort: 'number', value: (r) => r.spentCents, cell: (r) => dollars(r.spentCents) },
+  { id: 'status', label: 'Status', flex: 1, min: 76, sort: 'rank', value: (r) => FILTERS.findIndex((f) => f.id === r.tag), cell: (r) => <Chip tone={TAG_TONE[r.tag]}>{r.tag}</Chip> },
+];
+
 function Desktop({ c }: { c: C }) {
   const router = useRouter();
-  const rows = c.filtered.slice(0, SHOW_MAX);
-  const rowS = (on: boolean) => 'display:flex;align-items:center;gap:16px;width:100%;box-sizing:border-box;min-height:64px;padding:8px 20px;border:0;border-bottom:1px solid #EEF0F3;text-align:left;font:inherit;font-size:14px;color:#0E1116;background:' + (on ? '#F4F5F7' : 'transparent');
+  const sorted = useSorted(c.filtered, COLS), shown = Math.min(c.filtered.length, SHOW_MAX);
   const big = (l: string, v: string) => <Stat key={l} label={l} value={v} />;
   return (
     <div className="only-d d-cal cal-root" style={S("flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px 32px 40px 32px;display:flex;flex-direction:column;gap:28px;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
@@ -141,30 +151,14 @@ function Desktop({ c }: { c: C }) {
             <div role="group" aria-label="Filter clients" style={S('display:flex;flex-wrap:wrap;gap:8px')}>
               {FILTERS.map((f) => <FilterChip key={f.id} on={c.filter === f.id} onClick={() => c.setFilter(f.id)}>{f.label}</FilterChip>)}
             </div>
-            <span style={S('color:#5E6673;font-size:13.5px')}>{`Showing ${rows.length} of ${c.count}`}</span>
-          </div>
-          <div style={S('overflow-x:auto')}>
-            <div style={S('min-width:780px')}>
-              <div style={S('display:flex;align-items:center;gap:16px;padding:12px 20px;border-bottom:1px solid #EEF0F3;color:#5E6673;font-size:12.5px;font-weight:500')}>
-                <div style={S('flex:2.4 1 0;min-width:0')}>Client</div><div style={S('flex:1.2 1 0;min-width:0')}>Last visit</div><div style={S('flex:1.4 1 0;min-width:0')}>Next appointment</div>
-                <div style={S('flex:0.7 1 0;min-width:0')}>Visits</div><div style={S('flex:0.9 1 0;min-width:0')}>Spent</div><div style={S('flex:1 1 0;min-width:0')}>Status</div>
-              </div>
-              {rows.map((r) => (
-                <button key={r.id} className="s-row" onClick={() => c.select(r.id)} onDoubleClick={() => router.push(`/clients/${r.id}`)} title="Double-click to open the profile" aria-label={`${r.name}, ${r.tag}, last visit ${r.last}`} style={S(rowS(c.open && r.id === c.sel?.id && c.mode !== 'new'))}>
-                  <span style={S('flex:2.4 1 0;min-width:0;display:flex;align-items:center;gap:12px')}>
-                    <Avatar name={r.name} size="md" />
-                    <span style={S('min-width:0')}><span style={S('display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{r.name}</span><span style={S('display:block;font-size:12.5px;color:#5E6673;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{r.email || 'No email'}</span></span>
-                  </span>
-                  <span style={S('flex:1.2 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{r.last}</span>
-                  <span style={S('flex:1.4 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{r.next}</span>
-                  <span style={S('flex:0.7 1 0;min-width:0')}>{r.visits}</span>
-                  <span style={S('flex:0.9 1 0;min-width:0')}>{dollars(r.spentCents)}</span>
-                  <span style={S('flex:1 1 0;min-width:0')}><Chip tone={TAG_TONE[r.tag]}>{r.tag}</Chip></span>
-                </button>
-              ))}
+            <div style={S('display:flex;align-items:center;gap:16px')}>
+              <span style={S('color:#5E6673;font-size:13.5px')}>{`Showing ${shown} of ${c.count}`}</span>
+              {c.owner && <ClientsDownload rows={sorted.rows} all={sorted.rows.length === c.items.length} today={c.today} />}
             </div>
           </div>
-          {rows.length === 0 && <Note inList>{c.items.length === 0 ? 'No clients yet.' : `Nothing matches "${c.query.trim()}".`}</Note>}
+          <DeskTable cols={COLS} sorted={sorted} max={SHOW_MAX} onPick={c.select} onOpen={(id) => router.push(`/clients/${id}`)} hint="Double-click to open the profile"
+            isOn={(r) => c.open && r.id === c.sel?.id && c.mode !== 'new'} label={(r) => `${r.name}, ${r.tag}, last visit ${r.last}`} />
+          {shown === 0 && <Note inList>{c.items.length === 0 ? 'No clients yet.' : `Nothing matches "${c.query.trim()}".`}</Note>}
           {c.filtered.length > SHOW_MAX && <p style={S('margin:0;padding:16px 20px;color:#5E6673;font-size:13px;border-top:1px solid #EEF0F3')}>Showing the first {SHOW_MAX}. Search to narrow the list.</p>}
         </section>
       </div>

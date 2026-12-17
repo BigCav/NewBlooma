@@ -64,7 +64,7 @@ export default async function Sales({ searchParams }: { searchParams: Promise<{ 
       method: status === 'Pending' ? 'Not taken yet' : METHOD[s.method] ?? '', status,
       amount: s.subtotal_cents + s.discount_cents, discount: s.discount_cents, discountNote: s.discount_note ?? '', taxRate: Number(s.tax_rate), taxIncl: !!s.tax_inclusive, tip: s.tip_cents, surcharge: ((s.card_payments ?? []) as { surcharge_cents: number; status: string }[]).filter((x) => x.status === 'approved' || x.status === 'refunded').reduce((a, x) => a + x.surcharge_cents, 0),
       cardTxn: latestTxn(s.card_payments, 'TM', ['approved', 'refunded']), refundTxn: latestTxn(s.card_payments, 'RF', ['refunded']), tax: s.tax_inclusive ? 0 : s.tax_cents, total: s.total_cents,
-      dayShort: dShort(day), gst: s.tax_cents, range: s.bookings?.starts_at && s.bookings?.ends_at ? timeRange(time12(s.bookings.starts_at, tz), time12(s.bookings.ends_at, tz)) : '',
+      at: when, dayShort: dShort(day), gst: s.tax_cents, range: s.bookings?.starts_at && s.bookings?.ends_at ? timeRange(time12(s.bookings.starts_at, tz), time12(s.bookings.ends_at, tz)) : '',
       lines: items.map((i) => ({ label: i.label as string, qty: i.qty as number, cents: i.price_cents as number, dur: i.service_id ? durOf.get(i.service_id as string) ?? null : null, svc: !!i.service_id, productId: (i.product_id as string | null) ?? null, serviceId: (i.service_id as string | null) ?? null })),
       txn: openTxn.get(s.id),
       canEdit: status === 'Pending' && canEdit && items.filter((i) => i.service_id).length === 1,
@@ -94,7 +94,7 @@ export default async function Sales({ searchParams }: { searchParams: Promise<{ 
         {(flagged as any[]).map((f) => <div key={f.id}>{f.sales?.clients?.name ?? 'Walk-in'}, {dollars(f.amount_cents)}: {f.review_note ?? 'Needs a manual check.'}</div>)}
       </div>
     )}
-    <SalesView canDiscount={canEdit} rows={rows} bars={bars} todayTotal={todayTotal} paidCount={todayPaid.length} subtitle={t.full}
+    <SalesView canDiscount={canEdit} owner={staff.app_role === 'owner'} today={today} yearFrom={salon.currency === 'AUD' ? 7 : salon.currency === 'NZD' ? 4 : 1} rows={rows} bars={bars} todayTotal={todayTotal} paidCount={todayPaid.length} subtitle={t.full}
       methods={methods} acceptCard={st.accept_card !== false} services={services} catalog={buildServices(svcs as any[], sa)} offers={buildOffers(ss)} packages={packages} products={((prods ?? []) as any[]).map((x) => ({ id: x.id as string, name: x.name as string, brand: (x.brand ?? '') as string, priceCents: x.price_cents as number, stock: x.stock as number }))} askTip={st.ask_for_tip} initial={{ sale: sp.sale ?? null, pay: sp.pay === '1', card: sp.card ?? '' }} />
   </>;
 }

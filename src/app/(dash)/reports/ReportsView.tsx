@@ -3,6 +3,7 @@
 // the {{ }} holes are real figures from the report_dashboard function.
 import { useEffect, useState } from 'react';
 import { MobileHeader, MobileTabs, PageHeader } from '@/components/Chrome';
+import { ReportDownload } from '@/components/Download';
 import { FilterSheet } from '@/components/FilterBits';
 import { S } from '../calendar/pickers';
 import { Avatar, FieldError, FilterChip, Icon, TILE } from '@/components/ui';
@@ -141,7 +142,7 @@ function Body({ c, m }: { c: C; m: boolean }) {
     {fopen && <FilterSheet title="Report period" options={c.periods.map((x) => ({ id: x.id, label: x.label }))} value={p.id} onPick={(id) => c.setPid(id)} onClose={() => setFopen(false)} />}
   </>);
   return (<>
-    {chips}
+    <div style={S('display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px')}>{chips}<ReportDownload p={p} heat={c.heat} /></div>
     <section aria-label="Key numbers" style={S('display:flex;flex-wrap:wrap;gap:24px 64px')}>
       {kpis.map(([l, v, d]) => (
         <div key={l}><div style={S('color:#5E6673;font-size:13.5px')}>{l}</div><div style={S('margin-top:4px;font-size:38px;line-height:1.1;font-weight:500;letter-spacing:-0.03em')}>{v}</div>
