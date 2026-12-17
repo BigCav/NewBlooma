@@ -39,6 +39,18 @@ export function CalGrid({ c, props }: { c: ReturnType<typeof useCalendar>; props
   }, [moved, c.bookings]);
   const bookings = moved ? c.bookings.map((b) => (b.id === moved.id && samePlace(placeOf(b), moved.from) ? { ...b, ...moved.to } : b)) : c.bookings;
 
+  // Appointments that turn up while the same day is on screen get a short glow, so a new online booking is easy to spot.
+  const shownKey = view + day, known = useRef<{ key: string; ids: Set<string> } | null>(null);
+  const [glow, setGlow] = useState<ReadonlySet<string>>(new Set());
+  useLayoutEffect(() => {
+    const ids = new Set(c.bookings.map((b) => b.id)), was = known.current;
+    known.current = { key: shownKey, ids };
+    if (was?.key !== shownKey) return;
+    const add = [...ids].filter((id) => !was.ids.has(id));
+    if (add.length) setGlow((g) => new Set([...g, ...add]));
+  }, [c.bookings, shownKey]);
+  useEffect(() => { if (!glow.size) return; const t = setTimeout(() => setGlow(new Set()), 2700); return () => clearTimeout(t); }, [glow]);
+
   const win = (staffId: string, ymd: string) => workWindow(hrsOf(ymd), props.shifts ? props.shifts[staffId]?.[dayInfo(ymd).wd] : [0, 1440]);
   const world: MoveWorld = {
     today, now, window: win, staff: (id) => firstName(staffName(id), ''), serviceName: (id) => c.services.find((s) => s.id === id)?.name ?? 'that service',
@@ -147,7 +159,7 @@ export function CalGrid({ c, props }: { c: ReturnType<typeof useCalendar>; props
     const pad = week ? (compact ? '0 8px' : '6px 8px') : compact ? '0 10px' : '7px 10px', one = compact && !week, edge = week ? 3 : 5;
     const line = (size: number, extra = '') => S('max-width:100%;min-width:0;font-size:' + size + 'px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis' + extra);
     return (
-      <button key={b.id} className="cal-bk" data-grab={grab ? '' : undefined} aria-label={v.label + (b.paid ? ', paid' : '')}
+      <button key={b.id} className={'cal-bk' + (glow.has(b.id) ? ' cal-new' : '')} data-grab={grab ? '' : undefined} aria-label={v.label + (b.paid ? ', paid' : '')}
         onPointerDown={(e) => press(e, b, i)} onClick={() => { if (skipClick.current) return; hideCard(); openBooking(b.id); }}
         onPointerEnter={(e) => { setSlot(null); if (e.pointerType !== 'touch' && !stopDrag.current && !ask && !c.open) showCard(b.id, e.currentTarget); }} onPointerLeave={hideCard}
         style={S('position:absolute;left:' + edge + 'px;right:' + edge + 'px;top:' + (y(b.start) + 2) + 'px;height:' + (mins / 60 * HOUR_PX - 4) + 'px;box-sizing:border-box;border:0;border-radius:' + (tiny ? 7 : week ? 10 : 12) + 'px;text-align:left;overflow:hidden;font:inherit;background:' + tone.bg + ';color:' + tone.fg + ';padding:' + pad + ';display:flex;flex-direction:' + (one ? 'row' : 'column') + ';align-items:' + (one ? 'center' : 'flex-start') + ';justify-content:' + (compact && week ? 'center' : 'flex-start') + ';gap:' + (one ? 8 : 1) + 'px'

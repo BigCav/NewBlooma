@@ -3,6 +3,7 @@ import { Suspense } from 'react';
 import { requireCtx } from '@/lib/session';
 import { SideNav, TabBar, UnreadSync } from '@/components/Nav';
 import { NewApptHost } from '@/components/NewApptHost';
+import { LiveSync } from '@/components/LiveSync';
 import { NewMenuHost } from '@/components/NewMenu';
 import { ThemeApply } from '@/components/Theme';
 
@@ -25,6 +26,7 @@ export default async function DashLayout({ children }: { children: React.ReactNo
       <TabBar />
       <NewApptHost />
       <NewMenuHost />
+      <LiveSync salonId={ctx.salon.id} />
     </div>
   );
 }

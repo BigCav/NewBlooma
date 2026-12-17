@@ -14,8 +14,10 @@ import { dollars } from '@/lib/format';
 import { duration, plural, refDigits } from '@/lib/display';
 import { bookingStatus } from '@/lib/status';
 import { firstName } from '@/lib/people';
+import { newsJustShown } from '@/components/toast';
+import { settlePending, withPending, type Pending } from '@/lib/live';
 export function useCalendar(props: Props) {
-  const { day, today, view, tz, team, bookings, blocks, hours, services, offers, cfg } = props;
+  const { day, today, view, tz, team, blocks, hours, services, offers, cfg } = props;
   const router = useRouter();
   const minsNow = () => { const p = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date()); return Number(p.find((x) => x.type === 'hour')!.value) * 60 + Number(p.find((x) => x.type === 'minute')!.value); };
   const [now, setNow] = useState(props.nowMin);
@@ -38,6 +40,12 @@ export function useCalendar(props: Props) {
   const [ed, setEd] = useState<{ ids: string[]; start: number | null }>({ ids: [], start: null });
   const [avail, setAvail] = useState<Avail>(null);
   const [plan, setPlan] = useState<Awaited<ReturnType<typeof walkinPlan>> | null>(null);
+
+  // A status that was just clicked shows at once, and stays until the page's own copy says the same.
+  const [over, setOver] = useState<Record<string, Pending<string>>>({});
+  const clicks = useRef(0);
+  const bookings = withPending(props.bookings, over);
+  useEffect(() => { setOver((o) => settlePending(props.bookings, o)); }, [props.bookings, over]);
 
   const staffName = (id: string) => team.find((t) => t.id === id)?.name ?? '';
   const closedDays = props.closed ?? {};
@@ -108,8 +116,19 @@ export function useCalendar(props: Props) {
     if (r && r.error) { setError(r.error); return; }
     setNotice((r && r.note) || ok); done?.(); refresh();
   });
+  /** A status change: on screen straight away, saved behind it, and put back with the reason if it could not be saved. Payments never go this way. */
+  const changeStatus = (b: { id: string }, to: CalBooking['status'], save: () => Promise<{ error?: string; note?: string } | void>, ok: string, done?: () => void) => {
+    const seq = ++clicks.current;
+    const mine = (f: (p: Pending<string>) => Pending<string> | null) => setOver((o) => { if (o[b.id]?.seq !== seq) return o; const { [b.id]: p, ...rest } = o, n = f(p); return n ? { ...rest, [b.id]: n } : rest; });
+    setError(''); setNotice(''); setOver((o) => ({ ...o, [b.id]: { to, saved: false, seq } })); done?.();
+    save().catch(() => ({ error: 'That was not saved. Check your connection and try again.', note: undefined })).then((r) => {
+      if (r && r.error) { mine(() => null); setError(r.error); return; }
+      mine((p) => ({ ...p, saved: true })); setNotice((r && r.note) || ok);
+      setTimeout(() => mine(() => null), 8000);
+    });
+  };
   const started = (b: { dayYmd: string; start: number }) => b.dayYmd < today || (b.dayYmd === today && b.start <= now);
-  const markNoShow = (b: { id: string; client: string }) => act(() => noShowBooking(b.id), firstName(b.client, '') + ' marked as a no-show', () => { setOpen(false); setMode('view'); });
+  const markNoShow = (b: { id: string; client: string }) => changeStatus(b, 'no_show', () => noShowBooking(b.id), firstName(b.client, '') + ' marked as a no-show', () => { setOpen(false); setMode('view'); });
   const [msg, setMsg] = useState('');
   const startMessage = () => { setMsg(''); setMode('message'); setError(''); setNotice(''); };
   const sendMessage = () => { if (!cur) return; if (!msg.trim()) { setError('Write a message first.'); return; } act(() => messageBookingClient(cur.id, msg), 'Message sent', () => { setMode('view'); setMsg(''); }); };
@@ -118,8 +137,8 @@ export function useCalendar(props: Props) {
   const startCheckout = (id: string) => { setSelId(id); setOpen(true); setMode('checkout'); setCo({ method: 'card', tip: cfg.askTip ? cfg.tipDefault : 0, code: '', disc: NO_DISC, svc: null, prods: {}, pkgs: [] }); setError(''); setNotice(''); };
   const primary = (b: CalBk) => {
     const k = kindOf(b.status);
-    if (k === 'confirmed') { if (b.dayYmd > today) { setError('You can check someone in on the day of their appointment.'); return; } act(() => checkInBooking(b.id), firstName(b.client, '') + ' checked in'); }
-    else if (k === 'pending') act(() => approveBooking(b.id), firstName(b.client, '') + ' approved');
+    if (k === 'confirmed') { if (b.dayYmd > today) { setError('You can check someone in on the day of their appointment.'); return; } changeStatus(b, 'checked_in', () => checkInBooking(b.id), firstName(b.client, '') + ' checked in'); }
+    else if (k === 'pending') changeStatus(b, 'confirmed', () => approveBooking(b.id), firstName(b.client, '') + ' approved');
     else if (k === 'live') startCheckout(b.id);
     else if (b.saleId) router.push(`/sales?sale=${b.saleId}`);
   };
@@ -465,6 +484,15 @@ export function useCalendar(props: Props) {
   }, [query, props.remoteSearch]);
   useEffect(() => { if (pendingSel && bookings.some((b) => b.id === pendingSel)) setPendingSel(null); }, [bookings, pendingSel]);
 
+  // The appointment that is open has gone (the client cancelled it, or someone moved it to another day): say so instead of leaving an empty panel.
+  const had = useRef<string | null>(null);
+  useEffect(() => {
+    if (cur) { had.current = cur.id; return; }
+    const gone = had.current !== null && had.current === selId; if (busy) return;
+    had.current = null;
+    if (gone && open && term.phase !== 'pending' && ['view', 'edit', 'resched', 'message', 'checkout'].includes(mode)) { setOpen(false); setMode('view'); setError(''); setTimeout(() => { if (!newsJustShown()) setNotice('That appointment was just cancelled or moved to another day'); }, 1200); } // "Mia cancelled Fri 18 Dec" says more, so it goes first
+  }, [cur, selId, open, mode, busy, term.phase]);
+
   const close = () => { if (term.phase === 'pending') return; setOpen(false); setMode('view'); setError(''); };
   const backToView = () => { setMode('view'); setError(''); };
   const hasError = !!error;
@@ -487,5 +515,5 @@ export function useCalendar(props: Props) {
   }) : [];
 
   const nLock = lockFor(nf.services), edLock = lockFor(ed.ids);
-  return { openAt, nKept, nLone, wiLone, solo: team.length === 1, laterUp, laterLate, laterDone, nLock, edLock, lockFor, HOUR_PX, act, activeCards, addWalkin, amap, av, avail, availKey, backToView, bf, bfDur, blank, blockId, blockRows, blocks, bookings, busy, bvB, cards, cfg, charge, chk, close, co, coMath, createNew, cur, day, dayB, dayHrs, days14, di, doneBk, ed, editPlan, error, firstOpenDay, gEnd, gHours, gStart, go, hasError, hours, hrsOf, closedWhy, cancelAsk, setCancelAsk, later, laterBk, minutesFromIso, mode, moveBooking, nFirstSvc, nKeyStr, nKeys, nOffers, nPickSvc, nPlan, nSlots, nWhy, nf, notice, now, nowTop, offered, offers, open, openBlock, openBooking, openDays, openNew, pageSubtitle, pageTitle, pendingSel, plan, primary, query, reason, refresh, router, row, rs, saveBlock, saveEdit, searchOpen, seg, sel, selId, services, setAmap, setAvail, setBf, setBlockId, setCo, setEd, setError, setMode, setNf, setNotice, setNow, setOpen, setPendingSel, setPlan, setQuery, setRs, setSearchOpen, setSelId, setSres, setStaffSel, setWi, setWkOpen, slotsFor, sq, sres, staffName, staffSel, startCheckout, startResched, startT, statCount, statRevenue, statNext, strip, svcMap, team, today, todayList, tz, upcoming, view, viewEvents, vm, weekDays, wi, wiPlanText, wiPlanCss, wiSvc, wkCards, wkOpen, wkRange, wkStaff, wkTitle, ws, msg, setMsg, startMessage, sendMessage, started, markNoShow, lf, setLf, openLate, lateList, saveLate, confirmRefund, setConfirmRefund, doRefund, finishRefund, backFromRefund, products: props.products ?? [], packages: props.packages ?? {}, term, retryCard, finishCard, payNow, toggleSvc };
+  return { changeStatus, openAt, nKept, nLone, wiLone, solo: team.length === 1, laterUp, laterLate, laterDone, nLock, edLock, lockFor, HOUR_PX, act, activeCards, addWalkin, amap, av, avail, availKey, backToView, bf, bfDur, blank, blockId, blockRows, blocks, bookings, busy, bvB, cards, cfg, charge, chk, close, co, coMath, createNew, cur, day, dayB, dayHrs, days14, di, doneBk, ed, editPlan, error, firstOpenDay, gEnd, gHours, gStart, go, hasError, hours, hrsOf, closedWhy, cancelAsk, setCancelAsk, later, laterBk, minutesFromIso, mode, moveBooking, nFirstSvc, nKeyStr, nKeys, nOffers, nPickSvc, nPlan, nSlots, nWhy, nf, notice, now, nowTop, offered, offers, open, openBlock, openBooking, openDays, openNew, pageSubtitle, pageTitle, pendingSel, plan, primary, query, reason, refresh, router, row, rs, saveBlock, saveEdit, searchOpen, seg, sel, selId, services, setAmap, setAvail, setBf, setBlockId, setCo, setEd, setError, setMode, setNf, setNotice, setNow, setOpen, setPendingSel, setPlan, setQuery, setRs, setSearchOpen, setSelId, setSres, setStaffSel, setWi, setWkOpen, slotsFor, sq, sres, staffName, staffSel, startCheckout, startResched, startT, statCount, statRevenue, statNext, strip, svcMap, team, today, todayList, tz, upcoming, view, viewEvents, vm, weekDays, wi, wiPlanText, wiPlanCss, wiSvc, wkCards, wkOpen, wkRange, wkStaff, wkTitle, ws, msg, setMsg, startMessage, sendMessage, started, markNoShow, lf, setLf, openLate, lateList, saveLate, confirmRefund, setConfirmRefund, doRefund, finishRefund, backFromRefund, products: props.products ?? [], packages: props.packages ?? {}, term, retryCard, finishCard, payNow, toggleSvc };
 }

@@ -13,7 +13,7 @@ import { firstName } from '@/lib/people';
 import { S } from '../calendar/pickers';
 import { MobileItem } from './MobileItem';
 import { acceptRequest, declineRequest, markAllRead, markDone, markRead } from './actions';
-import { FILTERS, REASONS, STATUS, TYPES, isInfo, needsAction, type InboxItem } from './shared';
+import { FILTERS, REASONS, STATUS, TYPES, isInfo, needsAction, type InboxItem, type ItemStatus } from './shared';
 
 const PER_PAGE = 15;
 
@@ -46,6 +46,10 @@ function useInbox(props: { items: InboxItem[] }) {
   const [error, setError] = useState('');
   const [open, setOpen] = useState(false);
   const [page, setPage] = useState(0);
+  // What was clicked here shows at once; when the list has been loaded again it is right by itself, so only what is still being saved stays on top.
+  const saving = useRef(new Set<string>());
+  useEffect(() => { setOver((o) => { const keep = Object.entries(o).filter(([id]) => saving.current.has(id)); return keep.length === Object.keys(o).length ? o : Object.fromEntries(keep); }); }, [props.items]);
+  const unpatch = (id: string) => setOver((o) => { const { [id]: _, ...rest } = o; return rest; });
   const patch = (id: string, p: Partial<InboxItem>) => setOver((o) => ({ ...o, [id]: { ...(o[id] ?? {}), ...p } }));
 
   const select = (id: string) => {
@@ -56,12 +60,22 @@ function useInbox(props: { items: InboxItem[] }) {
     setOver((o) => { const n = { ...o }; for (const i of items) if (i.unread) n[i.id] = { ...(n[i.id] ?? {}), unread: false }; return n; });
     markAllRead().then((r) => { if (r.error) setError(r.error); router.refresh(); });
   };
-  const done = (fn: () => Promise<{ error?: string; notice?: string }>, ok: (n?: string) => void) => startT(async () => { const r = await fn(); if (r.error) { setError(r.error); return; } setError(''); ok(r.notice); router.refresh(); });
-  const accept = () => sel && done(() => acceptRequest(sel.id), (n) => { patch(sel.id, { status: 'accepted', unread: false }); setNotice(n ?? 'Approved'); });
+  /** Shows the result straight away, saves it, and puts it back with the reason if it could not be saved. */
+  const done = (id: string, to: ItemStatus, fn: () => Promise<{ error?: string; notice?: string }>, ok: (n?: string) => void, undo?: () => void) => {
+    setError(''); setNotice(''); saving.current.add(id); patch(id, { status: to, unread: false });
+    startT(async () => {
+      const r = await fn().catch(() => ({ error: 'That was not saved. Check your connection and try again.', notice: undefined }));
+      saving.current.delete(id);
+      if (r.error) { unpatch(id); undo?.(); setError(r.error); return; }
+      ok(r.notice); router.refresh();
+    });
+  };
+  const accept = () => sel && done(sel.id, 'accepted', () => acceptRequest(sel.id), (n) => setNotice(n ?? 'Approved'));
   const sendDecline = () => {
     if (!sel) return;
     if (!reason) { setError('Choose a reason so we can tell ' + firstName(sel.client) + '.'); return; }
-    done(() => declineRequest(sel.id, reason), (n) => { patch(sel.id, { status: 'declined', unread: false }); setMode('view'); setReason(null); setNotice(n ?? 'Declined'); });
+    const why = reason; setMode('view'); setReason(null);
+    done(sel.id, 'declined', () => declineRequest(sel.id, why), (n) => setNotice(n ?? 'Declined'), () => { setMode('decline'); setReason(why); });
   };
   /** The conversation panel sent a reply: keep the list in step. */
   const replied = (text: string) => {
@@ -69,7 +83,7 @@ function useInbox(props: { items: InboxItem[] }) {
     if (sel.type === 'message') patch(sel.id, { thread: [...sel.thread, { mine: true, text, at: 'Now' }], unread: false });
     router.refresh();
   };
-  const finish = () => sel && done(() => markDone(sel.id), () => { patch(sel.id, { status: 'done', unread: false }); setMode('view'); setNotice(''); });
+  const finish = () => sel && done(sel.id, 'done', () => markDone(sel.id), () => undefined);
   const cancel = () => { setMode('view'); setError(''); setReason(null); };
 
   const q = query.trim().toLowerCase();

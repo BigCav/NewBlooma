@@ -321,7 +321,7 @@ export function MobileCalendar({ c, props, drawer }: { c: ReturnType<typeof useC
                   <button onClick={backToView} style={S(SECOND)}>Back</button>
                 </div>
                 {sel && sel.canEdit && sel.k !== 'live' && (c.cancelAsk
-                  ? <CancelPick name={firstName(cur.client, '')} mobile busy={busy} onBack={() => c.setCancelAsk(false)} onConfirm={(why) => act(() => cancelBooking(cur.id, why), firstName(cur.client, '') + "'s appointment cancelled", () => { c.setCancelAsk(false); setOpen(false); setMode('view'); })} />
+                  ? <CancelPick name={firstName(cur.client, '')} mobile busy={busy} onBack={() => c.setCancelAsk(false)} onConfirm={(why) => c.changeStatus(cur, 'cancelled', () => cancelBooking(cur.id, why), firstName(cur.client, '') + "'s appointment cancelled", () => { c.setCancelAsk(false); setOpen(false); setMode('view'); })} />
                   : <button onClick={() => c.setCancelAsk(true)} style={S(DANGER + ';flex:0 0 auto;width:100%')}>Cancel appointment</button>)}
               </>);
             })()}
@@ -390,7 +390,7 @@ export function MobileCalendar({ c, props, drawer }: { c: ReturnType<typeof useC
       {st && open && mode === 'view' && sel && (
         <BottomSheet label="Change status" onClose={() => setSt('')} backdropLabel="Close status" z={6} gap={6} handleGap={12}>
             {st === 'cancel'
-              ? <CancelPick name={firstName(sel.b.client, '')} mobile busy={busy} onBack={() => setSt('list')} onConfirm={(why) => act(() => cancelBooking(sel.b.id, why), firstName(sel.b.client, '') + "'s appointment cancelled", () => { setSt(''); setOpen(false); setMode('view'); })} />
+              ? <CancelPick name={firstName(sel.b.client, '')} mobile busy={busy} onBack={() => setSt('list')} onConfirm={(why) => c.changeStatus(sel.b, 'cancelled', () => cancelBooking(sel.b.id, why), firstName(sel.b.client, '') + "'s appointment cancelled", () => { setSt(''); setOpen(false); setMode('view'); })} />
               : (() => {
                 const ITEM = 'display:flex;align-items:center;gap:14px;width:100%;min-height:56px;box-sizing:border-box;padding:0;border:0;background:transparent;font:inherit;font-size:16px;text-align:left;color:#0E1116;cursor:pointer';
                 const ico = (children: React.ReactNode) => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" style={S('flex:0 0 auto')} aria-hidden="true">{children}</svg>;
@@ -398,7 +398,7 @@ export function MobileCalendar({ c, props, drawer }: { c: ReturnType<typeof useC
                 const pick = (t: 'confirmed' | 'checked_in' | 'in_progress', label: string) => {
                   setSt('');
                   if (t !== 'confirmed' && sel.b.dayYmd > today) { setError('You can check someone in on the day of their appointment.'); return; }
-                  act(() => setBookingStatus(sel.b.id, t), firstName(sel.b.client, '') + ' is now ' + label.toLowerCase());
+                  c.changeStatus(sel.b, t, () => setBookingStatus(sel.b.id, t), firstName(sel.b.client, '') + ' is now ' + label.toLowerCase());
                 };
                 const cur = sel.b.status;
                 const rows: [string, 'confirmed' | 'checked_in' | 'in_progress', string, React.ReactNode][] = [

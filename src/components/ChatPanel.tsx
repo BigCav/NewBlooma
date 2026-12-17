@@ -3,6 +3,7 @@
 // the client's profile and the inbox (on desktop and on the phone), so writing to a client looks the same everywhere.
 import { Avatar, BACK, Note, FieldError, PAGE, RING, SEND, dim } from '@/components/ui';
 import { useEffect, useRef, useState, useTransition, type ReactNode } from 'react';
+import { onLive } from './live';
 import { clientThread } from '@/app/(dash)/clients/actions';
 import type { ChatMsg } from '@/app/(dash)/clients/thread';
 import { S } from '@/app/(dash)/calendar/pickers';
@@ -74,6 +75,13 @@ export function ChatPanel({ clientId, name, first, context, top, menu, initial, 
     clientThread(clientId).then((r) => { if (!live) return; if (!initial) setThread(r.messages); setNote(r.note); setLoading(false); }).catch(() => { if (live) setLoading(false); });
     return () => { live = false; };
   }, [clientId]); // eslint-disable-line react-hooks/exhaustive-deps
+  // An answer that comes in while the conversation is open.
+  useEffect(() => {
+    if (!clientId) return;
+    let live = true;
+    const stop = onLive((s) => { if (s.t === 'inbox_messages') clientThread(clientId).then((r) => { if (live) setThread((m) => (r.messages.length >= m.length ? r.messages : m)); }).catch(() => undefined); });
+    return () => { live = false; stop(); };
+  }, [clientId]);
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }); }, [thread.length, loading]);
   const go = () => {
     const t = draft.trim();

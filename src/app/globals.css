@@ -73,6 +73,10 @@ input[type=checkbox],input[type=radio]{width:auto;min-height:0}
 .cal-bk[data-grab]{cursor:grab}
 .cal-grip{position:absolute;left:50%;bottom:2px;width:22px;height:3px;margin-left:-11px;border-radius:99px;background:currentColor;opacity:0;transition:opacity var(--t-fast) var(--ease)}
 .cal-bk:hover .cal-grip{opacity:.5}
+/* A booking that has just appeared by itself. */
+.cal-new{animation:calNew 2.6s var(--ease)}
+@keyframes calNew{0%{opacity:0;transform:scale(.96)}12%{opacity:1;transform:none;box-shadow:0 0 0 3px rgba(91,61,245,.6)}60%{box-shadow:0 0 0 3px rgba(91,61,245,.6)}100%{box-shadow:0 0 0 3px rgba(91,61,245,0)}}
+@media (prefers-reduced-motion:reduce){.cal-new{animation:none}}
 html[data-drag]{user-select:none;-webkit-user-select:none}
 html[data-drag=move] *{cursor:grabbing !important}html[data-drag=size] *{cursor:ns-resize !important}
 .d-cal .s-row:hover{background:#F7F8FA !important}
@@ -265,7 +269,8 @@ label:has(> input:focus-visible),label:has(> textarea:focus-visible),label:has(>
 .toast-host{position:fixed;left:0;right:0;bottom:calc(104px + env(safe-area-inset-bottom));z-index:1100;display:flex;justify-content:center;pointer-events:none}
 @media (min-width:901px){.toast-host{bottom:32px}}
 .toast{box-sizing:border-box;max-width:min(440px,calc(100vw - 32px));padding:10px 18px;background:#0E1116;color:#fff;font-size:14px;line-height:20px;font-weight:500;text-align:center;overflow-wrap:anywhere;border-radius:999px;box-shadow:0 8px 24px rgba(14,17,22,.24);pointer-events:none;animation:riseIn var(--t-base) var(--ease)}
-.toast-out{animation:riseOut var(--t-base) var(--ease) forwards}
+.toast-go{pointer-events:auto;padding:0}.toast-go a{display:block;padding:10px 18px;color:inherit;text-decoration:none}.toast-view{margin-left:10px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.toast-out{pointer-events:none;animation:riseOut var(--t-base) var(--ease) forwards}
 @media (prefers-reduced-motion:reduce){.toast,.toast-out{animation:none}.toast-out{opacity:0}}
 
 /* Press feedback. Press.tsx marks whatever is being tapped or clicked with data-press for at least 150ms, so even a quick tap on a

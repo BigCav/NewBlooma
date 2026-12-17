@@ -23,6 +23,8 @@ function useWaitlist(props: Props) {
   const [busy, startT] = useTransition();
   const [gone, setGone] = useState<string[]>([]);
   const [over, setOver] = useState<Record<string, Partial<WlRow>>>({});
+  // Once the list has been loaded again it is right by itself.
+  useEffect(() => { setOver((o) => (Object.keys(o).length ? {} : o)); }, [props.rows]);
   const rowsAll = props.rows.filter((r) => !gone.includes(r.id)).map((r) => ({ ...r, ...(over[r.id] ?? {}) }));
   const [narrow, setNarrow] = useState<boolean | null>(null);
   useEffect(() => {

@@ -193,7 +193,8 @@ export async function terminalInFlight(saleId: string): Promise<string | null> {
 
 /** Asks Windcave about every terminal payment still open for the salon, so one finished while nobody was watching still finishes its sale. */
 export async function settleTerminals(salonId: string) {
-  const { data } = await supabaseAdmin().from('card_payments').select('txn_ref').eq('salon_id', salonId).eq('kind', 'terminal').eq('status', 'pending').gte('created_at', new Date(Date.now() - 6 * 3600e3).toISOString()).limit(10);
+  // Not one that started seconds ago: another till may still be handing it to the terminal, which would answer that it knows nothing of it.
+  const { data } = await supabaseAdmin().from('card_payments').select('txn_ref').eq('salon_id', salonId).eq('kind', 'terminal').eq('status', 'pending').gte('created_at', new Date(Date.now() - 6 * 3600e3).toISOString()).lte('created_at', new Date(Date.now() - 20e3).toISOString()).limit(10);
   for (const r of data ?? []) await pollTerminal(r.txn_ref).catch(() => undefined);
 }
 
