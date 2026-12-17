@@ -1,4 +1,5 @@
 import 'server-only';
+import { after } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { time12 } from '@/lib/format';
 import { bookingRef } from '@/lib/display';
@@ -39,6 +40,7 @@ async function compose(r: Row): Promise<Mail | null> {
     const cancelledTpl = r.template === 'booking_cancelled' || r.template === 'owner_booking_cancelled';
     if (!cancelledTpl && ['cancelled', 'no_show'].includes(b.status)) return null; // nothing to tell them
     if (cancelledTpl && b.status !== 'cancelled') return null; // it was reinstated
+    if (r.template === 'booking_confirmation' && new Date(b.starts_at).getTime() <= Date.now()) return null; // "You are booked in" makes no sense once the visit has started
     if (r.template.startsWith('reminder') && (b as any).clients?.reminders === false) return null; // client turned reminders off
     bref = bookingRef((b as any).ref_no);
     clientName = String((b as any).clients?.name ?? '');
@@ -106,10 +108,11 @@ async function sendSms(to: string, body: string) {
 export async function processOutbox(limit = 50) {
   const sb = supabaseAdmin();
   const nowIso = new Date().toISOString();
-  const { data: rows } = await sb.from('notifications_outbox').select('*').eq('status', 'queued').lte('send_after', nowIso).lt('attempts', 5).order('created_at').limit(limit);
-  const stats = { sent: 0, failed: 0, skipped: 0, waiting: 0 };
+  // Only channels that can send: waiting texts would otherwise fill the batch and hold up the emails behind them.
+  const ready = [...(emailConfigured() ? ['email'] : []), ...(smsConfigured() ? ['sms'] : [])];
+  const { data: rows } = await sb.from('notifications_outbox').select('*').in('channel', ready).eq('status', 'queued').lte('send_after', nowIso).lt('attempts', 5).order('created_at').limit(limit);
+  const stats = { sent: 0, failed: 0, skipped: 0 };
   for (const r of (rows ?? []) as Row[]) {
-    if ((r.channel === 'email' && !emailConfigured()) || (r.channel === 'sms' && !smsConfigured())) { stats.waiting++; continue; }
     const stale = Date.now() - new Date((r as any).created_at ?? Date.now()).getTime() > 48 * 3600e3;
     if (stale) { await sb.from('notifications_outbox').update({ status: 'skipped', error: 'stale' }).eq('id', r.id); stats.skipped++; continue; }
     // Claim the message for ten minutes so a booking's own send and the scheduled run never both send it. A crash just means it is retried after that.
@@ -174,6 +177,9 @@ export async function flushOutbox() {
   if (!emailConfigured() && !smsConfigured()) return;
   try { await processOutbox(20); } catch { /* the scheduled run will retry */ }
 }
+
+/** The same, once the reply has gone to the browser. Call it after anything that queues a message, or that message waits for the once-a-day run. */
+export const sendSoon = () => after(flushOutbox);
 
 /** Welcome email for a new owner account. Best effort: a failure here must never block signing up. */
 export async function sendWelcomeEmail(to: string, name: string) {

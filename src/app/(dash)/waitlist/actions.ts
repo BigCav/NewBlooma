@@ -5,7 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { requireCtx, friendly } from '@/lib/session';
 import { minutesOfDay, ymd, zonedToUtc } from '@/lib/format';
 import { dayInfo } from '@/lib/cal';
-import { processOutbox } from '@/lib/notify';
+import { processOutbox, sendSoon } from '@/lib/notify';
 import type { WlSlot } from './shared';
 
 type R = { error?: string; ok?: boolean; notice?: string };
@@ -57,6 +57,7 @@ export async function bookEntry(entryId: string, slot?: { staffId: string; start
   if (!staffId || !at) return { error: 'Choose a time first.' };
   const { data: bid, error } = await sb.rpc('create_booking', { p_salon: salon.id, p_client: e.client_id, p_staff: staffId, p_starts_at: at, p_service_ids: [e.service_id], p_source: 'waitlist', p_notes: null, p_mode: 'offer' });
   if (error) return { error: friendly(error.message) };
+  sendSoon();
   await sb.from('waitlist_entries').update({ status: 'booked', booking_id: bid as string, offered_staff_id: null, offered_start: null, offer_expires_at: null }).eq('id', entryId);
   await sb.from('booking_tokens').update({ used_at: new Date().toISOString() }).eq('waitlist_id', entryId).eq('purpose', 'accept_offer').is('used_at', null);
   revalidatePath('/waitlist'); revalidatePath('/calendar');

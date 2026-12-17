@@ -1,5 +1,5 @@
 'use server';
-import { flushOutbox, sendCustomMessage } from '@/lib/notify';
+import { flushOutbox, sendCustomMessage, sendSoon } from '@/lib/notify';
 import { releaseOnline, startOnline, startTerminal, terminalInFlight } from '@/lib/windcave';
 import { headers } from 'next/headers';
 import { dropEmptyThread, ensureThread, logStaffMessage, replyUrl } from '@/lib/conversation';
@@ -30,6 +30,7 @@ export async function createAppointment(_: unknown, fd: FormData) {
   const [staffId, startsAt] = slot.split('|');
   const { data, error } = await sb.rpc('create_booking', { p_salon: salon.id, p_client: clientId, p_staff: staffId, p_starts_at: startsAt, p_service_ids: services, p_source: 'staff', p_notes: s(fd, 'notes') || null, p_mode: 'staff' });
   if (error) return { error: friendly(error.message) };
+  sendSoon();
   revalidatePath('/calendar');
   redirect(`/calendar/${data}`);
 }
@@ -39,7 +40,7 @@ export async function setStatus(fd: FormData) {
   const id = String(fd.get('id')), status = String(fd.get('status'));
   if (status === 'confirmed' && fd.get('approve')) await sb.rpc('confirm_booking', { p_booking: id });
   else await sb.from('bookings').update({ status, ...(status === 'cancelled' ? { cancelled_at: new Date().toISOString() } : {}) }).eq('id', id);
-  if (status === 'cancelled') await flushOutbox();
+  if (status === 'cancelled' || status === 'confirmed') sendSoon();
   revalidatePath('/calendar'); revalidatePath(`/calendar/${id}`);
 }
 
@@ -67,6 +68,7 @@ export async function approveBooking(id: string): Promise<R> {
   const { sb } = await requireCtx();
   const { error } = await sb.rpc('confirm_booking', { p_booking: id });
   if (error) return { error: friendly(error.message) };
+  sendSoon();
   revalidatePath('/calendar'); return { ok: true };
 }
 export async function cancelBooking(id: string, reason: string): Promise<R> {
@@ -100,6 +102,7 @@ export async function setBookingStatus(id: string, target: 'confirmed' | 'checke
   if (b.status === 'pending') {
     const r = await sb.rpc('confirm_booking', { p_booking: id });
     if (r.error) return { error: friendly(r.error.message) };
+    sendSoon();
     if (target === 'confirmed') { revalidatePath('/calendar'); return { ok: true }; }
   }
   const { error } = await sb.from('bookings').update({ status: target }).eq('id', id);
@@ -268,6 +271,7 @@ export async function addWalkIn(name: string, clientId: string | null, serviceId
   else { const { data: c, error: ce } = await sb.from('clients').insert({ salon_id: salon.id, name }).select('id').single(); if (ce) return { error: friendly(ce.message) }; cid = c.id; }
   const { data, error } = await sb.rpc('create_booking', { p_salon: salon.id, p_client: cid, p_staff: plan.staffId, p_starts_at: plan.startsAt, p_service_ids: [serviceId], p_source: 'staff', p_notes: 'Walk-in', p_mode: 'staff' });
   if (error) return { error: friendly(error.message) };
+  sendSoon();
   revalidatePath('/calendar');
   return { ok: true, id: data as string, note: `${firstName(name, 'Client')} added with ${firstName(plan.staff, 'a team member')} at ${plan.label}` };
 }
@@ -370,6 +374,7 @@ export async function editBooking(id: string, dayYmd: string, startMin: number, 
   for (const x of extras) {
     const hh = String(Math.floor(x.startMin / 60)).padStart(2, '0'), mi = String(x.startMin % 60).padStart(2, '0');
     const r = await sb.rpc('create_booking', { p_salon: salon.id, p_client: b.client_id, p_staff: x.staffId, p_starts_at: zonedToUtc(dayYmd, `${hh}:${mi}`, salon.timezone).toISOString(), p_service_ids: [x.serviceId], p_source: 'staff', p_notes: null, p_mode: 'staff' });
+    sendSoon();
     if (r.error) return { error: friendly(r.error.message) };
   }
   if (dur === 0) { const c = await sb.from('bookings').update({ status: 'cancelled', cancelled_at: new Date().toISOString() }).eq('id', id); if (c.error) return { error: friendly(c.error.message) }; await flushOutbox(); }
@@ -386,6 +391,7 @@ export async function rebookBooking(id: string, dayYmd: string, startMin: number
   const hh = String(Math.floor(startMin / 60)).padStart(2, '0'), mi = String(startMin % 60).padStart(2, '0');
   const { error } = await sb.rpc('create_booking', { p_salon: salon.id, p_client: b.client_id, p_staff: b.staff_id, p_starts_at: zonedToUtc(dayYmd, `${hh}:${mi}`, salon.timezone).toISOString(), p_service_ids: lines.map((l) => l.service_id), p_source: 'staff', p_notes: null, p_mode: 'staff' });
   if (error) return { error: friendly(error.message) };
+  sendSoon();
   revalidatePath('/calendar'); return { ok: true };
 }
 
@@ -450,6 +456,7 @@ export async function createNewAppointment(name: string, clientId: string | null
   const at = zonedToUtc(dayYmd, `${hh}:${mi}`, salon.timezone).toISOString();
   const main = await sb.rpc('create_booking', { p_salon: salon.id, p_client: cid, p_staff: staffId, p_starts_at: at, p_service_ids: serviceIds, p_source: 'staff', p_notes: null, p_mode: 'staff' });
   if (main.error) return { error: friendly(main.error.message) };
+  sendSoon();
   for (const x of extras) {
     const r = await sb.rpc('create_booking', { p_salon: salon.id, p_client: cid, p_staff: x.staffId, p_starts_at: at, p_service_ids: [x.serviceId], p_source: 'staff', p_notes: null, p_mode: 'staff' });
     if (r.error) return { error: 'The main appointment was added, but one extra service could not be booked: ' + friendly(r.error.message), id: main.data as string };
