@@ -67,6 +67,14 @@ input[type=checkbox],input[type=radio]{width:auto;min-height:0}
 .d-cal .hscroll{padding-bottom:2px !important}@media (hover:hover) and (pointer:fine){.d-cal .hscroll{padding-bottom:14px !important}}
 .d-cal *{scrollbar-width:none;-ms-overflow-style:none}.d-cal *::-webkit-scrollbar{display:none;width:0;height:0}
 .d-cal h1,.d-cal h2{font-family:inherit}
+/* The calendar grid (CalGrid.tsx): a line each hour with a fainter one at the half, grey where someone is not working, and appointments that can be picked up. */
+.cal-col{background-image:linear-gradient(#EEF0F3 1px,transparent 1px),linear-gradient(#F6F7F9 1px,transparent 1px);background-size:100% 72px;background-position:0 0,0 36px}
+.cal-off{background:rgba(14,17,22,.045)}
+.cal-bk[data-grab]{cursor:grab}
+.cal-grip{position:absolute;left:50%;bottom:2px;width:22px;height:3px;margin-left:-11px;border-radius:99px;background:currentColor;opacity:0;transition:opacity var(--t-fast) var(--ease)}
+.cal-bk:hover .cal-grip{opacity:.5}
+html[data-drag]{user-select:none;-webkit-user-select:none}
+html[data-drag=move] *{cursor:grabbing !important}html[data-drag=size] *{cursor:ns-resize !important}
 .d-cal .s-row:hover{background:#F7F8FA !important}
 .d-cal .s-row:last-child{border-bottom:0 !important}
 .m-cal li:last-child>button:not(.s-card){border-bottom:0 !important}

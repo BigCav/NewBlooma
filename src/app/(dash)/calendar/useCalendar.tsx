@@ -249,7 +249,7 @@ export function useCalendar(props: Props) {
     const removed = cur.serviceIds.filter((id) => svcMap.has(id) && !ed.ids.includes(id));
     const added = ed.ids.filter((id) => !cur.serviceIds.includes(id) && offered(id, cur.staffId));
     const extraIds = ed.ids.filter((id) => !cur.serviceIds.includes(id) && !offered(id, cur.staffId));
-    const dur = (cur.end - cur.start) - removed.reduce((a, id) => a + svcMap.get(id)!.dur, 0) + added.reduce((a, id) => a + (svcMap.get(id)?.dur ?? 0), 0);
+    const dur = (cur.end - cur.start) - removed.reduce((a, id) => a + (cur.lineMins?.[id] ?? svcMap.get(id)!.dur), 0) + added.reduce((a, id) => a + (svcMap.get(id)?.dur ?? 0), 0);
     const priceC = cur.priceCents - removed.reduce((a, id) => a + svcMap.get(id)!.priceCents, 0) + added.reduce((a, id) => a + (svcMap.get(id)?.priceCents ?? 0), 0);
     const start = ed.start ?? cur.start;
     const occ = (staffId: string, except?: string) => [
@@ -346,7 +346,7 @@ export function useCalendar(props: Props) {
 
   /* ---------- new appointment ---------- */
   const firstOpenDay = (from: string) => { for (let i = 0; i < 14; i++) { const d = addDaysYmd(from, i); if (hrsOf(d)?.open) return d; } return from; };
-  const blank = (d: string) => ({ client: '', clientId: null as string | null, services: [] as string[], staff: '', day: d, time: null as number | null });
+  const blank = (d: string) => ({ client: '', clientId: null as string | null, services: [] as string[], staff: '', day: d, time: null as number | null, /** Started by clicking an empty time on the calendar: who and when are already chosen. */ pre: null as { staff: string; day: string; time: number } | null });
   const [nf, setNf] = useState(blank(firstOpenDay(day < today ? today : day)));
   const [amap, setAmap] = useState<Record<string, { busy: { s: number; e: number }[]; open: boolean; from: number; to: number }>>({});
   const chk = (a: { busy: { s: number; e: number }[]; open: boolean; from: number; to: number } | undefined, d: string, t: number, dur: number) => {
@@ -386,8 +386,10 @@ export function useCalendar(props: Props) {
     for (const o of p.others) { if (!o.sid || chk(amap[`${nf.day}|${o.sid}`], nf.day, t, o.svc.dur)) return 'busy'; }
     return '';
   };
+  // The time that was clicked may sit between the half hours, so it joins the list.
+  const withPre = (l: number[]) => (nf.pre && nf.pre.day === nf.day && nf.pre.staff === nf.staff && !l.includes(nf.pre.time) ? [...l, nf.pre.time].sort((a, b) => a - b) : l);
   const nSlots = (() => {
-    if (nf.staff) { const a = amap[`${nf.day}|${nf.staff}`]; return a && a.open ? slotsBetween(a.from, a.to) : []; }
+    if (nf.staff) { const a = amap[`${nf.day}|${nf.staff}`]; return a && a.open ? withPre(slotsBetween(a.from, a.to)) : []; }
     const h = hrsOf(nf.day); return h?.open ? slotsBetween(h.from, h.to) : [];
   })();
   const nFirstSvc = svcMap.get(nf.services[0]);
@@ -409,9 +411,13 @@ export function useCalendar(props: Props) {
     let staff = nf.staff;
     if (staff && ids.length && !ids.some((i) => offered(i, staff))) staff = '';
     if (f0 && !staff) { const c = offers[f0.id] ?? []; if (c.length === 1) staff = c[0]; }
-    setNf({ ...nf, services: ids, staff, time: null }); setError('');
+    setNf({ ...nf, services: ids, staff, time: nf.pre && staff === nf.pre.staff && nf.day === nf.pre.day ? nf.pre.time : null }); setError('');
   };
   const openNew = () => { setNf(blank(firstOpenDay(day < today ? today : day))); setAmap({}); setMode('new'); setOpen(true); setError(''); setNotice(''); };
+  /** A new appointment at the time that was clicked on the calendar. */
+  const openAt = (staff: string, ymd: string, time: number) => { openNew(); setNf({ ...blank(ymd), staff, time, pre: { staff, day: ymd, time } }); };
+  /** The clicked time is still the chosen one. */
+  const nKept = !!nf.pre && nf.staff === nf.pre.staff && nf.day === nf.pre.day && nf.time === nf.pre.time;
   const [pendingSel, setPendingSel] = useState<string | null>(null);
   useEffect(() => { if (props.initialNew) { openNew(); if (props.initialClient) setNf((n) => ({ ...n, client: props.initialClient!, clientId: props.initialClientId ?? null })); } // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -481,5 +487,5 @@ export function useCalendar(props: Props) {
   }) : [];
 
   const nLock = lockFor(nf.services), edLock = lockFor(ed.ids);
-  return { nLone, wiLone, solo: team.length === 1, laterUp, laterLate, laterDone, nLock, edLock, lockFor, HOUR_PX, act, activeCards, addWalkin, amap, av, avail, availKey, backToView, bf, bfDur, blank, blockId, blockRows, blocks, bookings, busy, bvB, cards, cfg, charge, chk, close, co, coMath, createNew, cur, day, dayB, dayHrs, days14, di, doneBk, ed, editPlan, error, firstOpenDay, gEnd, gHours, gStart, go, hasError, hours, hrsOf, closedWhy, cancelAsk, setCancelAsk, later, laterBk, minutesFromIso, mode, moveBooking, nFirstSvc, nKeyStr, nKeys, nOffers, nPickSvc, nPlan, nSlots, nWhy, nf, notice, now, nowTop, offered, offers, open, openBlock, openBooking, openDays, openNew, pageSubtitle, pageTitle, pendingSel, plan, primary, query, reason, refresh, router, row, rs, saveBlock, saveEdit, searchOpen, seg, sel, selId, services, setAmap, setAvail, setBf, setBlockId, setCo, setEd, setError, setMode, setNf, setNotice, setNow, setOpen, setPendingSel, setPlan, setQuery, setRs, setSearchOpen, setSelId, setSres, setStaffSel, setWi, setWkOpen, slotsFor, sq, sres, staffName, staffSel, startCheckout, startResched, startT, statCount, statRevenue, statNext, strip, svcMap, team, today, todayList, tz, upcoming, view, viewEvents, vm, weekDays, wi, wiPlanText, wiPlanCss, wiSvc, wkCards, wkOpen, wkRange, wkStaff, wkTitle, ws, msg, setMsg, startMessage, sendMessage, started, markNoShow, lf, setLf, openLate, lateList, saveLate, confirmRefund, setConfirmRefund, doRefund, finishRefund, backFromRefund, products: props.products ?? [], packages: props.packages ?? {}, term, retryCard, finishCard, payNow, toggleSvc };
+  return { openAt, nKept, nLone, wiLone, solo: team.length === 1, laterUp, laterLate, laterDone, nLock, edLock, lockFor, HOUR_PX, act, activeCards, addWalkin, amap, av, avail, availKey, backToView, bf, bfDur, blank, blockId, blockRows, blocks, bookings, busy, bvB, cards, cfg, charge, chk, close, co, coMath, createNew, cur, day, dayB, dayHrs, days14, di, doneBk, ed, editPlan, error, firstOpenDay, gEnd, gHours, gStart, go, hasError, hours, hrsOf, closedWhy, cancelAsk, setCancelAsk, later, laterBk, minutesFromIso, mode, moveBooking, nFirstSvc, nKeyStr, nKeys, nOffers, nPickSvc, nPlan, nSlots, nWhy, nf, notice, now, nowTop, offered, offers, open, openBlock, openBooking, openDays, openNew, pageSubtitle, pageTitle, pendingSel, plan, primary, query, reason, refresh, router, row, rs, saveBlock, saveEdit, searchOpen, seg, sel, selId, services, setAmap, setAvail, setBf, setBlockId, setCo, setEd, setError, setMode, setNf, setNotice, setNow, setOpen, setPendingSel, setPlan, setQuery, setRs, setSearchOpen, setSelId, setSres, setStaffSel, setWi, setWkOpen, slotsFor, sq, sres, staffName, staffSel, startCheckout, startResched, startT, statCount, statRevenue, statNext, strip, svcMap, team, today, todayList, tz, upcoming, view, viewEvents, vm, weekDays, wi, wiPlanText, wiPlanCss, wiSvc, wkCards, wkOpen, wkRange, wkStaff, wkTitle, ws, msg, setMsg, startMessage, sendMessage, started, markNoShow, lf, setLf, openLate, lateList, saveLate, confirmRefund, setConfirmRefund, doRefund, finishRefund, backFromRefund, products: props.products ?? [], packages: props.packages ?? {}, term, retryCard, finishCard, payNow, toggleSvc };
 }

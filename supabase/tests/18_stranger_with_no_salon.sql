@@ -83,6 +83,7 @@ begin
   for rec in select * from (values
     ('confirm_booking', format('select confirm_booking(%L)', pg_temp.f('bka'))),
     ('edit_booking', format('select edit_booking(%L, %L, null, null)', pg_temp.f('bka'), fut)),
+    ('move_booking', format('select move_booking(%L, %L, %L, 30)', pg_temp.f('bka'), pg_temp.f('stfa'), fut)),
     ('create_booking (public)', format('select create_booking(%L, %L, %L, %L, array[%L]::uuid[], ''online'', null, ''public'')', sa, pg_temp.f('cla'), pg_temp.f('stfa'), fut, pg_temp.f('svca'))),
     ('create_booking (staff)', format('select create_booking(%L, %L, %L, %L, array[%L]::uuid[], ''staff'', null, ''staff'')', sa, pg_temp.f('cla'), pg_temp.f('stfa'), fut, pg_temp.f('svca'))),
     ('create_sale', format('select create_sale(%L, %L, ''[]''::jsonb, 0, ''x'')', pg_temp.f('bka'), pg_temp.f('cla'))),

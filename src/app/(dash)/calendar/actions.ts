@@ -6,9 +6,9 @@ import { dropEmptyThread, ensureThread, logStaffMessage, replyUrl } from '@/lib/
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { requireCtx, friendly } from '@/lib/session';
-import { CANCEL_REASONS } from '@/lib/cal';
+import { CANCEL_REASONS, dayInfo } from '@/lib/cal';
 import { zonedToUtc, minutesOfDay, ymd as ymdOf, time12, toCents } from '@/lib/format';
-import { refDigits, plural } from '@/lib/display';
+import { duration, refDigits, plural } from '@/lib/display';
 import { firstName } from '@/lib/people';
 import { buildCfg, buildClosed, buildHours, buildOffers, buildRecent, buildServices } from './base';
 
@@ -185,6 +185,43 @@ export async function rescheduleBooking(id: string, dayYmd: string, startMin: nu
   const { error } = await sb.from('bookings').update({ starts_at: s.toISOString(), ends_at: e.toISOString() }).eq('id', id);
   if (error) return { error: friendly(error.message) };
   revalidatePath('/calendar'); return { ok: true };
+}
+
+/**
+ * Put an appointment somewhere else on the calendar (dragged or stretched): a new time, day, team member or length, saved in one step.
+ * With `tell`, the client gets a message about it, the same way as "Running late".
+ */
+export async function placeBooking(id: string, to: { staffId: string; dayYmd: string; startMin: number; durMin: number }, tell: boolean): Promise<R> {
+  const { sb, salon } = await requireCtx();
+  const tz = salon.timezone, { staffId, dayYmd, startMin, durMin } = to;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dayYmd) || ![startMin, durMin].every(Number.isInteger) || startMin < 0 || startMin > 1439 || durMin < 5 || durMin > 720) return { error: 'That is not a time on the calendar.' };
+  const { data: b } = await sb.from('bookings').select('starts_at,ends_at,staff_id,client_id,status,clients(name,email,phone),booking_services(services(name))').eq('id', id).maybeSingle();
+  if (!b) return { error: 'That appointment no longer exists.' };
+  const was = new Date(b.starts_at), sameTime = ymdOf(b.starts_at, tz) === dayYmd && minutesOfDay(b.starts_at, tz) === startMin;
+  const hh = String(Math.floor(startMin / 60)).padStart(2, '0'), mi = String(startMin % 60).padStart(2, '0');
+  // An unchanged start is kept exactly as it was.
+  const at = sameTime ? was : zonedToUtc(dayYmd, `${hh}:${mi}`, tz);
+  if (!sameTime && at.getTime() < Date.now() - 15 * 60000) return { error: 'That time has already passed.' };
+  const why = await slotProblem(dayYmd, staffId, startMin, durMin, id); if (why) return { error: why };
+  const { error } = await sb.rpc('move_booking', { p_booking: id, p_staff: staffId, p_starts_at: at.toISOString(), p_minutes: durMin });
+  if (error) return { error: friendly(error.message) };
+  const c = b.clients as any, who = firstName(c?.name, 'The client');
+  let told = '';
+  if (tell && (!sameTime || staffId !== b.staff_id) && ['pending', 'confirmed'].includes(b.status)) {
+    const { data: st } = await sb.from('staff').select('name').eq('id', staffId).maybeSingle();
+    const svc = ((b.booking_services ?? []) as any[]).map((l) => l.services?.name).filter(Boolean).join(' + ') || 'appointment';
+    const when = (d: Date) => `${dayInfo(ymdOf(d, tz)).short} at ${time12(d.toISOString(), tz)}`;
+    const text = `Hi ${firstName(c?.name, 'there')}, your ${svc} is now on ${when(at)} with ${firstName(st?.name, 'our team')}${sameTime ? '' : `, instead of ${when(was)}`}. If that does not suit, please reply and we will find another time.`;
+    told = ', but the message could not be sent';
+    if (c?.email || c?.phone) try {
+      const th = await ensureThread(salon.id, b.client_id, id);
+      const r = await sendCustomMessage(salon.id, c, text, undefined, replyUrl(th.token));
+      if (r.ok) { await logStaffMessage(salon.id, th.id, text); told = ' and told about it'; } else if (th.created) await dropEmptyThread(th.id);
+    } catch { /* the move itself is saved; the note says the message was not */ }
+    revalidatePath('/inbox');
+  }
+  revalidatePath('/calendar');
+  return { ok: true, note: (sameTime && staffId === b.staff_id ? `${who}'s appointment is now ${duration(durMin)}` : `${who} moved to ${dayInfo(dayYmd).short}, ${time12(at.toISOString(), tz)}`) + told };
 }
 
 export async function createBlock(staffId: string, dayYmd: string, startMin: number, durMin: number, kind: string): Promise<R> {

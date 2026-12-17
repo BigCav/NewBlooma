@@ -173,7 +173,7 @@ function CalendarCard() {
   return (
     <div style={CARD}>
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '16px 20px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}><B w={40} h={40} r={999} /><B w={40} h={40} r={999} /><B w={120} h={16} /></div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}><B w={40} h={40} r={999} /><B w={40} h={40} r={999} /><B w={72} h={40} r={999} /><B w={110} h={16} /></div>
         <div style={{ display: 'flex', gap: 8 }}><B w={56} h={36} r={999} /><B w={64} h={36} r={999} /><B w={86} h={36} r={999} /><B w={110} h={36} r={999} /><B w={100} h={36} r={999} /></div>
       </div>
       <div style={{ display: 'flex', gap: 8, padding: '0 20px 16px' }}><B w={110} h={36} r={999} /><B w={64} h={36} r={999} /><B w={64} h={36} r={999} /><B w={72} h={36} r={999} /></div>

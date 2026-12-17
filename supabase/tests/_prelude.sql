@@ -76,7 +76,7 @@ begin
   insert into staff (salon_id, name, role_title, app_role, user_id) values (sa, 'A Owner', 'Owner', 'owner', ua) returning id into stfa;
   insert into staff (salon_id, name, role_title, app_role, user_id) values (sa, 'A Stylist', 'Stylist', 'stylist', us) returning id into stfs;
   insert into staff (salon_id, name, role_title, app_role, user_id) values (sb, 'B Owner', 'Owner', 'owner', ub) returning id into stfb;
-  insert into service_staff values (svca, stfa), (svca, stfs), (svcb, stfb);
+  insert into service_staff values (svca, stfa), (svca, stfs), (svcb, stfb) on conflict do nothing;
   insert into staff_shifts (staff_id, weekday, start_time, end_time) select s, d, time '09:00', time '17:00' from unnest(array[stfa, stfs, stfb]) s, generate_series(0, 5) d;
   insert into clients (salon_id, name, email, phone) values (sa, 'Client A', 'ca@t.test', '0211111111') returning id into cla;
   insert into clients (salon_id, name, email, phone) values (sb, 'Client B', 'cb@t.test', '0222222222') returning id into clb;

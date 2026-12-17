@@ -1,13 +1,13 @@
 'use client';
-import { dayInfo } from '@/lib/cal';
+import { dayInfo, fmtMin } from '@/lib/cal';
 import { S } from './s';
 import { ServicePicker } from './pickers';
-import { spanText } from './calUi';
+import { noteTone, spanText } from './calUi';
 import { dollars } from '@/lib/format';
 import { duration, plural } from '@/lib/display';
 import { firstName } from '@/lib/people';
 import { visible } from '@/lib/steps';
-import { useSteps, StepShell, ClientStep, PeopleStep, DayTimeStep, ClientCard, DetailRows, ICONS } from './wizardUi';
+import { useSteps, StepShell, ClientStep, PeopleStep, DayTimeStep, ClientCard, DetailRows, ICONS, ico } from './wizardUi';
 import type { useCalendar } from './useCalendar';
 import type { Props } from './calUi';
 
@@ -15,13 +15,16 @@ const TITLES = ['Select client', 'Select services', 'Select team member', 'Selec
 
 /** Phone version of "New appointment": client, services (and extras), team member, time, then a summary like the booking view. */
 export function NewApptWizard({ c, props, onCancel }: { c: ReturnType<typeof useCalendar>; props: Props; onCancel?: () => void }) {
-  const { nLone, nf, setNf, setError, error, hasError, busy, close, createNew, nLock, nFirstSvc, nPickSvc, nOffers, nSlots, nWhy, days14, offered, offers, staffName, services, team, nPlan } = c;
+  const { nLone, nKept, nf, setNf, setError, error, hasError, busy, close, createNew, nLock, nFirstSvc, nPickSvc, nOffers, nSlots, nWhy, days14, offered, offers, staffName, services, team, nPlan } = c;
   const typed = nf.client.trim();
   const plan = nPlan();
   // Booking for a client picked from their profile: they are already chosen, so the first step is the services.
   const fixed = !!props.initialClientId;
   const off = fixed ? 1 : 0;
-  const skip = nLone ? [2] : [];
+  // Started by clicking an empty time: who and when are known, so those steps are left out, unless the services turn out not to fit there.
+  const tight = nKept && plan.sel.length > 0 && ['late', 'busy', 'closed'].includes(nWhy(nf.time!));
+  const skip = [...(nLone || (nf.pre && nf.staff === nf.pre.staff) ? [2] : []), ...(nKept && !tight ? [3] : [])];
+  const at = nf.pre ? dayInfo(nf.pre.day).short + ', ' + fmtMin(nf.pre.time) + (team.length > 1 ? ' with ' + firstName(staffName(nf.pre.staff), '') : '') : '';
   const { step, go, jump, forward, back } = useSteps(4, () => setError(''), off, skip);
   const shown = visible(TITLES, [...(fixed ? [0] : []), ...skip], step);
   const canNext = step === 0 ? !!typed : step === 1 ? plan.sel.length > 0 : step === 2 ? !!nf.staff : step === 3 ? nf.time !== null && !nWhy(nf.time) : true;
@@ -30,7 +33,7 @@ export function NewApptWizard({ c, props, onCancel }: { c: ReturnType<typeof use
 
   return (
     <StepShell step={shown.at} titles={shown.titles} onBack={back} onClose={shut} error={hasError ? error : ''}
-      summary={step >= 1 && plan.sel.length > 0 ? <div style={S('display:flex;justify-content:space-between;align-items:baseline;gap:12px')}><span style={S('color:#5E6673;font-size:14px')}>{plural(plan.sel.length, 'service') + ', ' + duration(plan.mins)}</span><span style={S('font-size:20px;font-weight:600;letter-spacing:-0.02em')}>{dollars(plan.priceC)}</span></div> : null}
+      summary={<>{nKept && step < 2 && <div style={S('display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500')}>{ico(ICONS.time)}{at}</div>}{step >= 1 && plan.sel.length > 0 ? <div style={S('display:flex;justify-content:space-between;align-items:baseline;gap:12px')}><span style={S('color:#5E6673;font-size:14px')}>{plural(plan.sel.length, 'service') + ', ' + duration(plan.mins)}</span><span style={S('font-size:20px;font-weight:600;letter-spacing:-0.02em')}>{dollars(plan.priceC)}</span></div> : null}</>}
       actions={[step === 4 ? { label: busy ? 'Adding…' : 'Add appointment', onClick: createNew, disabled: busy } : { label: 'Continue', onClick: next, disabled: !canNext }]}>
       {step === 0 && <ClientStep name={nf.client} clientId={nf.clientId} recent={props.recent ?? []} onChange={(name, id) => { setNf({ ...nf, client: name, clientId: id }); setError(''); }} />}
 
@@ -40,6 +43,7 @@ export function NewApptWizard({ c, props, onCancel }: { c: ReturnType<typeof use
 
       {step === 2 && <PeopleStep team={team} selected={nf.staff} offers={nOffers} onPick={(id) => { setNf({ ...nf, staff: id, time: null }); setError(''); }} />}
 
+      {step === 3 && !!nf.pre && tight && <div role="status" style={S(noteTone('amber'))}>{at + ' is too short for ' + duration(plan.dur) + '. Pick another time.'}</div>}
       {step === 3 && <DayTimeStep days={days14} day={nf.day} onDay={(d) => { setNf({ ...nf, day: d, time: null }); setError(''); }} slots={nSlots} why={nWhy} time={nf.time} onTime={(t) => { setNf({ ...nf, time: t }); setError(''); }} />}
 
       {step === 4 && (<>

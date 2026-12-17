@@ -1,4 +1,5 @@
 import type { CalHours, CalService, CalSettings } from '@/lib/cal';
+import type { Shifts } from '@/lib/cal-move';
 
 // The parts of the calendar's data that do not depend on which day is on screen. Shared by the calendar page and the global "new appointment" sheet.
 
@@ -15,6 +16,14 @@ export function buildClosed(rows: { starts_on: string; ends_on: string; reason: 
     const a = Date.parse(r.starts_on + 'T00:00:00Z'), b = Date.parse(r.ends_on + 'T00:00:00Z');
     for (let t = Math.max(a, start); t <= Math.min(b, end); t += 86400000) out[new Date(t).toISOString().slice(0, 10)] = r.reason ?? '';
   }
+  return out;
+}
+
+/** Each team member's week, Monday first: from and to in minutes, or null for a day off. */
+export function buildShifts(rows: any[] | null): Shifts {
+  const mm = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+  const out: Shifts = {};
+  for (const r of rows ?? []) (out[r.staff_id] ??= Array(7).fill(null))[r.weekday] = [mm(r.start_time), mm(r.end_time)];
   return out;
 }
 

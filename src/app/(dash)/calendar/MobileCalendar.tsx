@@ -255,7 +255,7 @@ export function MobileCalendar({ c, props, drawer }: { c: ReturnType<typeof useC
                   { label: 'Time', value: sel.time, icon: ICON_TIME },
                   { label: 'With', value: staffName(sel.b.staffId), icon: ICON_PERSON, photo: c.team.find((t) => t.id === sel.b.staffId)?.photo ?? null },
                 ]}
-                lines={(sel.b.serviceIds.map((id) => svcMap.get(id)).filter(Boolean) as NonNullable<ReturnType<typeof svcMap.get>>[]).map((v) => ({ key: v.id, name: v.name, sub: duration(v.dur), price: dollars(v.priceCents) }))}
+                lines={(sel.b.serviceIds.map((id) => svcMap.get(id)).filter(Boolean) as NonNullable<ReturnType<typeof svcMap.get>>[]).map((v) => ({ key: v.id, name: v.name, sub: duration(sel.b.lineMins?.[v.id] ?? v.dur), price: dollars(v.priceCents) }))}
                 fallback={sel.b.services}
                 total={sel.priceText} label={sel.b.paid ? 'Paid' : sel.b.refunded ? 'Refunded' : 'To pay'}
                 message={<>{!!notice && <Notice>{notice}</Notice>}{errP()}</>}
