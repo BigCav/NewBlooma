@@ -27,6 +27,7 @@ const ICON: Record<string, (s?: number, w?: number) => ReactNode> = {
   packages: (s, w) => S(<><path d="M12 3.5 3.5 8 12 12.5 20.5 8z" /><path d="M3.5 12 12 16.5 20.5 12M3.5 16 12 20.5 20.5 16" /></>, s, w),
   gift: (s, w) => S(<><rect x="4" y="9" width="16" height="11" rx="2" /><path d="M12 9v11M4 13h16M12 9c-1.5-3-5-3-5-.5S10.5 9 12 9zm0 0c1.5-3 5-3 5-.5S13.5 9 12 9z" /></>, s, w),
   marketing: (s, w) => S(<><path d="M4 10.5v3a1 1 0 0 0 1 1h2.5L15 18.5v-13L7.5 9.5H5a1 1 0 0 0-1 1z" /><path d="M18 9.5a3.5 3.5 0 0 1 0 5" /></>, s, w),
+  catalogue: (s, w) => S(<><path d="M3.5 12.2V5a1.5 1.5 0 0 1 1.5-1.5h7.2l8.3 8.3a1.5 1.5 0 0 1 0 2.1l-6.6 6.6a1.5 1.5 0 0 1-2.1 0z" /><circle cx="8.5" cy="8.5" r="1.5" /></>, s, w),
   more: (s, w) => S(<><circle cx="5.5" cy="12" r="1.2" /><circle cx="12" cy="12" r="1.2" /><circle cx="18.5" cy="12" r="1.2" /></>, s, w),
   signout: (s, w) => S(<><path d="M10 4.5H6.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2H10" /><path d="M15 8l4 4-4 4M19 12H9.5" /></>, s, w),
 };
@@ -42,6 +43,7 @@ export const NAV = {
   clientForms: { href: '/clients/forms', label: 'Client forms' },
   waitlist: { href: '/waitlist', label: 'Waitlist' },
   services: { href: '/services', label: 'Services' },
+  catalogue: { href: '/services', label: 'Catalogue' },
   team: { href: '/team', label: 'Team' },
   payroll: { href: '/payroll', label: 'Payroll' },
   sales: { href: '/sales', label: 'Sales' },
@@ -63,11 +65,11 @@ export const salonHref = (slug: string) => `/b/${slug}`;
 /** Pages only the owner can open (they send anyone else back to the calendar), so the other roles are not shown a link to them. */
 const OWNER_ONLY: ReadonlySet<string> = new Set(['reports', 'settings', 'marketing']);
 /** Pages a stylist is not shown either: gift card codes are as good as cash. */
-const NOT_STYLIST: ReadonlySet<string> = new Set(['gift']);
+const NOT_STYLIST: ReadonlySet<string> = new Set(['gift', 'dailySummary']);
 export const visibleTo = (id: string, role: string) => role === 'owner' || (!OWNER_ONLY.has(id) && !(role === 'stylist' && NOT_STYLIST.has(id)));
-const RAIL = ['calendar', 'inbox', 'clients', 'waitlist', 'services', 'team', 'payroll', 'sales', 'products', 'packages', 'gift', 'reviews', 'marketing', 'reports'] as const;
+const RAIL = ['calendar', 'inbox', 'sales', 'clients', 'catalogue', 'team', 'reports'] as const;
 /** The phone tab bar, left to right, with the + button between the second and third. */
-const TABS = ['calendar', 'services', 'clients', 'more'] as const;
+const TABS = ['calendar', 'inbox', 'clients', 'more'] as const;
 export type TabId = (typeof TABS)[number];
 
 /* ---------- Unread inbox count, shared by the rail and the phone tab bar ---------- */
@@ -87,20 +89,29 @@ export function UnreadBadge({ border = '#FFFFFF' }: { border?: string }) {
   return n > 0 ? <span aria-hidden="true" style={badgeCss(border)}>{n > 9 ? '9+' : n}</span> : null;
 }
 
-/** Rail items that open a menu of their own instead of going straight to a page. */
-const MENUS: Record<string, { title: string; items: { href: string; label: string }[]; hide?: (role: string) => string[] }> = {
-  clients: { title: NAV.clients.label, items: [{ href: NAV.clients.href, label: 'All clients' }, { href: NAV.clientForms.href, label: NAV.clientForms.label }] },
-  sales: { title: NAV.sales.label, items: [{ href: NAV.sales.href, label: NAV.sales.label }, { href: NAV.dailySummary.href, label: NAV.dailySummary.label }], hide: (role) => (role === 'stylist' ? [NAV.dailySummary.href] : []) },
+/**
+ * The groups of the desktop menu (and the sections of the phone More page): a rail item with a group opens a menu of its pages
+ * instead of going straight to one. Each page is shown only to the roles that can open it.
+ */
+export const GROUPS: Record<string, { title: string; items: (keyof typeof NAV)[] }> = {
+  sales: { title: 'Sales', items: ['sales', 'dailySummary', 'gift', 'packages'] },
+  clients: { title: 'Clients', items: ['clients', 'clientForms', 'waitlist', 'reviews', 'marketing'] },
+  catalogue: { title: 'Catalogue', items: ['services', 'products'] },
+  team: { title: 'Team', items: ['team', 'payroll'] },
 };
-const itemsOf = (id: string, role: string) => (MENUS[id]?.items ?? []).filter((x) => !MENUS[id].hide?.(role).includes(x.href));
+const MENU_LABEL: Partial<Record<keyof typeof NAV, string>> = { clients: 'All clients', team: 'Team members' };
+const itemsOf = (id: string, role: string) => (GROUPS[id]?.items ?? []).filter((x) => visibleTo(x, role)).map((x) => ({ href: NAV[x].href, label: MENU_LABEL[x] ?? NAV[x].label }));
 const hasMenu = (id: string, role: string) => itemsOf(id, role).length > 1;
+/** Whether a page address is one of a rail item's pages. */
+const isUnder = (p: string, href: string) => p === href || p.startsWith(href + '/');
+const railOn = (id: (typeof RAIL)[number], p: string) => (GROUPS[id] ? GROUPS[id].items.some((x) => isUnder(p, NAV[x].href)) : isUnder(p, NAV[id].href));
 
 /** The desktop menu is kept open. Set this to false to bring back the collapse button and the remembered choice. */
 const RAIL_LOCKED_OPEN = true;
 
 export function SideNav({ slug, unread, role }: { slug: string; unread: number; role: string }) {
   const p = usePathname();
-  const here = RAIL.find((id) => p.startsWith(NAV[id].href));
+  const here = RAIL.find((id) => railOn(id, p));
   const [open, setOpen] = useState<string | null>(here && hasMenu(here, role) ? here : null);
   const lastOpen = useRef<string | null>(open);
   if (open) lastOpen.current = open;
@@ -114,7 +125,7 @@ export function SideNav({ slug, unread, role }: { slug: string; unread: number; 
     const ext = id === 'store';
     const href = ext ? salonHref(slug) : NAV[id].href;
     const label = NAV[id].label;
-    const on = !ext && p.startsWith(href);
+    const on = !ext && ((RAIL as readonly string[]).includes(id) ? railOn(id as (typeof RAIL)[number], p) : isUnder(p, href));
     if (hasMenu(id, role)) {
       const pressed = open === id;
       return (
@@ -159,9 +170,9 @@ export function SideNav({ slug, unread, role }: { slug: string; unread: number; 
       </div>
     </nav>
     <div id="subpanel" className={'subpanel' + (open ? ' open' : '')}>
-      <nav className="subpanel-in" aria-label={shown ? MENUS[shown].title : undefined}>
+      <nav className="subpanel-in" aria-label={shown ? GROUPS[shown].title : undefined}>
         {shown && <>
-          <h2 className="subpanel-title">{MENUS[shown].title}</h2>
+          <h2 className="subpanel-title">{GROUPS[shown].title}</h2>
           {itemsOf(shown, role).map((x) => <Link key={x.href} href={x.href} className="subpanel-link" aria-current={cur === x.href ? 'page' : undefined}>{x.label}</Link>)}
         </>}
       </nav>
@@ -170,14 +181,14 @@ export function SideNav({ slug, unread, role }: { slug: string; unread: number; 
 }
 
 /** Which tab a page belongs to: the three main places, and everything else lives under More. */
-const tabOf = (p: string): TabId => (p.startsWith('/calendar') ? 'calendar' : p.startsWith('/services') ? 'services' : p.startsWith('/clients') ? 'clients' : 'more');
+const tabOf = (p: string): TabId => (p.startsWith('/calendar') ? 'calendar' : p.startsWith('/inbox') ? 'inbox' : p.startsWith('/clients') ? 'clients' : 'more');
 
 const GRID = { boxSizing: 'border-box', display: 'grid', gridTemplateColumns: 'repeat(5,minmax(0,1fr))', alignItems: 'center', justifyItems: 'center', padding: '10px 8px 22px', background: '#FFFFFF', borderTop: '1px solid #E6E8EC' } as const;
 
 /**
- * THE phone tab bar: Calendar, Services, +, Clients, More. The layout shows it fixed to the bottom (class tabs-bar, hidden by the stylesheet
+ * THE phone tab bar: Calendar, Inbox, +, Clients, More. The layout shows it fixed to the bottom (class tabs-bar, hidden by the stylesheet
  * on pages that draw their own); every phone page draws the same bar in place through `inPage` (see MobileTabs in Chrome).
- * The unread Inbox count shows on More, because Inbox lives under More.
+ * The unread count shows on the Inbox tab.
  */
 export function PhoneTabs({ active, inPage = false, onNew }: { active?: TabId; inPage?: boolean; onNew?: () => void }) {
   const p = usePathname();
@@ -185,9 +196,9 @@ export function PhoneTabs({ active, inPage = false, onNew }: { active?: TabId; i
   const now = active ?? tabOf(p);
   const tab = (id: TabId) => {
     const on = now === id;
-    const badge = id === 'more' && unread > 0;
+    const badge = id === 'inbox' && unread > 0;
     return (
-      <Link key={id} href={NAV[id].href} aria-current={on ? 'page' : undefined} aria-label={badge ? `${NAV[id].label}, ${unread} unread in Inbox` : undefined}
+      <Link key={id} href={NAV[id].href} aria-current={on ? 'page' : undefined} aria-label={badge ? `${NAV[id].label}, ${unread} unread` : undefined}
         style={{ width: '100%', minHeight: 48, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 3, textDecoration: 'none', fontSize: 12, fontWeight: on ? 600 : 500, color: on ? '#0E1116' : '#5E6673' }}>
         <span style={{ position: 'relative', display: 'flex' }}>
           {ICON[id](22, 1.8)}
@@ -200,7 +211,7 @@ export function PhoneTabs({ active, inPage = false, onNew }: { active?: TabId; i
   return (
     <nav className={inPage ? undefined : 'tabs-bar'} aria-label="Main" style={inPage ? { ...GRID, fontFamily: "var(--font-geist-sans),system-ui,sans-serif" } : undefined}>
       {tab('calendar')}
-      {tab('services')}
+      {tab('inbox')}
       <button type="button" onClick={() => openNewMenu(onNew)} aria-label="Create new" aria-haspopup="dialog" style={{ width: 48, height: 48, padding: 0, border: 0, cursor: 'pointer', borderRadius: 999, background: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <Icon name="plus" size={22} color="#fff" decorative />
       </button>

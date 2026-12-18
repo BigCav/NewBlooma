@@ -218,7 +218,7 @@ function Mobile({ c, drawer }: { c: C; drawer?: boolean }) {
         {rows.length === 0 && <p style={S('margin:0;text-align:center;color:#5E6673;font-size:14px')}>{services.length === 0 ? (c.canEdit ? 'No services yet. Add a category, then your first service.' : 'No services yet.') : 'Nothing matches "' + c.query.trim() + '".'}</p>}
       </main>
 
-      <MobileTabs active="services" />
+      <MobileTabs active="more" />
       {fopen && <FilterSheet title="Filter services" options={chips} value={filter} onPick={setFilter} onClose={() => setFopen(false)} />}
 
       {open && (

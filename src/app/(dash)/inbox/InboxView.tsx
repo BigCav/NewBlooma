@@ -202,7 +202,7 @@ function Mobile({ c, drawer }: { c: C; drawer?: boolean }) {
         {c.rows.length === 0 && <p style={S('margin:0;text-align:center;color:#5E6673;font-size:14px')}>{c.query.trim() ? `Nothing matches "${c.query.trim()}".` : c.filter !== 'all' ? `Nothing under ${fl.toLowerCase()}.` : 'Nothing here right now.'}</p>}
         <Pager c={c} m={true} />
       </main>
-      <MobileTabs active="more" />
+      <MobileTabs active="inbox" />
       {fopen && <FilterSheet title="Filter inbox" options={FILTERS} value={c.filter} onPick={c.setFilter} onClose={() => setFopen(false)} />}
       {c.open && c.sel && <MobileItem key={c.sel.id} c={c} onClose={close} />}
     </div>
