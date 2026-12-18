@@ -128,7 +128,7 @@ const xml = (attrs: Record<string, string | number>, body: Record<string, string
 const pick = (x: string, k: string) => x.match(new RegExp(`<${k}>([^<]*)</${k}>`))?.[1] ?? x.match(new RegExp(`\\b${k}="([^"]*)"`))?.[1];
 
 /** The spec requires DeviceId, PosName and VendorId (1 to 32 characters) on Purchase and Refund; Status and button requests carry only Station, TxnType and TxnRef. */
-const POS_IDS = () => ({ DeviceId: process.env.WINDCAVE_DEVICE_ID || 'Aster-1', PosName: process.env.WINDCAVE_POS_NAME || 'Aster', PosVersion: '1', VendorId: process.env.WINDCAVE_VENDOR_ID || 'Aster' });
+const POS_IDS = () => ({ DeviceId: process.env.WINDCAVE_DEVICE_ID || 'Blooma-1', PosName: process.env.WINDCAVE_POS_NAME || 'Blooma', PosVersion: '1', VendorId: process.env.WINDCAVE_VENDOR_ID || 'Blooma' });
 
 /** Every request to and reply from the terminal service is kept with a time (the key is blanked), so a payment can be traced afterwards. Logging never stops a payment. */
 const scrub = (t: string) => t.replace(/(\bkey=")[^"]*(")/g, '$1***$2');
