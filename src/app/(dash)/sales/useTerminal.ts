@@ -47,6 +47,8 @@ export function useTerminal(onSettled?: (approved: boolean) => void) {
         timer.current = setTimeout(tick, 2000); return;
       }
       setReceipt(r.receipt ?? null); setRcptTxn(txn);
+      // After a signature step, the final receipt (approved, or voided when the signature was declined) is printed straight away, as Windcave asks.
+      if (r.receipt && r.receipt.stage !== 'signature' && printed.current.has(txn) && !printed.current.has(txn + ':final')) { printed.current.add(txn + ':final'); printReceipt(receiptLines(r.receipt.text, r.receipt.width), r.receipt.width); }
       setTxn(''); setBtns([]); setCancelling(false); setCanCancel(null);
       if (r.state === 'approved') { setPhase('approved'); setText(''); }
       else { setPhase('failed'); setText(r.state === 'declined' ? (r.text ? 'Not approved: ' + r.text : 'The payment was not approved.') : r.text || 'Something went wrong. Check the terminal.'); }

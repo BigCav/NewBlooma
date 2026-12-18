@@ -52,7 +52,8 @@ function useSales(props: Props) {
   const blankNew = () => ({ client: '', clientId: null as string | null, service: null as string | null, method: first as PayMethod['id'], tip: '0', code: '', disc: NO_DISC as DiscPick });
   const rows = props.rows;
   const asked = props.initial.sale && rows.some((r) => r.id === props.initial.sale) ? props.initial.sale : null;
-  const startSel = asked ?? rows[0]?.id ?? null;
+  // A payment still running on the terminal comes first, so reopening the app goes straight back to it.
+  const startSel = asked ?? rows.find((r) => r.txn)?.id ?? rows[0]?.id ?? null;
   const startPay = !!asked && !!props.initial.pay && rows.find((r) => r.id === startSel)?.status === 'Pending';
   const [selectedId, setSelectedId] = useState<string | null>(startSel);
   const [filter, setFilter] = useState('all');

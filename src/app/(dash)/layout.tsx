@@ -7,6 +7,7 @@ import { LiveSync } from '@/components/LiveSync';
 import { NewMenuHost } from '@/components/NewMenu';
 import { SearchHost } from '@/components/SearchBox';
 import { ThemeApply } from '@/components/Theme';
+import { TerminalResume } from '@/components/TerminalResume';
 
 type Ctx = Awaited<ReturnType<typeof requireCtx>>;
 
@@ -18,7 +19,12 @@ async function LiveNav({ ctx }: { ctx: Ctx }) {
 
 export default async function DashLayout({ children }: { children: React.ReactNode }) {
   const ctx = await requireCtx();
-  const dark = (await cookies()).get('theme')?.value === 'dark';
+  // A card payment still running on the terminal (the app was closed or reloaded mid-payment): it is reopened before anything else can be done.
+  const [jar, { data: open }] = await Promise.all([
+    cookies(),
+    ctx.sb.from('card_payments').select('sale_id,txn_ref').eq('kind', 'terminal').eq('status', 'pending').gte('created_at', new Date(Date.now() - 6 * 3600e3).toISOString()).order('created_at', { ascending: false }).limit(1).maybeSingle(),
+  ]);
+  const dark = jar.get('theme')?.value === 'dark';
   return (
     <div className="shell">
       <ThemeApply dark={dark} />
@@ -29,6 +35,7 @@ export default async function DashLayout({ children }: { children: React.ReactNo
       <NewMenuHost />
       <SearchHost />
       <LiveSync salonId={ctx.salon.id} />
+      <TerminalResume open={open ? { saleId: open.sale_id as string, txn: open.txn_ref as string } : null} />
     </div>
   );
 }
