@@ -54,7 +54,8 @@ export function TerminalStatus({ t, amount, refund }: { t: TermView; amount: str
         <h2 style={S('margin:6px 0 0;font-size:26px;line-height:1.15;font-weight:600;letter-spacing:-0.03em')}>{title}</h2>
         <div style={S('font-size:34px;font-weight:600;letter-spacing:-0.03em')}>{amount}</div>
         {!!sub && <p style={S('margin:0;max-width:320px;color:#5E6673;font-size:14.5px;line-height:1.45')}>{sub}</p>}
-        {!!t.text && phase === 'failed' && <p style={S('margin:0;max-width:340px;font-size:14.5px;font-weight:500;line-height:1.45;color:' + (phase === 'failed' ? '#B42318' : '#0E1116'))}>{t.text}</p>}
+        {/* While pending, the terminal's own display lines (DL1, DL2) are shown as they change, as Windcave asks. */}
+        {!!t.text && (phase === 'failed' || phase === 'pending') && <p style={S('margin:0;max-width:340px;font-size:14.5px;font-weight:500;line-height:1.45;color:' + (phase === 'failed' ? '#B42318' : '#0E1116'))}>{t.text}</p>}
         {phase === 'pending' && !!t.btns.length && (
           <div style={S('display:flex;gap:10px;width:100%;max-width:340px')}>
             {t.btns.map((b) => <button key={b.name} onClick={() => t.onPress(b)} style={S(SECOND + ';flex:1 1 0;width:auto')}>{b.label}</button>)}
