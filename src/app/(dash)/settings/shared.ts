@@ -27,7 +27,6 @@ export const SECTIONS = [
   { id: 'booking', label: 'Online booking', desc: 'Booking rules for clients' },
   { id: 'payments', label: 'Payments', desc: 'Methods, tips and GST' },
   { id: 'notifications', label: 'Notifications', desc: 'Emails and reminders' },
-  { id: 'appearance', label: 'Appearance', desc: 'Light or night mode' },
 ];
 export const GROUPS: Record<string, [string, string][]> = {
   window: [['1w', '1 week'], ['2w', '2 weeks'], ['4w', '4 weeks'], ['8w', '8 weeks']],

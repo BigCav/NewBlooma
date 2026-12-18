@@ -4,7 +4,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, useTransition } from 'react';
 import { PageHeader } from '@/components/Chrome';
-import { Note, FieldError, FilterChip, Notice, Stat } from '@/components/ui';
+import { Note, FieldError, FilterChip, Notice, Stat, Empty, DESK_FRAME } from '@/components/ui';
 import { plural } from '@/lib/display';
 import { S } from '../calendar/pickers';
 import { deleteReply, requestReviews, saveReply } from './actions';
@@ -20,7 +20,7 @@ function useReviews(props: Props) {
   const [busy, startT] = useTransition();
   const [narrow, setNarrow] = useState<boolean | null>(null);
   useEffect(() => {
-    const mq = window.matchMedia('(max-width:900px)');
+    const mq = window.matchMedia('(max-width:767px)');
     const f = () => setNarrow(mq.matches);
     f(); mq.addEventListener('change', f);
     return () => mq.removeEventListener('change', f);
@@ -75,8 +75,8 @@ function Desktop({ c }: { c: C }) {
   const list = c.shown.filter((r) => !q || (r.name + ' ' + r.text + ' ' + r.svc + ' ' + r.pro).toLowerCase().includes(q));
   const needs = c.rows.filter((r) => !r.reply).length;
   return (
-    <div className="only-d d-cal cal-root" style={S("flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px 32px 40px 32px;display:flex;flex-direction:column;gap:28px;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
-      <PageHeader title="Reviews" subtitle="What clients say" query={c.query} onQuery={c.setQuery} placeholder="Search reviews" actionLabel="Ask for reviews" onAction={c.request} showAction={c.canAsk} />
+    <div className="only-d d-cal cal-root desk-frame" style={S(DESK_FRAME)}>
+      <PageHeader title="Reviews" subtitle={c.n ? `${plural(c.n, 'review')}, ${c.avg.toFixed(1)} average` : 'What clients say'} query={c.query} onQuery={c.setQuery} placeholder="Search reviews" actionLabel="Ask for reviews" onAction={c.request} showAction={c.canAsk} />
       <section aria-label="Reviews at a glance" style={S('display:flex;flex-wrap:wrap;align-items:flex-end;gap:20px 64px')}>
         {big('Average rating', c.n ? c.avg.toFixed(1) : '0.0')}{big('Reviews', String(c.n))}{big('Needs reply', String(needs))}
       </section>
@@ -86,7 +86,7 @@ function Desktop({ c }: { c: C }) {
         <div style={S('flex:0 1 380px;min-width:300px;display:flex;flex-direction:column;gap:16px')}><Summary c={c} m={false} /></div>
         <div style={S('flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:16px')}>
           <Filters c={c} />
-          {list.length === 0 && <Note>{c.n === 0 ? 'No reviews yet. Ask recent clients to leave one.' : 'No reviews match this filter.'}</Note>}
+          {list.length === 0 && (c.n === 0 ? <Empty icon="reviews" title="No reviews yet" body="Ask recent clients to leave one. Good reviews help new clients choose you." action={c.canAsk ? 'Ask for reviews' : undefined} onAction={c.request} /> : <Note>No reviews match this filter.</Note>)}
           <section aria-label="Reviews" style={S('display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;align-items:start')}>
             {list.map((r) => <ReviewCard key={r.id} r={r} size="md" onOpen={() => setSel(r.id)} />)}
           </section>

@@ -20,7 +20,7 @@ import { waitsOf } from '@/lib/gaps';
 import { firstName } from '@/lib/people';
 import { bookingStatus, PAYMENT_STATUS } from '@/lib/status';
 import { TONE } from '@/lib/tones';
-import { BLACK, BLACK_MD, CLOSE, Chip, DANGER, DOTS, FieldError, FilterChip, Icon, Note, Notice, OUTLINE_SM, RING, TILE, dim } from '@/components/ui';
+import { BLACK, BLACK_MD, CLOSE, Chip, DANGER, DOTS, FieldError, FilterChip, Icon, Note, Notice, OUTLINE_SM, RING, TILE, dim, PHONE_FRAME } from '@/components/ui';
 import { CancelPick } from './CancelPick';
 import { RepeatPanel } from './RepeatPanel';
 import { TerminalStatus } from './TerminalStatus';
@@ -74,7 +74,7 @@ export function MobileCalendar({ c, props, drawer }: { c: ReturnType<typeof useC
   const errP = () => hasError ? <FieldError>{error}</FieldError> : null;
 
   return (
-    <div className={rootCls(drawer)} style={S("position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
+    <div className={rootCls(drawer)} style={S(PHONE_FRAME)}>
 
       {qk && fullSheet('More actions', (
         <div style={S('display:flex;flex-direction:column;border-top:1px solid #EEF0F3')}>
@@ -242,7 +242,7 @@ export function MobileCalendar({ c, props, drawer }: { c: ReturnType<typeof useC
                   ? <Chip tone={sel.status.tone} size="lg">{sel.status.label}</Chip>
                   : <button onClick={() => setSt('list')} aria-haspopup="dialog" aria-label={'Status: ' + sel.status.label + '. Change'} style={S('flex:0 0 auto;display:flex;align-items:center;gap:8px;height:42px;padding:0 14px 0 18px;border:0;border-radius:999px;font:inherit;font-size:15px;font-weight:500;cursor:pointer;background:' + TONE[sel.status.tone].bg + ';color:' + TONE[sel.status.tone].fg)}>
                     {sel.status.label}
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
                   </button>}
                 tags={(sel.b.paid || sel.b.refunded) && <div style={S('display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:-6px')}>
                   {sel.b.paid && <Chip tone={PAYMENT_STATUS.paid.tone}>{sel.b.paidText}</Chip>}
@@ -250,7 +250,7 @@ export function MobileCalendar({ c, props, drawer }: { c: ReturnType<typeof useC
                 </div>}
                 name={sel.b.client} sub={'Booking ' + bookingRef(sel.b.ref)}
                 clientAction={<button onClick={c.startMessage} aria-label={'Message ' + firstName(sel.b.client, '')} style={S(RING)}>
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E1116" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="3" /><path d="m4.5 7.5 7.5 5.5 7.5-5.5" /></svg>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E1116" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="3" /><path d="m4.5 7.5 7.5 5.5 7.5-5.5" /></svg>
                 </button>}
                 banner={sel.b.forms && <a href={'/clients/forms?c=' + sel.b.clientId} style={S('display:block;border-radius:16px;text-decoration:none;padding:12px 14px;font-size:13px;font-weight:500;background:' + TONE[sel.b.forms.level === 'alert' ? 'red' : 'amber'].bg + ';color:' + TONE[sel.b.forms.level === 'alert' ? 'red' : 'amber'].fg)}>{sel.b.forms.text}<span style={S('display:block;margin-top:2px;font-size:13px;font-weight:600;text-decoration:underline')}>Open forms</span></a>}
                 details={[
@@ -403,7 +403,7 @@ export function MobileCalendar({ c, props, drawer }: { c: ReturnType<typeof useC
               ? <CancelPick name={firstName(sel.b.client, '')} mobile busy={busy} later={c.seriesLater > 0} onBack={() => setSt('list')} onConfirm={(why, rest) => c.changeStatus(sel.b, 'cancelled', () => cancelBooking(sel.b.id, why, rest), firstName(sel.b.client, '') + "'s appointment cancelled", () => { setSt(''); setOpen(false); setMode('view'); })} />
               : (() => {
                 const ITEM = 'display:flex;align-items:center;gap:14px;width:100%;min-height:56px;box-sizing:border-box;padding:0;border:0;background:transparent;font:inherit;font-size:16px;text-align:left;color:#0E1116;cursor:pointer';
-                const ico = (children: React.ReactNode) => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" style={S('flex:0 0 auto')} aria-hidden="true">{children}</svg>;
+                const ico = (children: React.ReactNode) => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={S('flex:0 0 auto')} aria-hidden="true">{children}</svg>;
                 const tick = <Icon name="tick" size={22} color="#0E1116" style={S('margin-left:auto;flex:0 0 auto')} />;
                 const pick = (t: 'confirmed' | 'checked_in' | 'in_progress', label: string) => {
                   setSt('');

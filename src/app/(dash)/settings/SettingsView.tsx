@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { MobileHeader, MobileTabs, PageHeader } from '@/components/Chrome';
-import { CHEV, Notice, ROW_LIST } from '@/components/ui';
+import { CHEV, Notice, ROW_LIST, DESK_FRAME, PHONE_FRAME } from '@/components/ui';
 import { TONE } from '@/lib/tones';
 import { S } from '../calendar/pickers';
 import { saveSettings } from './actions';
@@ -20,7 +20,7 @@ function useSettings(initial: Values, start?: string, closedInit: Closed[] = [],
   const [busy, startT] = useTransition();
   const [narrow, setNarrow] = useState<boolean | null>(null);
   useEffect(() => {
-    const mq = window.matchMedia('(max-width:900px)');
+    const mq = window.matchMedia('(max-width:767px)');
     const f = () => setNarrow(mq.matches);
     f(); mq.addEventListener('change', f);
     return () => mq.removeEventListener('change', f);
@@ -50,7 +50,7 @@ function useSettings(initial: Values, start?: string, closedInit: Closed[] = [],
 type C = ReturnType<typeof useSettings>;
 export type SettingsCtl = C;
 
-const ICO = (d: React.ReactNode) => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3A2BB5" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>;
+const ICO = (d: React.ReactNode) => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3A2BB5" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>;
 const SEC_ICON: Record<string, React.ReactNode> = {
   business: ICO(<><path d="M4 9.5 5.2 4.5h13.6L20 9.5" /><path d="M5 12.5V20h14v-7.5" /><path d="M10 20v-4.5h4V20" /></>),
   photos: ICO(<><rect x="3.5" y="5" width="17" height="14" rx="3" /><circle cx="9" cy="10" r="1.6" /><path d="m4.5 17 4.5-4.5 3 3 2.5-2.5 5 4" /></>),
@@ -83,7 +83,7 @@ export function SettingsCards({ pick }: { pick?: (id: string) => void }) {
 
 function Desktop({ c }: { c: C }) {
   return (
-    <div className="only-d d-cal cal-root" style={S("flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px 32px 40px 32px;display:flex;flex-direction:column;gap:28px;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
+    <div className="only-d d-cal cal-root desk-frame" style={S(DESK_FRAME)}>
       <PageHeader title="Settings" subtitle="Business details and booking rules" showSearch={false} showAction={false} />
       {!!c.notice && <Notice>{c.notice}</Notice>}
       <SettingsCards pick={c.pick} />
@@ -94,7 +94,7 @@ function Desktop({ c }: { c: C }) {
 
 function Mobile({ c }: { c: C }) {
   return (
-    <div className="only-m m-cal cal-root" style={S("position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
+    <div className="only-m m-cal cal-root" style={S(PHONE_FRAME)}>
       <MobileHeader title="Settings" subtitle="Business details and booking rules" showSearch={false} />
       <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:0 20px 20px;display:flex;flex-direction:column;gap:14px')}>
         {!!c.notice && <Notice>{c.notice}</Notice>}

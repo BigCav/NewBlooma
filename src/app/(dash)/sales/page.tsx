@@ -89,7 +89,7 @@ export default async function Sales({ searchParams }: { searchParams: Promise<{ 
   const services = ((svcs ?? []) as any[]).sort((a, b) => (a.service_categories?.sort ?? 0) - (b.service_categories?.sort ?? 0)).map((s) => ({ id: s.id as string, name: s.name as string, priceCents: s.price_cents as number }));
   return <>
     {!!flagged?.length && (
-      <div role="alert" style={{ margin: '16px 24px 0', padding: '12px 16px', borderRadius: 12, background: TONE.red.bg, color: TONE.red.fg, fontSize: 14, lineHeight: 1.5 }}>
+      <div role="alert" style={{ margin: '16px 24px 0', padding: '12px 16px', borderRadius: 16, background: TONE.red.bg, color: TONE.red.fg, fontSize: 14, lineHeight: 1.5 }}>
         <strong>{flagged.length === 1 ? 'A card payment needs checking.' : `${flagged.length} card payments need checking.`}</strong> Compare with your Windcave statement.
         {(flagged as any[]).map((f) => <div key={f.id}>{f.sales?.clients?.name ?? 'Walk-in'}, {dollars(f.amount_cents)}: {f.review_note ?? 'Needs a manual check.'}</div>)}
       </div>

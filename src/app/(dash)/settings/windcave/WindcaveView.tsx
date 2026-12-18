@@ -5,7 +5,7 @@ import { useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { PageHeader } from '@/components/Chrome';
 import { S } from '../../calendar/pickers';
-import { BACK as BACK_ICON, BAR, BLACK, CARD, FIELD_IN, Field as CardField, FieldError, Notice, OUTLINE, PAGE, ScreenHeader, RING, SwitchRow, dim } from '@/components/ui';
+import { BACK as BACK_ICON, BAR, BLACK, CARD, FIELD_IN, Field as CardField, FieldError, Notice, OUTLINE, PAGE, ScreenHeader, RING, SwitchRow, dim, DESK_FRAME } from '@/components/ui';
 import { SettingsCards } from '../SettingsView';
 import { checkTerminal, savePayments } from './actions';
 
@@ -17,7 +17,7 @@ function useForm(p: Props) {
   const [busy, startT] = useTransition();
   const [narrow, setNarrow] = useState<boolean | null>(null);
   useEffect(() => {
-    const mq = window.matchMedia('(max-width:900px)');
+    const mq = window.matchMedia('(max-width:767px)');
     const f = () => setNarrow(mq.matches);
     f(); mq.addEventListener('change', f);
     return () => mq.removeEventListener('change', f);
@@ -52,7 +52,7 @@ type C = ReturnType<typeof useForm>;
 /** Desktop: the Settings cards, with this page in the right-hand drawer like every other settings area. */
 function Desktop({ c }: { c: C }) {
   return (
-    <div className="only-d d-cal cal-root" style={S("flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px 32px 40px 32px;display:flex;flex-direction:column;gap:28px;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
+    <div className="only-d d-cal cal-root desk-frame" style={S(DESK_FRAME)}>
       <PageHeader title="Settings" subtitle="Business details and booking rules" showSearch={false} showAction={false} />
       <SettingsCards />
       <div className="m-cal cal-root m-drawer"><Mobile c={c} drawer /></div>

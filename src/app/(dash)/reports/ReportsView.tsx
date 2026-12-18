@@ -6,7 +6,7 @@ import { MobileHeader, MobileTabs, PageHeader } from '@/components/Chrome';
 import { ReportDownload } from '@/components/Download';
 import { FilterSheet } from '@/components/FilterBits';
 import { S } from '../calendar/pickers';
-import { Avatar, FieldError, FilterChip, Icon, TILE } from '@/components/ui';
+import { Avatar, FieldError, FilterChip, Icon, Stat, StatCard, TILE, DESK_FRAME, PHONE_FRAME } from '@/components/ui';
 import { dollars } from '@/lib/format';
 import { plural } from '@/lib/display';
 import type { Heat, Period } from './shared';
@@ -24,7 +24,7 @@ function Head({ title, right }: { title: string; right: string }) {
 function useReports(props: Props) {
   const [narrow, setNarrow] = useState<boolean | null>(null);
   useEffect(() => {
-    const mq = window.matchMedia('(max-width:900px)');
+    const mq = window.matchMedia('(max-width:767px)');
     const f = () => setNarrow(mq.matches);
     f(); mq.addEventListener('change', f);
     return () => mq.removeEventListener('change', f);
@@ -42,7 +42,7 @@ function Body({ c, m }: { c: C; m: boolean }) {
   const max = p.bars.reduce((x, b) => Math.max(x, b[1]), 0);
   const peak = p.bars.reduce((best, b) => (b[1] > best[1] ? b : best), p.bars[0] ?? ['', 0]);
   const avg = p.appts ? p.revenue / p.appts : 0;
-  const dstyle = (dir: string) => 'font-size:13px;font-weight:500;color:' + (dir === 'up' ? '#14624A' : dir === 'down' ? '#B42318' : '#5E6673');
+  const dstyle = (dir: string) => 'font-size:13px;font-weight:500;color:' + (dir === 'up' ? '#12805C' : dir === 'down' ? '#B42318' : '#5E6673');
   const kpis = [
     ['Booked revenue', dollars(p.revenue), p.d.revenue], ['Appointments', p.appts.toLocaleString('en-US'), p.d.appts],
     ['Average per appointment', dollars(avg), p.d.avg], ['Rebook rate', p.rebook + '%', p.d.rebook],
@@ -125,18 +125,12 @@ function Body({ c, m }: { c: C; m: boolean }) {
   );
   if (m) return (<>
     <button onClick={() => setFopen(true)} aria-haspopup="dialog" aria-label={'Report period: ' + p.label} style={S('display:flex;align-items:center;gap:10px;height:52px;padding:0 18px;border:1px solid #E6E8EC;border-radius:999px;background:#FFFFFF;font:inherit;font-size:15px;font-weight:500;color:#0E1116;cursor:pointer;text-align:left')}>
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5E6673" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3" /><path d="M3.5 10h17M8 3v4M16 3v4" /></svg>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5E6673" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3" /><path d="M3.5 10h17M8 3v4M16 3v4" /></svg>
       <span style={S('flex:1 1 auto;min-width:0')}>{p.label}</span>
       <Icon name="down" color="#5E6673" decorative />
     </button>
     <section aria-label="Key numbers" style={S('display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px')}>
-      {kpis.map(([l, v, d]) => (
-        <div key={l} style={S(TILE)}>
-          <div style={S('color:#5E6673;font-size:13px')}>{l}</div>
-          <div style={S('margin-top:2px;font-size:28px;line-height:1.1;font-weight:500;letter-spacing:-0.03em')}>{v}</div>
-          <div style={S('margin-top:6px;font-size:13px;color:#8A93A0')}><span style={S(dstyle(d[1]).replace('font-size:13px', 'font-size:13px'))}>{d[0]}</span> vs before</div>
-        </div>
-      ))}
+      {kpis.map(([l, v, d]) => <StatCard key={l} label={l} value={v} sub={<><span style={S(dstyle(d[1]))}>{d[0]}</span> vs before</>} />)}
     </section>
     {revenue}{services}{team}{heat}{mix}
     {fopen && <FilterSheet title="Report period" options={c.periods.map((x) => ({ id: x.id, label: x.label }))} value={p.id} onPick={(id) => c.setPid(id)} onClose={() => setFopen(false)} />}
@@ -144,10 +138,7 @@ function Body({ c, m }: { c: C; m: boolean }) {
   return (<>
     <div style={S('display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px')}>{chips}<ReportDownload p={p} heat={c.heat} /></div>
     <section aria-label="Key numbers" style={S('display:flex;flex-wrap:wrap;gap:24px 64px')}>
-      {kpis.map(([l, v, d]) => (
-        <div key={l}><div style={S('color:#5E6673;font-size:13px')}>{l}</div><div style={S('margin-top:4px;font-size:38px;line-height:1.1;font-weight:500;letter-spacing:-0.03em')}>{v}</div>
-          <div style={S('margin-top:6px')}><span style={S(dstyle(d[1]))}>{d[0]}</span> <span style={S('font-size:13px;color:#5E6673')}>vs {p.prev}</span></div></div>
-      ))}
+      {kpis.map(([l, v, d]) => <Stat key={l} label={l} value={v} sub={<><span style={S(dstyle(d[1]))}>{d[0]}</span> vs {p.prev}</>} />)}
     </section>
     <div style={S('display:flex;flex-wrap:wrap;align-items:flex-start;gap:20px')}>
       <div style={S('flex:999 1 620px;min-width:0;display:flex;flex-direction:column;gap:20px')}>
@@ -164,7 +155,7 @@ function Body({ c, m }: { c: C; m: boolean }) {
 
 function Desktop({ c }: { c: C }) {
   return (
-    <div className="only-d d-cal cal-root" style={S("flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px 32px 40px 32px;display:flex;flex-direction:column;gap:28px;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
+    <div className="only-d d-cal cal-root desk-frame" style={S(DESK_FRAME)}>
       <PageHeader title="Reports" subtitle="How the business is doing" showSearch={false} showAction={false} />
       {c.error || !c.p ? <FieldError>{c.error ?? 'Could not load the report.'}</FieldError> : <Body c={c} m={false} />}
     </div>
@@ -172,7 +163,7 @@ function Desktop({ c }: { c: C }) {
 }
 function Mobile({ c }: { c: C }) {
   return (
-    <div className="only-m m-cal cal-root" style={S("position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
+    <div className="only-m m-cal cal-root" style={S(PHONE_FRAME)}>
       <MobileHeader title="Reports" subtitle="How the business is doing" showSearch={false} />
       <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:0 20px 20px;display:flex;flex-direction:column;gap:14px')}>
         {c.error || !c.p ? <FieldError>{c.error ?? 'Could not load the report.'}</FieldError> : <Body c={c} m={true} />}

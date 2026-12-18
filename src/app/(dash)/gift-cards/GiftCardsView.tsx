@@ -3,7 +3,8 @@ import { BottomSheet } from '@/components/BottomSheet';
 import { ConfirmBox } from '@/components/ConfirmBox';
 import { dollars } from '@/lib/format';
 import { dayInfo } from '@/lib/cal';
-import { BLACK, CLOSE, Chip, DESK_LIST, FieldError, FilterChip, Icon, KV_ROW, Note, Notice, OUTLINE, RING, Stat, StatCard } from '@/components/ui';
+import { BLACK, CLOSE, Chip, DESK_LIST, FieldError, FilterChip, Icon, KV_ROW, Note, Notice, OUTLINE, RING, Stat, StatCard, Empty, DESK_FRAME, PHONE_FRAME } from '@/components/ui';
+import { plural } from '@/lib/display';
 import { PAYMENT_STATUS } from '@/lib/status';
 import type { ToneName } from '@/lib/tones';
 import { rootCls } from '@/components/drawer';
@@ -40,7 +41,7 @@ function useGifts(props: Props) {
   const [busy, startT] = useTransition();
   const [narrow, setNarrow] = useState<boolean | null>(null);
   useEffect(() => {
-    const mq = window.matchMedia('(max-width:900px)');
+    const mq = window.matchMedia('(max-width:767px)');
     const f = () => setNarrow(mq.matches);
     f(); mq.addEventListener('change', f);
     return () => mq.removeEventListener('change', f);
@@ -91,7 +92,7 @@ function Panel({ c }: { c: C }) {
     <button className="ghost" onClick={() => c.setOpen(false)} aria-label="Close" style={S(RING)}>{CLOSE}</button>
   );
   const sel = c.sel;
-  if (!sel) return <Note>{c.canIssue ? 'No gift cards yet. Issue your first one.' : 'No gift cards yet.'}</Note>;
+  if (!sel) return <Empty icon="gift" title="No gift cards yet" body="Sell gift cards in the salon and track what is left on each one." action={c.canIssue ? 'Issue gift card' : undefined} onAction={c.openNew} />;
   const st = statusOf(sel);
   const canVoid = c.canIssue && !sel.voided && sel.balance > 0;
   const rowCss = KV_ROW;
@@ -152,8 +153,8 @@ function Desktop({ c }: { c: C }) {
   const sorted = useSorted(c.shown, giftCols(c));
   const stat = (l: string, v: string) => <Stat key={l} label={l} value={v} />;
   return (
-    <div className="only-d d-cal cal-root" style={S("flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px 32px 40px 32px;display:flex;flex-direction:column;gap:28px;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
-      <PageHeader title="Gift cards" subtitle="Issue gift cards and track balances" query={c.query} onQuery={c.setQuery} placeholder="Search code or name" actionLabel="Issue gift card" onAction={c.openNew} showAction={c.canIssue} />
+    <div className="only-d d-cal cal-root desk-frame" style={S(DESK_FRAME)}>
+      <PageHeader title="Gift cards" subtitle={plural(c.all.length, 'gift card')} query={c.query} onQuery={c.setQuery} placeholder="Search code or name" actionLabel="Issue gift card" onAction={c.openNew} showAction={c.canIssue} />
       <section aria-label="Gift cards at a glance" style={S('display:flex;flex-wrap:wrap;gap:20px 64px')}>
         {stat('Owed to clients', dollars(c.owed))}{stat('Active cards', String(c.active))}{stat('Issued this month', dollars(c.issuedM))}{stat('Redeemed this month', dollars(c.redeemedM))}
       </section>
@@ -164,7 +165,7 @@ function Desktop({ c }: { c: C }) {
             <span style={S('color:#5E6673;font-size:13px')}>{`Showing ${c.shown.length} of ${c.all.length}`}</span>
           </div>
           <DeskTable cols={giftCols(c)} sorted={sorted} onPick={c.pick} isOn={(g) => c.open && c.mode === 'view' && c.sel?.id === g.id} label={(g) => `${g.code}, ${dollars(g.balance)} left, ${statusOf(g)}`} />
-          {c.shown.length === 0 && <Note inList>{noneText(c)}</Note>}
+          {c.shown.length === 0 && (c.all.length === 0 ? <Empty inList icon="gift" title="No gift cards yet" body="Sell gift cards in the salon and track what is left on each one." action={c.canIssue ? 'Issue gift card' : undefined} onAction={c.openNew} /> : <Note inList>{noneText(c)}</Note>)}
         </section>
       </div>
       {c.open && <Mobile c={c} drawer />}
@@ -177,8 +178,8 @@ function Mobile({ c, drawer }: { c: C; drawer?: boolean }) {
   const opts = FILTERS.map(([id, label]) => ({ id: id as string, label: label as string }));
   const stat = (l: string, v: string) => <StatCard key={l} label={l} value={v} />;
   return (
-    <div className={rootCls(drawer)} style={S("position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
-      <MobileHeader title="Gift cards" subtitle="Issue gift cards and track balances" query={c.query} onQuery={c.setQuery} placeholder="Search code or name" />
+    <div className={rootCls(drawer)} style={S(PHONE_FRAME)}>
+      <MobileHeader title="Gift cards" subtitle={plural(c.all.length, 'gift card')} query={c.query} onQuery={c.setQuery} placeholder="Search code or name" />
       <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:0 20px 20px;display:flex;flex-direction:column;gap:20px')}>
         <section aria-label="Gift cards at a glance" style={S('display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px')}>
           {stat('Owed to clients', dollars(c.owed))}{stat('Active cards', String(c.active))}{stat('Issued this month', dollars(c.issuedM))}{stat('Redeemed this month', dollars(c.redeemedM))}
@@ -193,7 +194,7 @@ function Mobile({ c, drawer }: { c: C; drawer?: boolean }) {
           )}
         </div>
         {c.filter !== 'all' && <ActiveFilter label={opts.find((f) => f.id === c.filter)?.label ?? ''} onClear={() => c.setFilter('all')} />}
-        {c.shown.length === 0 && <Note>{noneText(c)}</Note>}
+        {c.shown.length === 0 && (c.all.length === 0 ? <Empty icon="gift" title="No gift cards yet" body="Sell gift cards in the salon and track what is left on each one." action={c.canIssue ? 'Issue gift card' : undefined} onAction={c.openNew} /> : <Note>{noneText(c)}</Note>)}
         <ul style={S('margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px')}>
           {c.shown.map((g) => {
             const s = statusOf(g), pct = g.original ? Math.round(g.balance / g.original * 100) : 0;

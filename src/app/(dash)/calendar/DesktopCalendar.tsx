@@ -10,7 +10,7 @@ import { NoticeBar } from './calUi';
 import { dollars } from '@/lib/format';
 import { plural } from '@/lib/display';
 import { firstName } from '@/lib/people';
-import { Avatar, BLACK_ACTION, BLACK_SM, FieldError, FilterChip, Icon, Note, OUTLINE_SM, RING_SM, Stat } from '@/components/ui';
+import { Avatar, BLACK_ACTION, BLACK_SM, FieldError, FilterChip, Icon, Note, OUTLINE_SM, RING_SM, Stat, DESK_FRAME } from '@/components/ui';
 import type { useCalendar } from './useCalendar';
 import type { Props } from './calUi';
 
@@ -43,7 +43,7 @@ export function DesktopCalendar({ c, props }: { c: ReturnType<typeof useCalendar
   const hits = sres;
 
   return (
-    <div className="only-d d-cal cal-root" style={S("flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px 32px 40px 32px;display:flex;flex-direction:column;gap:28px;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
+    <div className="only-d d-cal cal-root desk-frame" style={S(DESK_FRAME)}>
 
       {/* PageHeader */}
       <header style={S("display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;font-family:var(--font-geist-sans),system-ui,sans-serif;color:#0E1116")}>
@@ -97,7 +97,7 @@ export function DesktopCalendar({ c, props }: { c: ReturnType<typeof useCalendar
               ))}
             </div>
             <div style={S('display:flex;gap:8px')}>
-              <button onClick={openWalkin} style={S(BLACK_SM)}>Walk-in</button>
+              <button onClick={openWalkin} className="ghost" style={S(OUTLINE_SM)}>Walk-in</button>
               <button className="ghost" onClick={openLate} style={S(OUTLINE_SM)}>Running late</button>
               <button className="ghost" onClick={openBlockForm} style={S(OUTLINE_SM)}>Block time</button>
             </div>

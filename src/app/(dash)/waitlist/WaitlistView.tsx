@@ -8,7 +8,7 @@ import { useEffect, useState, useTransition } from 'react';
 import type { CalService, CalStaff } from '@/lib/cal';
 import { MobileHeader, MobileTabs, PageHeader } from '@/components/Chrome';
 import { ActiveFilter, FilterButton, FilterSheet } from '@/components/FilterBits';
-import { Avatar, BLACK, Chip, DESK_LIST, Note, FieldError, FilterChip, Notice } from '@/components/ui';
+import { Avatar, BLACK, Chip, DESK_LIST, Note, FieldError, FilterChip, Notice, Empty, DESK_FRAME, PHONE_FRAME } from '@/components/ui';
 import { DeskTable, Lead, useSorted, type Col } from '@/components/DeskTable';
 import { S } from '../calendar/pickers';
 import { plural } from '@/lib/display';
@@ -29,7 +29,7 @@ function useWaitlist(props: Props) {
   const rowsAll = props.rows.filter((r) => !gone.includes(r.id)).map((r) => ({ ...r, ...(over[r.id] ?? {}) }));
   const [narrow, setNarrow] = useState<boolean | null>(null);
   useEffect(() => {
-    const mq = window.matchMedia('(max-width:900px)');
+    const mq = window.matchMedia('(max-width:767px)');
     const f = () => setNarrow(mq.matches);
     f(); mq.addEventListener('change', f);
     return () => mq.removeEventListener('change', f);
@@ -103,7 +103,7 @@ function Desktop({ c }: { c: C }) {
   ];
   const sorted = useSorted(list, cols);
   return (
-    <div className="only-d d-cal cal-root" style={S("flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px 32px 40px 32px;display:flex;flex-direction:column;gap:28px;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
+    <div className="only-d d-cal cal-root desk-frame" style={S(DESK_FRAME)}>
       <PageHeader title="Waitlist" subtitle={c.waitingText} query={c.query} onQuery={c.setQuery} placeholder="Search waitlist" actionLabel="Add to waitlist" onAction={() => { c.setMode('add'); c.setError(''); c.setNotice(''); }} />
       {!!c.notice && <Notice>{c.notice}</Notice>}
       {!!c.error && !c.openId && c.mode === 'list' && <FieldError>{c.error}</FieldError>}
@@ -113,7 +113,7 @@ function Desktop({ c }: { c: C }) {
           <span style={S('color:#5E6673;font-size:13px')}>{`Showing ${list.length} of ${c.rows.length}`}</span>
         </div>
         <DeskTable cols={cols} sorted={sorted} onPick={(id) => { const r = c.rows.find((x) => x.id === id); if (r) c.toggle(r); }} isOn={(r) => c.openId === r.id} label={(r) => `${r.name}, ${r.service.split(',')[0]}, ${r.status}`} />
-        {list.length === 0 && <Note inList>{c.query.trim() ? `Nothing matches "${c.query.trim()}".` : filter !== 'all' ? `Nobody is ${fl.toLowerCase()}.` : 'Nobody is on the waitlist yet.'}</Note>}
+        {list.length === 0 && (c.rows.length === 0 && !c.query.trim() ? <Empty inList icon="waitlist" title="Nobody on the waitlist" body="Add clients who want an earlier time, and offer them a slot when one opens up." action="Add to waitlist" onAction={() => { c.setMode('add'); c.setError(''); c.setNotice(''); }} /> : <Note inList>{c.query.trim() ? `Nothing matches "${c.query.trim()}".` : `Nobody is ${fl.toLowerCase()}.`}</Note>)}
       </section>
       {(!!c.openId || c.mode === 'add') && <Mobile c={c} drawer />}
     </div>
@@ -128,7 +128,7 @@ function Mobile({ c, drawer }: { c: C; drawer?: boolean }) {
   const open = c.openId ? c.rows.find((r) => r.id === c.openId) ?? null : null;
   const fl = WL_FILTERS.find((f) => f.id === filter)?.label ?? 'All';
   return (
-    <div className={rootCls(drawer)} style={S("position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
+    <div className={rootCls(drawer)} style={S(PHONE_FRAME)}>
       <MobileHeader title="Waitlist" subtitle={c.waitingText} query={c.query} onQuery={c.setQuery} placeholder="Search waitlist" />
       <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:0 20px 20px;display:flex;flex-direction:column;gap:14px')}>
         <div style={S('display:flex;gap:12px')}>
@@ -141,7 +141,7 @@ function Mobile({ c, drawer }: { c: C; drawer?: boolean }) {
         {list.map((r) => {
           return <WlCard key={r.id} r={r} onOpen={() => c.toggle(r)} />;
         })}
-        {list.length === 0 && <p style={S('margin:0;text-align:center;color:#5E6673;font-size:14px')}>{c.query.trim() ? `Nothing matches "${c.query.trim()}".` : filter !== 'all' ? `Nobody is ${fl.toLowerCase()}.` : 'Nobody is on the waitlist yet.'}</p>}
+        {list.length === 0 && (c.rows.length === 0 && !c.query.trim() ? <Empty icon="waitlist" title="Nobody on the waitlist" body="Add clients who want an earlier time, and offer them a slot when one opens up." action="Add to waitlist" onAction={() => { c.setMode('add'); c.setError(''); c.setNotice(''); }} /> : <p style={S('margin:0;text-align:center;color:#5E6673;font-size:14px')}>{c.query.trim() ? `Nothing matches "${c.query.trim()}".` : `Nobody is ${fl.toLowerCase()}.`}</p>)}
       </main>
       <MobileTabs active="more" />
       {fopen && <FilterSheet title="Filter waitlist" options={WL_FILTERS} value={filter} onPick={setFilter} onClose={() => setFopen(false)} />}

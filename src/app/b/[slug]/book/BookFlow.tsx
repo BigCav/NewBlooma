@@ -110,7 +110,7 @@ export function BookFlow(p: Props) {
   const money = useMemo(() => makeMoney(p.currency), [p.currency]);
   const [narrow, setNarrow] = useState<boolean | null>(null);
   useEffect(() => {
-    const mq = window.matchMedia('(max-width:900px)');
+    const mq = window.matchMedia('(max-width:767px)');
     const f = () => setNarrow(mq.matches);
     f(); mq.addEventListener('change', f);
     return () => mq.removeEventListener('change', f);

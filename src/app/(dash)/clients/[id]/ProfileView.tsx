@@ -1,6 +1,6 @@
 'use client';
 // The client's profile, on a phone and on a computer. The computer shows the same pages in a drawer on the right.
-import { AnswerBox, Avatar, BACK, BAR, BLACK, CHEV, CLOSE, Chip, DOTS, FIELD_IN, Field, FieldError, FilterChip, Icon, MENU_ROW, Note, Notice, OUTLINE, PAGE, RING, ScreenHeader, SwitchRow, TILE, dim } from '@/components/ui';
+import { AnswerBox, Avatar, BACK, BAR, BLACK, CHEV, CLOSE, Chip, DOTS, FIELD_IN, Field, FieldError, FilterChip, Icon, MENU_ROW, Note, Notice, OUTLINE, PAGE, RING, ScreenHeader, SwitchRow, TILE, dim, BLACK_MD, OUTLINE_MD, DESK_FRAME } from '@/components/ui';
 import { BottomSheet } from '@/components/BottomSheet';
 import { ConfirmBox } from '@/components/ConfirmBox';
 import Link from 'next/link';
@@ -40,7 +40,7 @@ function useProfile(d: ProfileData) {
   const { row } = d;
   const [narrow, setNarrow] = useState<boolean | null>(null);
   useEffect(() => {
-    const mq = window.matchMedia('(max-width:900px)');
+    const mq = window.matchMedia('(max-width:767px)');
     const f = () => setNarrow(mq.matches);
     f(); mq.addEventListener('change', f);
     return () => mq.removeEventListener('change', f);
@@ -89,8 +89,8 @@ const X = <Icon name="close" size={14} color="#5E6673" w={2.2} />;
 const PHONE_P = 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z';
 const MAIL_P = 'M4 6h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zm0 1 8 6 8-6';
 const CAL_P = 'M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v11A1.5 1.5 0 0 1 19 19.5H5A1.5 1.5 0 0 1 3.5 18V7A1.5 1.5 0 0 1 5 5.5zM3.5 10h17M8 3.5v4M16 3.5v4';
-const ico = (path: string) => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5E6673" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" style={S('flex:0 0 auto')} aria-hidden="true"><path d={path} /></svg>;
-const MAIL_ICON = <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E1116" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="3" /><path d="m4.5 7.5 7.5 5.5 7.5-5.5" /></svg>;
+const ico = (path: string) => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5E6673" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={S('flex:0 0 auto')} aria-hidden="true"><path d={path} /></svg>;
+const MAIL_ICON = <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E1116" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="3" /><path d="m4.5 7.5 7.5 5.5 7.5-5.5" /></svg>;
 
 /** Asks before a note or an allergy is taken off the client. */
 function AskRemove({ c }: { c: C }) {
@@ -105,7 +105,7 @@ function AddRow({ id, value, onChange, onAdd, placeholder, busy }: { id: string;
   return (
     <div style={S('display:flex;gap:8px')}><label htmlFor={id} style={S('position:absolute;left:-9999px')}>{placeholder}</label>
       <input id={id} type="text" value={value} onChange={(e) => onChange(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') onAdd(); }} placeholder={placeholder} style={TXTIN(48)} />
-      <button onClick={onAdd} disabled={busy} style={S(BLACK + ';flex:0 0 auto;height:48px;padding:0 20px' + dim(busy))}>{busy ? 'Adding…' : 'Add'}</button></div>
+      <button onClick={onAdd} disabled={busy} style={S(OUTLINE_MD + ';flex:0 0 auto' + dim(busy))}>{busy ? 'Adding…' : 'Add'}</button></div>
   );
 }
 
@@ -277,7 +277,7 @@ function ProfilePages({ c, view, setView, apFilter, setApFilter, openForm, setOp
             </div>
             <Field label="Test date"><input type="date" value={c.patchOn ?? ''} max={d.today} onChange={(e) => { if (e.target.value) c.setPatch(e.target.value); }} style={FIELD_IN} /></Field>
             <div style={S('display:flex;gap:10px')}>
-              <button onClick={c.recordPatch} disabled={c.busy} style={S(BLACK + dim(c.busy))}>Record today</button>
+              <button onClick={c.recordPatch} disabled={c.busy} style={S(OUTLINE + dim(c.busy))}>Record today</button>
               {c.patchOn && <button className="ghost" onClick={() => c.setPatch(null)} disabled={c.busy} style={S(OUTLINE + ';color:#B42318' + dim(c.busy))}>Remove</button>}
             </div>
           </section>
@@ -288,7 +288,7 @@ function ProfilePages({ c, view, setView, apFilter, setApFilter, openForm, setOp
             <h3 style={S('margin:0;font-size:16px;font-weight:600')}>Formula</h3>
             <label htmlFor="pf-formula" style={S('position:absolute;left:-9999px')}>Colour formula</label>
             <textarea id="pf-formula" value={c.formula} onChange={(e) => c.setFormula(e.target.value)} placeholder="No formula saved yet" rows={6} style={S('box-sizing:border-box;width:100%;resize:none;padding:12px 14px;border:1px solid #E6E8EC;border-radius:16px;background:#F4F5F7;font:inherit;font-size:15px;color:#0E1116')} />
-            <button onClick={c.saveFormula} disabled={c.busy || c.formula === c.saved} style={S(BLACK + ';flex:0 0 auto' + dim(c.busy || c.formula === c.saved))}>{c.busy ? 'Saving…' : 'Save formula'}</button>
+            <button onClick={c.saveFormula} disabled={c.busy || c.formula === c.saved} style={S(OUTLINE_MD + dim(c.busy || c.formula === c.saved))}>{c.busy ? 'Saving…' : 'Save formula'}</button>
           </section>
         )}
 
@@ -298,7 +298,7 @@ function ProfilePages({ c, view, setView, apFilter, setApFilter, openForm, setOp
             const [when, ...rest] = f.date.split(' · ');
             return (
               <button key={f.id} onClick={() => setOpenForm(f.id)} style={S('display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;padding:16px;border:1px solid #E6E8EC;border-radius:24px;background:#FFFFFF;text-align:left;font:inherit;color:#0E1116;cursor:pointer')}>
-                <span style={S('flex:0 0 44px;width:44px;height:44px;border-radius:16px;background:' + TONE.purple.bg + ';display:flex;align-items:center;justify-content:center')}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={TONE.purple.fg} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2.5" /><path d="M9 9h6M9 13h6M9 17h3" /></svg></span>
+                <span style={S('flex:0 0 44px;width:44px;height:44px;border-radius:16px;background:' + TONE.purple.bg + ';display:flex;align-items:center;justify-content:center')}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={TONE.purple.fg} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2.5" /><path d="M9 9h6M9 13h6M9 17h3" /></svg></span>
                 <span style={S('flex:1 1 auto;min-width:0')}>
                   <span style={S('display:block;font-size:16px;font-weight:600;letter-spacing:-0.01em;overflow-wrap:anywhere')}>{f.name}</span>
                   <span style={S('display:block;margin-top:2px;font-size:13px;color:#5E6673;overflow-wrap:anywhere')}>{when}</span>
@@ -357,7 +357,7 @@ function Desktop({ c, initial }: { c: C; initial?: string }) {
   const edit = () => { close(); setQa(false); c.startEdit(); };
   const cc = { ...c, startEdit: edit };
   return (
-    <div className="only-d d-cal cal-root" style={S("flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px 32px 40px 32px;display:flex;flex-direction:column;gap:20px;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
+    <div className="only-d d-cal cal-root desk-frame" style={S(DESK_FRAME + ';gap:20px')}>
       <div style={S('display:flex;align-items:center;justify-content:space-between;gap:12px')}>
         <Link href="/clients" aria-label="Back to clients" style={S(RING)}>{BACK}</Link>
         <Link href="/clients" aria-label="Close profile" style={S(RING)}>{CLOSE}</Link>

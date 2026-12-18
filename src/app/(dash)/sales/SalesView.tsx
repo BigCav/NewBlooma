@@ -7,7 +7,7 @@ import { rootCls } from '@/components/drawer';
 import { useNewParam } from '@/components/useNewParam';
 import { postToast } from '@/components/toast';
 import { decimalInput } from '@/lib/numeric';
-import { Avatar, BLACK, CLOSE, Chip, FIELD_IN, Field, FieldError, FilterChip, Icon, Note, Notice, OUTLINE, RING, Stat, StatCard, dim } from '@/components/ui';
+import { Avatar, BLACK, CLOSE, Chip, FIELD_IN, Field, FieldError, FilterChip, Icon, Note, Notice, OUTLINE, RING, Stat, StatCard, dim, Empty, DESK_FRAME, PHONE_FRAME } from '@/components/ui';
 import { dollars } from '@/lib/format';
 import { duration, refDigits } from '@/lib/display';
 import Link from 'next/link';
@@ -40,7 +40,7 @@ function useSales(props: Props) {
   const [busy, startT] = useTransition();
   const [narrow, setNarrow] = useState<boolean | null>(null);
   useEffect(() => {
-    const mq = window.matchMedia('(max-width:900px)');
+    const mq = window.matchMedia('(max-width:767px)');
     const f = () => setNarrow(mq.matches);
     f(); mq.addEventListener('change', f);
     return () => mq.removeEventListener('change', f);
@@ -282,7 +282,7 @@ function Desktop({ c }: { c: C }) {
   const max = Math.max(1, ...c.bars.map((b) => b.cents));
   const week = c.bars.reduce((a, b) => a + b.cents, 0);
   return (
-    <div className="only-d d-cal cal-root" style={S("flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px 32px 40px 32px;display:flex;flex-direction:column;gap:28px;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
+    <div className="only-d d-cal cal-root desk-frame" style={S(DESK_FRAME)}>
       <PageHeader title="Sales" subtitle={c.subtitle} query={c.query} onQuery={c.setQuery} placeholder="Search sales" actionLabel="New sale" onAction={c.openNew} />
       <section aria-label="Sales at a glance" style={S('display:flex;flex-wrap:wrap;gap:20px 64px')}>{stat('Sales today', dollars(c.todayTotal))}{stat('Paid sales', String(c.paidCount))}{stat('Average sale', dollars(c.paidCount ? Math.round(c.todayTotal / c.paidCount) : 0))}</section>
       <div style={S('display:flex;flex-wrap:wrap;align-items:flex-start;gap:20px')}>
@@ -308,7 +308,7 @@ function Desktop({ c }: { c: C }) {
               </div>
             </div>
             <DeskTable cols={COLS} sorted={sorted} onPick={c.pick} isOn={(t) => c.open && c.selectedId === t.id} label={(t) => `${t.client}, ${t.service}, ${dollars(t.total)}, ${t.status}`} />
-            {c.list.length === 0 && <Note inList>{c.query.trim() ? `Nothing matches "${c.query.trim()}".` : 'No sales yet.'}</Note>}
+            {c.list.length === 0 && (c.rows.length === 0 ? <Empty inList icon="sales" title="No sales yet" body="Sales show here once you check out an appointment or sell a product." action="New sale" onAction={c.openNew} /> : <Note inList>{c.query.trim() ? `Nothing matches "${c.query.trim()}".` : 'No sales match this filter.'}</Note>)}
           </section>
         </div>
       </div>
@@ -323,7 +323,7 @@ function Mobile({ c, drawer }: { c: C; drawer?: boolean }) {
   const max = Math.max(1, ...c.bars.map((b) => b.cents));
   const fl = FILTERS.find((f) => f.id === c.filter)?.label ?? 'All sales';
   return (
-    <div className={rootCls(drawer)} style={S("position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
+    <div className={rootCls(drawer)} style={S(PHONE_FRAME)}>
       <MobileHeader title="Sales" subtitle={c.subtitle} query={c.query} onQuery={c.setQuery} placeholder="Search sales" />
       <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:0 20px 20px;display:flex;flex-direction:column;gap:14px')}>
         <section aria-label="Sales at a glance" style={S('display:flex;gap:12px')}>{stat('Sales today', dollars(c.todayTotal))}{stat('Pending', String(c.pendingCount), c.pendingCount > 0)}</section>
@@ -363,7 +363,7 @@ function Mobile({ c, drawer }: { c: C; drawer?: boolean }) {
             </span>
           </button>
         ))}
-        {c.list.length === 0 && <p style={S('margin:0;text-align:center;color:#5E6673;font-size:14px')}>{c.query.trim() ? `Nothing matches "${c.query.trim()}".` : c.filter !== 'all' ? `No ${fl.toLowerCase().replace('all sales', 'sales')} sales.` : 'No sales yet.'}</p>}
+        {c.list.length === 0 && (c.rows.length === 0 ? <Empty icon="sales" title="No sales yet" body="Sales show here once you check out an appointment or sell a product." action="New sale" onAction={c.openNew} /> : <p style={S('margin:0;text-align:center;color:#5E6673;font-size:14px')}>{c.query.trim() ? `Nothing matches "${c.query.trim()}".` : `No ${fl.toLowerCase().replace('all sales', 'sales')} sales.`}</p>)}
       </main>
       <MobileTabs active="more" />
       {fopen && <FilterSheet title="Filter sales" options={FILTERS} value={c.filter} onPick={c.setFilter} onClose={() => setFopen(false)} />}

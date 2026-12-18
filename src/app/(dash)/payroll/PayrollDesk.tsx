@@ -1,12 +1,12 @@
 'use client';
 import { PageHeader } from '@/components/Chrome';
 import { S } from '../calendar/pickers';
-import { Avatar, Chip, Note, FieldError, FilterChip, Notice, RING_SM, Stat } from '@/components/ui';
+import { Avatar, Chip, Note, FieldError, FilterChip, Notice, RING_SM, Stat, Empty } from '@/components/ui';
 import { dollars } from '@/lib/format';
 import { CELL, payTone, type PayRow } from './shared';
 import type { PayrollCtl } from './PayrollView';
 
-const ARROW = (d: string) => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0E1116" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
+const ARROW = (d: string) => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0E1116" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
 const CARD = 'display:flex;flex-direction:column;gap:18px;box-sizing:border-box;width:100%;padding:22px;border:1px solid #E6E8EC;border-radius:24px;background:#FFFFFF;text-align:left;font:inherit;color:#0E1116;cursor:pointer';
 const LBL = 'font-size:12px;color:#5E6673';
 const big = (l: string, v: string) => <Stat key={l} label={l} value={v} />;
@@ -39,7 +39,7 @@ export function PayrollDesk({ c, onOpen }: { c: PayrollCtl; onOpen: (id: string)
         <button className="ghost" onClick={() => c.go(c.w - 1)} disabled={c.w === 0} aria-label="Next week" style={S(RING_SM)}>{ARROW('M9.5 6l6 6-6 6')}</button>
       </div>
     </div>
-    {c.rows.length === 0 && <Note>No team members yet.</Note>}
+    {c.rows.length === 0 && <Empty icon="payroll" title="No team members yet" body="Add your team first, then their pay shows here for each pay period." action="Go to Team" href="/team" />}
     <section aria-label="Team" style={S('display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:16px')}>
       {c.tab === 'time' && c.rows.map((p) => (
         <button key={p.id} className="s-card" onClick={() => onOpen(p.id)} aria-label={`${p.name}, ${p.total} ${p.planned}`} style={S(CARD)}>

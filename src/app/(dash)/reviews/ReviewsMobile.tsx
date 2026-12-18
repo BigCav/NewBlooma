@@ -1,5 +1,5 @@
 'use client';
-import { Avatar, BACK, BAR, BLACK, Chip, FIELD_IN, Field, FieldError, Notice, OUTLINE, PAGE, ScreenHeader, RING, type AvatarSize, dim } from '@/components/ui';
+import { Avatar, BACK, BAR, BLACK, Chip, FIELD_IN, Field, FieldError, Notice, OUTLINE, PAGE, ScreenHeader, RING, type AvatarSize, dim, Empty, PHONE_FRAME } from '@/components/ui';
 import { plural } from '@/lib/display';
 import { firstName } from '@/lib/people';
 import { ConfirmBox } from '@/components/ConfirmBox';
@@ -46,8 +46,8 @@ export function ReviewsMobile({ c, filters, drawer, startId, onClose }: { c: Rev
   const err = c.error ? <FieldError>{c.error}</FieldError> : null;
 
   return (
-    <div className={rootCls(drawer)} style={S("position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
-      <MobileHeader title="Reviews" subtitle="What clients say" query={c.query} onQuery={c.setQuery} placeholder="Search reviews" />
+    <div className={rootCls(drawer)} style={S(PHONE_FRAME)}>
+      <MobileHeader title="Reviews" subtitle={c.n ? `${plural(c.n, 'review')}, ${c.avg.toFixed(1)} average` : 'What clients say'} query={c.query} onQuery={c.setQuery} placeholder="Search reviews" />
       <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:0 20px 20px;display:flex;flex-direction:column;gap:14px')}>
         <section aria-label="Rating summary" style={S('box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px;padding:20px;display:flex;align-items:center;gap:20px')}>
           <div style={S('flex:0 0 auto')}>
@@ -68,7 +68,7 @@ export function ReviewsMobile({ c, filters, drawer, startId, onClose }: { c: Rev
         {c.filter !== 'all' && <ActiveFilter label={fl} onClear={() => c.pickFilter('all')} />}
         {!!c.notice && <Notice>{c.notice}</Notice>}
         {!open && !replying && err}
-        {list.length === 0 && <p style={S('margin:0;text-align:center;color:#5E6673;font-size:14px')}>{c.n === 0 ? 'No reviews yet. Ask recent clients to leave one.' : q ? `Nothing matches "${c.query.trim()}".` : 'No reviews match this filter.'}</p>}
+        {list.length === 0 && (c.n === 0 ? <Empty icon="reviews" title="No reviews yet" body="Ask recent clients to leave one. Good reviews help new clients choose you." /> : <p style={S('margin:0;text-align:center;color:#5E6673;font-size:14px')}>{q ? `Nothing matches "${c.query.trim()}".` : 'No reviews match this filter.'}</p>)}
         {list.map((r) => <ReviewCard key={r.id} r={r} onOpen={() => { c.pickFilter(c.filter); setOpenId(r.id); }} />)}
       </main>
       <MobileTabs active="more" />

@@ -56,7 +56,7 @@ function ProductView({ c }: { c: ProductsCtl }) {
           {c.canEdit && <div style={S('display:flex;align-items:center;justify-content:space-between;gap:12px')}>
             <span style={S('font-size:14px;font-weight:500')}>Adjust stock</span>
             <div style={S('display:flex;align-items:center;gap:10px')}>
-              <button onClick={() => c.nudge(s, -1)} aria-label="Remove one from stock" style={S(round)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E1116" strokeWidth="2" strokeLinecap="round"><path d="M5 12h14" /></svg></button>
+              <button onClick={() => c.nudge(s, -1)} aria-label="Remove one from stock" style={S(round)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E1116" strokeWidth="1.8" strokeLinecap="round"><path d="M5 12h14" /></svg></button>
               <button onClick={() => c.nudge(s, 1)} aria-label="Add one to stock" style={S(round)}><Icon name="plus" size={18} color="#0E1116" /></button>
             </div>
           </div>}

@@ -9,7 +9,7 @@ import type { Props } from './calUi';
 export function CalendarView(props: Omit<Props, 'recent' | 'remoteSearch'> & { recent: Props['recent'] }) {
   const [narrow, setNarrow] = useState<boolean | null>(null);
   useEffect(() => {
-    const mq = window.matchMedia('(max-width:900px)');
+    const mq = window.matchMedia('(max-width:767px)');
     const f = () => setNarrow(mq.matches);
     f(); mq.addEventListener('change', f);
     return () => mq.removeEventListener('change', f);

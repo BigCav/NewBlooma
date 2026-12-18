@@ -5,7 +5,7 @@ import { useAppEnter } from '@/components/Motion';
 import { phoneInput, checkPhone } from '@/lib/phone';
 import { duration, makeMoney, plural } from '@/lib/display';
 import { TONE } from '@/lib/tones';
-import { Avatar, BLACK, CLOSE, FieldError, INPUT, Icon, KV_ROW, LabelledField, OUTLINE, RING, Switch, filterChipCss, dim } from '@/components/ui';
+import { Avatar, BLACK, CLOSE, FIELD_IN, Field, FieldError, INPUT, Icon, KV_ROW, OUTLINE, RING, Switch, filterChipCss, dim, PHONE_FRAME } from '@/components/ui';
 import Link from 'next/link';
 import { useEffect, useState, useTransition } from 'react';
 import { S } from '../(dash)/calendar/pickers';
@@ -21,7 +21,7 @@ type Member = { name: string; role: string };
 function useSetup(email: string) {
   const [narrow, setNarrow] = useState<boolean | null>(null);
   useEffect(() => {
-    const mq = window.matchMedia('(max-width:900px)');
+    const mq = window.matchMedia('(max-width:767px)');
     const f = () => setNarrow(mq.matches);
     f(); mq.addEventListener('change', f);
     return () => mq.removeEventListener('change', f);
@@ -68,7 +68,7 @@ type C = ReturnType<typeof useSetup>;
 function StepBody({ c, m }: { c: C; m: boolean }) {
   const g = m ? 16 : 18;
   const inp = (id: string, label: string, val: string, set: (v: string) => void, ph: string, type = 'text') => (
-    <LabelledField id={id} label={label}><input id={id} type={type} value={val} onChange={(e) => { set(type === 'tel' ? phoneInput(e.target.value) : e.target.value); c.setError(''); }} placeholder={ph} style={{ ...S(INPUT), ...noMin }} /></LabelledField>
+    <Field htmlFor={id} label={label}><input id={id} type={type} value={val} onChange={(e) => { set(type === 'tel' ? phoneInput(e.target.value) : e.target.value); c.setError(''); }} placeholder={ph} style={FIELD_IN} /></Field>
   );
   return (<>
     {c.step === 0 && (
@@ -186,7 +186,7 @@ function Desktop({ c }: { c: C }) {
 
 function Mobile({ c }: { c: C }) {
   return (
-    <div className="only-m m-cal cal-root" style={S("position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
+    <div className="only-m m-cal cal-root" style={S(PHONE_FRAME)}>
       <header style={S('flex:0 0 auto;display:flex;flex-direction:column;gap:16px;padding:24px 20px 8px')}>
         <Brand />
         <div role="progressbar" aria-label="Setup progress" aria-valuemin={1} aria-valuemax={5} aria-valuenow={c.step + 1} style={S('height:6px;border-radius:999px;background:#E6E8EC;overflow:hidden')}><div style={S('width:' + ((c.step + 1) / 5 * 100) + '%;height:100%;border-radius:999px;background:#0E1116')} /></div>

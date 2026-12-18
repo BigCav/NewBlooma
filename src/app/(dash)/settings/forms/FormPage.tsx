@@ -9,9 +9,9 @@ import { S } from '../../calendar/pickers';
 import { HOW_OPTS, QTYPES, VALID_OPTS, type Miss, type QType } from '@/lib/forms-shared';
 import type { FormsCtl } from './FormsView';
 
-const UP = <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 14l6-6 6 6" /></svg>;
-const DOWN = <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 10l6 6 6-6" /></svg>;
-const TRASH = <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" /></svg>;
+const UP = <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M6 14l6-6 6 6" /></svg>;
+const DOWN = <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M6 10l6 6 6-6" /></svg>;
+const TRASH = <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" /></svg>;
 const MINI = { ...S('box-sizing:border-box;height:36px;padding:0 10px;border:1px solid #E6E8EC;border-radius:999px;font:inherit;font-size:13px;color:#0E1116;background:#FFFFFF'), minHeight: 0, width: 'auto' } as const;
 const ICON_BTN = 'flex:0 0 auto;width:36px;height:36px;border:1px solid #E6E8EC;border-radius:999px;background:#FFFFFF;color:#0E1116;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;';
 

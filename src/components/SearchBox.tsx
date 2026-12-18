@@ -20,7 +20,7 @@ const GLYPH: Record<Exclude<Group['key'], 'clients'>, React.ReactNode> = {
   services: <><circle cx="6" cy="7" r="2.5" /><circle cx="6" cy="17" r="2.5" /><path d="M8 8.5 20 18M8 15.5 20 6" /></>,
   sales: <><rect x="3" y="6" width="18" height="12.5" rx="3" /><path d="M3 10.5h18M7 15h3" /></>,
 };
-const svg = (children: React.ReactNode, size = 20) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="#5E6673" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>;
+const svg = (children: React.ReactNode, size = 20) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="#5E6673" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>;
 const CUT = 'display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
 
 export function SearchHost() {

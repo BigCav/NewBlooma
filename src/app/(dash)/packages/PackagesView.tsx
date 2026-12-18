@@ -1,5 +1,5 @@
 'use client';
-import { BLACK, OUTLINE_SM, Chip, FIELD_IN, Field, FilterChip, Icon, KV_ROW, Note, Notice, OUTLINE, Stat, StatCard, dim } from '@/components/ui';
+import { BLACK, OUTLINE_SM, Chip, FIELD_IN, Field, FilterChip, Icon, KV_ROW, Note, Notice, OUTLINE, Stat, StatCard, dim, Empty, DESK_FRAME, PHONE_FRAME } from '@/components/ui';
 import { dayInfo } from '@/lib/cal';
 import { plural } from '@/lib/display';
 import { TONE, type ToneName } from '@/lib/tones';
@@ -37,7 +37,7 @@ function usePackages(props: Props) {
   const [busy, startT] = useTransition();
   const [narrow, setNarrow] = useState<boolean | null>(null);
   useEffect(() => {
-    const mq = window.matchMedia('(max-width:900px)');
+    const mq = window.matchMedia('(max-width:767px)');
     const f = () => setNarrow(mq.matches);
     f(); mq.addEventListener('change', f);
     return () => mq.removeEventListener('change', f);
@@ -276,8 +276,8 @@ function Desktop({ c }: { c: C }) {
   const soldSorted = useSorted(c.sold, soldCols(c)), typeSorted = useSorted(c.types, typeCols);
   const count = c.tab === 'sold' ? plural(c.sold.length, 'package') : plural(c.types.length, 'type');
   return (
-    <div className="only-d d-cal cal-root" style={S("flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px 32px 40px 32px;display:flex;flex-direction:column;gap:28px;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
-      <PageHeader title="Packages" subtitle="Prepaid bundles of a service" query={c.query} onQuery={c.setQuery} placeholder="Search client or package" actionLabel="Sell package" onAction={c.openSell} />
+    <div className="only-d d-cal cal-root desk-frame" style={S(DESK_FRAME)}>
+      <PageHeader title="Packages" subtitle={`${plural(c.allTypes.length, 'package')}, ${c.allSold.length} sold`} query={c.query} onQuery={c.setQuery} placeholder="Search client or package" actionLabel="Sell package" onAction={c.openSell} />
       <section aria-label="Packages at a glance" style={S('display:flex;flex-wrap:wrap;gap:20px 64px')}>
         {stat('Active packages', String(c.live.length))}{stat('Visits left', String(c.visitsLeft))}{stat('Prepaid value left', dollars(c.owed))}{stat('Sold this month', dollars(c.soldM))}
       </section>
@@ -293,8 +293,8 @@ function Desktop({ c }: { c: C }) {
         {c.tab === 'sold'
           ? <DeskTable cols={soldCols(c)} sorted={soldSorted} onPick={c.pick} isOn={(s) => c.open && c.sel?.id === s.id} label={(s) => `${s.client}, ${s.name}, ${s.left} of ${s.uses} left, ${s.status}`} />
           : <DeskTable cols={typeCols} sorted={typeSorted} onPick={(id) => { const t = c.types.find((x) => x.id === id); if (t && c.canEdit) c.openEdit(t); }} isOn={() => false} label={(t) => (c.canEdit ? 'Edit ' : '') + t.name} />}
-        {c.tab === 'sold' && c.sold.length === 0 && <Note inList>{noneSold(c)}</Note>}
-        {c.tab === 'types' && c.types.length === 0 && <Note inList>{c.canEdit ? 'No packages yet. Create your first one.' : 'No packages yet.'}</Note>}
+        {c.tab === 'sold' && c.sold.length === 0 && (c.allSold.length === 0 ? <Empty inList icon="packages" title="No packages sold yet" body="When a client buys a package, it shows here with the visits they have left." action={c.activeTypes.length ? 'Sell package' : undefined} onAction={c.openSell} /> : <Note inList>{noneSold(c)}</Note>)}
+        {c.tab === 'types' && c.types.length === 0 && <Empty inList icon="packages" title="No packages yet" body="Bundle visits into a package, like five blow-dries for the price of four." action={c.canEdit ? 'New package' : undefined} onAction={c.openNew} />}
       </section>
       {c.open && <Mobile c={c} drawer />}
     </div>
@@ -304,8 +304,8 @@ function Desktop({ c }: { c: C }) {
 function Mobile({ c, drawer }: { c: C; drawer?: boolean }) {
   const stat = (l: string, v: string) => <StatCard key={l} label={l} value={v} />;
   return (
-    <div className={rootCls(drawer)} style={S("position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
-      <MobileHeader title="Packages" subtitle="Prepaid bundles of a service" query={c.query} onQuery={c.setQuery} placeholder="Search client or package" />
+    <div className={rootCls(drawer)} style={S(PHONE_FRAME)}>
+      <MobileHeader title="Packages" subtitle={`${plural(c.allTypes.length, 'package')}, ${c.allSold.length} sold`} query={c.query} onQuery={c.setQuery} placeholder="Search client or package" />
       <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:0 20px 20px;display:flex;flex-direction:column;gap:20px')}>
         <section aria-label="Packages at a glance" style={S('display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px')}>
           {stat('Active packages', String(c.live.length))}{stat('Visits left', String(c.visitsLeft))}{stat('Prepaid value left', dollars(c.owed))}{stat('Sold this month', dollars(c.soldM))}
@@ -317,7 +317,7 @@ function Mobile({ c, drawer }: { c: C; drawer?: boolean }) {
         </div>
         <div role="group" aria-label="Packages view" className="hscroll" style={S('display:flex;gap:8px')}>{([['sold', 'Sold to clients'], ['types', 'Your packages']] as const).map(([id, l]) => <FilterChip key={id} on={c.tab === id} phone onClick={() => c.setTab(id)}>{l}</FilterChip>)}</div>
         {c.tab === 'sold' ? (<>
-          {c.sold.length === 0 && <Note>{noneSold(c)}</Note>}
+          {c.sold.length === 0 && (c.allSold.length === 0 ? <Empty icon="packages" title="No packages sold yet" body="When a client buys a package, it shows here with the visits they have left." action={c.activeTypes.length ? 'Sell package' : undefined} onAction={c.openSell} /> : <Note>{noneSold(c)}</Note>)}
           <ul style={S('margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px')}>
             {c.sold.map((s) => (
               <li key={s.id}><button className="ghost" onClick={() => c.pick(s.id)} aria-label={`${s.client}, ${s.name}, ${s.left} of ${s.uses} left, ${s.status}`} style={S('display:flex;flex-direction:column;gap:10px;width:100%;box-sizing:border-box;padding:16px 18px;border:1px solid #E6E8EC;border-radius:16px;background:#FFFFFF;text-align:left;font:inherit;color:#0E1116;cursor:pointer')}>
@@ -331,7 +331,7 @@ function Mobile({ c, drawer }: { c: C; drawer?: boolean }) {
         </>) : (
           <div style={S('display:flex;flex-direction:column;gap:12px')}>
             {c.types.map((t) => <TypeCard key={t.id} t={t} c={c} />)}
-            {c.types.length === 0 && <Note>{c.canEdit ? 'No packages yet. Create your first one.' : 'No packages yet.'}</Note>}
+            {c.types.length === 0 && <Empty icon="packages" title="No packages yet" body="Bundle visits into a package, like five blow-dries for the price of four." action={c.canEdit ? 'New package' : undefined} onAction={c.openNew} />}
           </div>
         )}
       </main>

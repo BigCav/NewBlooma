@@ -1,5 +1,5 @@
 'use client';
-import { Avatar, BACK, BLACK, CHEV, Chip, Note, FIELD_IN, Field, FieldError, FilterChip, Notice, OUTLINE, PAGE, RING, ScreenHeader, StatCard, TILE, dim } from '@/components/ui';
+import { Avatar, BACK, BLACK, CHEV, Chip, Note, FIELD_IN, Field, FieldError, FilterChip, Notice, OUTLINE, PAGE, RING, ScreenHeader, StatCard, TILE, dim, Empty, PHONE_FRAME } from '@/components/ui';
 import { dollars } from '@/lib/format';
 import { ConfirmBox } from '@/components/ConfirmBox';
 import { useRouter } from 'next/navigation';
@@ -72,7 +72,7 @@ export function PayrollMobile({ c, drawer, startId, onClose }: { c: PayrollCtl; 
   const stat = (l: string, v: string) => <StatCard key={l} label={l} value={v} />;
 
   return (
-    <div className={rootCls(drawer)} style={S("position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
+    <div className={rootCls(drawer)} style={S(PHONE_FRAME)}>
       <MobileHeader title="Payroll" subtitle="Timesheets and commission" showSearch={false} />
       <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:0 20px 20px;display:flex;flex-direction:column;gap:14px')}>
         {tabs.length > 1 && (
@@ -88,7 +88,7 @@ export function PayrollMobile({ c, drawer, startId, onClose }: { c: PayrollCtl; 
         <div style={S('display:flex;gap:12px')}>{stat('Hours worked', c.hoursText)}{c.owner && stat('Team payout', dollars(c.pay))}</div>
         {!!c.notice && !open && <Notice>{c.notice}</Notice>}
         {!!c.error && !open && <FieldError>{c.error}</FieldError>}
-        {c.rows.length === 0 && <Note>No team members yet.</Note>}
+        {c.rows.length === 0 && <Empty icon="payroll" title="No team members yet" body="Add your team first, then their pay shows here for each pay period." action="Go to Team" href="/team" />}
 
         <PayRows c={c} onOpen={setOpenId} />
       </main>

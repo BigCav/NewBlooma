@@ -9,7 +9,7 @@ import { MobileHeader, MobileTabs, PageHeader } from '@/components/Chrome';
 import { S } from '../../calendar/pickers';
 import { dollars } from '@/lib/format';
 import { plural } from '@/lib/display';
-import { BACK, BLACK, BLACK_SM, FIELD_IN, Field, FieldError, Icon, RING, StatCard, filterChipCss } from '@/components/ui';
+import { BACK, BLACK, BLACK_SM, FIELD_IN, Field, FieldError, Icon, RING, StatCard, filterChipCss, DESK_FRAME, PHONE_FRAME } from '@/components/ui';
 import { TillForm, type Till } from './TillForm';
 
 type Preset = { id: string; label: string; from: string; to: string };
@@ -58,7 +58,7 @@ function Period({ from, to, today, presets }: { from: string; to: string; today:
     <div style={S('display:flex;gap:12px')}>
       <Link href="/sales" aria-label="Back to sales" style={S(RING + ';align-self:center')}>{BACK}</Link>
       <button onClick={() => setOpen(true)} aria-haspopup="dialog" style={S('flex:1 1 0;min-width:0;display:flex;align-items:center;gap:10px;height:52px;padding:0 18px;border:1px solid #E6E8EC;border-radius:999px;background:#FFFFFF;font:inherit;font-size:15px;font-weight:500;color:#0E1116;cursor:pointer;text-align:left')}>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5E6673" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3" /><path d="M3.5 10h17M8 3v4M16 3v4" /></svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5E6673" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3" /><path d="M3.5 10h17M8 3v4M16 3v4" /></svg>
         <span style={S('flex:1 1 auto;min-width:0')}>{label}</span>
         <Icon name="down" color="#5E6673" decorative />
       </button>
@@ -237,7 +237,7 @@ function Body({ d, from, to, today, presets, m }: { d: Summary; from: string; to
 export function SummaryView({ data, from, to, today, presets, dayLabel }: { data: Summary | null; from: string; to: string; today: string; presets: Preset[]; dayLabel: string }) {
   const [narrow, setNarrow] = useState<boolean | null>(null);
   useEffect(() => {
-    const mq = window.matchMedia('(max-width:900px)');
+    const mq = window.matchMedia('(max-width:767px)');
     const f = () => setNarrow(mq.matches);
     f(); mq.addEventListener('change', f);
     return () => mq.removeEventListener('change', f);
@@ -246,7 +246,7 @@ export function SummaryView({ data, from, to, today, presets, dayLabel }: { data
   const fail = <FieldError>Could not load the summary. Try again in a moment.</FieldError>;
   return (<>
     {narrow !== false && (
-      <div className="only-m m-cal cal-root" style={S("position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
+      <div className="only-m m-cal cal-root" style={S(PHONE_FRAME)}>
         <MobileHeader title="Daily summary" subtitle={sub} showSearch={false} />
         <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:0 20px 20px;display:flex;flex-direction:column;gap:14px;align-items:stretch')}>
           {data ? <Body d={data} from={from} to={to} today={today} presets={presets} m /> : fail}
@@ -255,7 +255,7 @@ export function SummaryView({ data, from, to, today, presets, dayLabel }: { data
       </div>
     )}
     {narrow !== true && (
-      <div className="only-d d-cal cal-root" style={S("flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px 32px 40px 32px;display:flex;flex-direction:column;gap:28px;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
+      <div className="only-d d-cal cal-root desk-frame" style={S(DESK_FRAME)}>
         <PageHeader title="Daily summary" subtitle={sub} showSearch={false} showAction={false} />
         {data ? <Body d={data} from={from} to={to} today={today} presets={presets} m={false} /> : fail}
       </div>

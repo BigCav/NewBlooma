@@ -90,10 +90,10 @@ export function ServiceFlow({ c }: { c: ServicesCtl }) {
           {canEdit && !nc.open && !!d.catId && cats.some((x) => x.id === d.catId) && (ce.mode === '' ? (
             <div style={S('display:flex;gap:10px')}>
               <button type="button" className="ghost" onClick={() => setCe({ mode: 'rename', name: catName })} style={S(OUTLINE + ';gap:8px')}>
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0E1116" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-4-4L4 16z" /><path d="m13.5 6.5 4 4" /></svg>Rename
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0E1116" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-4-4L4 16z" /><path d="m13.5 6.5 4 4" /></svg>Rename
               </button>
               <button type="button" className="ghost" onClick={() => setCe({ mode: 'remove', name: '' })} style={S('flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:8px;height:48px;border:1px solid #F3C6C3;border-radius:999px;background:#FFFFFF;color:#B42318;font-size:14px;font-weight:500;cursor:pointer')}>
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#B42318" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4.5 7h15M9.5 7V5h5v2M6.5 7l.8 12h9.4l.8-12M10 11v5M14 11v5" /></svg>Remove
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#B42318" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4.5 7h15M9.5 7V5h5v2M6.5 7l.8 12h9.4l.8-12M10 11v5M14 11v5" /></svg>Remove
               </button>
             </div>
           ) : ce.mode === 'rename' ? (

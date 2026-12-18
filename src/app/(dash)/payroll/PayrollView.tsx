@@ -8,6 +8,7 @@ import { clockToggle, markPaid, setRate } from './actions';
 import { hrs, type PayRow } from './shared';
 import { PayrollMobile } from './PayrollMobile';
 import { PayrollDesk } from './PayrollDesk';
+import { DESK_FRAME } from '@/components/ui';
 
 type Props = { rows: PayRow[]; w: number; from: string; to: string; over: boolean; days: number; owner: boolean; title: string; range: string };
 
@@ -16,7 +17,7 @@ function usePayroll(props: Props) {
   const [busy, startT] = useTransition();
   const [narrow, setNarrow] = useState<boolean | null>(null);
   useEffect(() => {
-    const mq = window.matchMedia('(max-width:900px)');
+    const mq = window.matchMedia('(max-width:767px)');
     const f = () => setNarrow(mq.matches);
     f(); mq.addEventListener('change', f);
     return () => mq.removeEventListener('change', f);
@@ -53,7 +54,7 @@ export type PayrollCtl = C;
 function Desktop({ c }: { c: C }) {
   const [sel, setSel] = useState<string | null>(null);
   return (
-    <div className="only-d d-cal cal-root" style={S("flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px 32px 40px 32px;display:flex;flex-direction:column;gap:28px;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
+    <div className="only-d d-cal cal-root desk-frame" style={S(DESK_FRAME)}>
       <PayrollDesk c={c} onOpen={setSel} />
       {sel && <PayrollMobile key={sel + c.tab} c={c} drawer startId={sel} onClose={() => setSel(null)} />}
     </div>

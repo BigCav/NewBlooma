@@ -51,7 +51,7 @@ export function DrawerKeys() {
     window.addEventListener('keydown', f);
     window.addEventListener('click', leave, true);
     window.addEventListener('click', g);
-    const wide = window.matchMedia('(min-width:901px)');
+    const wide = window.matchMedia('(min-width:768px)');
     const calm = window.matchMedia('(prefers-reduced-motion:reduce)');
     const stop = watchLayers(document, { wide: () => wide.matches, calm: () => calm.matches, path: () => window.location.pathname });
     return () => { window.removeEventListener('keydown', f); window.removeEventListener('click', leave, true); window.removeEventListener('click', g); stop(); };

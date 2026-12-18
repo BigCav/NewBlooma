@@ -5,7 +5,7 @@ import { BottomSheet } from '@/components/BottomSheet';
 import { openNewAppt } from '@/components/NewApptHost';
 import { rootCls } from '@/components/drawer';
 import { useNewParam } from '@/components/useNewParam';
-import { Avatar, BLACK, CLOSE, Chip, DESK_LIST, FieldError, FilterChip, Icon, Note, Notice, OUTLINE, RING, ROW_LIST, Stat, TILE } from '@/components/ui';
+import { Avatar, BLACK, CLOSE, Chip, DESK_LIST, FieldError, FilterChip, Icon, Note, Notice, OUTLINE, RING, ROW_LIST, Stat, TILE, Empty, StatCard, DESK_FRAME, PHONE_FRAME } from '@/components/ui';
 import { dollars } from '@/lib/format';
 import { plural } from '@/lib/display';
 import { firstName } from '@/lib/people';
@@ -32,7 +32,7 @@ function useClients(props: Props) {
   const items = useMemo(() => [...added.filter((a) => !props.clients.some((c) => c.id === a.id)), ...props.clients], [added, props.clients]);
   const [narrow, setNarrow] = useState<boolean | null>(null);
   useEffect(() => {
-    const mq = window.matchMedia('(max-width:900px)');
+    const mq = window.matchMedia('(max-width:767px)');
     const f = () => setNarrow(mq.matches);
     f(); mq.addEventListener('change', f);
     return () => mq.removeEventListener('change', f);
@@ -72,7 +72,7 @@ export type ClientsCtl = C;
 
 /** The phone's quick view of a client, laid out like a booking: tag, client card with a message button, details, figures, and the actions pinned at the bottom. */
 function MobileClientView({ c, sel }: { c: C; sel: ClientRow }) {
-  const ic = (path: string) => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5E6673" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" style={S('flex:0 0 auto')} aria-hidden="true"><path d={path} /></svg>;
+  const ic = (path: string) => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5E6673" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={S('flex:0 0 auto')} aria-hidden="true"><path d={path} /></svg>;
   const rows: [string, string, string][] = [
     ['Phone', sel.phone || 'No phone', 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z'],
     ['Last visit', sel.lastService === 'No visits' ? 'No visits yet' : sel.last + ', ' + sel.lastService, 'M12 7.5V12l3 2M20.5 12a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0z'],
@@ -94,7 +94,7 @@ function MobileClientView({ c, sel }: { c: C; sel: ClientRow }) {
         <div style={S('margin-top:2px;font-size:13px;color:#5E6673;overflow-wrap:anywhere')}>{sel.email || 'No email'}</div>
       </div>
       <Link href={`/clients/${sel.id}?v=messages`} aria-label={'Messages with ' + c.first} style={S(RING)}>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E1116" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="3" /><path d="m4.5 7.5 7.5 5.5 7.5-5.5" /></svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E1116" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="3" /><path d="m4.5 7.5 7.5 5.5 7.5-5.5" /></svg>
       </Link>
     </div>
     <div className="sum-rows" style={S('padding:2px 16px;border:1px solid #E6E8EC;border-radius:24px')}>
@@ -122,7 +122,7 @@ function Panel({ c }: { c: C }) {
   const { sel } = c;
   if (c.mode === 'view' && sel) return <MobileClientView c={c} sel={sel} />;
   return (<>
-    {c.mode === 'view' && !sel && c.items.length === 0 && <Note>No clients yet. Add your first client to get started.</Note>}
+    {c.mode === 'view' && !sel && c.items.length === 0 && <Empty icon="clients" title="No clients yet" body="Add your first client to keep their visits, notes and forms in one place." action="Add client" onAction={c.openNew} />}
   </>);
 }
 
@@ -140,7 +140,7 @@ function Desktop({ c }: { c: C }) {
   const sorted = useSorted(c.filtered, COLS), shown = Math.min(c.filtered.length, SHOW_MAX);
   const big = (l: string, v: string) => <Stat key={l} label={l} value={v} />;
   return (
-    <div className="only-d d-cal cal-root" style={S("flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px 32px 40px 32px;display:flex;flex-direction:column;gap:28px;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
+    <div className="only-d d-cal cal-root desk-frame" style={S(DESK_FRAME)}>
       <PageHeader title="Clients" subtitle={plural(c.count, 'client')} query={c.query} onQuery={c.setQuery} placeholder="Search clients" actionLabel="New client" onAction={c.openNew} />
       <section aria-label="Clients at a glance" style={S('display:flex;flex-wrap:wrap;align-items:flex-end;gap:20px 64px')}>
         {big('Clients', String(c.count))}{big('New this month', String(c.newThisMonth))}{big('Rebook rate', c.rebookRate)}
@@ -158,7 +158,9 @@ function Desktop({ c }: { c: C }) {
           </div>
           <DeskTable cols={COLS} sorted={sorted} max={SHOW_MAX} onPick={c.select} onOpen={(id) => router.push(`/clients/${id}`)} hint="Double-click to open the profile"
             isOn={(r) => c.open && r.id === c.sel?.id && c.mode !== 'new'} label={(r) => `${r.name}, ${r.tag}, last visit ${r.last}`} />
-          {shown === 0 && <Note inList>{c.items.length === 0 ? 'No clients yet.' : `Nothing matches "${c.query.trim()}".`}</Note>}
+          {shown === 0 && (c.items.length === 0
+            ? <Empty inList icon="clients" title="No clients yet" body="Add your first client to keep their visits, notes and forms in one place." action="Add client" onAction={c.openNew} />
+            : <Note inList>{`Nothing matches "${c.query.trim()}".`}</Note>)}
           {c.filtered.length > SHOW_MAX && <p style={S('margin:0;padding:16px 20px;color:#5E6673;font-size:13px;border-top:1px solid #EEF0F3')}>Showing the first {SHOW_MAX}. Search to narrow the list.</p>}
         </section>
       </div>
@@ -173,12 +175,12 @@ function Mobile({ c, drawer }: { c: C; drawer?: boolean }) {
   const rowS = 'display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:68px;padding:10px 16px;border:0;border-bottom:1px solid #EEF0F3;background:transparent;text-align:left;font:inherit;color:#0E1116;cursor:pointer';
   const sub = (r: ClientRow) => r.next === 'In progress' ? 'In progress' : r.next.startsWith('Today') ? 'Next ' + r.next.toLowerCase() : r.next === 'Not booked' ? 'Last visit: ' + (r.last === 'None yet' ? 'none yet' : r.last) : 'Next ' + r.next;
   return (
-    <div className={rootCls(drawer)} style={S("position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
+    <div className={rootCls(drawer)} style={S(PHONE_FRAME)}>
       <MobileHeader title="Clients" subtitle={plural(c.count, 'client')} query={c.query} onQuery={c.setQuery} placeholder="Search clients" />
       <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:0 20px 20px;display:flex;flex-direction:column;gap:20px')}>
-        <section aria-label="Clients at a glance" style={S('display:flex;gap:40px')}>
-          <Stat label="Clients" value={String(c.count)} small />
-          <Stat label="New this month" value={String(c.newThisMonth)} small />
+        <section aria-label="Clients at a glance" style={S('display:flex;gap:12px')}>
+          <StatCard label="Clients" value={String(c.count)} />
+          <StatCard label="New this month" value={String(c.newThisMonth)} />
         </section>
         <div style={S('display:flex;gap:10px')}>
           <FilterButton onClick={() => setFopen(true)} active={c.filter !== 'all'} label="Filter clients" />
@@ -199,7 +201,9 @@ function Mobile({ c, drawer }: { c: C; drawer?: boolean }) {
             </li>
           ))}
         </ul>
-        {rows.length === 0 && <p style={S('margin:0;text-align:center;color:#5E6673;font-size:14px')}>{c.items.length === 0 ? 'No clients yet.' : `Nothing matches "${c.query.trim()}".`}</p>}
+        {rows.length === 0 && (c.items.length === 0
+          ? <Empty icon="clients" title="No clients yet" body="Add your first client to keep their visits, notes and forms in one place." action="Add client" onAction={c.openNew} />
+          : <p style={S('margin:0;text-align:center;color:#5E6673;font-size:14px')}>{`Nothing matches "${c.query.trim()}".`}</p>)}
       </main>
       <MobileTabs active="clients" />
       {fopen && <FilterSheet title="Filter clients" options={FILTERS.filter((f) => f.id !== 'Lapsed')} value={c.filter} onPick={c.setFilter} onClose={() => setFopen(false)} />}

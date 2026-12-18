@@ -7,7 +7,7 @@ import { S } from '../../calendar/pickers';
 import { DetailRows, ICONS, Tiles } from '../../calendar/wizardUi';
 import type { ClientCard, FormsCtl } from './ClientFormsView';
 
-const FORM_ICON = <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={TONE.purple.fg} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2.5" /><path d="M9 9h6M9 13h6M9 17h3" /></svg>;
+const FORM_ICON = <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={TONE.purple.fg} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2.5" /><path d="M9 9h6M9 13h6M9 17h3" /></svg>;
 /** The big button alone on its own line (the bars here stack their buttons). */
 const FULL = ';flex:0 0 auto;width:100%';
 const LEVEL: Record<ClientCard['level'], { t: string; tone: ToneName }> = { ok: { t: 'All set', tone: 'green' }, todo: { t: '', tone: 'amber' }, alert: { t: 'Reaction', tone: 'red' } };

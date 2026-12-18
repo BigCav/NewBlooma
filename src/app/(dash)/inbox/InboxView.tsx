@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { MobileHeader, MobileTabs, PageHeader } from '@/components/Chrome';
 import { ActiveFilter, FilterButton, FilterSheet } from '@/components/FilterBits';
-import { Avatar, Chip, DESK_LIST, Note, FilterChip, Stat, StatCard, filterChipCss, dim } from '@/components/ui';
+import { Avatar, Chip, DESK_LIST, Note, FilterChip, Stat, StatCard, filterChipCss, dim, Empty, DESK_FRAME, PHONE_FRAME } from '@/components/ui';
 import { TONE } from '@/lib/tones';
 import { firstName } from '@/lib/people';
 import { S } from '../calendar/pickers';
@@ -32,7 +32,7 @@ function useInbox(props: { items: InboxItem[] }) {
   const items = props.items.map((i) => ({ ...i, ...(over[i.id] ?? {}) }));
   const [narrow, setNarrow] = useState<boolean | null>(null);
   useEffect(() => {
-    const mq = window.matchMedia('(max-width:900px)');
+    const mq = window.matchMedia('(max-width:767px)');
     const f = () => setNarrow(mq.matches);
     f(); mq.addEventListener('change', f);
     return () => mq.removeEventListener('change', f);
@@ -158,7 +158,7 @@ function MRow({ c, i }: { c: C; i: InboxItem }) {
 function Desktop({ c }: { c: C }) {
   const big = (l: string, v: number) => <Stat key={l} label={l} value={String(v)} />;
   return (
-    <div className="only-d d-cal cal-root" style={S("flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px 32px 40px 32px;display:flex;flex-direction:column;gap:28px;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
+    <div className="only-d d-cal cal-root desk-frame" style={S(DESK_FRAME)}>
       <PageHeader title="Inbox" subtitle="Requests, cancellations and messages" query={c.query} onQuery={c.setQuery} placeholder="Search inbox" showAction={false} />
       <section aria-label="Inbox at a glance" style={S('display:flex;flex-wrap:wrap;gap:20px 64px')}>{big('Needs action', c.needs)}{big('Unread', c.unread)}{big('Handled', c.handled)}</section>
       <div style={S('display:flex;flex-wrap:wrap;align-items:flex-start;gap:20px')}>
@@ -173,7 +173,7 @@ function Desktop({ c }: { c: C }) {
             </span>
           </div>
           {c.pageRows.map((i) => <Row key={i.id} c={c} i={i} m={false} />)}
-          {c.rows.length === 0 && <Note inList>{c.query.trim() ? `Nothing matches "${c.query.trim()}".` : 'Nothing here right now.'}</Note>}
+          {c.rows.length === 0 && (c.query.trim() ? <Note inList>{`Nothing matches "${c.query.trim()}".`}</Note> : <Empty inList icon="inbox" title="You're all caught up" body="New bookings, changes and messages from clients show up here." />)}
           <Pager c={c} m={false} />
         </section>
       </div>
@@ -188,7 +188,7 @@ function Mobile({ c, drawer }: { c: C; drawer?: boolean }) {
   const close = () => { c.setOpen(false); c.setMode('view'); c.setError(''); };
   const fl = FILTERS.find((f) => f.id === c.filter)?.label ?? 'All';
   return (
-    <div className={rootCls(drawer)} style={S("position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
+    <div className={rootCls(drawer)} style={S(PHONE_FRAME)}>
       <MobileHeader title="Inbox" subtitle="Requests, cancellations and messages" query={c.query} onQuery={c.setQuery} placeholder="Search inbox" />
       <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:0 20px 20px;display:flex;flex-direction:column;gap:14px')}>
         <section aria-label="Inbox at a glance" style={S('display:flex;gap:12px')}>{card('Needs action', c.needs, c.needs > 0 ? TONE.amber.bg : undefined)}{card('Unread', c.unread)}</section>
@@ -199,7 +199,7 @@ function Mobile({ c, drawer }: { c: C; drawer?: boolean }) {
         </div>
         {c.filter !== 'all' && <ActiveFilter label={fl} onClear={() => c.setFilter('all')} />}
         {c.pageRows.map((i) => <MRow key={i.id} c={c} i={i} />)}
-        {c.rows.length === 0 && <p style={S('margin:0;text-align:center;color:#5E6673;font-size:14px')}>{c.query.trim() ? `Nothing matches "${c.query.trim()}".` : c.filter !== 'all' ? `Nothing under ${fl.toLowerCase()}.` : 'Nothing here right now.'}</p>}
+        {c.rows.length === 0 && (!c.query.trim() && c.filter === 'all' ? <Empty icon="inbox" title="You're all caught up" body="New bookings, changes and messages from clients show up here." /> : <p style={S('margin:0;text-align:center;color:#5E6673;font-size:14px')}>{c.query.trim() ? `Nothing matches "${c.query.trim()}".` : `Nothing under ${fl.toLowerCase()}.`}</p>)}
         <Pager c={c} m={true} />
       </main>
       <MobileTabs active="inbox" />

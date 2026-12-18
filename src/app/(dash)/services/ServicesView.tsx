@@ -6,7 +6,8 @@ import { dollars, toCents } from '@/lib/format';
 import { duration } from '@/lib/display';
 import { gapProblem } from '@/lib/gaps';
 import { initialsOf } from '@/lib/people';
-import { BLACK, Chip, DESK_LIST, FilterChip, Icon, Note, Notice, ROW_LIST, Stat } from '@/components/ui';
+import { BLACK, Chip, DESK_LIST, FilterChip, Icon, Note, Notice, ROW_LIST, Stat, Empty, StatCard, DESK_FRAME, PHONE_FRAME } from '@/components/ui';
+import { plural } from '@/lib/display';
 import { rootCls } from '@/components/drawer';
 import { useNewParam } from '@/components/useNewParam';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -47,7 +48,7 @@ function useServices(props: Props) {
   const [ce, setCe] = useState<{ mode: '' | 'rename' | 'remove'; name: string }>({ mode: '', name: '' });
   const [narrow, setNarrow] = useState<boolean | null>(null);
   useEffect(() => {
-    const mq = window.matchMedia('(max-width:900px)');
+    const mq = window.matchMedia('(max-width:767px)');
     const f = () => setNarrow(mq.matches);
     f(); mq.addEventListener('change', f);
     return () => mq.removeEventListener('change', f);
@@ -148,8 +149,8 @@ function Desktop({ c }: { c: C }) {
   const catCount = cats.filter((x) => services.some((s) => s.catId === x.id)).length;
   const chips = [{ id: 'all', label: 'All services' }, ...cats.map((x) => ({ id: x.id, label: x.name }))];
   return (
-    <div className="only-d d-cal cal-root" style={S("flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px 32px 40px 32px;display:flex;flex-direction:column;gap:28px;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
-      <PageHeader title="Services" subtitle="What clients can book" query={c.query} onQuery={c.setQuery} placeholder="Search services" actionLabel="New service" onAction={c.startNew} showAction={c.canEdit} />
+    <div className="only-d d-cal cal-root desk-frame" style={S(DESK_FRAME)}>
+      <PageHeader title="Services" subtitle={`${plural(services.length, 'service')}, ${online} bookable online`} query={c.query} onQuery={c.setQuery} placeholder="Search services" actionLabel="New service" onAction={c.startNew} showAction={c.canEdit} />
 
       <section aria-label="Services at a glance" style={S('display:flex;flex-wrap:wrap;gap:20px 64px')}>
         {([['Services', services.length], ['Categories', catCount], ['Bookable online', online]] as const).map(([l, v]) => (
@@ -168,7 +169,7 @@ function Desktop({ c }: { c: C }) {
             <span style={S('color:#5E6673;font-size:13px')}>{'Showing ' + rows.length + ' of ' + services.length}</span>
           </div>
           <DeskTable cols={COLS} sorted={sorted} onPick={c.select} isOn={(s) => c.open && mode === 'edit' && selectedId === s.id} label={rowLabel} />
-          {rows.length === 0 && <Note inList>{services.length === 0 ? (c.canEdit ? 'No services yet. Add a category, then your first service.' : 'No services yet.') : 'Nothing matches "' + c.query.trim() + '".'}</Note>}
+          {rows.length === 0 && (services.length === 0 ? <Empty inList icon="services" title="No services yet" body={c.canEdit ? 'Add a category, then your first service, so clients can book.' : 'The owner adds services here.'} action={c.canEdit ? 'New service' : undefined} onAction={c.startNew} /> : <Note inList>{'Nothing matches "' + c.query.trim() + '".'}</Note>)}
         </section>
 
       </div>
@@ -183,13 +184,13 @@ function Mobile({ c, drawer }: { c: C; drawer?: boolean }) {
   const online = services.filter((s) => s.online).length;
   const chips = [{ id: 'all', label: 'All services' }, ...cats.map((x) => ({ id: x.id, label: x.name }))];
   return (
-    <div className={rootCls(drawer)} style={S("position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
-      <MobileHeader title="Services" subtitle="What clients can book" query={c.query} onQuery={c.setQuery} placeholder="Search services" />
+    <div className={rootCls(drawer)} style={S(PHONE_FRAME)}>
+      <MobileHeader title="Services" subtitle={`${plural(services.length, 'service')}, ${online} bookable online`} query={c.query} onQuery={c.setQuery} placeholder="Search services" />
 
       <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:0 20px 20px;display:flex;flex-direction:column;gap:20px')}>
-        <section aria-label="Services at a glance" style={S('display:flex;gap:40px')}>
-          <Stat label="Services" value={String(services.length)} small />
-          <Stat label="Bookable online" value={String(online)} small />
+        <section aria-label="Services at a glance" style={S('display:flex;gap:12px')}>
+          <StatCard label="Services" value={String(services.length)} />
+          <StatCard label="Bookable online" value={String(online)} />
         </section>
 
         {!!c.notice && !open && <Notice>{c.notice}</Notice>}
@@ -215,7 +216,7 @@ function Mobile({ c, drawer }: { c: C; drawer?: boolean }) {
             </li>
           ))}
         </ul>
-        {rows.length === 0 && <p style={S('margin:0;text-align:center;color:#5E6673;font-size:14px')}>{services.length === 0 ? (c.canEdit ? 'No services yet. Add a category, then your first service.' : 'No services yet.') : 'Nothing matches "' + c.query.trim() + '".'}</p>}
+        {rows.length === 0 && (services.length === 0 ? <Empty icon="services" title="No services yet" body={c.canEdit ? 'Add a category, then your first service, so clients can book.' : 'The owner adds services here.'} action={c.canEdit ? 'New service' : undefined} onAction={c.startNew} /> : <p style={S('margin:0;text-align:center;color:#5E6673;font-size:14px')}>{'Nothing matches "' + c.query.trim() + '".'}</p>)}
       </main>
 
       <MobileTabs active="more" />

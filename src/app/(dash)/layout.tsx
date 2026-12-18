@@ -24,7 +24,9 @@ export default async function DashLayout({ children }: { children: React.ReactNo
     cookies(),
     ctx.sb.from('card_payments').select('sale_id,txn_ref').eq('kind', 'terminal').eq('status', 'pending').gte('created_at', new Date(Date.now() - 6 * 3600e3).toISOString()).order('created_at', { ascending: false }).limit(1).maybeSingle(),
   ]);
-  const dark = jar.get('theme')?.value === 'dark';
+  // Night mode is switched off for now: the old version only inverted the colours, which looked rough. Anyone who had it on goes back
+  // to the normal colours. Bring it back once the colours have real dark versions (globals.css still holds the old filter).
+  const dark = false && jar.get('theme')?.value === 'dark';
   return (
     <div className="shell">
       <ThemeApply dark={dark} />

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { MobileHeader, MobileTabs, PageHeader } from '@/components/Chrome';
-import { BACK, BLACK, CHEV, Note, FieldError, Notice, OUTLINE, RING, dim } from '@/components/ui';
+import { BACK, BLACK, CHEV, Note, FieldError, Notice, OUTLINE, RING, dim, DESK_FRAME, PHONE_FRAME } from '@/components/ui';
 import { plural } from '@/lib/display';
 import { TONE } from '@/lib/tones';
 import { S } from '../../calendar/pickers';
@@ -24,7 +24,7 @@ function useForms(props: Props) {
   const router = useRouter();
   const [busy, startT] = useTransition();
   const [narrow, setNarrow] = useState<boolean | null>(null);
-  useEffect(() => { const mq = window.matchMedia('(max-width:900px)'); const f = () => setNarrow(mq.matches); f(); mq.addEventListener('change', f); return () => mq.removeEventListener('change', f); }, []);
+  useEffect(() => { const mq = window.matchMedia('(max-width:767px)'); const f = () => setNarrow(mq.matches); f(); mq.addEventListener('change', f); return () => mq.removeEventListener('change', f); }, []);
   const [forms, setForms] = useState<Draft[]>(() => props.templates.map(draftOf));
   const [sel, setSel] = useState<string>(() => props.templates.find((t) => t.id === props.initial)?.id ?? props.templates[0]?.id ?? '');
   const dirty = useRef<Set<string>>(new Set());
@@ -66,7 +66,7 @@ export type FormsCtl = C;
 
 
 /** Phone: a list of forms like Settings, and each one opens as a full-page sheet. */
-const FORM_ICON = <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3A2BB5" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2.5" /><path d="M9 9h6M9 13h6M9 17h3" /></svg>;
+const FORM_ICON = <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3A2BB5" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2.5" /><path d="M9 9h6M9 13h6M9 17h3" /></svg>;
 const TILE = `flex:0 0 44px;width:44px;height:44px;border-radius:16px;background:${TONE.purple.bg};display:flex;align-items:center;justify-content:center`;
 
 /** Phone: a card per form, then ready-made ones. A form opens as its own page. */
@@ -103,7 +103,7 @@ export function FormsView(props: Props) {
   const back = <Link href="/settings" aria-label="Back to settings" style={S(RING)}>{BACK}</Link>;
   return (<>
     {c.narrow !== false && (
-      <div className="only-m m-cal cal-root" style={S("position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
+      <div className="only-m m-cal cal-root" style={S(PHONE_FRAME)}>
         <MobileHeader title="Forms" subtitle="What clients fill in before an appointment" showSearch={false} />
         <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:0 20px 20px;display:flex;flex-direction:column;gap:14px')}><MobileList c={c} /></main>
         <MobileTabs active="more" />
@@ -111,7 +111,7 @@ export function FormsView(props: Props) {
       </div>
     )}
     {c.narrow !== true && (
-      <div className="only-d d-cal cal-root" style={S("flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px 32px 40px 32px;display:flex;flex-direction:column;gap:24px;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
+      <div className="only-d d-cal cal-root desk-frame" style={S(DESK_FRAME + ';gap:24px')}>
         <div>{back}</div>
         <PageHeader title="Forms" subtitle="What clients fill in before an appointment" showSearch={false} showAction={false} />
         <div style={S('width:100%;max-width:760px;display:flex;flex-direction:column;gap:14px')}><MobileList c={c} /></div>

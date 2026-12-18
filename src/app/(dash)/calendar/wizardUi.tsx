@@ -28,7 +28,7 @@ export const ROW = (on: boolean) => 'display:flex;align-items:center;gap:12px;wi
 export const ROW_ON = ROW(false).replace(/border:1px solid #E6E8EC;background:#FFFFFF/, 'border:1px solid #0E1116;background:#0E1116').replace('color:#0E1116', 'color:#FFFFFF');
 export const TICK_ON = <span aria-hidden="true" style={S('flex:0 0 22px;width:22px;height:22px;border-radius:999px;background:#FFFFFF;display:flex;align-items:center;justify-content:center')}><Icon name="tick" size={12} color="#0E1116" w={3} /></span>;
 export const TICK = <span aria-hidden="true" style={S('flex:0 0 22px;width:22px;height:22px;border-radius:999px;background:#0E1116;display:flex;align-items:center;justify-content:center')}><Icon name="tick" size={12} color="#FFFFFF" w={3} /></span>;
-export const ico = (children: React.ReactNode) => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5E6673" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" style={S('flex:0 0 auto')} aria-hidden="true">{children}</svg>;
+export const ico = (children: React.ReactNode) => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5E6673" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={S('flex:0 0 auto')} aria-hidden="true">{children}</svg>;
 export const ICONS = {
   day: <><rect x="3.5" y="5" width="17" height="15.5" rx="3" /><path d="M3.5 10h17M8 3v4M16 3v4" /></>,
   time: <><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></>,
@@ -133,7 +133,7 @@ export function ClientStep({ name, clientId, recent, onChange }: { name: string;
   const pick = (id: string, n: string, phone?: string) => { if (phone) setPhones((p) => ({ ...p, [id]: phone })); onChange(n, id); };
   return (<>
     <div style={S('position:relative')}>
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A93A0" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" style={S('position:absolute;left:16px;top:15px')} aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4-4" /></svg>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A93A0" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={S('position:absolute;left:16px;top:15px')} aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4-4" /></svg>
       <input type="text" aria-label="Client" value={name} onChange={(e) => onChange(e.target.value, null)} placeholder="Search or type a client name" style={S(INPUT + ';padding:0 14px 0 42px')} />
     </div>
     {clientId ? (
@@ -162,7 +162,7 @@ export function PeopleStep({ team, selected, onPick, offers, any, solid, many, n
         return (
           <button key={m.id} disabled={off} aria-pressed={on} onClick={() => onPick(on && m.id !== 'any' ? '' : m.id)} style={S((solid && on ? ROW_ON : ROW(on)) + (off ? ';opacity:0.55;cursor:default;background:#FAFAFB' : ''))}>
             {m.id === 'any'
-              ? <Avatar name="" size="lg" icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3A2BB5" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="8.5" r="3.5" /><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5" /><path d="M16 5.2a3.4 3.4 0 0 1 0 6.6M18.5 14.8c1.6.8 2.6 2.4 3 5.2" /></svg>} />
+              ? <Avatar name="" size="lg" icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3A2BB5" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="8.5" r="3.5" /><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5" /><path d="M16 5.2a3.4 3.4 0 0 1 0 6.6M18.5 14.8c1.6.8 2.6 2.4 3 5.2" /></svg>} />
               : <Avatar name={m.name} photo={m.photo} size="lg" />}
             <span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{m.name}</span><span style={S('display:block;font-size:13px;color:' + (solid && on ? '#C4C9D2' : '#5E6673'))}>{off ? (m.id === 'any' ? 'Nobody can do all of these in one visit' : many ? 'Does not offer one or more of the selected services' : 'Does not offer this service') : m.role || 'Team member'}</span></span>
             {on && (solid ? TICK_ON : TICK)}

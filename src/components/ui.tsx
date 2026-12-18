@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { S } from '@/app/(dash)/calendar/s';
 import { TONE, type ToneName } from '@/lib/tones';
 import { initialsOf } from '@/lib/people';
+import { GLYPH, Glyph } from '@/components/icons';
 
 /** A 44px round outlined button (back, close, three dots, message). */
 export const RING = 'flex:0 0 44px;width:44px;height:44px;border:1px solid #E6E8EC;border-radius:999px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;cursor:pointer;text-decoration:none;padding:0';
@@ -28,6 +29,10 @@ export const RING_SM = 'flex:0 0 40px;width:40px;height:40px;border:1px solid #E
 export const MENU_ROW = 'display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:58px;padding:0 4px;border:0;background:transparent;font:inherit;font-size:16px;text-align:left;color:#0E1116;cursor:pointer;text-decoration:none';
 /** The input inside a labelled box (the box draws the border). */
 export const FIELD_IN = { ...S('box-sizing:border-box;width:100%;margin-top:2px;padding:0;border:0;outline:none;background:transparent;font:inherit;font-size:16px;color:#0E1116'), minHeight: 0, borderRadius: 0 } as const;
+/** THE page frame on a computer: every admin screen sits in this (grey page, 28px gap between blocks). Add `;gap:20px` for a tighter page. */
+export const DESK_FRAME = 'flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px 32px 40px 32px;display:flex;flex-direction:column;gap:28px;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4';
+/** THE page frame on a phone: full height, header on top, the page scrolls inside. Add `;display:flex` when it is not shown and hidden by the only-m class. */
+export const PHONE_FRAME = 'position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4';
 /** A text box that stands on its own (sign in, booking, setup, search): 48px tall, 14px corners, 16px text so phones do not zoom in. */
 const BOX = 'box-sizing:border-box;width:100%;min-height:0;border:1px solid #E6E8EC;border-radius:16px;font:inherit;font-size:16px;color:#0E1116;background:#FFFFFF';
 export const INPUT = BOX + ';height:48px;padding:0 14px';
@@ -55,12 +60,12 @@ export function PasswordInput({ id, value, onChange, show, onToggle, placeholder
 /** The same, filling the space beside an icon or a button. */
 export const BARE = { ...S('flex:1 1 auto;min-width:0;border:0;outline:none;background:transparent;font:inherit;font-size:16px;color:#0E1116'), padding: 0, minHeight: 0, width: 'auto', borderRadius: 0 } as const;
 
-export const BACK = <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E1116" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M14.5 6l-6 6 6 6" /></svg>;
-export const CLOSE = <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E1116" strokeWidth="1.9" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>;
+export const BACK = <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E1116" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M14.5 6l-6 6 6 6" /></svg>;
+export const CLOSE = <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E1116" strokeWidth="1.8" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>;
 export const DOTS = <svg width="20" height="20" viewBox="0 0 24 24" fill="#0E1116"><circle cx="12" cy="5.5" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="12" cy="18.5" r="1.6" /></svg>;
-export const SEND = <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>;
+export const SEND = <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>;
 /** The arrow at the end of a row that opens something. */
-export const CHEV = <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5E6673" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" style={{ flex: '0 0 auto' }} aria-hidden="true"><path d="M9.5 6l6 6-6 6" /></svg>;
+export const CHEV = <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5E6673" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{ flex: '0 0 auto' }} aria-hidden="true"><path d="M9.5 6l6 6-6 6" /></svg>;
 
 /* ---------- People ---------- */
 /** The sizes an avatar comes in (circle px, initials px). Pick a name; do not invent a size. */
@@ -129,21 +134,23 @@ export function SwitchRow({ id, title, sub, on, toggle, last, green }: { id: str
 }
 
 /** A figure with its caption above it (Appointments 12). `small` is the phone's size. */
-export function Stat({ label, value, small }: { label: ReactNode; value: ReactNode; small?: boolean }) {
+export function Stat({ label, value, small, sub }: { label: ReactNode; value: ReactNode; small?: boolean; sub?: ReactNode }) {
   return (
     <div>
       <div style={S('color:#5E6673;font-size:13px')}>{label}</div>
-      <div style={S('margin-top:' + (small ? 2 : 4) + 'px;font-size:' + (small ? 30 : 38) + 'px;line-height:1.1;font-weight:500;letter-spacing:-0.03em')}>{value}</div>
+      <div style={S('margin-top:' + (small ? 2 : 4) + 'px;font-size:' + (small ? 30 : 38) + 'px;line-height:1.1;font-weight:500;letter-spacing:-0.03em;font-variant-numeric:tabular-nums')}>{value}</div>
+      {sub != null && <div style={S('margin-top:6px;font-size:13px;color:#5E6673')}>{sub}</div>}
     </div>
   );
 }
 
 /** A figure on a white card, for the phone's row of numbers. `tint` turns it amber when something needs attention. */
-export function StatCard({ label, value, tint }: { label: ReactNode; value: ReactNode; tint?: boolean }) {
+export function StatCard({ label, value, tint, sub }: { label: ReactNode; value: ReactNode; tint?: boolean; sub?: ReactNode }) {
   return (
     <div style={S('flex:1 1 0;min-width:0;box-sizing:border-box;padding:16px;border-radius:16px;border:1px solid ' + (tint ? '#F6D9A8' : '#E6E8EC') + ';background:' + (tint ? TONE.amber.bg : '#FFFFFF'))}>
       <div style={S('color:#5E6673;font-size:13px')}>{label}</div>
       <div style={S('margin-top:2px;font-size:28px;line-height:1.1;font-weight:500;letter-spacing:-0.03em;font-variant-numeric:tabular-nums')}>{value}</div>
+      {sub != null && <div style={S('margin-top:6px;font-size:13px;color:#5E6673')}>{sub}</div>}
     </div>
   );
 }
@@ -151,7 +158,7 @@ export function StatCard({ label, value, tint }: { label: ReactNode; value: Reac
 /* ---------- Icons ---------- */
 const ICON_PATH = { plus: 'M12 5v14M5 12h14', tick: 'M5 12.5 10 17.5 19 7.5', close: 'M6 6l12 12M18 6 6 18', next: 'M9.5 6l6 6-6 6', down: 'M6 9l6 6 6-6', mail: 'm4.5 7.5 7.5 5.5 7.5-5.5' } as const;
 /** A line icon from the small set every screen draws the same way. Colour is any CSS colour; the default follows the text. */
-export function Icon({ name, size = 16, color = 'currentColor', w = 2, style, decorative }: { name: keyof typeof ICON_PATH; size?: number; color?: string; w?: number; style?: React.CSSProperties; decorative?: boolean }) {
+export function Icon({ name, size = 16, color = 'currentColor', w = 1.8, style, decorative }: { name: keyof typeof ICON_PATH; size?: number; color?: string; w?: number; style?: React.CSSProperties; decorative?: boolean }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" style={style} aria-hidden={decorative ? true : undefined}><path d={ICON_PATH[name]} /></svg>
   );
@@ -169,6 +176,25 @@ export const KV_ROW = 'display:flex;justify-content:space-between;gap:12px;paddi
 /** A short grey line: an explanation, or "nothing here yet". `inList` puts it inside a list box, under its rows. */
 export function Note({ children, inList }: { children: ReactNode; inList?: boolean }) {
   return <p style={S('margin:0;color:#5E6673;font-size:14px' + (inList ? ';padding:24px 20px;border-top:1px solid #EEF0F3' : ''))}>{children}</p>;
+}
+
+/**
+ * THE empty screen: what a list shows before it has anything in it. An icon, a short title, one helpful line and the main button.
+ * (A search or filter that finds nothing keeps the plain Note, because the list itself is not empty.) `inList` sits it inside a list box.
+ */
+export function Empty({ icon, title, body, action, onAction, href, inList }: {
+  icon: keyof typeof GLYPH; title: string; body?: ReactNode; action?: string; onAction?: () => void; href?: string; inList?: boolean;
+}) {
+  // Outlined, because the page's own black button (in the header, or at the top on a phone) stays the one main button.
+  const btn = OUTLINE_MD + ';margin-top:8px';
+  return (
+    <div style={S('display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;box-sizing:border-box;padding:' + (inList ? '40px 20px 44px;border-top:1px solid #EEF0F3' : '36px 20px 40px;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px'))}>
+      <span style={S('width:52px;height:52px;margin-bottom:8px;border-radius:16px;background:#EEF0F3;color:#0E1116;display:flex;align-items:center;justify-content:center')}><Glyph name={icon} size={24} /></span>
+      <h2 style={S('margin:0;font-size:16px;font-weight:600;letter-spacing:-0.01em')}>{title}</h2>
+      {body && <p style={S('margin:0;max-width:340px;color:#5E6673;font-size:14px;line-height:1.45')}>{body}</p>}
+      {action && (href ? <Link href={href} style={S(btn)}>{action}</Link> : onAction ? <button type="button" onClick={onAction} style={S(btn)}>{action}</button> : null)}
+    </div>
+  );
 }
 
 /* ---------- Full-page screens (the phone's pages that slide over the current one) ---------- */

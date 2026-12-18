@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { useState, useTransition } from 'react';
 import { phoneInput } from '@/lib/phone';
 import { decimalInput } from '@/lib/numeric';
-import { useNightMode } from '@/components/Theme';
 import { S } from '../calendar/pickers';
 import { addClosedPeriod, removeClosedPeriod } from './actions';
 import { BACK, BAR, BLACK, CARD, FIELD_IN, Field, FieldError, Icon, Notice, OUTLINE, PAGE, RING, ScreenHeader, Switch, SwitchRow, TIME_INPUT, dim } from '@/components/ui';
@@ -64,7 +63,7 @@ function Closed({ c }: { c: SettingsCtl }) {
       <Field label="First day" htmlFor="cd-from"><input id="cd-from" type="date" value={from} onChange={(e) => { setFrom(e.target.value); setMsg(null); }} style={FIELD_IN} /></Field>
       <Field label="Last day (optional)" htmlFor="cd-to"><input id="cd-to" type="date" value={to} min={from || undefined} onChange={(e) => { setTo(e.target.value); setMsg(null); }} style={FIELD_IN} /></Field>
       <Field label="Reason (optional)" htmlFor="cd-why"><input id="cd-why" type="text" maxLength={80} value={why} onChange={(e) => { setWhy(e.target.value); setMsg(null); }} placeholder="For example, Christmas" style={FIELD_IN} /></Field>
-      {msg && (msg.ok ? <Notice inline>{msg.text}</Notice> : <FieldError>{msg.text}</FieldError>)}
+      {msg && (msg.ok ? <Notice>{msg.text}</Notice> : <FieldError>{msg.text}</FieldError>)}
       <button onClick={add} disabled={busy || !from} className="ghost" style={S(OUTLINE + ';flex:0 0 auto' + dim(busy || !from))}>{busy ? 'Adding…' : 'Add closed dates'}</button>
     </section>
   </>);
@@ -78,7 +77,6 @@ const nameOf = (k: string, v: string) => GROUPS[k].find((o) => o[0] === v)?.[1] 
 export function SectionPage({ c }: { c: SettingsCtl }) {
   const cur = SECTIONS.find((x) => x.id === c.section)!;
   const v: Values = c.v, s = c.section;
-  const [night, setNight] = useNightMode();
   const [pick, setPick] = useState<Pick>(null);
   const key = pick as keyof Values;
   const showBar = s !== 'appearance' && s !== 'photos';
@@ -155,9 +153,6 @@ export function SectionPage({ c }: { c: SettingsCtl }) {
           </section>
         )}
 
-        {s === 'appearance' && (
-          <section style={S(CARD)}><SwitchRow id="st-night" title="Night mode" sub="Darker colours for the dashboard. Saved on this device." on={night} toggle={() => setNight(!night)} last /></section>
-        )}
       </main>
       {showBar && (
         <div style={S(BAR)}>

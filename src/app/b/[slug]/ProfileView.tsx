@@ -217,7 +217,7 @@ export function ProfileView(p: Props) {
   const [demoNote, setDemoNote] = useState(false);
   const onDemo = () => setDemoNote(true);
   useEffect(() => {
-    const mq = window.matchMedia('(max-width:900px)');
+    const mq = window.matchMedia('(max-width:767px)');
     const f = () => setNarrow(mq.matches);
     f(); mq.addEventListener('change', f);
     return () => mq.removeEventListener('change', f);

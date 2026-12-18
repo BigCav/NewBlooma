@@ -7,7 +7,7 @@ import { useNewParam } from '@/components/useNewParam';
 import { dollars } from '@/lib/format';
 import { plural } from '@/lib/display';
 import { initialsOf } from '@/lib/people';
-import { BLACK, Chip, DESK_LIST, FilterChip, Icon, Note, Notice, ROW_LIST, Stat } from '@/components/ui';
+import { BLACK, Chip, DESK_LIST, FilterChip, Icon, Note, Notice, ROW_LIST, Stat, Empty, StatCard, DESK_FRAME, PHONE_FRAME } from '@/components/ui';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, useTransition } from 'react';
 import { MobileHeader, MobileTabs, PageHeader } from '@/components/Chrome';
@@ -26,7 +26,7 @@ function useProducts(props: Props) {
   const [busy, startT] = useTransition();
   const [narrow, setNarrow] = useState<boolean | null>(null);
   useEffect(() => {
-    const mq = window.matchMedia('(max-width:900px)');
+    const mq = window.matchMedia('(max-width:767px)');
     const f = () => setNarrow(mq.matches);
     f(); mq.addEventListener('change', f);
     return () => mq.removeEventListener('change', f);
@@ -96,8 +96,8 @@ function Desktop({ c }: { c: C }) {
   const list = cols(c), sorted = useSorted(c.list, list);
   const stat = (label: string, v: number) => <Stat label={label} value={v} />;
   return (
-    <div className="only-d d-cal cal-root" style={S("flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px 32px 40px 32px;display:flex;flex-direction:column;gap:28px;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
-      <PageHeader title="Products" subtitle="Retail and backbar stock" query={c.query} onQuery={c.setQuery} placeholder="Search products" actionLabel="New product" onAction={c.openNew} showAction={c.canEdit} />
+    <div className="only-d d-cal cal-root desk-frame" style={S(DESK_FRAME)}>
+      <PageHeader title="Products" subtitle={plural(c.rows.length, 'product') + (c.low ? `, ${c.low} low on stock` : '')} query={c.query} onQuery={c.setQuery} placeholder="Search products" actionLabel="New product" onAction={c.openNew} showAction={c.canEdit} />
       <section aria-label="Stock at a glance" style={S('display:flex;flex-wrap:wrap;gap:20px 64px')}>{stat('Products', c.rows.length)}{stat('Low stock', c.low)}{stat('Out of stock', c.out)}</section>
       {!!c.notice && !c.open && <Notice>{c.notice}</Notice>}
       <div style={S('display:flex;flex-wrap:wrap;align-items:flex-start;gap:20px')}>
@@ -107,7 +107,7 @@ function Desktop({ c }: { c: C }) {
             <span style={S('color:#5E6673;font-size:13px')}>{`Showing ${c.list.length} of ${c.rows.length}`}</span>
           </div>
           <DeskTable cols={list} sorted={sorted} onPick={c.pick} isOn={(p) => c.open && c.sel?.id === p.id} label={(p) => `${p.name}, ${p.brand}, ${p.stock} in stock, ${p.status}`} />
-          {c.list.length === 0 && <Note inList>{c.query.trim() ? `Nothing matches "${c.query.trim()}".` : 'No products yet.'}</Note>}
+          {c.list.length === 0 && (c.rows.length === 0 ? <Empty inList icon="products" title="No products yet" body="Add the retail products you sell so you can track stock and add them to sales." action={c.canEdit ? 'New product' : undefined} onAction={c.openNew} /> : <Note inList>{c.query.trim() ? `Nothing matches "${c.query.trim()}".` : 'No products match this filter.'}</Note>)}
         </section>
       </div>
       {c.open && <Mobile c={c} drawer />}
@@ -117,12 +117,12 @@ function Desktop({ c }: { c: C }) {
 
 function Mobile({ c, drawer }: { c: C; drawer?: boolean }) {
   const [fopen, setFopen] = useState(false);
-  const stat = (label: string, v: number) => <Stat label={label} value={v} small />;
+  const stat = (label: string, v: number) => <StatCard key={label} label={label} value={v} tint={label !== 'Products' && v > 0} />;
   return (
-    <div className={rootCls(drawer)} style={S("position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
-      <MobileHeader title="Products" subtitle="Retail and backbar stock" query={c.query} onQuery={c.setQuery} placeholder="Search products" />
+    <div className={rootCls(drawer)} style={S(PHONE_FRAME)}>
+      <MobileHeader title="Products" subtitle={plural(c.rows.length, 'product') + (c.low ? `, ${c.low} low on stock` : '')} query={c.query} onQuery={c.setQuery} placeholder="Search products" />
       <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:0 20px 20px;display:flex;flex-direction:column;gap:20px')}>
-        <section aria-label="Stock at a glance" style={S('display:flex;gap:40px')}>{stat('Products', c.rows.length)}{stat('Low stock', c.low)}{stat('Out of stock', c.out)}</section>
+        <section aria-label="Stock at a glance" style={S('display:flex;gap:12px')}>{stat('Products', c.rows.length)}{stat('Low stock', c.low)}{stat('Out of stock', c.out)}</section>
         {!!c.notice && !c.open && <Notice>{c.notice}</Notice>}
         <div style={S('display:flex;gap:10px')}>
           <FilterButton onClick={() => setFopen(true)} active={c.filter !== 'all'} label="Filter products" />
@@ -145,7 +145,7 @@ function Mobile({ c, drawer }: { c: C; drawer?: boolean }) {
             ))}
           </ul>
         )}
-        {c.list.length === 0 && <p style={S('margin:0;text-align:center;color:#5E6673;font-size:14px')}>{c.query.trim() ? `Nothing matches "${c.query.trim()}".` : c.filter !== 'all' ? `No products are ${c.filter.toLowerCase()}.` : 'No products yet.'}</p>}
+        {c.list.length === 0 && (c.rows.length === 0 ? <Empty icon="products" title="No products yet" body="Add the retail products you sell so you can track stock and add them to sales." action={c.canEdit ? 'New product' : undefined} onAction={c.openNew} /> : <p style={S('margin:0;text-align:center;color:#5E6673;font-size:14px')}>{c.query.trim() ? `Nothing matches "${c.query.trim()}".` : `No products are ${c.filter.toLowerCase()}.`}</p>)}
       </main>
       <MobileTabs active="more" />
       {fopen && <FilterSheet title="Filter products" options={FILTERS} value={c.filter} onPick={c.setFilter} onClose={() => setFopen(false)} />}

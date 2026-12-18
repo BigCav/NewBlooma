@@ -83,7 +83,7 @@ export function TeamPicker({ team, selected, onPick, anyLabel, offers }: {
             style={S('display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;min-height:60px;padding:10px 16px;border:0;' + (i < n - 1 ? 'border-bottom:1px solid #EEF0F3;' : '') + 'text-align:left;font:inherit;background:' + (on ? '#F4F5F7' : (off ? '#FAFAFB' : 'transparent')))}>
             <span style={off ? S('display:flex;opacity:.55') : S('display:flex')}>
               {m.isAny
-                ? <Avatar name="" size="md" icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3A2BB5" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="8.5" r="3.5" /><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5" /><path d="M16 5.2a3.4 3.4 0 0 1 0 6.6M18.5 14.8c1.6.8 2.6 2.4 3 5.2" /></svg>} />
+                ? <Avatar name="" size="md" icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3A2BB5" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="8.5" r="3.5" /><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5" /><path d="M16 5.2a3.4 3.4 0 0 1 0 6.6M18.5 14.8c1.6.8 2.6 2.4 3 5.2" /></svg>} />
                 : <Avatar name={m.name} photo={m.photo} size="md" />}
             </span>
             <span style={{ ...S('flex:1 1 auto;min-width:0'), color: textColor }}>
