@@ -3,12 +3,12 @@ import { BottomSheet } from '@/components/BottomSheet';
 import { ConfirmBox } from '@/components/ConfirmBox';
 import { dollars } from '@/lib/format';
 import { dayInfo } from '@/lib/cal';
-import { plural } from '@/lib/display';
 import { BLACK, CLOSE, Chip, DESK_LIST, FieldError, FilterChip, Icon, KV_ROW, Note, Notice, OUTLINE, RING, Stat, StatCard } from '@/components/ui';
 import { PAYMENT_STATUS } from '@/lib/status';
 import type { ToneName } from '@/lib/tones';
 import { rootCls } from '@/components/drawer';
 import { useNewParam } from '@/components/useNewParam';
+import { DeskTable, useSorted, type Col } from '@/components/DeskTable';
 // Converted from the prototype's GiftCards.dc.html and MobileGiftCards.dc.html. Markup and style strings follow the prototype;
 // data comes from the server and the actions are real server actions.
 import { useRouter } from 'next/navigation';
@@ -139,7 +139,17 @@ function Panel({ c }: { c: C }) {
 
 const noneText = (c: C) => (c.all.length === 0 ? (c.canIssue ? 'No gift cards yet. Issue your first one.' : 'No gift cards yet.') : 'No gift cards match.');
 
+const giftCols = (c: C): Col<GiftRow>[] => [
+  { id: 'code', label: 'Code', flex: 1.5, min: 120, sort: 'text', value: (g) => g.code, cell: (g) => g.code, css: 'font-size:13px;font-weight:500;letter-spacing:0.02em;' + MONO },
+  { id: 'name', label: 'For', flex: 1.3, min: 80, clip: true, sort: 'text', value: (g) => g.name || null, cell: (g) => g.name || 'No name', css: 'font-weight:600' },
+  { id: 'issued', label: 'Issued', flex: 0.9, min: 60, sort: 'date', value: (g) => g.issued, cell: (g) => dShort(g.issued, c.today), css: 'color:#5E6673' },
+  { id: 'original', label: 'Original', flex: 0.8, min: 56, sort: 'number', value: (g) => g.original, cell: (g) => dollars(g.original), css: 'color:#5E6673' },
+  { id: 'balance', label: 'Balance', flex: 1.3, min: 80, sort: 'number', value: (g) => g.balance, cell: (g) => { const pct = g.original ? Math.round(g.balance / g.original * 100) : 0; return <><span style={S('display:block;font-weight:600')}>{dollars(g.balance)}</span><span style={S('display:block;margin-top:6px;height:6px;border-radius:999px;background:#EEF0F3')}><span style={S('display:block;height:6px;border-radius:999px;background:#0E1116;width:' + pct + '%')} /></span></>; } },
+  { id: 'status', label: 'Status', flex: 0.9, min: 88, sort: 'rank', value: (g) => ['Unused', 'Part used', 'Used up', 'Voided'].indexOf(statusOf(g)), cell: (g) => <Chip tone={TONE_OF[statusOf(g)]}>{statusOf(g)}</Chip> },
+];
+
 function Desktop({ c }: { c: C }) {
+  const sorted = useSorted(c.shown, giftCols(c));
   const stat = (l: string, v: string) => <Stat key={l} label={l} value={v} />;
   return (
     <div className="only-d d-cal cal-root" style={S("flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px 32px 40px 32px;display:flex;flex-direction:column;gap:28px;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
@@ -151,31 +161,10 @@ function Desktop({ c }: { c: C }) {
         <section aria-label="Gift card list" style={S(DESK_LIST)}>
           <div style={S('display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid #E6E8EC')}>
             <div role="group" aria-label="Filter gift cards" style={S('display:flex;flex-wrap:wrap;gap:8px')}>{FILTERS.map(([id, l]) => <FilterChip key={id} on={c.filter === id} onClick={() => c.setFilter(id)}>{l}</FilterChip>)}</div>
-            <span style={S('color:#5E6673;font-size:13px')}>{plural(c.shown.length, 'card')}</span>
+            <span style={S('color:#5E6673;font-size:13px')}>{`Showing ${c.shown.length} of ${c.all.length}`}</span>
           </div>
-          <div style={S('overflow-x:auto')}>
-            <div style={S('min-width:720px')}>
-              <div style={S('display:flex;align-items:center;gap:16px;padding:12px 20px;border-bottom:1px solid #EEF0F3;color:#5E6673;font-size:13px;font-weight:500')}>
-                <div style={S('flex:1.5 1 0;min-width:0')}>Code</div><div style={S('flex:1.3 1 0;min-width:0')}>For</div><div style={S('flex:0.9 1 0;min-width:0')}>Issued</div><div style={S('flex:0.8 1 0;min-width:0')}>Original</div><div style={S('flex:1.3 1 0;min-width:0')}>Balance</div><div style={S('flex:0.9 1 0;min-width:0')}>Status</div>
-              </div>
-              <ul style={S('margin:0;padding:0;list-style:none')}>
-                {c.shown.map((g) => {
-                  const s = statusOf(g), on = c.open && c.mode === 'view' && c.sel?.id === g.id, pct = g.original ? Math.round(g.balance / g.original * 100) : 0;
-                  return (
-                    <li key={g.id}><button className="row" onClick={() => c.pick(g.id)} aria-pressed={on} aria-label={`${g.code}, ${dollars(g.balance)} left, ${s}`} style={S('display:flex;align-items:center;gap:16px;width:100%;box-sizing:border-box;min-height:68px;padding:10px 20px;border:0;border-bottom:1px solid #EEF0F3;text-align:left;font:inherit;color:#0E1116;cursor:pointer;background:' + (on ? '#F4F5F7' : 'transparent'))}>
-                      <span style={S('flex:1.5 1 0;min-width:0;font-size:13px;font-weight:500;letter-spacing:0.02em;' + MONO)}>{g.code}</span>
-                      <span style={S('flex:1.3 1 0;min-width:0;overflow-wrap:anywhere;color:' + (g.name ? '#0E1116' : '#8A93A0'))}>{g.name || 'No name'}</span>
-                      <span style={S('flex:0.9 1 0;min-width:0;color:#5E6673')}>{dShort(g.issued, c.today)}</span>
-                      <span style={S('flex:0.8 1 0;min-width:0;color:#5E6673')}>{dollars(g.original)}</span>
-                      <span style={S('flex:1.3 1 0;min-width:0')}><span style={S('display:block;font-weight:600')}>{dollars(g.balance)}</span><span style={S('display:block;margin-top:6px;height:6px;border-radius:999px;background:#EEF0F3')}><span style={S('display:block;height:6px;border-radius:999px;background:#0E1116;width:' + pct + '%')} /></span></span>
-                      <span style={S('flex:0.9 1 0;min-width:0')}><Chip tone={TONE_OF[s]}>{s}</Chip></span>
-                    </button></li>
-                  );
-                })}
-              </ul>
-            </div>
-          </div>
-          {c.shown.length === 0 && <p style={S('margin:0;padding:28px 20px;color:#5E6673;font-size:14px')}>{noneText(c)}</p>}
+          <DeskTable cols={giftCols(c)} sorted={sorted} onPick={c.pick} isOn={(g) => c.open && c.mode === 'view' && c.sel?.id === g.id} label={(g) => `${g.code}, ${dollars(g.balance)} left, ${statusOf(g)}`} />
+          {c.shown.length === 0 && <Note inList>{noneText(c)}</Note>}
         </section>
       </div>
       {c.open && <Mobile c={c} drawer />}

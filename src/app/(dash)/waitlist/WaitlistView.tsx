@@ -8,7 +8,8 @@ import { useEffect, useState, useTransition } from 'react';
 import type { CalService, CalStaff } from '@/lib/cal';
 import { MobileHeader, MobileTabs, PageHeader } from '@/components/Chrome';
 import { ActiveFilter, FilterButton, FilterSheet } from '@/components/FilterBits';
-import { Avatar, BLACK, Chip, Note, FieldError, FilterChip, Notice } from '@/components/ui';
+import { Avatar, BLACK, Chip, DESK_LIST, Note, FieldError, FilterChip, Notice } from '@/components/ui';
+import { DeskTable, Lead, useSorted, type Col } from '@/components/DeskTable';
 import { S } from '../calendar/pickers';
 import { plural } from '@/lib/display';
 import { addToWaitlist, bookEntry, findTimes, offerTime, removeEntry } from './actions';
@@ -94,18 +95,26 @@ function Desktop({ c }: { c: C }) {
   const [filter, setFilter] = useState('all');
   const list = c.rows.filter((r) => filter === 'all' || r.status === filter);
   const fl = WL_FILTERS.find((f) => f.id === filter)?.label ?? 'All';
+  const cols: Col<WlRow>[] = [
+    { id: 'name', label: 'Client', flex: 2, min: 120, sort: 'text', value: (r) => r.name, cell: (r) => <Lead pic={<Avatar name={r.name} size="md" />} name={r.name} sub={r.meta} /> },
+    { id: 'service', label: 'Service', flex: 1.8, min: 90, clip: true, sort: 'text', value: (r) => r.service, cell: (r) => r.service },
+    { id: 'prefs', label: 'When', flex: 1.6, min: 90, clip: true, sort: 'text', value: (r) => r.prefs, cell: (r) => r.prefs, css: 'color:#5E6673' },
+    { id: 'status', label: 'Status', flex: 0.9, min: 88, sort: 'rank', value: (r) => ['Waiting', 'Offered', 'Booked'].indexOf(r.status), cell: (r) => <Chip tone={STATUS[r.status]}>{r.status}</Chip> },
+  ];
+  const sorted = useSorted(list, cols);
   return (
     <div className="only-d d-cal cal-root" style={S("flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px 32px 40px 32px;display:flex;flex-direction:column;gap:28px;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
       <PageHeader title="Waitlist" subtitle={c.waitingText} query={c.query} onQuery={c.setQuery} placeholder="Search waitlist" actionLabel="Add to waitlist" onAction={() => { c.setMode('add'); c.setError(''); c.setNotice(''); }} />
-      <div role="group" aria-label="Filter waitlist" style={S('display:flex;flex-wrap:wrap;gap:8px')}>
-        {WL_FILTERS.map((f) => <FilterChip key={f.id} on={filter === f.id} onClick={() => setFilter(f.id)}>{f.label}</FilterChip>)}
-      </div>
       {!!c.notice && <Notice>{c.notice}</Notice>}
       {!!c.error && !c.openId && c.mode === 'list' && <FieldError>{c.error}</FieldError>}
-      <section aria-label="Waitlist" style={S('display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:16px;align-items:start')}>
-        {list.map((r) => <WlCard key={r.id} r={r} onOpen={() => c.toggle(r)} />)}
+      <section aria-label="Waitlist" style={S(DESK_LIST)}>
+        <div style={S('display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid #E6E8EC')}>
+          <div role="group" aria-label="Filter waitlist" style={S('display:flex;flex-wrap:wrap;gap:8px')}>{WL_FILTERS.map((f) => <FilterChip key={f.id} on={filter === f.id} onClick={() => setFilter(f.id)}>{f.label}</FilterChip>)}</div>
+          <span style={S('color:#5E6673;font-size:13px')}>{`Showing ${list.length} of ${c.rows.length}`}</span>
+        </div>
+        <DeskTable cols={cols} sorted={sorted} onPick={(id) => { const r = c.rows.find((x) => x.id === id); if (r) c.toggle(r); }} isOn={(r) => c.openId === r.id} label={(r) => `${r.name}, ${r.service.split(',')[0]}, ${r.status}`} />
+        {list.length === 0 && <Note inList>{c.query.trim() ? `Nothing matches "${c.query.trim()}".` : filter !== 'all' ? `Nobody is ${fl.toLowerCase()}.` : 'Nobody is on the waitlist yet.'}</Note>}
       </section>
-      {list.length === 0 && <Note>{c.query.trim() ? `Nothing matches "${c.query.trim()}".` : filter !== 'all' ? `Nobody is ${fl.toLowerCase()}.` : 'Nobody is on the waitlist yet.'}</Note>}
       {(!!c.openId || c.mode === 'add') && <Mobile c={c} drawer />}
     </div>
   );

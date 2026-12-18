@@ -1,5 +1,5 @@
 'use client';
-import { BLACK, BLACK_SM, Chip, FIELD_IN, Field, FilterChip, Icon, KV_ROW, Note, Notice, OUTLINE, Stat, StatCard, dim } from '@/components/ui';
+import { BLACK, OUTLINE_SM, Chip, FIELD_IN, Field, FilterChip, Icon, KV_ROW, Note, Notice, OUTLINE, Stat, StatCard, dim } from '@/components/ui';
 import { dayInfo } from '@/lib/cal';
 import { plural } from '@/lib/display';
 import { TONE, type ToneName } from '@/lib/tones';
@@ -8,6 +8,7 @@ import { dollars, toCents } from '@/lib/format';
 import { rootCls } from '@/components/drawer';
 import { decimalInput } from '@/lib/numeric';
 import { useNewParam } from '@/components/useNewParam';
+import { DeskTable, useSorted, type Col } from '@/components/DeskTable';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, useTransition } from 'react';
 import { MobileHeader, MobileTabs, PageHeader } from '@/components/Chrome';
@@ -251,10 +252,28 @@ function TypeCard({ t, c }: { t: PkgType; c: C }) {
 
 const noneSold = (c: C) => (c.allSold.length === 0 ? 'No packages sold yet.' : 'No packages match.');
 
+const STATUS_RANK = ['Active', 'Unpaid', 'Used up', 'Expired', 'Refunded'];
+const soldCols = (c: C): Col<PkgSold>[] => [
+  { id: 'client', label: 'Client', flex: 1.6, min: 90, clip: true, sort: 'text', value: (s) => s.client, cell: (s) => s.client, css: 'font-weight:600' },
+  { id: 'name', label: 'Package', flex: 1.6, min: 90, clip: true, sort: 'text', value: (s) => s.name, cell: (s) => s.name },
+  { id: 'left', label: 'Visits left', flex: 1.4, min: 80, sort: 'number', value: (s) => s.left, cell: (s) => <><span style={S('display:block;font-weight:600')}>{s.left} of {s.uses}</span>{barOf(s.left, s.uses)}</> },
+  { id: 'bought', label: 'Bought', flex: 1, min: 60, sort: 'date', value: (s) => s.bought, cell: (s) => dShort(s.bought, c.month), css: 'color:#5E6673' },
+  { id: 'expires', label: 'Expires', flex: 1.2, min: 70, sort: 'date', value: (s) => s.expires || null, cell: (s) => expText(s, c.month), css: 'color:#5E6673' },
+  { id: 'status', label: 'Status', flex: 0.9, min: 88, sort: 'rank', value: (s) => STATUS_RANK.indexOf(s.status), cell: (s) => <Chip tone={TONE_OF[s.status]}>{s.status}</Chip> },
+];
+const typeCols: Col<PkgType>[] = [
+  { id: 'name', label: 'Package', flex: 1.8, min: 100, clip: true, sort: 'text', value: (t) => t.name, cell: (t) => t.name, css: 'font-weight:600' },
+  { id: 'service', label: 'Service', flex: 1.6, min: 90, clip: true, sort: 'text', value: (t) => t.service, cell: (t) => t.service, css: 'color:#5E6673' },
+  { id: 'uses', label: 'Visits', flex: 0.8, min: 48, sort: 'number', value: (t) => t.uses, cell: (t) => t.uses },
+  { id: 'price', label: 'Price', flex: 1, min: 60, sort: 'number', value: (t) => t.priceCents, cell: (t) => dollars(t.priceCents), css: 'font-weight:600' },
+  { id: 'valid', label: 'Valid for', flex: 1, min: 70, sort: 'number', value: (t) => t.validDays, cell: (t) => (t.validDays ? validText(t.validDays) : 'No expiry'), css: 'color:#5E6673' },
+  { id: 'sold', label: 'Sold', flex: 0.7, min: 44, sort: 'number', value: (t) => t.sold, cell: (t) => t.sold, css: 'color:#5E6673' },
+  { id: 'status', label: 'Status', flex: 0.9, min: 88, sort: 'rank', value: (t) => (t.active ? 0 : 1), cell: (t) => <Chip tone={TONE_OF[t.active ? 'Active' : 'Archived']}>{t.active ? 'Offered' : 'Archived'}</Chip> },
+];
+
 function Desktop({ c }: { c: C }) {
   const stat = (l: string, v: string) => <Stat key={l} label={l} value={v} />;
-  const th = (l: string, f: string) => <div key={l} style={S('flex:' + f + ' 1 0;min-width:0')}>{l}</div>;
-  const rowCss = 'display:flex;align-items:center;gap:16px;width:100%;box-sizing:border-box;min-height:68px;padding:10px 20px;border:0;border-bottom:1px solid #EEF0F3;text-align:left;font:inherit;color:#0E1116;background:transparent';
+  const soldSorted = useSorted(c.sold, soldCols(c)), typeSorted = useSorted(c.types, typeCols);
   const count = c.tab === 'sold' ? plural(c.sold.length, 'package') : plural(c.types.length, 'type');
   return (
     <div className="only-d d-cal cal-root" style={S("flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px 32px 40px 32px;display:flex;flex-direction:column;gap:28px;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
@@ -268,46 +287,14 @@ function Desktop({ c }: { c: C }) {
           <div role="group" aria-label="Packages view" style={S('display:flex;flex-wrap:wrap;gap:8px')}>{([['sold', 'Sold to clients'], ['types', 'Your packages']] as const).map(([id, l]) => <FilterChip key={id} on={c.tab === id} onClick={() => c.setTab(id)}>{l}</FilterChip>)}</div>
           <div style={S('display:flex;align-items:center;gap:16px')}>
             <span style={S('color:#5E6673;font-size:13px')}>{count}</span>
-            {c.canEdit && c.tab === 'types' && <button onClick={c.openNew} style={S(BLACK_SM)}>New package</button>}
+            {c.canEdit && c.tab === 'types' && <button className="ghost" onClick={c.openNew} style={S(OUTLINE_SM)}>New package</button>}
           </div>
         </div>
-        <div style={S('overflow-x:auto')}>
-          <div style={S('min-width:720px')}>
-            {c.tab === 'sold' ? (<>
-              <div style={S('display:flex;align-items:center;gap:16px;padding:12px 20px;border-bottom:1px solid #EEF0F3;color:#5E6673;font-size:13px;font-weight:500')}>{th('Client', '1.6')}{th('Package', '1.6')}{th('Visits left', '1.4')}{th('Bought', '1')}{th('Expires', '1.2')}{th('Status', '0.9')}</div>
-              <ul style={S('margin:0;padding:0;list-style:none')}>
-                {c.sold.map((s) => (
-                  <li key={s.id}><button className="row" onClick={() => c.pick(s.id)} aria-label={`${s.client}, ${s.name}, ${s.left} of ${s.uses} left, ${s.status}`} style={S(rowCss + ';cursor:pointer')}>
-                    <span style={S('flex:1.6 1 0;min-width:0;font-weight:500;overflow-wrap:anywhere')}>{s.client}</span>
-                    <span style={S('flex:1.6 1 0;min-width:0;overflow-wrap:anywhere')}>{s.name}</span>
-                    <span style={S('flex:1.4 1 0;min-width:0')}><span style={S('display:block;font-weight:600')}>{s.left} of {s.uses}</span>{barOf(s.left, s.uses)}</span>
-                    <span style={S('flex:1 1 0;min-width:0;color:#5E6673')}>{dShort(s.bought, c.month)}</span>
-                    <span style={S('flex:1.2 1 0;min-width:0;color:#5E6673')}>{expText(s, c.month)}</span>
-                    <span style={S('flex:0.9 1 0;min-width:0')}><Chip tone={TONE_OF[s.status]}>{s.status}</Chip></span>
-                  </button></li>
-                ))}
-              </ul>
-            </>) : (<>
-              <div style={S('display:flex;align-items:center;gap:16px;padding:12px 20px;border-bottom:1px solid #EEF0F3;color:#5E6673;font-size:13px;font-weight:500')}>{th('Package', '1.8')}{th('Service', '1.6')}{th('Visits', '0.8')}{th('Price', '1')}{th('Valid for', '1')}{th('Sold', '0.7')}{th('Status', '0.9')}</div>
-              <ul style={S('margin:0;padding:0;list-style:none')}>
-                {c.types.map((t) => {
-                  const cells = (<>
-                    <span style={S('flex:1.8 1 0;min-width:0;font-weight:500;overflow-wrap:anywhere')}>{t.name}</span>
-                    <span style={S('flex:1.6 1 0;min-width:0;overflow-wrap:anywhere;color:#5E6673')}>{t.service}</span>
-                    <span style={S('flex:0.8 1 0;min-width:0')}>{t.uses}</span>
-                    <span style={S('flex:1 1 0;min-width:0;font-weight:600')}>{dollars(t.priceCents)}</span>
-                    <span style={S('flex:1 1 0;min-width:0;color:#5E6673')}>{t.validDays ? validText(t.validDays) : 'No expiry'}</span>
-                    <span style={S('flex:0.7 1 0;min-width:0;color:#5E6673')}>{t.sold}</span>
-                    <span style={S('flex:0.9 1 0;min-width:0')}><Chip tone={TONE_OF[t.active ? 'Active' : 'Archived']}>{t.active ? 'Offered' : 'Archived'}</Chip></span>
-                  </>);
-                  return <li key={t.id}>{c.canEdit ? <button className="row" onClick={() => c.openEdit(t)} aria-label={'Edit ' + t.name} style={S(rowCss + ';cursor:pointer')}>{cells}</button> : <div style={S(rowCss)}>{cells}</div>}</li>;
-                })}
-              </ul>
-            </>)}
-          </div>
-        </div>
-        {c.tab === 'sold' && c.sold.length === 0 && <p style={S('margin:0;padding:28px 20px;color:#5E6673;font-size:14px')}>{noneSold(c)}</p>}
-        {c.tab === 'types' && c.types.length === 0 && <p style={S('margin:0;padding:28px 20px;color:#5E6673;font-size:14px')}>{c.canEdit ? 'No packages yet. Create your first one.' : 'No packages yet.'}</p>}
+        {c.tab === 'sold'
+          ? <DeskTable cols={soldCols(c)} sorted={soldSorted} onPick={c.pick} isOn={(s) => c.open && c.sel?.id === s.id} label={(s) => `${s.client}, ${s.name}, ${s.left} of ${s.uses} left, ${s.status}`} />
+          : <DeskTable cols={typeCols} sorted={typeSorted} onPick={(id) => { const t = c.types.find((x) => x.id === id); if (t && c.canEdit) c.openEdit(t); }} isOn={() => false} label={(t) => (c.canEdit ? 'Edit ' : '') + t.name} />}
+        {c.tab === 'sold' && c.sold.length === 0 && <Note inList>{noneSold(c)}</Note>}
+        {c.tab === 'types' && c.types.length === 0 && <Note inList>{c.canEdit ? 'No packages yet. Create your first one.' : 'No packages yet.'}</Note>}
       </section>
       {c.open && <Mobile c={c} drawer />}
     </div>
