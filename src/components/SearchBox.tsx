@@ -91,7 +91,7 @@ function SearchBox({ onClose }: { onClose: (stay: boolean) => void }) {
           <button type="button" data-close="" tabIndex={-1} onClick={() => onClose(true)} aria-label="Close search" style={S(RING_SM)}>{CLOSE}</button>
         </div>
         <span role="status" style={S('position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)')}>{status}</span>
-        <div ref={list} id="find-list" role="listbox" aria-label="Results" aria-busy={ready && !fresh} style={S('flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px')}>
+        <div ref={list} id="find-list" className="find-list" role="listbox" aria-label="Results" aria-busy={ready && !fresh} style={S('flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px')}>
           {!ready ? say(text.length && text.length < MIN_CHARS ? 'Keep typing.' : 'Type a name, phone number, booking number or service.')
             : shown?.failed && fresh ? say(status)
             : !shown ? say('Searching')
@@ -100,7 +100,7 @@ function SearchBox({ onClose }: { onClose: (stay: boolean) => void }) {
               <Fragment key={g.key}>
                 <div role="group" aria-label={g.label}>
                   <div aria-hidden="true" style={S('display:flex;justify-content:space-between;gap:12px;padding:12px 12px 6px;font-size:13px;font-weight:500;color:#5E6673')}><span>{g.label}</span>{g.more && <span>First {g.hits.length}. Keep typing to narrow it down.</span>}</div>
-                  {g.hits.map((h) => row(g, h))}
+                  <div className="find-hits">{g.hits.map((h) => row(g, h))}</div>
                 </div>
               </Fragment>
             ))}
