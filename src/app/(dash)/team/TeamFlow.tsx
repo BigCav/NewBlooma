@@ -13,7 +13,7 @@ import type { TeamCtl } from './TeamView';
 
 const TIME_IN = S(TIME_INPUT + ';max-width:150px');
 
-const PILL = 'display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 18px;border-radius:999px;border:1px solid #E1E4E9;background:#FFFFFF;color:#0E1116;font-size:14px;font-weight:500;cursor:pointer';
+const PILL = 'display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 18px;border-radius:999px;border:1px solid #E6E8EC;background:#FFFFFF;color:#0E1116;font-size:14px;font-weight:500;cursor:pointer';
 
 /**
  * The phone's team member editor as steps: details, services, days, hours, online booking, then a summary.
@@ -106,7 +106,7 @@ export function TeamFlow({ c }: { c: TeamCtl }) {
               <span style={S('font-size:14px;font-weight:600')}>Hours each day</span>
               {days.map((day) => (
                 <div key={day} style={S('display:flex;align-items:center;gap:8px')}>
-                  <span style={S('flex:0 0 44px;font-size:13.5px;color:#4A525E')}>{DAYS[day]}</span>
+                  <span style={S('flex:0 0 44px;font-size:13px;color:#5E6673')}>{DAYS[day]}</span>
                   <input type="time" aria-label={DAY_FULL[day] + ' starts'} value={d.times[day][0]} onChange={(e) => c.setTime(day, 0, e.target.value)} style={TIME_IN} />
                   <span style={S('color:#5E6673')}>to</span>
                   <input type="time" aria-label={DAY_FULL[day] + ' finishes'} value={d.times[day][1]} onChange={(e) => c.setTime(day, 1, e.target.value)} style={TIME_IN} />
@@ -122,7 +122,7 @@ export function TeamFlow({ c }: { c: TeamCtl }) {
         </>)}
 
         {kind === 'summary' && (<>
-          <div style={S('display:flex;align-items:center;gap:14px;box-sizing:border-box;padding:14px 16px;border:1px solid #E6E8EC;border-radius:20px;background:#FAFAFB')}>
+          <div style={S('display:flex;align-items:center;gap:14px;box-sizing:border-box;padding:14px 16px;border:1px solid #E6E8EC;border-radius:16px;background:#FAFAFB')}>
             <Avatar name={d.name} photo={cur?.photo} size="xl" />
             <div style={S('flex:1 1 auto;min-width:0')}>
               <div style={S('font-size:16px;font-weight:600;overflow-wrap:anywhere')}>{d.name.trim() || 'Name'}{cur?.isOwner && <OwnerStar />}</div>

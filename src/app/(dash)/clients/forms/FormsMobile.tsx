@@ -20,8 +20,8 @@ function levelChip(k: ClientCard) {
 /** A form as the profile shows it: purple tile, name, a line of detail, an optional status chip, a chevron. */
 function FormCard({ name, line, tag, flagged, onOpen }: { name: string; line: React.ReactNode; tag?: { t: string; tone: ToneName }; flagged?: boolean; onOpen: () => void }) {
   return (
-    <button onClick={onOpen} style={S('display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;padding:16px;border:1px solid ' + (flagged ? TONE.red.bg : '#E6E8EC') + ';border-radius:22px;background:#FFFFFF;text-align:left;font:inherit;color:#0E1116;cursor:pointer')}>
-      <span style={S('flex:0 0 44px;width:44px;height:44px;border-radius:14px;background:' + TONE.purple.bg + ';display:flex;align-items:center;justify-content:center')}>{FORM_ICON}</span>
+    <button onClick={onOpen} style={S('display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;padding:16px;border:1px solid ' + (flagged ? TONE.red.bg : '#E6E8EC') + ';border-radius:24px;background:#FFFFFF;text-align:left;font:inherit;color:#0E1116;cursor:pointer')}>
+      <span style={S('flex:0 0 44px;width:44px;height:44px;border-radius:16px;background:' + TONE.purple.bg + ';display:flex;align-items:center;justify-content:center')}>{FORM_ICON}</span>
       <span style={S('flex:1 1 auto;min-width:0')}>
         <span style={S('display:block;font-size:16px;font-weight:600;letter-spacing:-0.01em;overflow-wrap:anywhere')}>{name}</span>
         <span style={S('display:block;margin-top:2px;font-size:13px;color:#5E6673;overflow-wrap:anywhere')}>{line}</span>
@@ -38,7 +38,7 @@ function FormCard({ name, line, tag, flagged, onOpen }: { name: string; line: Re
 /** The phone's Client forms list for the tab you are on. */
 export function FormsMain({ c }: { c: FormsCtl }) {
   const tabs = (
-    <div role="tablist" aria-label="Client forms view" style={S('display:flex;gap:4px;padding:4px;border-radius:999px;background:#E9ECF0;flex:0 0 auto')}>
+    <div role="tablist" aria-label="Client forms view" style={S('display:flex;gap:4px;padding:4px;border-radius:999px;background:#EEF0F3;flex:0 0 auto')}>
       {([['upcoming', 'Upcoming visits'], ['done', 'Completed']] as const).map(([id, label]) => <button key={id} role="tab" aria-selected={c.tab === id} onClick={() => c.setTab(id)} style={S('flex:1 1 0;height:44px;border:0;border-radius:999px;font:inherit;font-size:14px;font-weight:500;cursor:pointer;background:' + (c.tab === id ? '#0E1116' : 'transparent') + ';color:' + (c.tab === id ? '#FFFFFF' : '#0E1116'))}>{label}</button>)}
     </div>
   );
@@ -54,14 +54,14 @@ export function Done({ c }: { c: FormsCtl }) {
   const q = c.query.trim().toLowerCase();
   const list = c.done.filter((r) => !q || (r.client + ' ' + r.form).toLowerCase().includes(q));
   return (<>
-    {list.length === 0 && <p style={S('margin:0;color:#5E6673;font-size:14.5px')}>{q ? `Nothing matches "${c.query.trim()}".` : 'No forms have been completed yet. When a client or a team member fills one in, it appears here.'}</p>}
+    {list.length === 0 && <p style={S('margin:0;color:#5E6673;font-size:15px')}>{q ? `Nothing matches "${c.query.trim()}".` : 'No forms have been completed yet. When a client or a team member fills one in, it appears here.'}</p>}
     {list.map((r) => (
-      <button key={r.id} onClick={() => c.setAns({ name: r.form, sub: r.client + ' · ' + r.date, flagged: r.flagged, answers: r.answers, clientId: r.clientId })} style={S('display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;padding:16px;border:1px solid ' + (r.flagged ? TONE.red.bg : '#E6E8EC') + ';border-radius:22px;background:#FFFFFF;text-align:left;font:inherit;color:#0E1116;cursor:pointer')}>
-        <span style={S('flex:0 0 44px;width:44px;height:44px;border-radius:14px;background:' + TONE.purple.bg + ';display:flex;align-items:center;justify-content:center')}>{FORM_ICON}</span>
+      <button key={r.id} onClick={() => c.setAns({ name: r.form, sub: r.client + ' · ' + r.date, flagged: r.flagged, answers: r.answers, clientId: r.clientId })} style={S('display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;padding:16px;border:1px solid ' + (r.flagged ? TONE.red.bg : '#E6E8EC') + ';border-radius:24px;background:#FFFFFF;text-align:left;font:inherit;color:#0E1116;cursor:pointer')}>
+        <span style={S('flex:0 0 44px;width:44px;height:44px;border-radius:16px;background:' + TONE.purple.bg + ';display:flex;align-items:center;justify-content:center')}>{FORM_ICON}</span>
         <span style={S('flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px')}>
           <span style={S('font-size:16px;font-weight:600;letter-spacing:-0.01em;overflow-wrap:anywhere')}>{r.client}</span>
-          <span style={S('font-size:14px;color:#4A525E;overflow-wrap:anywhere')}>{r.form}</span>
-          <span style={S('font-size:12.5px;color:#8A93A0;overflow-wrap:anywhere')}>{r.date}{r.ref ? ' · ' + r.ref : ''}</span>
+          <span style={S('font-size:14px;color:#5E6673;overflow-wrap:anywhere')}>{r.form}</span>
+          <span style={S('font-size:13px;color:#8A93A0;overflow-wrap:anywhere')}>{r.date}{r.ref ? ' · ' + r.ref : ''}</span>
           {r.flagged && <span style={S('align-self:flex-start;margin-top:6px')}><Chip tone="red">Reaction noted</Chip></span>}
         </span>
         {CHEV}
@@ -76,11 +76,11 @@ export function Upcoming({ c, wide }: { c: FormsCtl; wide?: boolean }) {
   if (!c.cards.length) return (
     <section style={S('box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:10px')}>
       <h2 style={S('margin:0;font-size:20px;font-weight:600;letter-spacing:-0.02em')}>{c.hasForms ? 'No upcoming appointments' : 'No forms set up yet'}</h2>
-      <p style={S('margin:0;color:#5E6673;font-size:14.5px')}>{c.hasForms ? 'Clients with an appointment coming up appear here with the forms they still need.' : c.owner ? 'Set up the forms clients fill in before a visit, then they show here for each appointment.' : 'Ask the owner to set up forms in Settings.'}</p>
+      <p style={S('margin:0;color:#5E6673;font-size:15px')}>{c.hasForms ? 'Clients with an appointment coming up appear here with the forms they still need.' : c.owner ? 'Set up the forms clients fill in before a visit, then they show here for each appointment.' : 'Ask the owner to set up forms in Settings.'}</p>
       {!c.hasForms && c.owner && <Link href="/settings/forms" style={S(BLACK + FULL)}>Set up forms</Link>}
     </section>
   );
-  if (!list.length) return <p style={S('margin:0;color:#5E6673;font-size:14.5px')}>{`Nothing matches "${c.query.trim()}".`}</p>;
+  if (!list.length) return <p style={S('margin:0;color:#5E6673;font-size:15px')}>{`Nothing matches "${c.query.trim()}".`}</p>;
   const groups: { day: string; items: ClientCard[] }[] = [];
   list.forEach((k) => { const day = k.when.split(', ').slice(0, -1).join(', '); const g = groups[groups.length - 1]; if (g && g.day === day) g.items.push(k); else groups.push({ day, items: [k] }); });
   return (<>
@@ -91,12 +91,12 @@ export function Upcoming({ c, wide }: { c: FormsCtl; wide?: boolean }) {
         {g.items.map((k) => {
           const t = levelChip(k);
           return (
-            <button key={k.id} onClick={() => c.openBooking(k.id)} aria-label={`${k.name}, ${k.time}, ${k.svc}, ${t.t}`} style={S('display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;padding:16px;border-radius:22px;background:#FFFFFF;text-align:left;font:inherit;color:#0E1116;cursor:pointer;border:1px solid ' + (k.level === 'ok' ? '#E6E8EC' : k.level === 'todo' ? TONE.amber.bg : TONE.red.bg))}>
+            <button key={k.id} onClick={() => c.openBooking(k.id)} aria-label={`${k.name}, ${k.time}, ${k.svc}, ${t.t}`} style={S('display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;padding:16px;border-radius:24px;background:#FFFFFF;text-align:left;font:inherit;color:#0E1116;cursor:pointer;border:1px solid ' + (k.level === 'ok' ? '#E6E8EC' : k.level === 'todo' ? TONE.amber.bg : TONE.red.bg))}>
               <Avatar name={k.name} size="lg" />
               <span style={S('flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px')}>
                 <span style={S('font-size:16px;font-weight:600;letter-spacing:-0.01em;overflow-wrap:anywhere')}>{k.name}</span>
-                <span style={S('font-size:14px;color:#4A525E;overflow-wrap:anywhere')}>{k.svc}{k.who ? ' with ' + k.who : ''}</span>
-                <span style={S('font-size:12.5px;color:#8A93A0')}>{k.time} · {k.ref}</span>
+                <span style={S('font-size:14px;color:#5E6673;overflow-wrap:anywhere')}>{k.svc}{k.who ? ' with ' + k.who : ''}</span>
+                <span style={S('font-size:13px;color:#8A93A0')}>{k.time} · {k.ref}</span>
                 <span style={S('align-self:flex-start;margin-top:6px')}><Chip tone={t.tone}>{t.t}</Chip></span>
               </span>
               {CHEV}
@@ -133,13 +133,13 @@ export function FormsOverlay({ c }: { c: FormsCtl }) {
             ...(k.who ? [{ icon: ICONS.person, text: k.who }] : []),
             { icon: ICONS.tag, text: k.ref },
           ]} />
-          <section role="status" style={S('box-sizing:border-box;border-radius:20px;padding:16px 18px;background:' + TONE[LEVEL[k.level].tone].bg + ';color:' + TONE[LEVEL[k.level].tone].fg)}>
+          <section role="status" style={S('box-sizing:border-box;border-radius:16px;padding:16px 18px;background:' + TONE[LEVEL[k.level].tone].bg + ';color:' + TONE[LEVEL[k.level].tone].fg)}>
             <div style={S('font-size:15px;font-weight:600')}>{k.banner.title}</div>
-            <div style={S('margin-top:2px;font-size:13.5px;opacity:0.92')}>{k.banner.text}</div>
+            <div style={S('margin-top:2px;font-size:13px;opacity:0.92')}>{k.banner.text}</div>
           </section>
           {!!c.notice && <Notice>{c.notice}</Notice>}
           {err}
-          <h3 style={S('margin:6px 0 -4px;font-size:17px;font-weight:600;letter-spacing:-0.01em')}>Forms</h3>
+          <h3 style={S('margin:6px 0 -4px;font-size:16px;font-weight:600;letter-spacing:-0.01em')}>Forms</h3>
           {k.rows.length === 0 && <Note>No forms are set up for this appointment.</Note>}
           {k.rows.map((r) => {
             const st = c.stat[r.state];
@@ -171,10 +171,10 @@ export function FormsOverlay({ c }: { c: FormsCtl }) {
                 <span style={S('font-size:13px;color:#5E6673')}>{k.name} · {k.when}</span>
               </div>
             </div>
-            <p style={S('margin:0;color:#4A525E;font-size:14px;overflow-wrap:anywhere')}>{wasSent && row.canSend ? 'Link sent to ' + k.email : row.line}</p>
+            <p style={S('margin:0;color:#5E6673;font-size:14px;overflow-wrap:anywhere')}>{wasSent && row.canSend ? 'Link sent to ' + k.email : row.line}</p>
             {!!c.notice && <Notice>{c.notice}</Notice>}
             {err}
-            {row.state === 'reaction' && <div style={S('padding:12px 14px;border-radius:16px;background:' + TONE.red.bg + ';color:' + TONE.red.fg + ';font-size:13.5px;font-weight:600')}>A reaction was noted on this form.</div>}
+            {row.state === 'reaction' && <div style={S('padding:12px 14px;border-radius:16px;background:' + TONE.red.bg + ';color:' + TONE.red.fg + ';font-size:13px;font-weight:600')}>A reaction was noted on this form.</div>}
             {answers.map((x, i) => (
               <AnswerBox key={i} label={x.k}>{x.v}</AnswerBox>
             ))}
@@ -202,7 +202,7 @@ export function FormsOverlay({ c }: { c: FormsCtl }) {
               <h2 style={S('margin:0;font-size:26px;line-height:1.15;font-weight:600;letter-spacing:-0.03em;overflow-wrap:anywhere')}>{a.name}</h2>
               <p style={S('margin:6px 0 0;font-size:14px;color:#5E6673;overflow-wrap:anywhere')}>{a.sub}</p>
             </div>
-            {a.flagged && <div style={S('padding:12px 14px;border-radius:16px;background:' + TONE.red.bg + ';color:' + TONE.red.fg + ';font-size:13.5px;font-weight:600')}>A reaction was noted on this form.</div>}
+            {a.flagged && <div style={S('padding:12px 14px;border-radius:16px;background:' + TONE.red.bg + ';color:' + TONE.red.fg + ';font-size:13px;font-weight:600')}>A reaction was noted on this form.</div>}
             {answers.length === 0 && <Note>No answers were given.</Note>}
             {answers.map((x, i) => (
               <AnswerBox key={i} label={x.k}>{x.v}</AnswerBox>
@@ -223,7 +223,7 @@ export function FormsOverlay({ c }: { c: FormsCtl }) {
           </div>
           <Field label="Date applied" htmlFor="rc-date"><input id="rc-date" type="date" max={c.today} value={rec.date} onChange={(e) => { c.setRec({ ...rec, date: e.target.value }); c.setError(''); }} style={FIELD_IN} /></Field>
           <Tiles label="Result after 48 hours" options={[['ok', 'No reaction'], ['bad', 'Reaction']] as const} value={rec.reaction ? 'bad' : 'ok'} onPick={(v) => c.setRec({ ...rec, reaction: v === 'bad' })} />
-          {rec.date && /^\d{4}-\d{2}-\d{2}$/.test(rec.date) && <p style={S('margin:0;color:#5E6673;font-size:13.5px')}>{rec.reaction ? 'A reaction puts a warning on the appointment.' : 'Valid until ' + niceDate(addMonthsYmd(rec.date, 6)) + ' if there is no reaction.'}</p>}
+          {rec.date && /^\d{4}-\d{2}-\d{2}$/.test(rec.date) && <p style={S('margin:0;color:#5E6673;font-size:13px')}>{rec.reaction ? 'A reaction puts a warning on the appointment.' : 'Valid until ' + niceDate(addMonthsYmd(rec.date, 6)) + ' if there is no reaction.'}</p>}
           <Field label="Notes (optional)" htmlFor="rc-note"><input id="rc-note" type="text" maxLength={300} value={rec.note} onChange={(e) => c.setRec({ ...rec, note: e.target.value })} placeholder="For example, mild redness behind the ear" style={FIELD_IN} /></Field>
         </main>
         <div style={S(BAR)}>

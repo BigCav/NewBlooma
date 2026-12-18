@@ -27,7 +27,7 @@ export function TillForm({ day, expected, till, mobile }: { day: string; expecte
   const off = busy || !amount;
   return (
     <div style={S('display:flex;flex-direction:column;gap:12px')}>
-      {till && <p style={S('margin:0;font-size:13.5px;color:#5E6673')}>Closed with {dollars(till.counted_cents)} counted against {dollars(till.expected_cents)} expected. {verdict(till.counted_cents - till.expected_cents)} Count again to update it.</p>}
+      {till && <p style={S('margin:0;font-size:13px;color:#5E6673')}>Closed with {dollars(till.counted_cents)} counted against {dollars(till.expected_cents)} expected. {verdict(till.counted_cents - till.expected_cents)} Count again to update it.</p>}
       <Field label="Cash counted in the drawer"><input inputMode="decimal" value={amount} onChange={(e) => { setAmount(decimalInput(e.target.value)); setMsg(null); }} placeholder={dollars(expected)} style={FIELD_IN} /></Field>
       <Field label="Note (optional)"><input type="text" maxLength={300} value={note} onChange={(e) => { setNote(e.target.value); setMsg(null); }} placeholder="For example, paid the florist from the till" style={FIELD_IN} /></Field>
       {msg && (msg.ok ? <Notice inline>{msg.text}</Notice> : <FieldError>{msg.text}</FieldError>)}

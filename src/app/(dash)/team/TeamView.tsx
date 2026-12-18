@@ -115,7 +115,7 @@ const EMPTY = (c: C) => (c.query.trim() ? `Nothing matches "${c.query.trim()}".`
 const cols = (todayWd: number): Col<TeamRow>[] => [
   { id: 'name', label: 'Team member', flex: 2.2, min: 96, sort: 'text', value: (m) => m.name, cell: (m) => <Lead pic={<Avatar name={m.name} photo={m.photo} size="md" />} name={m.name} sub={m.role} /> },
   ...DAYS.map((label, i): Col<TeamRow> => ({ id: label, label, flex: 1, min: 46, align: 'center', strong: i === todayWd, sort: 'clock', value: (m) => (m.days.includes(i) ? m.times[i].join(' ') : null), css: 'font-size:13px',
-    cell: (m) => <span style={S(m.cells[i] === 'Off' ? 'color:#6B7380' : 'font-weight:500')}>{m.cells[i]}</span> })),
+    cell: (m) => <span style={S(m.cells[i] === 'Off' ? 'color:#5E6673' : 'font-weight:500')}>{m.cells[i]}</span> })),
   { id: 'online', label: 'Online', flex: 1.1, min: 72, align: 'right', sort: 'rank', value: (m) => (m.online ? 0 : 1), cell: (m) => <Chip tone={m.online ? 'green' : 'grey'}>{m.online ? 'Online' : 'Hidden'}</Chip> },
 ];
 
@@ -137,7 +137,7 @@ function Desktop({ c }: { c: C }) {
             <div role="group" aria-label="Filter team" style={S('display:flex;flex-wrap:wrap;gap:8px')}>
               {FILTERS.map((f) => <FilterChip key={f.id} on={c.filter === f.id} onClick={() => c.setFilter(f.id)}>{f.label}</FilterChip>)}
             </div>
-            <span style={S('color:#5E6673;font-size:13.5px')}>{`Showing ${c.list.length} of ${c.items.length}`}</span>
+            <span style={S('color:#5E6673;font-size:13px')}>{`Showing ${c.list.length} of ${c.items.length}`}</span>
           </div>
           <DeskTable cols={list} sorted={sorted} onPick={c.select} isOn={(m) => c.open && c.mode === 'edit' && c.selectedId === m.id}
             label={(m) => `${m.name}, ${m.role}, ${m.todayOn ? 'working today' : 'off today'}, ${m.online ? 'bookable online' : 'hidden online'}`} />
@@ -174,7 +174,7 @@ function Mobile({ c, drawer }: { c: C; drawer?: boolean }) {
               <button onClick={() => c.select(m.id)} aria-label={`${m.name}, ${m.role}, ${m.todayOn ? 'working today' : 'off today'}, ${m.online ? 'bookable online' : 'hidden online'}`}
                 style={S('display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:68px;padding:10px 16px;border:0;border-bottom:1px solid #EEF0F3;background:transparent;text-align:left;font:inherit;color:#0E1116;cursor:pointer')}>
                 <Avatar name={m.name} photo={m.photo} size="lg" />
-                <span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{m.name}{m.isOwner && <OwnerStar />}</span><span style={S('display:block;font-size:12.5px;color:#5E6673;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{m.role}, {m.todayOn ? 'Today, ' + m.todayLabel : 'Off today'}</span></span>
+                <span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{m.name}{m.isOwner && <OwnerStar />}</span><span style={S('display:block;font-size:13px;color:#5E6673;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{m.role}, {m.todayOn ? 'Today, ' + m.todayLabel : 'Off today'}</span></span>
                 <span style={S('flex:0 0 auto')}><Chip tone={m.online ? 'green' : 'grey'}>{m.online ? 'Online' : 'Hidden'}</Chip></span>
               </button>
             </li>

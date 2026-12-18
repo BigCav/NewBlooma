@@ -17,10 +17,10 @@ export function ChatBubbles({ thread, empty = 'No messages yet. Say hello below.
       const newDay = !!m.day && (i === 0 || all[i - 1].day !== m.day);
       return (
         <div key={m.id} style={S('display:flex;flex-direction:column;gap:6px')}>
-          {newDay && <div style={S('align-self:center;margin:8px 0 2px;font-size:12.5px;color:#5E6673')}>{m.day}</div>}
+          {newDay && <div style={S('align-self:center;margin:8px 0 2px;font-size:13px;color:#5E6673')}>{m.day}</div>}
           <div style={S('display:flex;flex-direction:column;align-items:' + (m.mine ? 'flex-end' : 'flex-start') + ';gap:3px')}>
-            <div style={S('max-width:82%;box-sizing:border-box;padding:11px 15px;border-radius:20px;font-size:15px;line-height:1.35;overflow-wrap:anywhere;white-space:pre-wrap;' + (m.mine ? 'background:#0E1116;color:#FFFFFF;border-bottom-right-radius:6px' : 'background:#FFFFFF;color:#0E1116;border:1px solid #E6E8EC;border-bottom-left-radius:6px'))}>{m.text}</div>
-            <div style={S('font-size:11.5px;color:#8A93A0')}>{(m.mine ? 'You, ' : '') + m.time}</div>
+            <div style={S('max-width:82%;box-sizing:border-box;padding:11px 15px;border-radius:16px;font-size:15px;line-height:1.35;overflow-wrap:anywhere;white-space:pre-wrap;' + (m.mine ? 'background:#0E1116;color:#FFFFFF;border-bottom-right-radius:6px' : 'background:#FFFFFF;color:#0E1116;border:1px solid #E6E8EC;border-bottom-left-radius:6px'))}>{m.text}</div>
+            <div style={S('font-size:12px;color:#8A93A0')}>{(m.mine ? 'You, ' : '') + m.time}</div>
           </div>
         </div>
       );
@@ -33,7 +33,7 @@ export function ChatComposer({ first, draft, onDraft, onSend, busy }: { first: s
   const off = busy || !draft.trim();
   return (
     <div style={S('display:flex;align-items:flex-end;gap:10px')}>
-      <textarea value={draft} onChange={(e) => onDraft(e.target.value)} placeholder={'Message ' + first} rows={1} aria-label={'Message ' + first} style={{ ...S('flex:1 1 auto;min-width:0;box-sizing:border-box;max-height:120px;resize:none;padding:13px 16px;border:1px solid #E1E4E9;border-radius:24px;background:#FFFFFF;font:inherit;font-size:15px;color:#0E1116'), minHeight: 48 }} />
+      <textarea value={draft} onChange={(e) => onDraft(e.target.value)} placeholder={'Message ' + first} rows={1} aria-label={'Message ' + first} style={{ ...S('flex:1 1 auto;min-width:0;box-sizing:border-box;max-height:120px;resize:none;padding:13px 16px;border:1px solid #E6E8EC;border-radius:24px;background:#FFFFFF;font:inherit;font-size:15px;color:#0E1116'), minHeight: 48 }} />
       <button onClick={onSend} disabled={off} aria-label="Send" style={S('flex:0 0 48px;width:48px;height:48px;border:0;border-radius:999px;background:#0E1116;display:flex;align-items:center;justify-content:center;cursor:pointer' + dim(off))}>{SEND}</button>
     </div>
   );
@@ -104,7 +104,7 @@ export function ChatPanel({ clientId, name, first, context, top, menu, initial, 
         <Avatar name={name} size="sm" />
         <div style={S('flex:1 1 auto;min-width:0')}>
           <div style={S('font-size:18px;font-weight:600;letter-spacing:-0.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{name}</div>
-          {!!context && <div style={S('margin-top:1px;color:#5E6673;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{context}</div>}
+          {!!context && <div style={S('margin-top:1px;color:#5E6673;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{context}</div>}
         </div>
         {menu}
       </header>}
@@ -116,7 +116,7 @@ export function ChatPanel({ clientId, name, first, context, top, menu, initial, 
       <div style={S('flex:0 0 auto;padding:' + (fill ? '14px 20px 28px;background:#FFFFFF;border-top:1px solid #EEF0F3' : '12px 0 0;border-top:1px solid #EEF0F3') + ';display:flex;flex-direction:column;gap:10px')}>
         {!!err && <FieldError>{err}</FieldError>}
         <ChatComposer first={first} draft={draft} onDraft={(v) => { setDraft(v); setErr(''); }} onSend={go} busy={sending} />
-        {!!note && <p style={S('margin:0;font-size:12.5px;color:#5E6673')}>{note}</p>}
+        {!!note && <p style={S('margin:0;font-size:13px;color:#5E6673')}>{note}</p>}
       </div>
     </div>
   );

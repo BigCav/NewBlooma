@@ -72,9 +72,9 @@ function Key({ id, label, value, set, secret, saved, ph }: { id: string; label: 
 /** A page with its own back arrow, a card per area, and a Save bar: full page on the phone, inside the drawer on a computer. */
 function Mobile({ c, drawer }: { c: C; drawer?: boolean }) {
   const { v, set, saved } = c;
-  const H3 = 'margin:6px 0 0;font-size:17px;font-weight:600;letter-spacing:-0.01em';
+  const H3 = 'margin:6px 0 0;font-size:16px;font-weight:600;letter-spacing:-0.01em';
   const NOTE = 'margin:2px 0 0;font-size:13px;color:#5E6673';
-  const tile = (on: boolean) => 'flex:1 1 0;min-height:56px;padding:10px 12px;border-radius:16px;font:inherit;font-size:14px;font-weight:500;cursor:pointer;text-align:center;border:1px solid ' + (on ? '#0E1116' : '#E1E4E9') + ';background:' + (on ? '#0E1116' : '#FFFFFF') + ';color:' + (on ? '#FFFFFF' : '#0E1116');
+  const tile = (on: boolean) => 'flex:1 1 0;min-height:56px;padding:10px 12px;border-radius:16px;font:inherit;font-size:14px;font-weight:500;cursor:pointer;text-align:center;border:1px solid ' + (on ? '#0E1116' : '#E6E8EC') + ';background:' + (on ? '#0E1116' : '#FFFFFF') + ';color:' + (on ? '#FFFFFF' : '#0E1116');
   return (
     <div role={drawer ? 'dialog' : undefined} aria-label={drawer ? 'Card payments' : undefined} className={drawer ? undefined : 'only-m m-cal cal-root'} style={S(drawer ? PAGE : PAGE.replace('position:absolute;left:0;right:0;top:0;bottom:0;z-index:5;display:flex;', 'position:relative;width:100%;height:100dvh;box-sizing:border-box;'))}>
       {/* In the drawer Back is a button, so Esc and a click on the blurred area close it the same way. */}

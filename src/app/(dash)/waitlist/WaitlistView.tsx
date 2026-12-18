@@ -76,13 +76,13 @@ export type WaitlistCtl = C;
 
 function WlCard({ r, onOpen }: { r: WlRow; onOpen: () => void }) {
   return (
-    <button onClick={onOpen} aria-label={`${r.name}, ${r.service.split(',')[0]}, ${r.status}`} style={S('display:flex;align-items:flex-start;gap:14px;width:100%;box-sizing:border-box;padding:16px;border-radius:22px;border:1px solid #E6E8EC;background:#FFFFFF;text-align:left;font:inherit;color:#0E1116;cursor:pointer')}>
+    <button onClick={onOpen} aria-label={`${r.name}, ${r.service.split(',')[0]}, ${r.status}`} style={S('display:flex;align-items:flex-start;gap:14px;width:100%;box-sizing:border-box;padding:16px;border-radius:24px;border:1px solid #E6E8EC;background:#FFFFFF;text-align:left;font:inherit;color:#0E1116;cursor:pointer')}>
               <Avatar name={r.name} size="lg" />
               <span style={S('flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px')}>
                 <span style={S('display:flex;align-items:center;justify-content:space-between;gap:10px')}><span style={S('min-width:0;font-size:16px;font-weight:600;letter-spacing:-0.01em;overflow-wrap:anywhere')}>{r.name}</span><Chip tone={STATUS[r.status]}>{r.status}</Chip></span>
-                <span style={S('font-size:14px;color:#4A525E;overflow-wrap:anywhere')}>{r.service}</span>
+                <span style={S('font-size:14px;color:#5E6673;overflow-wrap:anywhere')}>{r.service}</span>
                 <span style={S('font-size:13px;color:#5E6673;overflow-wrap:anywhere')}>{r.prefs}</span>
-                <span style={S('font-size:12.5px;color:#8A93A0')}>{r.meta}</span>
+                <span style={S('font-size:13px;color:#8A93A0')}>{r.meta}</span>
               </span>
     </button>
   );

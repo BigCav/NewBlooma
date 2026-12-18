@@ -69,7 +69,7 @@ export function NewSaleFlow({ c }: { c: SalesCtl }) {
           ...(c.canDiscount ? [{ icon: ICONS.tag, text: discText, step: at('discount') }] : []),
           ...(c.askTip ? [{ icon: ICONS.time, text: tipAmt ? dollars(tipAmt) + ' tip' : 'No tip', step: at('tip') }] : []),
         ]} />
-        <div style={S('display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:4px 4px 0')}><span style={S('font-size:15px;font-weight:600')}>Total</span><span style={S('font-size:24px;font-weight:600;letter-spacing:-0.02em')}>{dollars(total)}</span></div>
+        <div style={S('display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:4px 4px 0')}><span style={S('font-size:15px;font-weight:600')}>Total</span><span style={S('font-size:26px;font-weight:600;letter-spacing:-0.02em')}>{dollars(total)}</span></div>
       </>)}
     </StepShell>
   );

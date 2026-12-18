@@ -26,11 +26,11 @@ export function HoverCard({ b, v, staff, box }: { b: CalBk; v: ReturnType<Return
   useLayoutEffect(() => { setTop(Math.max(EDGE, Math.min(box.top, window.innerHeight - (el.current?.offsetHeight ?? 0) - EDGE))); }, [box, b]);
   // Beside the appointment, on whichever side has room.
   const left = box.right + GAP + CARD_W <= window.innerWidth - EDGE ? box.right + GAP : box.left - GAP - CARD_W >= EDGE ? box.left - GAP - CARD_W : Math.max(EDGE, window.innerWidth - CARD_W - EDGE);
-  const row = (a: string, t: ReactNode) => <div style={S('display:flex;justify-content:space-between;gap:16px;font-size:13.5px')}><span style={S('color:#5E6673;flex:0 0 auto')}>{a}</span><span style={S('text-align:right;min-width:0;overflow-wrap:anywhere')}>{t}</span></div>;
+  const row = (a: string, t: ReactNode) => <div style={S('display:flex;justify-content:space-between;gap:16px;font-size:13px')}><span style={S('color:#5E6673;flex:0 0 auto')}>{a}</span><span style={S('text-align:right;min-width:0;overflow-wrap:anywhere')}>{t}</span></div>;
   return (
-    <div ref={el} role="tooltip" className="fade-in" style={S('position:fixed;left:' + left + 'px;top:' + top + 'px;width:' + CARD_W + 'px;z-index:900;box-sizing:border-box;padding:16px;border:1px solid #E6E8EC;border-radius:18px;background:#FFFFFF;color:#0E1116;box-shadow:0 18px 44px -14px rgba(14,17,22,.28);pointer-events:none;display:flex;flex-direction:column;gap:8px')}>
+    <div ref={el} role="tooltip" className="fade-in" style={S('position:fixed;left:' + left + 'px;top:' + top + 'px;width:' + CARD_W + 'px;z-index:900;box-sizing:border-box;padding:16px;border:1px solid #E6E8EC;border-radius:16px;background:#FFFFFF;color:#0E1116;box-shadow:0 18px 44px -14px rgba(14,17,22,.28);pointer-events:none;display:flex;flex-direction:column;gap:8px')}>
       <div style={S('display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:2px')}>
-        <span style={S('font-size:15.5px;font-weight:600;letter-spacing:-0.01em;min-width:0;overflow-wrap:anywhere')}>{b.client}</span><Chip tone={v.status.tone}>{v.status.label}</Chip>
+        <span style={S('font-size:15px;font-weight:600;letter-spacing:-0.01em;min-width:0;overflow-wrap:anywhere')}>{b.client}</span><Chip tone={v.status.tone}>{v.status.label}</Chip>
       </div>
       {row('Time', v.time)}
       {!!v.wait && row('Processing', v.wait)}
@@ -39,7 +39,7 @@ export function HoverCard({ b, v, staff, box }: { b: CalBk; v: ReturnType<Return
       {b.seriesId && row('Repeats', 'Yes')}
       {row('Total', dollars(b.priceCents) + (b.paid ? ', paid' : ''))}
       {b.forms && <div style={S(noteTone(b.forms.level === 'alert' ? 'red' : 'amber'))}>{b.forms.text}</div>}
-      {b.notes && <div style={S('border-top:1px solid #EEF0F3;padding-top:10px;font-size:13.5px;line-height:1.45;color:#4A525E;white-space:pre-wrap;overflow-wrap:anywhere;max-height:130px;overflow:hidden')}>{b.notes}</div>}
+      {b.notes && <div style={S('border-top:1px solid #EEF0F3;padding-top:10px;font-size:13px;line-height:1.45;color:#5E6673;white-space:pre-wrap;overflow-wrap:anywhere;max-height:130px;overflow:hidden')}>{b.notes}</div>}
     </div>
   );
 }
@@ -86,12 +86,12 @@ export function MoveAsk({ d, staffName, onClose, onDone }: { d: Drag; staffName:
     <div data-layer="fade" onClick={shut} style={S('position:fixed;inset:0;z-index:1000;background:rgba(14,17,22,0.35);display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;color:#0E1116')}>
       <div ref={box} role="dialog" aria-modal="true" aria-labelledby="move-q" onClick={(e) => e.stopPropagation()} onKeyDown={trap} style={S('width:100%;max-width:420px;box-sizing:border-box;background:#FFFFFF;border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:16px')}>
         <div>
-          <h2 id="move-q" style={S('margin:0;font-size:22px;font-weight:600;letter-spacing:-0.02em')}>{title}</h2>
-          <p style={S('margin:6px 0 0;color:#5E6673;font-size:14.5px;overflow-wrap:anywhere')}>{b.client + ', ' + b.services}</p>
+          <h2 id="move-q" style={S('margin:0;font-size:20px;font-weight:600;letter-spacing:-0.02em')}>{title}</h2>
+          <p style={S('margin:6px 0 0;color:#5E6673;font-size:15px;overflow-wrap:anywhere')}>{b.client + ', ' + b.services}</p>
         </div>
         <div style={S('display:flex;flex-direction:column;gap:8px;padding:14px 16px;border-radius:16px;background:#F4F5F7')}>{line('From', say(from), false)}{line('To', say(to), true)}</div>
         {canTell && <SwitchRow id="move-tell" title={'Tell ' + firstName(b.client, 'the client') + (newTime ? ' about the new time' : ' about the change')} on={tell} toggle={() => setTell(!tell)} last />}
-        {b.seriesId && <p style={S('margin:0;color:#5E6673;font-size:13.5px')}>Only this date changes. The other dates it repeats on stay as they are.</p>}
+        {b.seriesId && <p style={S('margin:0;color:#5E6673;font-size:13px')}>Only this date changes. The other dates it repeats on stay as they are.</p>}
         {!!err && <FieldError>{err}</FieldError>}
         <div style={S('display:flex;gap:10px')}>
           <button onClick={shut} disabled={busy} style={S(OUTLINE + dim(busy))}>Cancel</button>

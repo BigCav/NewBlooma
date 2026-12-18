@@ -67,7 +67,7 @@ export function Lead({ pic, name, sub, after }: { pic: ReactNode; name: string; 
       <span className="dt-pic">{pic}</span>
       <span style={S('min-width:0')}>
         <span style={S('display:block;font-size:14px;font-weight:600' + CLIP)}>{name}{after}</span>
-        {sub !== undefined && <span style={S('display:block;font-size:12.5px;color:#5E6673' + CLIP)}>{sub}</span>}
+        {sub !== undefined && <span style={S('display:block;font-size:13px;color:#5E6673' + CLIP)}>{sub}</span>}
       </span>
     </span>
   );

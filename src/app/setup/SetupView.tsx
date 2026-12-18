@@ -86,9 +86,9 @@ function StepBody({ c, m }: { c: C; m: boolean }) {
         </div>
         {c.starters.length > 0 && (<>
           <div style={S('display:flex;flex-direction:column;border:1px solid #E6E8EC;border-radius:16px;padding:0 16px')}>
-            {c.starters.map((s) => <div key={s.cat + s.name} style={S('display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #EEF0F3')}><div style={S('min-width:0')}><div style={S('font-size:14.5px;font-weight:500;overflow-wrap:anywhere')}>{s.name}</div><div style={S('font-size:12.5px;color:#5E6673')}>{s.cat}, {s.meta}</div></div><div style={S('font-size:14.5px;font-weight:500')}>{s.price}</div></div>)}
+            {c.starters.map((s) => <div key={s.cat + s.name} style={S('display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #EEF0F3')}><div style={S('min-width:0')}><div style={S('font-size:15px;font-weight:500;overflow-wrap:anywhere')}>{s.name}</div><div style={S('font-size:13px;color:#5E6673')}>{s.cat}, {s.meta}</div></div><div style={S('font-size:15px;font-weight:500')}>{s.price}</div></div>)}
           </div>
-          <p style={S('margin:0;color:#5E6673;font-size:13.5px')}>{plural(c.starters.length, 'starter service') + ' will be added.'}</p>
+          <p style={S('margin:0;color:#5E6673;font-size:13px')}>{plural(c.starters.length, 'starter service') + ' will be added.'}</p>
         </>)}
       </div>
     )}
@@ -100,7 +100,7 @@ function StepBody({ c, m }: { c: C; m: boolean }) {
         <div style={S('display:flex;flex-direction:column')}>
           {DAYS.map((d) => { const on = !!c.open[d]; return (
             <div key={d} style={S('display:flex;align-items:center;justify-content:space-between;gap:12px;box-sizing:content-box;min-height:56px;border-top:1px solid #EEF0F3')}>
-              <span style={S('font-size:14.5px;font-weight:500')}>{d}</span>
+              <span style={S('font-size:15px;font-weight:500')}>{d}</span>
               <span style={S('display:flex;align-items:center;gap:14px')}><span style={S('font-size:14px;color:' + (on ? '#0E1116' : '#8A93A0'))}>{on ? c.pr[2] : 'Closed'}</span>
                 <Switch on={on} label={d + (on ? ', open' : ', closed')} onToggle={() => { c.setOpen({ ...c.open, [d]: !on }); c.setError(''); }} /></span>
             </div>); })}
@@ -109,9 +109,9 @@ function StepBody({ c, m }: { c: C; m: boolean }) {
     )}
     {c.step === 3 && (
       <div style={S(`display:flex;flex-direction:column;gap:${g}px`)}>
-        <div style={S('display:flex;align-items:center;gap:12px;padding:12px 16px;border:1px solid #E6E8EC;border-radius:16px')}><Avatar name="You" size="md" /><div><div style={S('font-size:14.5px;font-weight:500')}>You</div><div style={S('font-size:12.5px;color:#5E6673')}>Owner</div></div></div>
+        <div style={S('display:flex;align-items:center;gap:12px;padding:12px 16px;border:1px solid #E6E8EC;border-radius:16px')}><Avatar name="You" size="md" /><div><div style={S('font-size:15px;font-weight:500')}>You</div><div style={S('font-size:13px;color:#5E6673')}>Owner</div></div></div>
         {c.team.map((tm, i) => (
-          <div key={i} style={S('display:flex;align-items:center;gap:12px;padding:12px 16px;border:1px solid #E6E8EC;border-radius:16px')}><Avatar name={tm.name} size="md" /><div style={S('flex:1 1 auto;min-width:0')}><div style={S('font-size:14.5px;font-weight:500;overflow-wrap:anywhere')}>{tm.name}</div><div style={S('font-size:12.5px;color:#5E6673')}>{tm.role}</div></div>
+          <div key={i} style={S('display:flex;align-items:center;gap:12px;padding:12px 16px;border:1px solid #E6E8EC;border-radius:16px')}><Avatar name={tm.name} size="md" /><div style={S('flex:1 1 auto;min-width:0')}><div style={S('font-size:15px;font-weight:500;overflow-wrap:anywhere')}>{tm.name}</div><div style={S('font-size:13px;color:#5E6673')}>{tm.role}</div></div>
             <button className="ghost" onClick={() => c.setTeam(c.team.filter((_, j) => j !== i))} aria-label={'Remove ' + tm.name} style={S(RING)}>{CLOSE}</button></div>
         ))}
         <div style={S('display:flex;flex-direction:column;gap:12px;padding-top:6px')}>
@@ -152,7 +152,7 @@ function Done({ c, m }: { c: C; m: boolean }) {
   );
 }
 
-const Brand = () => <div style={S('display:flex;align-items:center;gap:10px')}><span aria-hidden="true" style={S('width:36px;height:36px;border-radius:12px;background:#0E1116;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600')}>B</span><span style={S('font-size:18px;font-weight:600;letter-spacing:-0.02em')}>Blooma</span></div>;
+const Brand = () => <div style={S('display:flex;align-items:center;gap:10px')}><span aria-hidden="true" style={S('width:36px;height:36px;border-radius:12px;background:#0E1116;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600')}>B</span><span style={S('font-size:18px;font-weight:600;letter-spacing:-0.02em')}>Blooma</span></div>;
 /** First step only: which login this is, and a way out for someone who meant to use another one. */
 const WhoAmI = ({ c }: { c: C }) => c.step === 0 ? (
   <form action={signOut} style={S('display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 6px;font-size:14px;color:#5E6673;text-align:center')}>
@@ -169,7 +169,7 @@ function Desktop({ c }: { c: C }) {
         <Brand />
         <nav aria-label="Steps" style={S('display:flex;flex-direction:column;gap:4px')}>
           {STEPS.map((t, i) => (
-            <button key={t} onClick={() => { if (i < c.step) { c.setStep(i); c.setError(''); } }} aria-current={i === c.step ? 'step' : undefined} style={S('display:flex;align-items:center;gap:12px;min-height:44px;width:100%;box-sizing:border-box;padding:0 8px;border:0;border-radius:14px;background:' + (i === c.step ? '#FFFFFF' : 'transparent') + ';color:' + (i <= c.step ? '#0E1116' : '#8A93A0') + ';font-size:14.5px;font-weight:' + (i === c.step ? 600 : 500) + ';text-align:left;cursor:' + (i < c.step ? 'pointer' : 'default'))}>
+            <button key={t} onClick={() => { if (i < c.step) { c.setStep(i); c.setError(''); } }} aria-current={i === c.step ? 'step' : undefined} style={S('display:flex;align-items:center;gap:12px;min-height:44px;width:100%;box-sizing:border-box;padding:0 8px;border:0;border-radius:16px;background:' + (i === c.step ? '#FFFFFF' : 'transparent') + ';color:' + (i <= c.step ? '#0E1116' : '#8A93A0') + ';font-size:15px;font-weight:' + (i === c.step ? 600 : 500) + ';text-align:left;cursor:' + (i < c.step ? 'pointer' : 'default'))}>
               <span style={S('flex:0 0 28px;width:28px;height:28px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;background:' + (i < c.step ? TONE.green.fg : i === c.step ? '#0E1116' : '#E6E8EC') + ';color:' + (i <= c.step ? '#FFFFFF' : '#5E6673'))}>{i < c.step ? '✓' : String(i + 1)}</span>{t}
             </button>
           ))}

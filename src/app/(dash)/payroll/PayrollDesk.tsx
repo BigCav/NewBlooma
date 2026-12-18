@@ -17,7 +17,7 @@ export function PayrollDesk({ c, onOpen }: { c: PayrollCtl; onOpen: (id: string)
   const who = (p: PayRow) => (
     <span style={S('flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:12px')}>
       <Avatar name={p.name} photo={p.photo} size="md" />
-      <span style={S('min-width:0')}><span style={S('display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{p.name}</span><span style={S('display:block;font-size:12.5px;color:#5E6673;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{p.role}</span></span>
+      <span style={S('min-width:0')}><span style={S('display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{p.name}</span><span style={S('display:block;font-size:13px;color:#5E6673;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{p.role}</span></span>
     </span>
   );
   return (<>
@@ -35,7 +35,7 @@ export function PayrollDesk({ c, onOpen }: { c: PayrollCtl; onOpen: (id: string)
       </div>
       <div role="group" aria-label="Pay period" style={S('display:flex;align-items:center;gap:12px')}>
         <button className="ghost" onClick={() => c.go(c.w + 1)} disabled={c.w >= 104} aria-label="Previous week" style={S(RING_SM)}>{ARROW('M14.5 6l-6 6 6 6')}</button>
-        <div style={S('min-width:190px;text-align:center;white-space:nowrap')}><div style={S('font-size:14.5px;font-weight:600')}>{c.title}</div><div style={S('font-size:12.5px;color:#5E6673')}>{c.range}</div></div>
+        <div style={S('min-width:190px;text-align:center;white-space:nowrap')}><div style={S('font-size:15px;font-weight:600')}>{c.title}</div><div style={S('font-size:13px;color:#5E6673')}>{c.range}</div></div>
         <button className="ghost" onClick={() => c.go(c.w - 1)} disabled={c.w === 0} aria-label="Next week" style={S(RING_SM)}>{ARROW('M9.5 6l6 6-6 6')}</button>
       </div>
     </div>
@@ -46,10 +46,10 @@ export function PayrollDesk({ c, onOpen }: { c: PayrollCtl; onOpen: (id: string)
           {who(p)}
           <span style={S('display:flex;align-items:baseline;gap:8px')}><span style={S('font-size:34px;line-height:1;font-weight:500;letter-spacing:-0.03em')}>{p.total}</span><span style={S('font-size:13px;color:#5E6673')}>{p.planned}</span></span>
           <span style={S(`display:grid;grid-template-columns:repeat(${c.days},1fr);gap:6px`)}>
-            {p.cells.map((x) => <span key={x.day} style={S('display:flex;flex-direction:column;gap:4px;text-align:center')}><span style={S('font-size:11.5px;color:#8A93A0')}>{x.day}</span><span style={S('padding:9px 2px;line-height:1.25;border-radius:12px;font-size:12.5px;' + CELL[x.kind])}>{x.txt}</span></span>)}
+            {p.cells.map((x) => <span key={x.day} style={S('display:flex;flex-direction:column;gap:4px;text-align:center')}><span style={S('font-size:12px;color:#8A93A0')}>{x.day}</span><span style={S('padding:9px 2px;line-height:1.25;border-radius:12px;font-size:13px;' + CELL[x.kind])}>{x.txt}</span></span>)}
           </span>
           <span style={S('display:flex;align-items:center;gap:8px;font-size:13px;color:#5E6673')}>
-            {c.w === 0 && p.canClock ? (<><span style={S('width:8px;height:8px;border-radius:999px;background:' + (p.inSince ? '#14A06A' : '#C3C8D0'))} />{p.inSince ? 'In since ' + p.inSince : 'Not clocked in'}</>) : 'Not tracked'}
+            {c.w === 0 && p.canClock ? (<><span style={S('width:8px;height:8px;border-radius:999px;background:' + (p.inSince ? '#12805C' : '#C4C9D2'))} />{p.inSince ? 'In since ' + p.inSince : 'Not clocked in'}</>) : 'Not tracked'}
           </span>
         </button>
       ))}

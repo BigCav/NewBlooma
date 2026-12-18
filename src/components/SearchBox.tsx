@@ -71,10 +71,10 @@ function SearchBox({ onClose }: { onClose: (stay: boolean) => void }) {
     const i = ++n;
     return (
       <Link key={h.id} id={'find-' + i} role="option" aria-selected={i === at} tabIndex={-1} prefetch={false} href={h.href + (h.href.includes('?') ? '&' : '?') + 'o=' + stamp} onMouseMove={() => { if (at !== i) setAt(i); }}
-        onClick={(e) => { if (!(e.ctrlKey || e.metaKey || e.shiftKey)) onClose(false); }} style={S('display:flex;align-items:center;gap:12px;min-height:56px;box-sizing:border-box;padding:8px 12px;border-radius:14px;text-decoration:none;color:#0E1116;background:' + (i === at ? '#F4F5F7' : 'transparent'))}>
+        onClick={(e) => { if (!(e.ctrlKey || e.metaKey || e.shiftKey)) onClose(false); }} style={S('display:flex;align-items:center;gap:12px;min-height:56px;box-sizing:border-box;padding:8px 12px;border-radius:16px;text-decoration:none;color:#0E1116;background:' + (i === at ? '#F4F5F7' : 'transparent'))}>
         {g.key === 'clients' ? <Avatar name={h.title} size="sm" /> : <span style={S('flex:0 0 36px;width:36px;height:36px;border-radius:12px;background:#EEF0F3;display:flex;align-items:center;justify-content:center')}>{svg(GLYPH[g.key], 18)}</span>}
-        <span style={S('flex:1 1 auto;min-width:0')}><span style={S(CUT + ';font-size:14.5px;font-weight:600')}>{h.title}</span><span style={S(CUT + ';font-size:13px;color:#5E6673')}>{h.sub}</span></span>
-        {!!h.right && <span style={S('flex:0 0 auto;text-align:right')}><span style={S('display:block;font-size:13.5px;font-weight:500')}>{h.right}</span>{!!h.tag && <span style={S('display:block;font-size:12.5px;color:#5E6673')}>{h.tag}</span>}</span>}
+        <span style={S('flex:1 1 auto;min-width:0')}><span style={S(CUT + ';font-size:15px;font-weight:600')}>{h.title}</span><span style={S(CUT + ';font-size:13px;color:#5E6673')}>{h.sub}</span></span>
+        {!!h.right && <span style={S('flex:0 0 auto;text-align:right')}><span style={S('display:block;font-size:13px;font-weight:500')}>{h.right}</span>{!!h.tag && <span style={S('display:block;font-size:13px;color:#5E6673')}>{h.tag}</span>}</span>}
       </Link>
     );
   };
@@ -99,7 +99,7 @@ function SearchBox({ onClose }: { onClose: (stay: boolean) => void }) {
             : shown.groups.map((g) => (
               <Fragment key={g.key}>
                 <div role="group" aria-label={g.label}>
-                  <div aria-hidden="true" style={S('display:flex;justify-content:space-between;gap:12px;padding:12px 12px 6px;font-size:12.5px;font-weight:500;color:#5E6673')}><span>{g.label}</span>{g.more && <span>First {g.hits.length}. Keep typing to narrow it down.</span>}</div>
+                  <div aria-hidden="true" style={S('display:flex;justify-content:space-between;gap:12px;padding:12px 12px 6px;font-size:13px;font-weight:500;color:#5E6673')}><span>{g.label}</span>{g.more && <span>First {g.hits.length}. Keep typing to narrow it down.</span>}</div>
                   {g.hits.map((h) => row(g, h))}
                 </div>
               </Fragment>

@@ -43,11 +43,11 @@ export function MobileHeader({ title, subtitle, query, onQuery, placeholder = 'S
       <div style={S('display:flex;align-items:center;justify-content:space-between;gap:12px')}>
         <div style={S('min-width:0')}>
           <h1 style={S('margin:0;font-size:30px;line-height:1.1;font-weight:600;letter-spacing:-0.03em')}>{title}</h1>
-          <p style={S('margin:4px 0 0;color:#5E6673;font-size:14.5px')}>{subtitle}</p>
+          <p style={S('margin:4px 0 0;color:#5E6673;font-size:15px')}>{subtitle}</p>
         </div>
         {showSearch && (
           <button onClick={() => { if (open) onQuery?.(''); setOpen(!open); }} aria-label={open ? 'Close search' : 'Search'} aria-expanded={open}
-            style={S('flex:0 0 44px;width:44px;height:44px;border:1px solid ' + (open ? '#0E1116' : '#E1E4E9') + ';border-radius:999px;background:' + (open ? '#0E1116' : '#FFFFFF') + ';display:flex;align-items:center;justify-content:center;cursor:pointer')}>
+            style={S('flex:0 0 44px;width:44px;height:44px;border:1px solid ' + (open ? '#0E1116' : '#E6E8EC') + ';border-radius:999px;background:' + (open ? '#0E1116' : '#FFFFFF') + ';display:flex;align-items:center;justify-content:center;cursor:pointer')}>
             <Mag size={20} color={open ? '#FFFFFF' : '#0E1116'} />
           </button>
         )}

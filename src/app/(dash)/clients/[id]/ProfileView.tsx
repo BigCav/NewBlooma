@@ -84,7 +84,7 @@ type C = ReturnType<typeof useProfile>;
 
 const CARD_M = 'box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:14px';
 const LIST_CARD = 'box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px;padding:8px 20px';
-const TXTIN = (h: number) => ({ ...S('box-sizing:border-box;width:100%;height:' + h + 'px;padding:0 14px;border:1px solid #E1E4E9;border-radius:14px;font:inherit;font-size:15px;color:#0E1116;background:#FFFFFF;flex:1 1 auto;min-width:0'), minHeight: 0 });
+const TXTIN = (h: number) => ({ ...S('box-sizing:border-box;width:100%;height:' + h + 'px;padding:0 14px;border:1px solid #E6E8EC;border-radius:16px;font:inherit;font-size:15px;color:#0E1116;background:#FFFFFF;flex:1 1 auto;min-width:0'), minHeight: 0 });
 const X = <Icon name="close" size={14} color="#5E6673" w={2.2} />;
 const PHONE_P = 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z';
 const MAIL_P = 'M4 6h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zm0 1 8 6 8-6';
@@ -110,7 +110,7 @@ function AddRow({ id, value, onChange, onAdd, placeholder, busy }: { id: string;
 }
 
 /** The number beside a menu row (how many notes, forms ...). */
-const Count = ({ n }: { n: number }) => <span style={S('flex:0 0 auto;min-width:24px;height:24px;padding:0 8px;box-sizing:border-box;border-radius:999px;font-size:12.5px;font-weight:600;display:flex;align-items:center;justify-content:center;background:' + TONE.grey.bg + ';color:' + TONE.grey.fg)}>{n}</span>;
+const Count = ({ n }: { n: number }) => <span style={S('flex:0 0 auto;min-width:24px;height:24px;padding:0 8px;box-sizing:border-box;border-radius:999px;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;background:' + TONE.grey.bg + ';color:' + TONE.grey.fg)}>{n}</span>;
 
 type Sub = 'home' | 'overview' | 'appointments' | 'messages' | 'details' | 'notes' | 'alerts' | 'formula' | 'forms' | 'prefs';
 const SUB_TITLE: Record<Sub, string> = { home: '', overview: 'Overview', appointments: 'Appointments', messages: 'Messages', details: 'Client details', notes: 'Notes', alerts: 'Allergies and patch tests', formula: 'Colour formula', forms: 'Client forms', prefs: 'Preferences' };
@@ -187,13 +187,13 @@ function ProfilePages({ c, view, setView, apFilter, setApFilter, openForm, setOp
 
         {view === 'overview' && (<>
           <section aria-label="Total spent" style={S('box-sizing:border-box;border-radius:24px;background:#0E1116;color:#FFFFFF;padding:22px 22px 20px')}>
-            <div style={S('font-size:13.5px;opacity:0.7')}>Total spent</div>
-            <div style={S('margin-top:4px;font-size:40px;line-height:1.1;font-weight:600;letter-spacing:-0.03em')}>{dollars(row.spentCents)}</div>
+            <div style={S('font-size:13px;opacity:0.7')}>Total spent</div>
+            <div style={S('margin-top:4px;font-size:38px;line-height:1.1;font-weight:600;letter-spacing:-0.03em')}>{dollars(row.spentCents)}</div>
             <div style={S('margin-top:6px;font-size:14px;opacity:0.7')}>{plural(row.visits, 'visit') + (row.visits ? ', ' + dollars(Math.round(avg / 100) * 100) + ' on average' : '')}</div>
           </section>
           <section aria-label="Last and next visit" style={S('display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px')}>
             <div style={S(TILE)}><div style={S('font-size:13px;color:#5E6673')}>Last visit</div><div style={S('margin-top:4px;font-size:18px;font-weight:600;letter-spacing:-0.02em;overflow-wrap:anywhere')}>{row.last}</div></div>
-            <div style={S('box-sizing:border-box;background:' + TONE.purple.bg + ';border-radius:20px;padding:16px;color:' + TONE.purple.fg)}><div style={S('font-size:13px;opacity:0.8')}>Next appointment</div><div style={S('margin-top:4px;font-size:18px;font-weight:600;letter-spacing:-0.02em;overflow-wrap:anywhere')}>{row.next}</div></div>
+            <div style={S('box-sizing:border-box;background:' + TONE.purple.bg + ';border-radius:16px;padding:16px;color:' + TONE.purple.fg)}><div style={S('font-size:13px;opacity:0.8')}>Next appointment</div><div style={S('margin-top:4px;font-size:18px;font-weight:600;letter-spacing:-0.02em;overflow-wrap:anywhere')}>{row.next}</div></div>
           </section>
           <div style={S(card + ';display:flex;flex-direction:column')} className="sum-rows">
             {([
@@ -220,12 +220,12 @@ function ProfilePages({ c, view, setView, apFilter, setApFilter, openForm, setOp
               {g.items.map((a) => {
                 const st = visitStatus(a.status), strike = STRUCK.includes(a.status);
                 return (
-                  <Link key={a.id} href={a.href} aria-label={a.label + ', ' + a.services + ', ' + st.label} style={S('display:block;text-decoration:none;box-sizing:border-box;padding:14px 16px;border-radius:20px;' + (strike ? CARD_STRUCK : CARD_PLAIN))}>
-                    <div style={S('display:flex;justify-content:space-between;align-items:baseline;gap:12px')}><span style={S('font-size:16px;font-weight:600')}>{a.label}</span><span style={S('font-size:14.5px;font-weight:500;flex:0 0 auto' + (strike ? ';text-decoration:line-through' : ''))}>{dollars(a.cents)}</span></div>
+                  <Link key={a.id} href={a.href} aria-label={a.label + ', ' + a.services + ', ' + st.label} style={S('display:block;text-decoration:none;box-sizing:border-box;padding:14px 16px;border-radius:16px;' + (strike ? CARD_STRUCK : CARD_PLAIN))}>
+                    <div style={S('display:flex;justify-content:space-between;align-items:baseline;gap:12px')}><span style={S('font-size:16px;font-weight:600')}>{a.label}</span><span style={S('font-size:15px;font-weight:500;flex:0 0 auto' + (strike ? ';text-decoration:line-through' : ''))}>{dollars(a.cents)}</span></div>
                     <div style={S('margin-top:2px;font-size:14px;overflow-wrap:anywhere' + (strike ? ';text-decoration:line-through' : ''))}>{(a.time ? a.time + ' · ' : '') + a.services + (a.staff ? ' with ' + a.staff : '')}</div>
                     <div style={S('display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px')}>
                       <Chip tone={st.tone}>{st.label}</Chip>
-                      {!!a.pay && <span style={S('font-size:12.5px;opacity:0.85')}>{a.pay}</span>}
+                      {!!a.pay && <span style={S('font-size:13px;opacity:0.85')}>{a.pay}</span>}
                     </div>
                   </Link>
                 );
@@ -287,7 +287,7 @@ function ProfilePages({ c, view, setView, apFilter, setApFilter, openForm, setOp
           <section style={S(CARD_M)}>
             <h3 style={S('margin:0;font-size:16px;font-weight:600')}>Formula</h3>
             <label htmlFor="pf-formula" style={S('position:absolute;left:-9999px')}>Colour formula</label>
-            <textarea id="pf-formula" value={c.formula} onChange={(e) => c.setFormula(e.target.value)} placeholder="No formula saved yet" rows={6} style={S('box-sizing:border-box;width:100%;resize:none;padding:12px 14px;border:1px solid #E1E4E9;border-radius:16px;background:#F4F5F7;font:inherit;font-size:14.5px;color:#0E1116')} />
+            <textarea id="pf-formula" value={c.formula} onChange={(e) => c.setFormula(e.target.value)} placeholder="No formula saved yet" rows={6} style={S('box-sizing:border-box;width:100%;resize:none;padding:12px 14px;border:1px solid #E6E8EC;border-radius:16px;background:#F4F5F7;font:inherit;font-size:15px;color:#0E1116')} />
             <button onClick={c.saveFormula} disabled={c.busy || c.formula === c.saved} style={S(BLACK + ';flex:0 0 auto' + dim(c.busy || c.formula === c.saved))}>{c.busy ? 'Saving…' : 'Save formula'}</button>
           </section>
         )}
@@ -297,8 +297,8 @@ function ProfilePages({ c, view, setView, apFilter, setApFilter, openForm, setOp
           {d.forms.map((f) => {
             const [when, ...rest] = f.date.split(' · ');
             return (
-              <button key={f.id} onClick={() => setOpenForm(f.id)} style={S('display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;padding:16px;border:1px solid #E6E8EC;border-radius:22px;background:#FFFFFF;text-align:left;font:inherit;color:#0E1116;cursor:pointer')}>
-                <span style={S('flex:0 0 44px;width:44px;height:44px;border-radius:14px;background:' + TONE.purple.bg + ';display:flex;align-items:center;justify-content:center')}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={TONE.purple.fg} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2.5" /><path d="M9 9h6M9 13h6M9 17h3" /></svg></span>
+              <button key={f.id} onClick={() => setOpenForm(f.id)} style={S('display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;padding:16px;border:1px solid #E6E8EC;border-radius:24px;background:#FFFFFF;text-align:left;font:inherit;color:#0E1116;cursor:pointer')}>
+                <span style={S('flex:0 0 44px;width:44px;height:44px;border-radius:16px;background:' + TONE.purple.bg + ';display:flex;align-items:center;justify-content:center')}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={TONE.purple.fg} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2.5" /><path d="M9 9h6M9 13h6M9 17h3" /></svg></span>
                 <span style={S('flex:1 1 auto;min-width:0')}>
                   <span style={S('display:block;font-size:16px;font-weight:600;letter-spacing:-0.01em;overflow-wrap:anywhere')}>{f.name}</span>
                   <span style={S('display:block;margin-top:2px;font-size:13px;color:#5E6673;overflow-wrap:anywhere')}>{when}</span>
@@ -324,7 +324,7 @@ function ProfilePages({ c, view, setView, apFilter, setApFilter, openForm, setOp
               <h2 style={S('margin:8px 0 0;font-size:26px;line-height:1.15;font-weight:600;letter-spacing:-0.03em;overflow-wrap:anywhere')}>{f.name}</h2>
               <p style={S('margin:6px 0 0;font-size:14px;color:#5E6673')}>{'Completed ' + when + (rest.length ? ' · ' + rest.join(' · ') : '')}</p>
             </div>
-            {f.flagged && <div style={S('padding:12px 14px;border-radius:16px;background:' + TONE.red.bg + ';color:' + TONE.red.fg + ';font-size:13.5px;font-weight:600')}>A reaction was noted on this form.</div>}
+            {f.flagged && <div style={S('padding:12px 14px;border-radius:16px;background:' + TONE.red.bg + ';color:' + TONE.red.fg + ';font-size:13px;font-weight:600')}>A reaction was noted on this form.</div>}
             {answers.map((a, i) => (
               <AnswerBox key={i} label={a.k} muted={a.v === 'No answer'}>{a.v}</AnswerBox>
             ))}
@@ -432,7 +432,7 @@ function Mobile({ c, initial, drawer }: { c: C; initial?: string; drawer?: boole
       <>
         <header style={S('flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:20px 20px 12px')}>
           <button onClick={() => { c.setMode('view'); c.setError(''); }} aria-label="Back" style={S(RING)}>{BACK}</button>
-          <h1 style={S('margin:0;flex:1 1 auto;font-size:22px;font-weight:600;letter-spacing:-0.025em')}>Edit details</h1>
+          <h1 style={S('margin:0;flex:1 1 auto;font-size:20px;font-weight:600;letter-spacing:-0.025em')}>Edit details</h1>
         </header>
         <main key={place} ref={mainRef} className={'page' + slide} style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:8px 20px 20px;display:flex;flex-direction:column;gap:12px')}>
           <Field label="Full name"><input type="text" value={c.ed.name} onChange={(e) => { c.setEd({ ...c.ed, name: e.target.value }); c.setError(''); }} style={FIELD_IN} /></Field>

@@ -128,7 +128,7 @@ export function MobileItem({ c, onClose }: { c: InboxCtl; onClose: () => void })
               {sel.rows.map(([l, v]) => <div key={l} style={S('display:flex;justify-content:space-between;gap:12px;padding:14px 0;font-size:15px')}><dt style={S('color:#5E6673')}>{l}</dt><dd style={S('margin:0;font-weight:500;text-align:right;overflow-wrap:anywhere')}>{v}</dd></div>)}
             </dl>
           )}
-          {!!sel.note && <p style={S('margin:0;padding:14px 16px;border-radius:16px;background:#FFFFFF;border:1px solid #E6E8EC;font-size:14.5px;overflow-wrap:anywhere')}>{sel.note}</p>}
+          {!!sel.note && <p style={S('margin:0;padding:14px 16px;border-radius:16px;background:#FFFFFF;border:1px solid #E6E8EC;font-size:15px;overflow-wrap:anywhere')}>{sel.note}</p>}
           <div style={S(CARD + ';display:flex;flex-direction:column')} className="sum-rows">
             <div style={S('display:flex;justify-content:space-between;gap:12px;padding:14px 0;font-size:15px')}><span style={S('color:#5E6673')}>Email</span><span style={S('font-weight:500;text-align:right;overflow-wrap:anywhere')}>{sel.email || 'No email'}</span></div>
           </div>

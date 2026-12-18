@@ -23,9 +23,9 @@ export function useSteps(last: number, onNav: () => void, start = 0, skip: reado
 
 /** @deprecated A person's circle is `<Avatar>` from components/ui; this is its 40px style string for the one caller that still needs it. */
 export const AV = avatarCss('md');
-export const ROW = (on: boolean) => 'display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:64px;padding:8px 14px;margin-bottom:8px;border-radius:16px;font:inherit;text-align:left;color:#0E1116;cursor:pointer;border:1px solid ' + (on ? '#0E1116' : '#E1E4E9') + ';background:' + (on ? '#F4F5F7' : '#FFFFFF') + (on ? ';box-shadow:inset 0 0 0 1px #0E1116' : '');
+export const ROW = (on: boolean) => 'display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:64px;padding:8px 14px;margin-bottom:8px;border-radius:16px;font:inherit;text-align:left;color:#0E1116;cursor:pointer;border:1px solid ' + (on ? '#0E1116' : '#E6E8EC') + ';background:' + (on ? '#F4F5F7' : '#FFFFFF') + (on ? ';box-shadow:inset 0 0 0 1px #0E1116' : '');
 /** A selected card in the customer checkout: solid black with white text, like a picked date. */
-export const ROW_ON = ROW(false).replace(/border:1px solid #E1E4E9;background:#FFFFFF/, 'border:1px solid #0E1116;background:#0E1116').replace('color:#0E1116', 'color:#FFFFFF');
+export const ROW_ON = ROW(false).replace(/border:1px solid #E6E8EC;background:#FFFFFF/, 'border:1px solid #0E1116;background:#0E1116').replace('color:#0E1116', 'color:#FFFFFF');
 export const TICK_ON = <span aria-hidden="true" style={S('flex:0 0 22px;width:22px;height:22px;border-radius:999px;background:#FFFFFF;display:flex;align-items:center;justify-content:center')}><Icon name="tick" size={12} color="#0E1116" w={3} /></span>;
 export const TICK = <span aria-hidden="true" style={S('flex:0 0 22px;width:22px;height:22px;border-radius:999px;background:#0E1116;display:flex;align-items:center;justify-content:center')}><Icon name="tick" size={12} color="#FFFFFF" w={3} /></span>;
 export const ico = (children: React.ReactNode) => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5E6673" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" style={S('flex:0 0 auto')} aria-hidden="true">{children}</svg>;
@@ -160,11 +160,11 @@ export function PeopleStep({ team, selected, onPick, offers, any, solid, many, n
       {list.map((m) => {
         const off = m.id === 'any' ? !!noOne : !!offers && !offers(m.id), on = selected === m.id && !off;
         return (
-          <button key={m.id} disabled={off} aria-pressed={on} onClick={() => onPick(on && m.id !== 'any' ? '' : m.id)} style={S((solid && on ? ROW_ON : ROW(on)) + (off ? ';opacity:0.55;cursor:default;background:#FAFBFC' : ''))}>
+          <button key={m.id} disabled={off} aria-pressed={on} onClick={() => onPick(on && m.id !== 'any' ? '' : m.id)} style={S((solid && on ? ROW_ON : ROW(on)) + (off ? ';opacity:0.55;cursor:default;background:#FAFAFB' : ''))}>
             {m.id === 'any'
               ? <Avatar name="" size="lg" icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3A2BB5" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="8.5" r="3.5" /><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5" /><path d="M16 5.2a3.4 3.4 0 0 1 0 6.6M18.5 14.8c1.6.8 2.6 2.4 3 5.2" /></svg>} />
               : <Avatar name={m.name} photo={m.photo} size="lg" />}
-            <span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{m.name}</span><span style={S('display:block;font-size:13px;color:' + (solid && on ? '#C9CED6' : '#5E6673'))}>{off ? (m.id === 'any' ? 'Nobody can do all of these in one visit' : many ? 'Does not offer one or more of the selected services' : 'Does not offer this service') : m.role || 'Team member'}</span></span>
+            <span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{m.name}</span><span style={S('display:block;font-size:13px;color:' + (solid && on ? '#C4C9D2' : '#5E6673'))}>{off ? (m.id === 'any' ? 'Nobody can do all of these in one visit' : many ? 'Does not offer one or more of the selected services' : 'Does not offer this service') : m.role || 'Team member'}</span></span>
             {on && (solid ? TICK_ON : TICK)}
           </button>
         );
@@ -180,7 +180,7 @@ export function Tiles<T extends string | number>({ options, value, onPick, label
       {options.map(([v, l]) => {
         const on = value === v;
         return (
-          <button key={String(v)} onClick={() => onPick(v)} aria-pressed={on} style={S('position:relative;aspect-ratio:1.15;box-sizing:border-box;padding:14px;border-radius:20px;display:flex;align-items:flex-end;text-align:left;font:inherit;font-size:19px;font-weight:600;letter-spacing:-0.02em;color:#0E1116;cursor:pointer;border:1px solid ' + (on ? '#0E1116' : '#E1E4E9') + ';background:' + (on ? '#F4F5F7' : '#FFFFFF') + (on ? ';box-shadow:inset 0 0 0 1px #0E1116' : ''))}>
+          <button key={String(v)} onClick={() => onPick(v)} aria-pressed={on} style={S('position:relative;aspect-ratio:1.15;box-sizing:border-box;padding:14px;border-radius:16px;display:flex;align-items:flex-end;text-align:left;font:inherit;font-size:20px;font-weight:600;letter-spacing:-0.02em;color:#0E1116;cursor:pointer;border:1px solid ' + (on ? '#0E1116' : '#E6E8EC') + ';background:' + (on ? '#F4F5F7' : '#FFFFFF') + (on ? ';box-shadow:inset 0 0 0 1px #0E1116' : ''))}>
             <span style={S('overflow-wrap:anywhere')}>{l}</span>
             {on && <span style={S('position:absolute;top:12px;right:12px;display:flex')}>{TICK}</span>}
           </button>
@@ -205,13 +205,13 @@ export function DayTimeStep({ days, day, onDay, slots, why, time, onTime }: {
 /** The client on a summary. Without `onChange` there is no Change button (the client was fixed by where the booking started). */
 export function ClientCard({ name, existing, onChange }: { name: string; existing: boolean; onChange?: () => void }) {
   return (
-    <div style={S('display:flex;align-items:center;gap:14px;padding:16px;border:1px solid #E6E8EC;border-radius:22px')}>
+    <div style={S('display:flex;align-items:center;gap:14px;padding:16px;border:1px solid #E6E8EC;border-radius:24px')}>
       <Avatar name={name.trim()} size="xl" />
       <div style={S('flex:1 1 auto;min-width:0')}>
-        <div style={S('font-size:19px;font-weight:600;letter-spacing:-0.02em;line-height:1.2;overflow-wrap:anywhere')}>{name.trim()}</div>
-        <div style={S('margin-top:2px;font-size:13.5px;color:#5E6673')}>{existing ? 'Existing client' : 'New client'}</div>
+        <div style={S('font-size:20px;font-weight:600;letter-spacing:-0.02em;line-height:1.2;overflow-wrap:anywhere')}>{name.trim()}</div>
+        <div style={S('margin-top:2px;font-size:13px;color:#5E6673')}>{existing ? 'Existing client' : 'New client'}</div>
       </div>
-      {onChange && <button onClick={onChange} style={S('flex:0 0 auto;height:36px;padding:0 14px;border:1px solid #E1E4E9;border-radius:999px;background:#FFFFFF;font:inherit;font-size:13.5px;font-weight:500;cursor:pointer')}>Change</button>}
+      {onChange && <button onClick={onChange} style={S('flex:0 0 auto;height:36px;padding:0 14px;border:1px solid #E6E8EC;border-radius:999px;background:#FFFFFF;font:inherit;font-size:13px;font-weight:500;cursor:pointer')}>Change</button>}
     </div>
   );
 }
@@ -220,7 +220,7 @@ export function ClientCard({ name, existing, onChange }: { name: string; existin
 export function DetailRows({ rows, go }: { rows: { icon: React.ReactNode; text: string; step?: number }[]; go: (n: number) => void }) {
   const row = 'display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:14px 0;border:0;background:transparent;font:inherit;font-size:15px;text-align:left;color:#0E1116';
   return (
-    <div className="sum-rows" style={S('padding:2px 16px;border:1px solid #E6E8EC;border-radius:22px;background:#FFFFFF')}>
+    <div className="sum-rows" style={S('padding:2px 16px;border:1px solid #E6E8EC;border-radius:24px;background:#FFFFFF')}>
       {rows.map((r) => {
         const inner = <>{ico(r.icon)}<span style={S('min-width:0;overflow-wrap:anywhere')}>{r.text}</span>{r.step !== undefined && <Icon name="next" color="#8A93A0" style={S('flex:0 0 auto;margin-left:auto')} />}</>;
         return r.step !== undefined ? <button key={r.text + r.step} onClick={() => go(r.step!)} style={S(row + ';cursor:pointer')}>{inner}</button> : <div key={r.text} style={S(row)}>{inner}</div>;

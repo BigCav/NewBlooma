@@ -112,7 +112,7 @@ export function useCalendar(props: Props) {
       primaryLabel: k === 'live' ? 'Start checkout' : k === 'confirmed' ? 'Check in' : k === 'pending' ? 'Approve' : b.saleId ? 'View sale' : 'Done',
       secondaryLabel: k === 'done' ? 'Book again' : 'Reschedule',
       canEdit: k !== 'done',
-      style: 'flex:1 1 0;min-width:0;min-height:64px;box-sizing:border-box;padding:10px 16px;border:0;border-radius:18px;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;background:' + tone.bg + ';color:' + tone.fg,
+      style: 'flex:1 1 0;min-width:0;min-height:64px;box-sizing:border-box;padding:10px 16px;border:0;border-radius:16px;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;background:' + tone.bg + ';color:' + tone.fg,
     };
   };
   const act = (fn: () => Promise<{ error?: string; note?: string; ok?: true } | void>, ok: string, done?: () => void) => startT(async () => {
@@ -538,7 +538,7 @@ export function useCalendar(props: Props) {
     const revenue = bk.reduce((a, b) => a + b.priceCents, 0), booked = bk.reduce((a, b) => a + handsOn(b.start, b.end, b.gaps), 0);
     const rows = [
       ...bk.map((b) => { const v = vm(b); return { start: b.start, startText: fmtMin(b.start), client: b.client, sub: b.services + ' with ' + v.f + (b.walkin ? ', walk-in' : ''), priceText: v.priceText, dot: v.tone.fg, isBlock: false, pick: () => openBooking(b.id) }; }),
-      ...blocks.filter((b) => b.dayYmd === d.ymd).map((b) => ({ start: b.start, startText: fmtMin(b.start), client: BLOCK_KINDS.find((k) => k[0] === b.kind)?.[1] ?? 'Blocked', sub: firstName(staffName(b.staffId), '') + ', until ' + fmtMin(b.end), priceText: '', dot: '#B5BBC5', isBlock: true, pick: () => openBlock(b.id) })),
+      ...blocks.filter((b) => b.dayYmd === d.ymd).map((b) => ({ start: b.start, startText: fmtMin(b.start), client: BLOCK_KINDS.find((k) => k[0] === b.kind)?.[1] ?? 'Blocked', sub: firstName(staffName(b.staffId), '') + ', until ' + fmtMin(b.end), priceText: '', dot: '#C4C9D2', isBlock: true, pick: () => openBlock(b.id) })),
     ].sort((a, b) => a.start - b.start);
     const cap = hrs?.open ? Math.max(1, team.length) * (hrs.to - hrs.from) : 0;
     const util = cap ? Math.min(100, Math.round(booked / cap * 100)) : 0;

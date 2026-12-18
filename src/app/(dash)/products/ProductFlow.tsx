@@ -33,7 +33,7 @@ export function ProductBody({ c }: { c: ProductsCtl }) {
 function ProductView({ c }: { c: ProductsCtl }) {
   const s = c.sel!;
   const fill = Math.min(100, s.reorder ? Math.round(s.stock / (s.reorder * 3) * 100) : s.stock ? 100 : 0);
-  const round = 'flex:0 0 48px;width:48px;height:48px;border:1px solid #E1E4E9;border-radius:999px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;cursor:pointer';
+  const round = 'flex:0 0 48px;width:48px;height:48px;border:1px solid #E6E8EC;border-radius:999px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;cursor:pointer';
   return (
     <div style={S('display:flex;flex-direction:column;flex:1 1 auto;min-height:0;margin:0 -20px -40px')}>
       <div style={S('flex:0 0 auto;padding:0 20px 14px')}>
@@ -50,7 +50,7 @@ function ProductView({ c }: { c: ProductsCtl }) {
         </div>
       </div>
       <div style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:4px 20px 16px;display:flex;flex-direction:column;gap:14px')}>
-        <div style={S('display:flex;flex-direction:column;gap:12px;box-sizing:border-box;padding:16px;border:1px solid #E6E8EC;border-radius:20px;background:#FAFAFB')}>
+        <div style={S('display:flex;flex-direction:column;gap:12px;box-sizing:border-box;padding:16px;border:1px solid #E6E8EC;border-radius:16px;background:#FAFAFB')}>
           <div style={S('display:flex;align-items:baseline;justify-content:space-between;gap:12px')}><span style={S('color:#5E6673')}>In stock</span><span style={S('font-size:30px;line-height:1.1;font-weight:500;letter-spacing:-0.03em')}>{s.stock}</span></div>
           <div style={S('height:8px;border-radius:999px;background:#EEF0F3;overflow:hidden')}><div style={S('height:100%;border-radius:999px;background:' + STATUS[s.status].bar + ';width:' + fill + '%')} /></div>
           {c.canEdit && <div style={S('display:flex;align-items:center;justify-content:space-between;gap:12px')}>
@@ -175,11 +175,11 @@ function ProductForm({ c }: { c: ProductsCtl }) {
         </>)}
 
         {kind === 'summary' && (<>
-          <div style={S('display:flex;align-items:center;gap:14px;box-sizing:border-box;padding:14px 16px;border:1px solid #E6E8EC;border-radius:20px;background:#FAFAFB')}>
+          <div style={S('display:flex;align-items:center;gap:14px;box-sizing:border-box;padding:14px 16px;border:1px solid #E6E8EC;border-radius:16px;background:#FAFAFB')}>
             <div style={S(tile(c, d.cat, 48, 14, 15))}>{initialsOf(d.name.trim() || '?')}</div>
             <div style={S('flex:1 1 auto;min-width:0')}>
               <div style={S('font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{d.name.trim() || 'Product name'}</div>
-              <div style={S('font-size:12.5px;color:#5E6673;overflow-wrap:anywhere')}>{d.brand.trim() || 'No brand'}</div>
+              <div style={S('font-size:13px;color:#5E6673;overflow-wrap:anywhere')}>{d.brand.trim() || 'No brand'}</div>
             </div>
             <div style={S('flex:0 0 auto;font-size:15px;font-weight:600')}>{priceText}</div>
           </div>

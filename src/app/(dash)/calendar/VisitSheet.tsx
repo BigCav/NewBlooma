@@ -8,7 +8,7 @@ import { Avatar, Icon, RING, CLOSE, DOTS } from '@/components/ui';
 export type VisitDetail = { label: string; value: string; icon: ReactNode; photo?: string | null; /** Opens more about it. */ onPick?: () => void };
 export type VisitLine = { key: string; name: string; sub?: string; price: string };
 
-const ROUND = 'flex:0 0 52px;width:52px;height:52px;border:1px solid #E1E4E9;border-radius:999px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;cursor:pointer';
+const ROUND = 'flex:0 0 52px;width:52px;height:52px;border:1px solid #E6E8EC;border-radius:999px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;cursor:pointer';
 
 const Ico = ({ children }: { children: ReactNode }) => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5E6673" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" style={S('flex:0 0 auto')} aria-hidden="true">{children}</svg>;
 export const ICON_TIME = <><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></>;
@@ -62,16 +62,16 @@ export function VisitSheet(p: {
       {p.status}
     </div>
     {p.tags}
-    <div style={S('display:flex;align-items:center;gap:14px;padding:16px;border:1px solid #E6E8EC;border-radius:22px')}>
+    <div style={S('display:flex;align-items:center;gap:14px;padding:16px;border:1px solid #E6E8EC;border-radius:24px')}>
       <Avatar name={p.name} photo={p.photo} size="xl" />
       <div style={S('flex:1 1 auto;min-width:0')}>
-        <div style={S('font-size:19px;font-weight:600;letter-spacing:-0.02em;line-height:1.2;overflow-wrap:anywhere')}>{p.name}</div>
-        <div style={S('margin-top:2px;font-size:13.5px;color:#5E6673;overflow-wrap:anywhere')}>{p.sub}</div>
+        <div style={S('font-size:20px;font-weight:600;letter-spacing:-0.02em;line-height:1.2;overflow-wrap:anywhere')}>{p.name}</div>
+        <div style={S('margin-top:2px;font-size:13px;color:#5E6673;overflow-wrap:anywhere')}>{p.sub}</div>
       </div>
       {p.clientAction}
     </div>
     {p.banner}
-    <div className="sum-rows" style={S('padding:2px 16px;border:1px solid #E6E8EC;border-radius:22px;background:#FFFFFF')}>
+    <div className="sum-rows" style={S('padding:2px 16px;border:1px solid #E6E8EC;border-radius:24px;background:#FFFFFF')}>
       {p.details.map((d) => {
         const inner = (<>
           {d.photo !== undefined ? <span style={S('display:flex;margin:-4px 0')}><Avatar name={d.value} photo={d.photo} size="xs" /></span> : <Ico>{d.icon}</Ico>}
@@ -82,18 +82,18 @@ export function VisitSheet(p: {
       })}
     </div>
     <div style={S('display:flex;flex-direction:column;gap:10px')}>
-      <h3 style={S('margin:0;font-size:17px;font-weight:600;letter-spacing:-0.01em')}>Services</h3>
+      <h3 style={S('margin:0;font-size:16px;font-weight:600;letter-spacing:-0.01em')}>Services</h3>
       {p.lines.map((l) => (
         <div key={l.key} style={S('display:flex;align-items:center;gap:12px')}>
           <span style={S('flex:0 0 4px;align-self:stretch;min-height:28px;border-radius:999px;background:#B9AEFB')} />
           <span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{l.name}</span>{!!l.sub && <span style={S('display:block;font-size:13px;color:#5E6673')}>{l.sub}</span>}</span>
-          <span style={S('flex:0 0 auto;font-size:14.5px;font-weight:500')}>{l.price}</span>
+          <span style={S('flex:0 0 auto;font-size:15px;font-weight:500')}>{l.price}</span>
         </div>
       ))}
-      {!p.lines.length && !!p.fallback && <div style={S('font-size:14.5px;color:#4A525E')}>{p.fallback}</div>}
+      {!p.lines.length && !!p.fallback && <div style={S('font-size:15px;color:#5E6673')}>{p.fallback}</div>}
     </div>
     {!!p.extra?.length && (
-      <div className="sum-rows" style={S('padding:2px 16px;border:1px solid #E6E8EC;border-radius:22px')}>
+      <div className="sum-rows" style={S('padding:2px 16px;border:1px solid #E6E8EC;border-radius:24px')}>
         {p.extra.map(([l, v]) => <div key={l} style={S('display:flex;justify-content:space-between;gap:12px;padding:13px 0;font-size:15px')}><span style={S('color:#5E6673;overflow-wrap:anywhere')}>{l}</span><span style={S('font-weight:500;white-space:nowrap')}>{v}</span></div>)}
       </div>
     )}
@@ -101,7 +101,7 @@ export function VisitSheet(p: {
       {p.message}
       <div>
         <div style={S('display:flex;justify-content:space-between;align-items:baseline;gap:12px')}><span style={S('color:#5E6673;font-size:14px')}>Total</span><span style={S('color:#5E6673;font-size:16px')}>{p.total}</span></div>
-        <div style={S('display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:2px')}><span style={S('font-size:15px;font-weight:600')}>{p.label}</span><span style={S('font-size:22px;font-weight:600;letter-spacing:-0.02em')}>{p.total}</span></div>
+        <div style={S('display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:2px')}><span style={S('font-size:15px;font-weight:600')}>{p.label}</span><span style={S('font-size:20px;font-weight:600;letter-spacing:-0.02em')}>{p.total}</span></div>
       </div>
       {p.actions}
     </div>

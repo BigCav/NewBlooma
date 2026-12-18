@@ -65,9 +65,9 @@ export function MobileCalendar({ c, props, drawer }: { c: ReturnType<typeof useC
               <div key={b.id} style={S('display:flex;align-items:center;gap:12px')}>
                 <span style={S('flex:0 0 60px;white-space:nowrap;font-size:13px;color:#5E6673')}>{b.startText}</span>
                 <button onClick={() => ('book' in b ? b.book() : b.isBlock ? openBlock(b.id) : openBooking(b.id))} aria-label={b.label}
-                  style={S(b.isBlock ? 'flex:1 1 0;min-width:0;min-height:64px;box-sizing:border-box;padding:10px 16px;border:1px solid #DDE0E6;border-radius:18px;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;font:inherit;color:#4A525E;background:' + HATCH : 'book' in b ? 'flex:1 1 0;min-width:0;min-height:56px;box-sizing:border-box;padding:8px 16px;border:1px dashed #C9CED6;border-radius:18px;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;font:inherit;color:#0E1116;background:transparent' : (b as any).style)}>
-                  <span style={S('min-width:0')}><span style={S('display:block;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{b.client}</span><span style={S('display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{b.sub}</span></span>
-                  <span style={S('flex:0 0 auto;font-size:13.5px;font-weight:500')}>{'book' in b ? 'Book' : b.priceText}</span>
+                  style={S(b.isBlock ? 'flex:1 1 0;min-width:0;min-height:64px;box-sizing:border-box;padding:10px 16px;border:1px solid #E6E8EC;border-radius:16px;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;font:inherit;color:#5E6673;background:' + HATCH : 'book' in b ? 'flex:1 1 0;min-width:0;min-height:56px;box-sizing:border-box;padding:8px 16px;border:1px dashed #C4C9D2;border-radius:16px;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;font:inherit;color:#0E1116;background:transparent' : (b as any).style)}>
+                  <span style={S('min-width:0')}><span style={S('display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{b.client}</span><span style={S('display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{b.sub}</span></span>
+                  <span style={S('flex:0 0 auto;font-size:13px;font-weight:500')}>{'book' in b ? 'Book' : b.priceText}</span>
                 </button>
               </div>
   );
@@ -88,7 +88,7 @@ export function MobileCalendar({ c, props, drawer }: { c: ReturnType<typeof useC
           {stats.map(([l, v]) => (
             <div key={l} style={S(TILE)}>
               <div style={S('color:#5E6673;font-size:13px')}>{l}</div>
-              <div style={S('margin-top:4px;font-size:24px;line-height:1.15;font-weight:600;letter-spacing:-0.02em;overflow-wrap:anywhere')}>{v}</div>
+              <div style={S('margin-top:4px;font-size:26px;line-height:1.15;font-weight:600;letter-spacing:-0.02em;overflow-wrap:anywhere')}>{v}</div>
             </div>
           ))}
         </div>
@@ -99,10 +99,10 @@ export function MobileCalendar({ c, props, drawer }: { c: ReturnType<typeof useC
         <div style={S('display:flex;align-items:center;justify-content:space-between;gap:12px')}>
           <div style={S('min-width:0')}>
             <h1 style={S('margin:0;font-size:30px;line-height:1.1;font-weight:600;letter-spacing:-0.03em')}>{pageTitle}</h1>
-            <p style={S('margin:4px 0 0;color:#5E6673;font-size:14.5px')}>{pageSubtitle}</p>
+            <p style={S('margin:4px 0 0;color:#5E6673;font-size:15px')}>{pageSubtitle}</p>
           </div>
           <button onClick={() => { if (searchOpen) setQuery(''); setSearchOpen(!searchOpen); }} aria-label={searchOpen ? 'Close search' : 'Search'} aria-expanded={searchOpen}
-            style={S('flex:0 0 44px;width:44px;height:44px;border:1px solid ' + (searchOpen ? '#0E1116' : '#E1E4E9') + ';border-radius:999px;background:' + (searchOpen ? '#0E1116' : '#FFFFFF') + ';display:flex;align-items:center;justify-content:center;cursor:pointer')}>
+            style={S('flex:0 0 44px;width:44px;height:44px;border:1px solid ' + (searchOpen ? '#0E1116' : '#E6E8EC') + ';border-radius:999px;background:' + (searchOpen ? '#0E1116' : '#FFFFFF') + ';display:flex;align-items:center;justify-content:center;cursor:pointer')}>
             <Mag size={20} color={searchOpen ? '#FFFFFF' : '#0E1116'} />
           </button>
         </div>
@@ -116,7 +116,7 @@ export function MobileCalendar({ c, props, drawer }: { c: ReturnType<typeof useC
       </header>
 
       <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:0 20px 20px;display:flex;flex-direction:column;gap:20px')}>
-        <div role="tablist" aria-label="Calendar view" style={S('flex:0 0 auto;display:flex;gap:4px;padding:4px;margin:0 0 -8px;border-radius:999px;background:#E9ECF0')}>
+        <div role="tablist" aria-label="Calendar view" style={S('flex:0 0 auto;display:flex;gap:4px;padding:4px;margin:0 0 -8px;border-radius:999px;background:#EEF0F3')}>
           {([['day', 'Day'], ['week', 'Week']] as const).map(([v, l]) => (
             <button key={v} role="tab" onClick={() => { setNotice(''); go(day, v); }} aria-selected={view === v} style={S(seg(view === v))}>{l}</button>
           ))}
@@ -128,8 +128,8 @@ export function MobileCalendar({ c, props, drawer }: { c: ReturnType<typeof useC
               const on = d.ymd === day;
               return (
                 <button key={d.ymd} onClick={() => go(d.ymd, 'day')} aria-label={d.weekday + ' ' + d.num + (on ? ', selected' : '')} aria-current={on ? 'date' : undefined}
-                  style={S('flex:0 0 52px;height:72px;border:1px solid ' + (on ? '#0E1116' : '#E6E8EC') + ';border-radius:18px;background:' + (on ? '#0E1116' : '#FFFFFF') + ';color:' + (on ? '#FFFFFF' : '#0E1116') + ';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px')}>
-                  <span style={S('font-size:12.5px;color:' + (on ? '#D5D9E0' : '#5E6673'))}>{d.abbr}</span><span style={S('font-size:17px;font-weight:600')}>{d.num}</span>
+                  style={S('flex:0 0 52px;height:72px;border:1px solid ' + (on ? '#0E1116' : '#E6E8EC') + ';border-radius:16px;background:' + (on ? '#0E1116' : '#FFFFFF') + ';color:' + (on ? '#FFFFFF' : '#0E1116') + ';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px')}>
+                  <span style={S('font-size:13px;color:' + (on ? '#D5D9E0' : '#5E6673'))}>{d.abbr}</span><span style={S('font-size:16px;font-weight:600')}>{d.num}</span>
                 </button>
               );
             })}
@@ -138,7 +138,7 @@ export function MobileCalendar({ c, props, drawer }: { c: ReturnType<typeof useC
         {view === 'week' && (
           <div role="group" aria-label="Week" style={S('flex:0 0 auto;display:flex;align-items:center;gap:8px;margin:0;padding:8px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:999px')}>
             <button onClick={() => go(addDaysYmd(day, -7), 'week')} aria-label="Previous week" style={S('flex:0 0 44px;width:44px;height:44px;border-radius:999px;border:0;background:#F4F5F7;font-size:20px;color:#0E1116')}>‹</button>
-            <div style={S('flex:1 1 auto;min-width:0;text-align:center;white-space:nowrap')}><div style={S('font-size:15px;font-weight:600')}>{wkTitle}</div><div style={S('font-size:12.5px;color:#5E6673')}>{wkRange}</div></div>
+            <div style={S('flex:1 1 auto;min-width:0;text-align:center;white-space:nowrap')}><div style={S('font-size:15px;font-weight:600')}>{wkTitle}</div><div style={S('font-size:13px;color:#5E6673')}>{wkRange}</div></div>
             <button onClick={() => go(addDaysYmd(day, 7), 'week')} aria-label="Next week" style={S('flex:0 0 44px;width:44px;height:44px;border-radius:999px;border:0;background:#F4F5F7;font-size:20px;color:#0E1116')}>›</button>
           </div>
         )}
@@ -157,12 +157,12 @@ export function MobileCalendar({ c, props, drawer }: { c: ReturnType<typeof useC
           {!!sq && (
             <section aria-label="Search results" style={S('display:flex;flex-direction:column;gap:10px')}>
               <h2 style={S('margin:0;font-size:16px;font-weight:600')}>Search results</h2>
-              <p style={S('margin:0;color:#5E6673;font-size:13.5px')}>{(c.sres ? plural(c.sres.length, 'appointment') : 'Searching') + ' for "' + query.trim() + '"'}</p>
+              <p style={S('margin:0;color:#5E6673;font-size:13px')}>{(c.sres ? plural(c.sres.length, 'appointment') : 'Searching') + ' for "' + query.trim() + '"'}</p>
               {c.sres && c.sres.length === 0 && <Note>Nothing matches that yet. Try a client name, phone number, service or booking number.</Note>}
               {(c.sres ?? []).map((h) => { const when = dayInfo(h.dayYmd).short + ', ' + fmtMin(h.start); return (
-                <button key={h.id} onClick={() => { c.setSelId(h.id); c.setQuery(''); c.setSearchOpen(false); c.setOpen(true); c.setMode('view'); if (h.dayYmd !== day) go(h.dayYmd, 'day'); }} aria-label={h.client + ', ' + h.services + ', ' + when} style={S('display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:60px;padding:10px 14px;border:1px solid #E6E8EC;border-radius:18px;background:#FFFFFF;text-align:left;font:inherit;color:#0E1116;cursor:pointer')}>
-                  <span style={S('min-width:0;flex:1 1 auto')}><span style={S('display:block;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{h.client}</span><span style={S('display:block;font-size:12.5px;color:#5E6673;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{h.services + ' with ' + firstName(h.staff, '')}</span></span>
-                  <span style={S('flex:0 0 auto;font-size:12.5px;color:#5E6673')}>{when}</span>
+                <button key={h.id} onClick={() => { c.setSelId(h.id); c.setQuery(''); c.setSearchOpen(false); c.setOpen(true); c.setMode('view'); if (h.dayYmd !== day) go(h.dayYmd, 'day'); }} aria-label={h.client + ', ' + h.services + ', ' + when} style={S('display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:60px;padding:10px 14px;border:1px solid #E6E8EC;border-radius:16px;background:#FFFFFF;text-align:left;font:inherit;color:#0E1116;cursor:pointer')}>
+                  <span style={S('min-width:0;flex:1 1 auto')}><span style={S('display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{h.client}</span><span style={S('display:block;font-size:13px;color:#5E6673;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{h.services + ' with ' + firstName(h.staff, '')}</span></span>
+                  <span style={S('flex:0 0 auto;font-size:13px;color:#5E6673')}>{when}</span>
                 </button>); })}
             </section>
           )}
@@ -176,7 +176,7 @@ export function MobileCalendar({ c, props, drawer }: { c: ReturnType<typeof useC
                     <button onClick={() => openBooking(c.b.id)} aria-label={c.label} style={S('display:flex;flex-direction:column;align-items:flex-start;gap:14px;width:100%;padding:0;border:0;background:transparent;text-align:left;font:inherit;color:inherit;cursor:pointer')}>
                       <span style={S('display:flex;flex-wrap:wrap;gap:8px')}><Chip tone={c.status.tone}>{c.status.label}</Chip>{c.b.paid && <Chip tone="green">{c.b.paidText}</Chip>}</span>
                       <span style={S('display:block;min-width:0;max-width:100%')}>
-                        <span style={S('display:block;font-size:21px;font-weight:600;letter-spacing:-0.02em;line-height:1.2;overflow-wrap:anywhere')}>{c.b.client}</span>
+                        <span style={S('display:block;font-size:20px;font-weight:600;letter-spacing:-0.02em;line-height:1.2;overflow-wrap:anywhere')}>{c.b.client}</span>
                         <span style={S('display:block;margin-top:4px;color:#5E6673;font-size:14px;overflow-wrap:anywhere')}>{c.line}</span>
                       </span>
                     </button>
@@ -196,10 +196,10 @@ export function MobileCalendar({ c, props, drawer }: { c: ReturnType<typeof useC
 
           <section aria-label="Later today" style={S('flex-direction:column;gap:12px;display:' + (sq || (c.laterUp.length === 0 && cards.length > 0) ? 'none' : 'flex'))}>
             <div style={S('display:flex;align-items:baseline;justify-content:space-between;gap:12px')}>
-              <h2 style={S('margin:0;font-size:17px;font-weight:600;letter-spacing:-0.01em')}>{day === today ? 'Later today' : 'Appointments'}</h2>
+              <h2 style={S('margin:0;font-size:16px;font-weight:600;letter-spacing:-0.01em')}>{day === today ? 'Later today' : 'Appointments'}</h2>
               <span style={S('color:#5E6673;font-size:13px')}>{((n) => (n ? plural(n, 'appointment') : ''))(c.laterUp.filter((r) => !r.isBlock && !('book' in r)).length)}</span>
             </div>
-            {c.laterUp.length === 0 && <p style={S('margin:0;padding:18px 16px;border:1px dashed #D5D9E0;border-radius:18px;text-align:center;color:#5E6673;font-size:14px')}>{day === today ? 'Nothing else booked for today.' : 'Nothing booked for this day.'}</p>}
+            {c.laterUp.length === 0 && <p style={S('margin:0;padding:18px 16px;border:1px dashed #D5D9E0;border-radius:16px;text-align:center;color:#5E6673;font-size:14px')}>{day === today ? 'Nothing else booked for today.' : 'Nothing booked for this day.'}</p>}
             {c.laterUp.map(renderLater)}
           </section>
           {c.laterDone.length > 0 && !sq && (
@@ -214,13 +214,13 @@ export function MobileCalendar({ c, props, drawer }: { c: ReturnType<typeof useC
           <section key={d.ymd} style={S('box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:12px')}>
             <div style={S('display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px')}><h2 style={S('margin:0;font-size:16px;font-weight:600')}>{d.abbr + ' ' + d.num + (d.ymd === today ? ', today' : '')}</h2><span style={S('color:#5E6673;font-size:13px')}>{summary}</span></div>
             {hrs?.open && <div style={S('display:flex;align-items:center;gap:10px')}><div style={S('flex:1 1 auto;background:#EEF0F3;border-radius:999px')}><div style={S('height:6px;border-radius:999px;background:#0E1116;width:' + util + '%')} /></div><span style={S('flex:0 0 auto;font-size:12px;color:#5E6673')}>{util + '% booked'}</span></div>}
-            {rows.length === 0 && hrs?.open && <p style={S('margin:0;color:#5E6673;font-size:13.5px')}>Nothing booked yet.</p>}
+            {rows.length === 0 && hrs?.open && <p style={S('margin:0;color:#5E6673;font-size:13px')}>Nothing booked yet.</p>}
             {shown.map((r, i) => (
-              <div key={i} style={S('display:flex;align-items:center;gap:8px')}><span style={S('flex:0 0 60px;white-space:nowrap;font-size:12.5px;color:#5E6673')}>{r.startText}</span>
+              <div key={i} style={S('display:flex;align-items:center;gap:8px')}><span style={S('flex:0 0 60px;white-space:nowrap;font-size:13px;color:#5E6673')}>{r.startText}</span>
                 <button onClick={r.pick} aria-label={r.startText + ', ' + r.client + ', ' + r.sub}
-                  style={S('width:100%;box-sizing:border-box;min-height:52px;padding:8px 12px;border-radius:14px;border:' + (r.isBlock ? '1px solid #DDE0E6' : '0') + ';display:flex;align-items:center;gap:10px;text-align:left;font:inherit;color:#0E1116;background:' + (r.isBlock ? HATCH : '#F7F8FA') + ';cursor:pointer')}>
+                  style={S('width:100%;box-sizing:border-box;min-height:52px;padding:8px 12px;border-radius:16px;border:' + (r.isBlock ? '1px solid #E6E8EC' : '0') + ';display:flex;align-items:center;gap:10px;text-align:left;font:inherit;color:#0E1116;background:' + (r.isBlock ? HATCH : '#FAFAFB') + ';cursor:pointer')}>
                   <span style={S('flex:0 0 8px;width:8px;height:8px;border-radius:999px;background:' + r.dot)} />
-                  <span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{r.client}</span><span style={S('display:block;font-size:12.5px;color:#5E6673;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{r.sub}</span></span>
+                  <span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{r.client}</span><span style={S('display:block;font-size:13px;color:#5E6673;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{r.sub}</span></span>
                   <span style={S('flex:0 0 auto;font-size:13px;font-weight:500')}>{r.priceText}</span>
                 </button>
               </div>
@@ -240,7 +240,7 @@ export function MobileCalendar({ c, props, drawer }: { c: ReturnType<typeof useC
               <VisitSheet onClose={close} title={dayInfo(sel.b.dayYmd).short}
                 status={sel.k === 'done'
                   ? <Chip tone={sel.status.tone} size="lg">{sel.status.label}</Chip>
-                  : <button onClick={() => setSt('list')} aria-haspopup="dialog" aria-label={'Status: ' + sel.status.label + '. Change'} style={S('flex:0 0 auto;display:flex;align-items:center;gap:8px;height:42px;padding:0 14px 0 18px;border:0;border-radius:999px;font:inherit;font-size:14.5px;font-weight:500;cursor:pointer;background:' + TONE[sel.status.tone].bg + ';color:' + TONE[sel.status.tone].fg)}>
+                  : <button onClick={() => setSt('list')} aria-haspopup="dialog" aria-label={'Status: ' + sel.status.label + '. Change'} style={S('flex:0 0 auto;display:flex;align-items:center;gap:8px;height:42px;padding:0 14px 0 18px;border:0;border-radius:999px;font:inherit;font-size:15px;font-weight:500;cursor:pointer;background:' + TONE[sel.status.tone].bg + ';color:' + TONE[sel.status.tone].fg)}>
                     {sel.status.label}
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
                   </button>}
@@ -252,7 +252,7 @@ export function MobileCalendar({ c, props, drawer }: { c: ReturnType<typeof useC
                 clientAction={<button onClick={c.startMessage} aria-label={'Message ' + firstName(sel.b.client, '')} style={S(RING)}>
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E1116" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="3" /><path d="m4.5 7.5 7.5 5.5 7.5-5.5" /></svg>
                 </button>}
-                banner={sel.b.forms && <a href={'/clients/forms?c=' + sel.b.clientId} style={S('display:block;border-radius:16px;text-decoration:none;padding:12px 14px;font-size:13.5px;font-weight:500;background:' + TONE[sel.b.forms.level === 'alert' ? 'red' : 'amber'].bg + ';color:' + TONE[sel.b.forms.level === 'alert' ? 'red' : 'amber'].fg)}>{sel.b.forms.text}<span style={S('display:block;margin-top:2px;font-size:12.5px;font-weight:600;text-decoration:underline')}>Open forms</span></a>}
+                banner={sel.b.forms && <a href={'/clients/forms?c=' + sel.b.clientId} style={S('display:block;border-radius:16px;text-decoration:none;padding:12px 14px;font-size:13px;font-weight:500;background:' + TONE[sel.b.forms.level === 'alert' ? 'red' : 'amber'].bg + ';color:' + TONE[sel.b.forms.level === 'alert' ? 'red' : 'amber'].fg)}>{sel.b.forms.text}<span style={S('display:block;margin-top:2px;font-size:13px;font-weight:600;text-decoration:underline')}>Open forms</span></a>}
                 details={[
                   { label: 'Time', value: sel.time, icon: ICON_TIME },
                   ...(sel.wait ? [{ label: 'Processing', value: 'Processing ' + sel.wait, icon: ICON_WAIT }] : []),

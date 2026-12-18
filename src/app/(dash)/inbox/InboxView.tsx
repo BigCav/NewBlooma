@@ -109,11 +109,11 @@ export type InboxCtl = C;
 function Pager({ c, m }: { c: C; m: boolean }) {
   if (c.pages <= 1) return null;
   const from = c.pageNo * PER_PAGE + 1, to = Math.min(c.rows.length, (c.pageNo + 1) * PER_PAGE);
-  const B = (label: string, target: number, off: boolean) => <button className="ghost" onClick={() => c.goPage(target)} disabled={off} aria-label={label + ' page'} style={S('flex:0 0 auto;height:' + (m ? 44 : 40) + 'px;padding:0 18px;border:1px solid #E1E4E9;border-radius:999px;background:#FFFFFF;color:#0E1116;font-size:13.5px;font-weight:500')}>{label}</button>;
+  const B = (label: string, target: number, off: boolean) => <button className="ghost" onClick={() => c.goPage(target)} disabled={off} aria-label={label + ' page'} style={S('flex:0 0 auto;height:' + (m ? 44 : 40) + 'px;padding:0 18px;border:1px solid #E6E8EC;border-radius:999px;background:#FFFFFF;color:#0E1116;font-size:13px;font-weight:500')}>{label}</button>;
   return (
     <nav aria-label="Inbox pages" style={S('display:flex;align-items:center;justify-content:space-between;gap:12px;padding:' + (m ? '12px 8px 0' : '14px 20px') + ';' + (m ? '' : 'border-top:1px solid #E6E8EC'))}>
       {B('Previous', c.pageNo - 1, c.pageNo === 0)}
-      <span style={S('color:#5E6673;font-size:13.5px;text-align:center')}>{`${from}–${to} of ${c.rows.length}`}<br />{`Page ${c.pageNo + 1} of ${c.pages}`}</span>
+      <span style={S('color:#5E6673;font-size:13px;text-align:center')}>{`${from}–${to} of ${c.rows.length}`}<br />{`Page ${c.pageNo + 1} of ${c.pages}`}</span>
       {B('Next', c.pageNo + 1, c.pageNo >= c.pages - 1)}
     </nav>
   );
@@ -128,11 +128,11 @@ function Row({ c, i, m }: { c: C; i: InboxItem; m: boolean }) {
     <button className="s-row" onClick={() => c.select(i.id)} aria-label={`${i.client}, ${TYPES[i.type].label}, ${i.summary}${i.unread ? ', unread' : ''}`} style={S(st)}>
       <Avatar name={i.client} size="md" />
       <span style={S('flex:1 1 auto;min-width:0')}>
-        <span style={S('display:flex;align-items:center;gap:8px;min-width:0')}><span style={S('min-width:0;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{i.client}</span>{i.unread && <span aria-hidden="true" style={S('flex:0 0 8px;width:8px;height:8px;border-radius:999px;background:#5B3DF5')} />}</span>
+        <span style={S('display:flex;align-items:center;gap:8px;min-width:0')}><span style={S('min-width:0;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{i.client}</span>{i.unread && <span aria-hidden="true" style={S('flex:0 0 8px;width:8px;height:8px;border-radius:999px;background:#5B3DF5')} />}</span>
         <span style={S('display:block;margin-top:2px;font-size:13px;color:#5E6673;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{i.summary}</span>
         <Chips i={i} />
       </span>
-      <span style={S('flex:0 0 auto;align-self:flex-start;margin-top:4px;font-size:12.5px;color:#5E6673')}>{i.time}</span>
+      <span style={S('flex:0 0 auto;align-self:flex-start;margin-top:4px;font-size:13px;color:#5E6673')}>{i.time}</span>
     </button>
   );
 }
@@ -141,14 +141,14 @@ function Row({ c, i, m }: { c: C; i: InboxItem; m: boolean }) {
 function MRow({ c, i }: { c: C; i: InboxItem }) {
   const need = needsAction(i);
   return (
-    <button className="s-row" onClick={() => c.select(i.id)} aria-label={`${i.client}, ${TYPES[i.type].label}, ${i.summary}${i.unread ? ', unread' : ''}`} style={S('display:flex;align-items:flex-start;gap:14px;width:100%;box-sizing:border-box;padding:16px;border-radius:22px;text-align:left;font:inherit;color:#0E1116;cursor:pointer;' + (need ? 'background:' + TONE.amber.bg + ';border:1px solid #F6D9A8' : 'background:#FFFFFF;border:1px solid #E6E8EC'))}>
+    <button className="s-row" onClick={() => c.select(i.id)} aria-label={`${i.client}, ${TYPES[i.type].label}, ${i.summary}${i.unread ? ', unread' : ''}`} style={S('display:flex;align-items:flex-start;gap:14px;width:100%;box-sizing:border-box;padding:16px;border-radius:24px;text-align:left;font:inherit;color:#0E1116;cursor:pointer;' + (need ? 'background:' + TONE.amber.bg + ';border:1px solid #F6D9A8' : 'background:#FFFFFF;border:1px solid #E6E8EC'))}>
       <Avatar name={i.client} size="lg" />
       <span style={S('flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px')}>
         <span style={S('display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0')}>
           <span style={S('display:flex;align-items:center;gap:8px;min-width:0')}><span style={S('min-width:0;font-size:16px;font-weight:600;letter-spacing:-0.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{i.client}</span>{i.unread && <span aria-hidden="true" style={S('flex:0 0 9px;width:9px;height:9px;border-radius:999px;background:#5B3DF5')} />}</span>
-          <span style={S('flex:0 0 auto;font-size:12.5px;color:#5E6673')}>{i.time}</span>
+          <span style={S('flex:0 0 auto;font-size:13px;color:#5E6673')}>{i.time}</span>
         </span>
-        <span style={S('display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;font-size:14px;color:#4A525E;font-weight:' + (i.unread ? 500 : 400))}>{i.summary}</span>
+        <span style={S('display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;font-size:14px;color:#5E6673;font-weight:' + (i.unread ? 500 : 400))}>{i.summary}</span>
         <Chips i={i} />
       </span>
     </button>
@@ -167,7 +167,7 @@ function Desktop({ c }: { c: C }) {
             <div role="group" aria-label="Filter inbox" style={S('display:flex;flex-wrap:wrap;gap:8px')}>
               {FILTERS.map((f) => <FilterChip key={f.id} on={c.filter === f.id} onClick={() => c.setFilter(f.id)}>{f.label}</FilterChip>)}
             </div>
-            <span style={S('display:flex;align-items:center;gap:16px;color:#5E6673;font-size:13.5px')}>
+            <span style={S('display:flex;align-items:center;gap:16px;color:#5E6673;font-size:13px')}>
               {c.rows.length === c.items.length ? `${c.items.length} in total` : `${c.rows.length} of ${c.items.length}`}
               <button onClick={c.markAll} disabled={c.unread === 0} style={S(filterChipCss(false) + dim(c.unread === 0))}>Mark all as read</button>
             </span>

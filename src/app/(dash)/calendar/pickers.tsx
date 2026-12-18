@@ -34,7 +34,7 @@ export function ServicePicker({ services, selected, onPick, onCat, initialCat, c
           const nt = why || (note?.(x) ?? '');
           return (
             <button key={x.id} onClick={() => { if (!why) onPick(x.id); }} aria-pressed={on} aria-disabled={!!why}
-              style={S('width:100%;box-sizing:border-box;min-height:56px;padding:10px 16px;border-radius:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;font:inherit;cursor:' + (why ? 'default' : 'pointer') + ';opacity:' + (why ? 0.55 : 1) + ';color:#0E1116;border:1px solid ' + (on ? '#0E1116' : '#E1E4E9') + ';background:' + (on ? '#F4F5F7' : '#FFFFFF') + (on ? ';box-shadow:inset 0 0 0 1px #0E1116' : ''))}>
+              style={S('width:100%;box-sizing:border-box;min-height:56px;padding:10px 16px;border-radius:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;font:inherit;cursor:' + (why ? 'default' : 'pointer') + ';opacity:' + (why ? 0.55 : 1) + ';color:#0E1116;border:1px solid ' + (on ? '#0E1116' : '#E6E8EC') + ';background:' + (on ? '#F4F5F7' : '#FFFFFF') + (on ? ';box-shadow:inset 0 0 0 1px #0E1116' : ''))}>
               <span style={S('min-width:0')}><span style={S('display:block;font-size:15px;font-weight:600')}>{x.name}</span><span style={S('display:block;font-size:13px;color:#5E6673')}>{duration(x.dur) + (nt ? ', ' + nt : '')}</span></span>
               <span style={S('flex:0 0 auto;display:flex;align-items:center;gap:10px')}><span style={S('font-size:15px;font-weight:500')}>{dollars(x.priceCents)}</span>
                 {on && <span aria-hidden="true" style={S('flex:0 0 22px;width:22px;height:22px;border-radius:999px;background:#0E1116;display:flex;align-items:center;justify-content:center')}><Icon name="tick" size={12} color="#FFFFFF" w={3} /></span>}
@@ -50,7 +50,7 @@ export function ServicePicker({ services, selected, onPick, onCat, initialCat, c
             const on = selected.includes(x.id);
             return (
               <button key={x.id} onClick={() => onPick(x.id)} aria-pressed={on}
-                style={S('width:100%;box-sizing:border-box;min-height:56px;padding:10px 16px;border-radius:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;font:inherit;cursor:pointer;color:#0E1116;border:1px solid ' + (on ? '#0E1116' : '#E1E4E9') + ';background:' + (on ? '#F4F5F7' : '#FFFFFF') + (on ? ';box-shadow:inset 0 0 0 1px #0E1116' : ''))}>
+                style={S('width:100%;box-sizing:border-box;min-height:56px;padding:10px 16px;border-radius:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;font:inherit;cursor:pointer;color:#0E1116;border:1px solid ' + (on ? '#0E1116' : '#E6E8EC') + ';background:' + (on ? '#F4F5F7' : '#FFFFFF') + (on ? ';box-shadow:inset 0 0 0 1px #0E1116' : ''))}>
                 <span style={S('min-width:0')}><span style={S('display:block;font-size:15px;font-weight:600')}>{x.name}</span><span style={S('display:block;font-size:13px;color:#5E6673')}>{'+' + duration(x.dur)}</span></span>
                 <span style={S('flex:0 0 auto;display:flex;align-items:center;gap:10px')}><span style={S('font-size:15px;font-weight:500')}>{'+' + dollars(x.priceCents)}</span>
                   <span aria-hidden="true" style={S('flex:0 0 22px;width:22px;height:22px;border-radius:999px;display:flex;align-items:center;justify-content:center;' + (on ? 'background:#0E1116' : 'border:1px solid #D5D9E0'))}>{on ? <Icon name="tick" size={12} color="#FFFFFF" w={3} /> : <Icon name="plus" size={12} color="#0E1116" w={2.2} />}</span>
@@ -73,14 +73,14 @@ export function TeamPicker({ team, selected, onPick, anyLabel, offers }: {
   team.forEach((m) => list.push({ id: m.id, name: m.name, role: m.role || 'Team member', photo: m.photo }));
   const n = list.length;
   return (
-    <div role="group" aria-label="Team member" style={S("display:flex;flex-direction:column;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:20px;overflow:hidden;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4;color:#0E1116")}>
+    <div role="group" aria-label="Team member" style={S("display:flex;flex-direction:column;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:16px;overflow:hidden;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4;color:#0E1116")}>
       {list.map((m, i) => {
         const off = !m.isAny && !!offers && !offers(m.id);
         const on = selected === m.id && !off;
-        const textColor = off ? '#8A93A0' : '#0E1116', subColor = off ? '#A3AAB5' : '#5E6673';
+        const textColor = off ? '#8A93A0' : '#0E1116', subColor = off ? '#8A93A0' : '#5E6673';
         return (
           <button key={m.id} onClick={() => { if (off) return; onPick(!on || m.isAny ? m.id : ''); }} disabled={off} aria-pressed={on}
-            style={S('display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;min-height:60px;padding:10px 16px;border:0;' + (i < n - 1 ? 'border-bottom:1px solid #EEF0F3;' : '') + 'text-align:left;font:inherit;background:' + (on ? '#F4F5F7' : (off ? '#FAFBFC' : 'transparent')))}>
+            style={S('display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;min-height:60px;padding:10px 16px;border:0;' + (i < n - 1 ? 'border-bottom:1px solid #EEF0F3;' : '') + 'text-align:left;font:inherit;background:' + (on ? '#F4F5F7' : (off ? '#FAFAFB' : 'transparent')))}>
             <span style={off ? S('display:flex;opacity:.55') : S('display:flex')}>
               {m.isAny
                 ? <Avatar name="" size="md" icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3A2BB5" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="8.5" r="3.5" /><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5" /><path d="M16 5.2a3.4 3.4 0 0 1 0 6.6M18.5 14.8c1.6.8 2.6 2.4 3 5.2" /></svg>} />

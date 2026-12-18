@@ -33,9 +33,9 @@ export function DayStrip({ days, selected, onPick, width = 60, pickClosed, label
         const sub = on ? '#D5D9E0' : d.closed ? '#8A93A0' : '#5E6673';
         return (
           <button key={d.ymd} onClick={() => { if (!d.closed || pickClosed) onPick(d.ymd); }} disabled={d.closed && !pickClosed} aria-pressed={on} aria-label={d.full + (d.closed ? ', closed' : '')} style={S(dayCss(on, d.closed, width))}>
-            <span style={S(`font-size:12.5px;color:${sub}`)}>{d.abbr}</span>
-            <span style={S('font-size:17px;font-weight:600')}>{d.num}</span>
-            <span style={S(`font-size:11.5px;color:${sub}`)}>{d.month.slice(0, 3)}</span>
+            <span style={S(`font-size:13px;color:${sub}`)}>{d.abbr}</span>
+            <span style={S('font-size:16px;font-weight:600')}>{d.num}</span>
+            <span style={S(`font-size:12px;color:${sub}`)}>{d.month.slice(0, 3)}</span>
           </button>
         );
       })}
@@ -44,7 +44,7 @@ export function DayStrip({ days, selected, onPick, width = 60, pickClosed, label
 }
 
 const slotCss = (on: boolean, ok: boolean, current: boolean) =>
-  `width:100%;height:44px;padding:0;border-radius:14px;font-size:14px;font-weight:500;font-family:inherit;border:1px solid ${on ? '#0E1116' : ok ? (current ? '#5E6673' : '#E1E4E9') : '#EEF0F3'};background:${on ? '#0E1116' : ok ? '#FFFFFF' : '#F4F5F7'};color:${on ? '#FFFFFF' : ok ? '#0E1116' : '#8A93A0'}${ok ? ';cursor:pointer' : ';text-decoration:line-through;cursor:default'}`;
+  `width:100%;height:44px;padding:0;border-radius:16px;font-size:14px;font-weight:500;font-family:inherit;border:1px solid ${on ? '#0E1116' : ok ? (current ? '#5E6673' : '#E6E8EC') : '#EEF0F3'};background:${on ? '#0E1116' : ok ? '#FFFFFF' : '#F4F5F7'};color:${on ? '#FFFFFF' : ok ? '#0E1116' : '#8A93A0'}${ok ? ';cursor:pointer' : ';text-decoration:line-through;cursor:default'}`;
 
 /** The times of a day (minutes after midnight). A time that cannot be booked is struck through; `current` marks the time a booking already has. */
 export function TimeGrid({ times, selected, onPick, cols = 'repeat(4,minmax(0,1fr))', current, label, labelledBy }: {

@@ -68,19 +68,19 @@ export function NewApptWizard({ c, props, onCancel }: { c: ReturnType<typeof use
           { icon: ICONS.repeat, text: !rep.every ? 'Does not repeat' : everyText(rep.every) + ', ' + (rep.ready && n <= rep.rows.length ? n + ' of ' + (rep.rows.length + 1) + ' dates' : plural(rep.more + 1, 'appointment')), step: REPEAT },
         ]} />
         <div style={S('display:flex;flex-direction:column;gap:10px')}>
-          <div style={S('display:flex;align-items:center;justify-content:space-between')}><h3 style={S('margin:0;font-size:17px;font-weight:600;letter-spacing:-0.01em')}>Services</h3><button onClick={() => jump(1)} style={S('border:0;background:transparent;font:inherit;font-size:14px;font-weight:500;text-decoration:underline;cursor:pointer;color:#0E1116')}>Edit</button></div>
+          <div style={S('display:flex;align-items:center;justify-content:space-between')}><h3 style={S('margin:0;font-size:16px;font-weight:600;letter-spacing:-0.01em')}>Services</h3><button onClick={() => jump(1)} style={S('border:0;background:transparent;font:inherit;font-size:14px;font-weight:500;text-decoration:underline;cursor:pointer;color:#0E1116')}>Edit</button></div>
           {plan.sel.map((v) => (
             <div key={v.id} style={S('display:flex;align-items:center;gap:12px')}>
               <span style={S('flex:0 0 4px;align-self:stretch;border-radius:999px;background:#B9AEFB')} />
               <span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{v.name}</span><span style={S('display:block;font-size:13px;color:#5E6673')}>{duration(v.dur) + (nf.staff && !offered(v.id, nf.staff) ? ', with ' + firstName(staffName((offers[v.id] ?? [])[0] ?? ''), '') : '')}</span></span>
-              <span style={S('flex:0 0 auto;font-size:14.5px;font-weight:500')}>{dollars(v.priceCents)}</span>
+              <span style={S('flex:0 0 auto;font-size:15px;font-weight:500')}>{dollars(v.priceCents)}</span>
             </div>
           ))}
         </div>
       </>)}
       {pick && step === 4 && (
         <BottomSheet label="Repeat" onClose={() => setPick(false)} z={7}>
-          <div style={S('display:flex;align-items:center;justify-content:space-between;gap:12px')}><h2 style={S('margin:0;font-size:22px;font-weight:600;letter-spacing:-0.02em')}>Repeat</h2><button onClick={() => setPick(false)} aria-label="Close" style={S(RING)}>{CLOSE}</button></div>
+          <div style={S('display:flex;align-items:center;justify-content:space-between;gap:12px')}><h2 style={S('margin:0;font-size:20px;font-weight:600;letter-spacing:-0.02em')}>Repeat</h2><button onClick={() => setPick(false)} aria-label="Close" style={S(RING)}>{CLOSE}</button></div>
           <RepeatDone r={rep} onDone={() => setPick(false)} />
         </BottomSheet>
       )}

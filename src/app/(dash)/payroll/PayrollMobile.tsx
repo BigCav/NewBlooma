@@ -20,7 +20,7 @@ function Week({ p, days, big }: { p: PayRow; days: number; big?: boolean }) {
     <div style={S(`display:grid;grid-template-columns:repeat(${days},1fr);gap:${big ? 6 : 4}px`)}>
       {p.cells.map((x) => (
         <div key={x.day} style={S('min-width:0;text-align:center')}>
-          <div style={S('font-size:11.5px;color:#8A93A0;margin-bottom:4px')}>{x.day}</div>
+          <div style={S('font-size:12px;color:#8A93A0;margin-bottom:4px')}>{x.day}</div>
           <div style={S(`padding:${big ? 12 : 8}px 2px;line-height:1.25;border-radius:12px;font-size:${big ? 13.5 : 12}px;` + CELL[x.kind])}>{x.txt}</div>
         </div>
       ))}
@@ -31,7 +31,7 @@ function Week({ p, days, big }: { p: PayRow; days: number; big?: boolean }) {
 export function PayRows({ c, onOpen }: { c: PayrollCtl; onOpen: (id: string) => void }) {
   return (<>
         {c.tab === 'time' && c.rows.map((p) => (
-          <button key={p.id} onClick={() => onOpen(p.id)} aria-label={`${p.name}, ${p.total} ${p.planned}`} style={S(CARD + ';display:flex;flex-direction:column;gap:14px;width:100%;text-align:left;font:inherit;color:#0E1116;cursor:pointer;border-radius:22px;padding:16px')}>
+          <button key={p.id} onClick={() => onOpen(p.id)} aria-label={`${p.name}, ${p.total} ${p.planned}`} style={S(CARD + ';display:flex;flex-direction:column;gap:14px;width:100%;text-align:left;font:inherit;color:#0E1116;cursor:pointer;border-radius:24px;padding:16px')}>
             <span style={S('display:flex;align-items:center;gap:14px')}>
               <Avatar name={p.name} photo={p.photo} size="lg" />
               <span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:16px;font-weight:600;letter-spacing:-0.01em;overflow-wrap:anywhere')}>{p.name}</span><span style={S('display:block;font-size:13px;color:#5E6673')}>{p.role}</span></span>
@@ -39,14 +39,14 @@ export function PayRows({ c, onOpen }: { c: PayrollCtl; onOpen: (id: string) => 
               {CHEV}
             </span>
             <Week p={p} days={c.days} />
-            {c.w === 0 && p.canClock && <span style={S('display:flex;align-items:center;gap:8px;font-size:13px;color:#5E6673')}><span style={S('width:8px;height:8px;border-radius:999px;background:' + (p.inSince ? '#14A06A' : '#C3C8D0'))} />{p.inSince ? 'In since ' + p.inSince : 'Not clocked in'}</span>}
+            {c.w === 0 && p.canClock && <span style={S('display:flex;align-items:center;gap:8px;font-size:13px;color:#5E6673')}><span style={S('width:8px;height:8px;border-radius:999px;background:' + (p.inSince ? '#12805C' : '#C4C9D2'))} />{p.inSince ? 'In since ' + p.inSince : 'Not clocked in'}</span>}
           </button>
         ))}
 
         {c.tab === 'comm' && c.owner && c.rows.map((p) => {
           const t = payTone(c.over, p.paid);
           return (
-            <button key={p.id} onClick={() => onOpen(p.id)} aria-label={`${p.name}, ${dollars(p.commission + p.tips)}, ${t.label}`} style={S(CARD + ';display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;color:#0E1116;cursor:pointer;border-radius:22px;padding:16px')}>
+            <button key={p.id} onClick={() => onOpen(p.id)} aria-label={`${p.name}, ${dollars(p.commission + p.tips)}, ${t.label}`} style={S(CARD + ';display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;color:#0E1116;cursor:pointer;border-radius:24px;padding:16px')}>
               <Avatar name={p.name} photo={p.photo} size="lg" />
               <span style={S('flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px')}>
                 <span style={S('font-size:16px;font-weight:600;letter-spacing:-0.01em;overflow-wrap:anywhere')}>{p.name}</span>
@@ -81,9 +81,9 @@ export function PayrollMobile({ c, drawer, startId, onClose }: { c: PayrollCtl; 
           </div>
         )}
         <div role="group" aria-label="Pay period" style={S('box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;padding:8px;display:flex;align-items:center;gap:8px;border-radius:999px')}>
-          <button onClick={() => c.go(c.w + 1)} disabled={c.w >= 104} aria-label="Previous week" style={S('flex:0 0 44px;width:44px;height:44px;border-radius:999px;border:0;background:#F4F5F7;font-size:20px;color:' + (c.w >= 104 ? '#B5BBC5' : '#0E1116'))}>‹</button>
-          <div style={S('flex:1 1 auto;min-width:0;text-align:center;white-space:nowrap')}><div style={S('font-size:15px;font-weight:600')}>{c.title}</div><div style={S('font-size:12.5px;color:#5E6673')}>{c.range}</div></div>
-          <button onClick={() => c.go(c.w - 1)} disabled={c.w === 0} aria-label="Next week" style={S('flex:0 0 44px;width:44px;height:44px;border-radius:999px;border:0;background:#F4F5F7;font-size:20px;color:' + (c.w === 0 ? '#B5BBC5' : '#0E1116'))}>›</button>
+          <button onClick={() => c.go(c.w + 1)} disabled={c.w >= 104} aria-label="Previous week" style={S('flex:0 0 44px;width:44px;height:44px;border-radius:999px;border:0;background:#F4F5F7;font-size:20px;color:' + (c.w >= 104 ? '#C4C9D2' : '#0E1116'))}>‹</button>
+          <div style={S('flex:1 1 auto;min-width:0;text-align:center;white-space:nowrap')}><div style={S('font-size:15px;font-weight:600')}>{c.title}</div><div style={S('font-size:13px;color:#5E6673')}>{c.range}</div></div>
+          <button onClick={() => c.go(c.w - 1)} disabled={c.w === 0} aria-label="Next week" style={S('flex:0 0 44px;width:44px;height:44px;border-radius:999px;border:0;background:#F4F5F7;font-size:20px;color:' + (c.w === 0 ? '#C4C9D2' : '#0E1116'))}>›</button>
         </div>
         <div style={S('display:flex;gap:12px')}>{stat('Hours worked', c.hoursText)}{c.owner && stat('Team payout', dollars(c.pay))}</div>
         {!!c.notice && !open && <Notice>{c.notice}</Notice>}
@@ -107,13 +107,13 @@ function TimePage({ c, p, onBack, onEdit }: { c: PayrollCtl; p: PayRow; onBack: 
       <ScreenHeader title={p.name} avatar={p.name} photo={p.photo} onBack={onBack} />
       <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:16px 20px 24px;display:flex;flex-direction:column;gap:16px')}>
         <div>
-          <h2 style={S('margin:0;font-size:40px;line-height:1.1;font-weight:600;letter-spacing:-0.03em')}>{p.total}</h2>
+          <h2 style={S('margin:0;font-size:38px;line-height:1.1;font-weight:600;letter-spacing:-0.03em')}>{p.total}</h2>
           <p style={S('margin:4px 0 0;font-size:14px;color:#5E6673')}>{p.planned} · {c.title}, {c.range}</p>
         </div>
         <section style={S(CARD)}><Week p={p} days={c.days} big /></section>
         {clock && (
-          <div style={S(CARD + ';display:flex;align-items:center;gap:10px;font-size:14.5px')}>
-            <span style={S('width:10px;height:10px;border-radius:999px;background:' + (p.inSince ? '#14A06A' : '#C3C8D0'))} />{p.inSince ? 'In since ' + p.inSince : 'Not clocked in'}
+          <div style={S(CARD + ';display:flex;align-items:center;gap:10px;font-size:15px')}>
+            <span style={S('width:10px;height:10px;border-radius:999px;background:' + (p.inSince ? '#12805C' : '#C4C9D2'))} />{p.inSince ? 'In since ' + p.inSince : 'Not clocked in'}
           </div>
         )}
         {!!c.notice && <Notice>{c.notice}</Notice>}
@@ -133,13 +133,13 @@ function TimePage({ c, p, onBack, onEdit }: { c: PayrollCtl; p: PayRow; onBack: 
 
 function CommPage({ c, p, onBack }: { c: PayrollCtl; p: PayRow; onBack: () => void }) {
   const t = payTone(c.over, p.paid);
-  const stat = (l: string, v: number) => <div key={l} style={S(TILE)}><div style={S('font-size:13px;color:#5E6673')}>{l}</div><div style={S('margin-top:2px;font-size:22px;font-weight:600;letter-spacing:-0.02em')}>{dollars(v)}</div></div>;
+  const stat = (l: string, v: number) => <div key={l} style={S(TILE)}><div style={S('font-size:13px;color:#5E6673')}>{l}</div><div style={S('margin-top:2px;font-size:20px;font-weight:600;letter-spacing:-0.02em')}>{dollars(v)}</div></div>;
   return (
     <div role="dialog" data-layer="right" aria-label="Commission" style={S(PAGE)}>
       <ScreenHeader title={p.name} avatar={p.name} photo={p.photo} onBack={onBack} />
       <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:16px 20px 24px;display:flex;flex-direction:column;gap:16px')}>
         <div>
-          <h2 style={S('margin:0;font-size:40px;line-height:1.1;font-weight:600;letter-spacing:-0.03em')}>{dollars(p.commission + p.tips)}</h2>
+          <h2 style={S('margin:0;font-size:38px;line-height:1.1;font-weight:600;letter-spacing:-0.03em')}>{dollars(p.commission + p.tips)}</h2>
           <div style={S('display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px')}>
             <Chip tone={t.tone}>{t.label}</Chip>
             <span style={S('font-size:13px;color:#5E6673')}>commission + tips · {c.title}</span>
@@ -151,9 +151,9 @@ function CommPage({ c, p, onBack }: { c: PayrollCtl; p: PayRow; onBack: () => vo
         <section style={S(CARD + ';display:flex;flex-direction:column;gap:12px')}>
           <div style={S('font-size:15px;font-weight:600')}>Service commission</div>
           <div style={S('display:flex;align-items:center;justify-content:space-between;gap:12px')}>
-            <button onClick={() => c.bump(p, -5)} aria-label="Lower commission rate" style={S('flex:0 0 52px;width:52px;height:52px;border-radius:999px;border:1px solid #E1E4E9;background:#FFFFFF;font-size:22px;color:#0E1116;cursor:pointer')}>−</button>
+            <button onClick={() => c.bump(p, -5)} aria-label="Lower commission rate" style={S('flex:0 0 52px;width:52px;height:52px;border-radius:999px;border:1px solid #E6E8EC;background:#FFFFFF;font-size:20px;color:#0E1116;cursor:pointer')}>−</button>
             <span style={S('font-size:28px;font-weight:600;letter-spacing:-0.02em')}>{pct(p.rate)}</span>
-            <button onClick={() => c.bump(p, 5)} aria-label="Raise commission rate" style={S('flex:0 0 52px;width:52px;height:52px;border-radius:999px;border:1px solid #E1E4E9;background:#FFFFFF;font-size:22px;color:#0E1116;cursor:pointer')}>+</button>
+            <button onClick={() => c.bump(p, 5)} aria-label="Raise commission rate" style={S('flex:0 0 52px;width:52px;height:52px;border-radius:999px;border:1px solid #E6E8EC;background:#FFFFFF;font-size:20px;color:#0E1116;cursor:pointer')}>+</button>
           </div>
           <div style={S('font-size:13px;color:#5E6673')}>Includes {pct(p.prodPct)} on product sales ({dollars(p.commission)} commission before tips).</div>
         </section>

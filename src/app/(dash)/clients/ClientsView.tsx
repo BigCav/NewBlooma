@@ -87,25 +87,25 @@ function MobileClientView({ c, sel }: { c: C; sel: ClientRow }) {
       <Chip tone={TAG_TONE[sel.tag]} size="lg">{sel.tag}</Chip>
     </div>
     {!!c.notice && <Notice>{c.notice}</Notice>}
-    <div style={S('display:flex;align-items:center;gap:14px;padding:16px;border:1px solid #E6E8EC;border-radius:22px')}>
+    <div style={S('display:flex;align-items:center;gap:14px;padding:16px;border:1px solid #E6E8EC;border-radius:24px')}>
       <Avatar name={sel.name} size="xl" />
       <div style={S('flex:1 1 auto;min-width:0')}>
-        <div style={S('font-size:19px;font-weight:600;letter-spacing:-0.02em;line-height:1.2;overflow-wrap:anywhere')}>{sel.name}</div>
-        <div style={S('margin-top:2px;font-size:13.5px;color:#5E6673;overflow-wrap:anywhere')}>{sel.email || 'No email'}</div>
+        <div style={S('font-size:20px;font-weight:600;letter-spacing:-0.02em;line-height:1.2;overflow-wrap:anywhere')}>{sel.name}</div>
+        <div style={S('margin-top:2px;font-size:13px;color:#5E6673;overflow-wrap:anywhere')}>{sel.email || 'No email'}</div>
       </div>
       <Link href={`/clients/${sel.id}?v=messages`} aria-label={'Messages with ' + c.first} style={S(RING)}>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E1116" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="3" /><path d="m4.5 7.5 7.5 5.5 7.5-5.5" /></svg>
       </Link>
     </div>
-    <div className="sum-rows" style={S('padding:2px 16px;border:1px solid #E6E8EC;border-radius:22px')}>
+    <div className="sum-rows" style={S('padding:2px 16px;border:1px solid #E6E8EC;border-radius:24px')}>
       {rows.map(([l, v, icon]) => (
         <div key={l} style={S('display:flex;align-items:center;gap:12px;padding:13px 0')}>{ic(icon)}
-          <span style={S('min-width:0')}><span style={S('display:block;font-size:12.5px;color:#5E6673')}>{l}</span><span style={S('display:block;font-size:15px;overflow-wrap:anywhere')}>{v}</span></span>
+          <span style={S('min-width:0')}><span style={S('display:block;font-size:13px;color:#5E6673')}>{l}</span><span style={S('display:block;font-size:15px;overflow-wrap:anywhere')}>{v}</span></span>
         </div>
       ))}
     </div>
     <div style={S('display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px')}>
-      {([['Visits', String(sel.visits)], ['Total spent', dollars(sel.spentCents)]] as [string, string][]).map(([l, v]) => <div key={l} style={S(TILE)}><div style={S('font-size:13px;color:#5E6673')}>{l}</div><div style={S('margin-top:4px;font-size:22px;font-weight:600;letter-spacing:-0.02em')}>{v}</div></div>)}
+      {([['Visits', String(sel.visits)], ['Total spent', dollars(sel.spentCents)]] as [string, string][]).map(([l, v]) => <div key={l} style={S(TILE)}><div style={S('font-size:13px;color:#5E6673')}>{l}</div><div style={S('margin-top:4px;font-size:20px;font-weight:600;letter-spacing:-0.02em')}>{v}</div></div>)}
     </div>
     <div style={S('position:sticky;bottom:-40px;margin:auto -20px -40px;padding:14px 20px 28px;background:#FFFFFF;border-top:1px solid #EEF0F3;display:flex;flex-direction:column;gap:12px')}>
       {!!c.error && <FieldError>{c.error}</FieldError>}
@@ -152,7 +152,7 @@ function Desktop({ c }: { c: C }) {
               {FILTERS.map((f) => <FilterChip key={f.id} on={c.filter === f.id} onClick={() => c.setFilter(f.id)}>{f.label}</FilterChip>)}
             </div>
             <div style={S('display:flex;align-items:center;gap:16px')}>
-              <span style={S('color:#5E6673;font-size:13.5px')}>{`Showing ${shown} of ${c.count}`}</span>
+              <span style={S('color:#5E6673;font-size:13px')}>{`Showing ${shown} of ${c.count}`}</span>
               {c.owner && <ClientsDownload rows={sorted.rows} all={sorted.rows.length === c.items.length} today={c.today} />}
             </div>
           </div>
@@ -193,7 +193,7 @@ function Mobile({ c, drawer }: { c: C; drawer?: boolean }) {
             <li key={r.id}>
               <button onClick={() => c.select(r.id)} aria-label={`${r.name}, ${r.tag}, last visit ${r.last}`} style={S(rowS)}>
                 <Avatar name={r.name} size="lg" />
-                <span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{r.name}</span><span style={S('display:block;font-size:12.5px;color:#5E6673;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{sub(r)}</span></span>
+                <span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{r.name}</span><span style={S('display:block;font-size:13px;color:#5E6673;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{sub(r)}</span></span>
                 <Chip tone={TAG_TONE[r.tag]}>{r.tag}</Chip>
               </button>
             </li>

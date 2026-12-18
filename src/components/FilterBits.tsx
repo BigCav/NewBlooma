@@ -5,7 +5,7 @@ import { CLOSE, Icon, RING } from '@/components/ui';
 import { TONE } from '@/lib/tones';
 
 /** 52px on purpose: this button sits beside the 52px main button of the page (and its 52px search box), so the row lines up. */
-const FILTER_RING = 'flex:0 0 52px;width:52px;height:52px;border:1px solid #E1E4E9;border-radius:999px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;position:relative';
+const FILTER_RING = 'flex:0 0 52px;width:52px;height:52px;border:1px solid #E6E8EC;border-radius:999px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;position:relative';
 
 /** The filter button (a filter icon, not the three dots of More actions) that sits left of a page's main button and opens its filter. A dot shows while a filter is on. */
 export function FilterButton({ onClick, active, label = 'Filter' }: { onClick: () => void; active: boolean; label?: string }) {
@@ -20,7 +20,7 @@ export function FilterButton({ onClick, active, label = 'Filter' }: { onClick: (
 /** Shown under the buttons while a filter is on, so it is clear the list is not complete. Tapping it clears the filter. */
 export function ActiveFilter({ label, onClear }: { label: string; onClear: () => void }) {
   return (
-    <button type="button" onClick={onClear} aria-label={'Showing ' + label + '. Clear filter'} style={S('align-self:flex-start;display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 8px 0 14px;border:0;border-radius:999px;background:' + TONE.purple.bg + ';color:' + TONE.purple.fg + ';font:inherit;font-size:13.5px;font-weight:500;cursor:pointer')}>
+    <button type="button" onClick={onClear} aria-label={'Showing ' + label + '. Clear filter'} style={S('align-self:flex-start;display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 8px 0 14px;border:0;border-radius:999px;background:' + TONE.purple.bg + ';color:' + TONE.purple.fg + ';font:inherit;font-size:13px;font-weight:500;cursor:pointer')}>
       {label}
       <Icon name="close" size={14} w={2.2} decorative />
     </button>

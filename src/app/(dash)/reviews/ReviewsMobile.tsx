@@ -20,13 +20,13 @@ function Stars({ n, size }: { n: number; size: number }) {
 /** One review. The reviewer's circle is 48 on the phone and 40 on a computer. */
 export function ReviewCard({ r, onOpen, size = 'lg' }: { r: ReviewRow; onOpen: () => void; size?: AvatarSize }) {
   return (
-          <button onClick={onOpen} aria-label={`${r.name}, ${plural(r.stars, 'star')}, ${r.reply ? 'replied' : 'needs reply'}`} style={S('display:flex;align-items:flex-start;gap:14px;width:100%;box-sizing:border-box;padding:16px;border-radius:22px;border:1px solid ' + (r.reply ? '#E6E8EC' : '#F6D9A8') + ';background:#FFFFFF;text-align:left;font:inherit;color:#0E1116;cursor:pointer')}>
+          <button onClick={onOpen} aria-label={`${r.name}, ${plural(r.stars, 'star')}, ${r.reply ? 'replied' : 'needs reply'}`} style={S('display:flex;align-items:flex-start;gap:14px;width:100%;box-sizing:border-box;padding:16px;border-radius:24px;border:1px solid ' + (r.reply ? '#E6E8EC' : '#F6D9A8') + ';background:#FFFFFF;text-align:left;font:inherit;color:#0E1116;cursor:pointer')}>
             <Avatar name={r.name} size={size} />
             <span style={S('flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px')}>
-              <span style={S('display:flex;align-items:center;justify-content:space-between;gap:10px')}><span style={S('min-width:0;font-size:16px;font-weight:600;letter-spacing:-0.01em;overflow-wrap:anywhere')}>{r.name}</span><span style={S('flex:0 0 auto;font-size:12.5px;color:#5E6673')}>{r.date}</span></span>
+              <span style={S('display:flex;align-items:center;justify-content:space-between;gap:10px')}><span style={S('min-width:0;font-size:16px;font-weight:600;letter-spacing:-0.01em;overflow-wrap:anywhere')}>{r.name}</span><span style={S('flex:0 0 auto;font-size:13px;color:#5E6673')}>{r.date}</span></span>
               <Stars n={r.stars} size={15} />
-              <span style={S('display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;font-size:14.5px;color:#0E1116')}>{r.text}</span>
-              <span style={S('font-size:12.5px;color:#8A93A0;overflow-wrap:anywhere')}>{r.svc} with {r.pro}</span>
+              <span style={S('display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;font-size:15px;color:#0E1116')}>{r.text}</span>
+              <span style={S('font-size:13px;color:#8A93A0;overflow-wrap:anywhere')}>{r.svc} with {r.pro}</span>
               <span style={S('align-self:flex-start;margin-top:4px')}><Chip tone={r.reply ? 'green' : 'amber'}>{r.reply ? 'Replied' : 'Needs reply'}</Chip></span>
             </span>
           </button>
@@ -51,13 +51,13 @@ export function ReviewsMobile({ c, filters, drawer, startId, onClose }: { c: Rev
       <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:0 20px 20px;display:flex;flex-direction:column;gap:14px')}>
         <section aria-label="Rating summary" style={S('box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px;padding:20px;display:flex;align-items:center;gap:20px')}>
           <div style={S('flex:0 0 auto')}>
-            <div style={S('font-size:44px;line-height:1;font-weight:600;letter-spacing:-0.04em')}>{c.avg.toFixed(1)}</div>
+            <div style={S('font-size:38px;line-height:1;font-weight:600;letter-spacing:-0.04em')}>{c.avg.toFixed(1)}</div>
             <div aria-hidden="true" style={S('margin-top:6px;font-size:16px;letter-spacing:2px')}><span className="star-on" style={S('color:#E8A317')}>{STARS.slice(0, rounded)}</span><span style={S('color:#D5D9E0')}>{STARS.slice(rounded)}</span></div>
             <div style={S('margin-top:4px;color:#5E6673;font-size:13px')}>{plural(c.n, 'review')}</div>
           </div>
           <div style={S('flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:6px')}>
             {[5, 4, 3, 2, 1].map((k) => { const cnt = c.rows.filter((r) => r.stars === k).length; return (
-              <div key={k} style={S('display:flex;align-items:center;gap:8px;font-size:12.5px;color:#5E6673')}><span style={S('flex:0 0 12px')}>{k}</span><div style={S('flex:1 1 auto;background:#EEF0F3;border-radius:999px')}><div style={S('height:6px;border-radius:999px;background:#0E1116;width:' + (c.n ? Math.round(cnt / c.n * 100) : 0) + '%')} /></div><span style={S('flex:0 0 20px;text-align:right')}>{cnt}</span></div>
+              <div key={k} style={S('display:flex;align-items:center;gap:8px;font-size:13px;color:#5E6673')}><span style={S('flex:0 0 12px')}>{k}</span><div style={S('flex:1 1 auto;background:#EEF0F3;border-radius:999px')}><div style={S('height:6px;border-radius:999px;background:#0E1116;width:' + (c.n ? Math.round(cnt / c.n * 100) : 0) + '%')} /></div><span style={S('flex:0 0 20px;text-align:right')}>{cnt}</span></div>
             ); })}
           </div>
         </section>
@@ -87,7 +87,7 @@ function ReviewPage({ c, r, onBack }: { c: ReviewsCtl; r: ReviewRow; onBack: () 
       <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:16px 20px 24px;display:flex;flex-direction:column;gap:16px')}>
         <div>
           <Stars n={r.stars} size={26} />
-          <p style={S('margin:12px 0 0;font-size:17px;line-height:1.4;overflow-wrap:anywhere')}>{r.text}</p>
+          <p style={S('margin:12px 0 0;font-size:16px;line-height:1.4;overflow-wrap:anywhere')}>{r.text}</p>
         </div>
         <DetailRows go={() => {}} rows={[
           { icon: ICONS.scissors, text: r.svc },
@@ -95,8 +95,8 @@ function ReviewPage({ c, r, onBack }: { c: ReviewsCtl; r: ReviewRow; onBack: () 
           { icon: ICONS.day, text: r.date },
         ]} />
         {!!r.reply && (
-          <div style={S('box-sizing:border-box;padding:14px 16px;border:1px solid #E1E4E9;border-radius:16px;background:#FFFFFF')}>
-            <div style={S('font-size:12.5px;color:#5E6673')}>Reply from {c.salonName}</div>
+          <div style={S('box-sizing:border-box;padding:14px 16px;border:1px solid #E6E8EC;border-radius:16px;background:#FFFFFF')}>
+            <div style={S('font-size:13px;color:#5E6673')}>Reply from {c.salonName}</div>
             <div style={S('margin-top:3px;font-size:15px;overflow-wrap:anywhere')}>{r.reply}</div>
           </div>
         )}
@@ -116,9 +116,9 @@ function ReplyPage({ c, r }: { c: ReviewsCtl; r: ReviewRow }) {
     <div role="dialog" data-layer="right" aria-label="Reply" style={S(PAGE + ';z-index:6')}>
       <ScreenHeader title={'Reply to ' + firstName(r.name)} onBack={c.closeReply} />
       <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:16px 20px 24px;display:flex;flex-direction:column;gap:14px')}>
-        <div style={S('box-sizing:border-box;padding:14px 16px;border:1px solid #E6E8EC;border-radius:20px;background:#FFFFFF;display:flex;flex-direction:column;gap:6px')}>
+        <div style={S('box-sizing:border-box;padding:14px 16px;border:1px solid #E6E8EC;border-radius:16px;background:#FFFFFF;display:flex;flex-direction:column;gap:6px')}>
           <Stars n={r.stars} size={16} />
-          <div style={S('font-size:14.5px;overflow-wrap:anywhere')}>{r.text}</div>
+          <div style={S('font-size:15px;overflow-wrap:anywhere')}>{r.text}</div>
         </div>
         <Field label="Your reply" htmlFor={'rp-' + r.id}>
           <textarea id={'rp-' + r.id} rows={7} value={c.text} onChange={(e) => c.setText(e.target.value)} placeholder="Thank them or make it right" style={{ ...FIELD_IN, resize: 'none' }} />

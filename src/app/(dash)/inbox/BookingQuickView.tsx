@@ -11,15 +11,15 @@ import type { InboxBooking } from './shared';
 export function BookingCard({ b, onOpen }: { b: InboxBooking; onOpen: () => void }) {
   const what = b.lines.map((l) => l.name).join(' + ') || 'Appointment';
   return (
-    <button onClick={onOpen} aria-haspopup="dialog" aria-label={`Booking ${b.ref}, ${what}, ${b.day}. Quick view`} style={S('display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:12px 14px 12px 16px;border:1px solid #E6E8EC;border-radius:22px;background:#FFFFFF;font:inherit;text-align:left;color:#0E1116;cursor:pointer')}>
+    <button onClick={onOpen} aria-haspopup="dialog" aria-label={`Booking ${b.ref}, ${what}, ${b.day}. Quick view`} style={S('display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:12px 14px 12px 16px;border:1px solid #E6E8EC;border-radius:24px;background:#FFFFFF;font:inherit;text-align:left;color:#0E1116;cursor:pointer')}>
       <span style={S('flex:1 1 auto;min-width:0')}>
         <span style={S('display:flex;align-items:center;gap:8px')}>
-          <span style={S('font-size:14.5px;font-weight:600')}>{b.ref ? 'Booking ' + b.ref : 'Booking'}</span>
+          <span style={S('font-size:15px;font-weight:600')}>{b.ref ? 'Booking ' + b.ref : 'Booking'}</span>
           <Chip tone={bookingStatus(b.status).tone}>{bookingStatus(b.status).label}</Chip>
         </span>
         <span style={S('display:block;margin-top:2px;font-size:13px;color:#5E6673;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{what}, {b.day}, {b.time.split(' to ')[0]}</span>
       </span>
-      <span style={S('flex:0 0 auto;display:flex;align-items:center;gap:4px;font-size:13.5px;font-weight:500')}>
+      <span style={S('flex:0 0 auto;display:flex;align-items:center;gap:4px;font-size:13px;font-weight:500')}>
         Quick view
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0E1116" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9.5 6 6 6-6 6" /></svg>
       </span>

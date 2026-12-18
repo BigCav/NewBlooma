@@ -21,7 +21,7 @@ export function ClientMatches({ query, pickedId, onPick, mobile }: { query: stri
       {hits.map((h) => (
         <li key={h.id}><button role="option" aria-selected="false" onClick={() => onPick(h)} className="ghost" style={S('display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;box-sizing:border-box;min-height:' + (mobile ? 48 : 44) + 'px;padding:6px 12px;border:0;border-radius:12px;background:transparent;text-align:left;font:inherit;color:#0E1116;cursor:pointer')}>
           <span style={S('font-size:14px;font-weight:600;overflow-wrap:anywhere')}>{h.name}</span>
-          <span style={S('font-size:12.5px;color:#5E6673;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0')}>{h.sub}</span>
+          <span style={S('font-size:13px;color:#5E6673;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0')}>{h.sub}</span>
         </button></li>
       ))}
     </ul>

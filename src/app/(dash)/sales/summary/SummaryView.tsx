@@ -31,8 +31,8 @@ const NOTE = 'margin:0;padding-top:12px;font-size:13px;line-height:1.5;color:#5E
 
 function Row({ label, value, strong, sub }: { label: string; value: string; strong?: boolean; sub?: string }) {
   return (
-    <div style={S('display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:13px 0;font-size:14.5px;' + (strong ? 'font-weight:600;' : ''))}>
-      <span style={S('min-width:0')}>{label}{sub && <span style={S('display:block;margin-top:2px;font-size:12.5px;font-weight:400;color:#5E6673')}>{sub}</span>}</span>
+    <div style={S('display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:13px 0;font-size:15px;' + (strong ? 'font-weight:600;' : ''))}>
+      <span style={S('min-width:0')}>{label}{sub && <span style={S('display:block;margin-top:2px;font-size:13px;font-weight:400;color:#5E6673')}>{sub}</span>}</span>
       <span style={S('white-space:nowrap;font-variant-numeric:tabular-nums')}>{value}</span>
     </div>
   );
@@ -41,7 +41,7 @@ function Row({ label, value, strong, sub }: { label: string; value: string; stro
 function Card({ title, label, children }: { title: string; label: string; children: React.ReactNode }) {
   return (
     <section aria-label={label} style={S(CARD)}>
-      <h3 style={S('margin:0 0 6px;font-size:17px;font-weight:600;letter-spacing:-0.01em')}>{title}</h3>
+      <h3 style={S('margin:0 0 6px;font-size:16px;font-weight:600;letter-spacing:-0.01em')}>{title}</h3>
       {children}
     </section>
   );
@@ -95,15 +95,15 @@ function Body({ d, from, to, today, presets, m }: { d: Summary; from: string; to
   const chip = (on: boolean) => filterChipCss(on, m) + ';display:inline-flex;align-items:center;text-decoration:none';
   const stat = (label: string, v: string, last?: boolean) => (
     <div style={S('flex:1 1 ' + (m ? '40%' : '0') + ';min-width:0;padding:' + (m ? '4px 0' : '2px 28px') + ';' + (!m && !last ? 'border-right:1px solid #EEF0F3;' : ''))}>
-      <div style={S('color:#5E6673;font-size:13.5px')}>{label}</div>
+      <div style={S('color:#5E6673;font-size:13px')}>{label}</div>
       <div style={S('margin-top:6px;font-size:' + (m ? 28 : 34) + 'px;line-height:1.1;font-weight:500;letter-spacing:-0.03em;font-variant-numeric:tabular-nums')}>{v}</div>
     </div>
   );
-  const input = 'box-sizing:border-box;height:' + (m ? 44 : 40) + 'px;padding:0 12px;border:1px solid #E1E4E9;border-radius:999px;font:inherit;font-size:13.5px;color:#0E1116;background:#FFFFFF;min-height:0;width:auto';
+  const input = 'box-sizing:border-box;height:' + (m ? 44 : 40) + 'px;padding:0 12px;border:1px solid #E6E8EC;border-radius:999px;font:inherit;font-size:13px;color:#0E1116;background:#FFFFFF;min-height:0;width:auto';
   const col = 'flex:1 1 ' + (m ? '100%' : '420px') + ';min-width:0;display:flex;flex-direction:column;gap:20px';
   if (m) {
     const stat = (label: string, v: string) => <StatCard key={label} label={label} value={v} />;
-    const card = (title: string, label: string, children: React.ReactNode) => <section key={label} aria-label={label} style={S(CARD + ';padding:18px 20px')}><h3 style={S('margin:0 0 4px;font-size:17px;font-weight:600;letter-spacing:-0.01em')}>{title}</h3>{children}</section>;
+    const card = (title: string, label: string, children: React.ReactNode) => <section key={label} aria-label={label} style={S(CARD + ';padding:18px 20px')}><h3 style={S('margin:0 0 4px;font-size:16px;font-weight:600;letter-spacing:-0.01em')}>{title}</h3>{children}</section>;
     return (<>
       <Period from={from} to={to} today={today} presets={presets} />
       <section aria-label="At a glance" style={S('display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px')}>
@@ -166,7 +166,7 @@ function Body({ d, from, to, today, presets, m }: { d: Summary; from: string; to
       </div>
       <form method="get" action="/sales/summary" style={S('display:flex;flex-wrap:wrap;align-items:center;gap:8px')}>
         <input type="date" name="from" aria-label="From" defaultValue={from} max={today} required style={S(input)} />
-        <span style={S('color:#5E6673;font-size:13.5px')}>to</span>
+        <span style={S('color:#5E6673;font-size:13px')}>to</span>
         <input type="date" name="to" aria-label="To" defaultValue={to} max={today} required style={S(input)} />
         <button type="submit" style={S(BLACK_SM + (m ? ';height:44px' : ''))}>Show</button>
       </form>

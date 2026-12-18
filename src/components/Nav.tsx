@@ -119,7 +119,7 @@ export function SideNav({ slug, unread, role }: { slug: string; unread: number; 
       const pressed = open === id;
       return (
         <button key={id} type="button" className="rail-link" onClick={() => setOpen(pressed ? null : id)} aria-expanded={pressed} aria-controls="subpanel" aria-current={on ? 'page' : undefined} title={label}
-          style={{ height: 44, borderRadius: 14, border: 0, font: 'inherit', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', background: on ? '#0E1116' : pressed ? '#DDE0E5' : 'transparent', color: on ? '#fff' : pressed ? '#0E1116' : '#4A525E', ...extra }}>
+          style={{ height: 44, borderRadius: 14, border: 0, font: 'inherit', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', background: on ? '#0E1116' : pressed ? '#E6E8EC' : 'transparent', color: on ? '#fff' : pressed ? '#0E1116' : '#5E6673', ...extra }}>
           {ICON[id]()}
           <span className="rail-label">{label}</span>
         </button>
@@ -127,7 +127,7 @@ export function SideNav({ slug, unread, role }: { slug: string; unread: number; 
     }
     return (
       <Link key={id} href={href} className="rail-link" aria-label={id === 'inbox' && unread > 0 ? `${label}, ${unread} need attention` : label} title={label} aria-current={on ? 'page' : undefined} target={ext ? '_blank' : undefined}
-        style={{ width: 44, height: 44, borderRadius: 14, display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', background: on ? '#0E1116' : 'transparent', color: on ? '#fff' : '#4A525E', ...extra }}>
+        style={{ width: 44, height: 44, borderRadius: 14, display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', background: on ? '#0E1116' : 'transparent', color: on ? '#fff' : '#5E6673', ...extra }}>
         {ICON[id]()}
         <span className="rail-label">{label}</span>
         {id === 'inbox' && unread > 0 && <span aria-hidden="true" className="rail-badge" style={badgeCss('#F4F5F7')}>{unread > 9 ? '9+' : unread}</span>}
@@ -151,7 +151,7 @@ export function SideNav({ slug, unread, role }: { slug: string; unread: number; 
       {item('store')}
       {visibleTo('settings', role) && item('settings')}
       <form action={signOut} style={{ display: 'contents' }}>
-        <button type="submit" className="rail-link" title="Sign out" style={{ height: 44, borderRadius: 14, border: 0, font: 'inherit', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', background: 'transparent', color: '#4A525E' }}>
+        <button type="submit" className="rail-link" title="Sign out" style={{ height: 44, borderRadius: 14, border: 0, font: 'inherit', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', background: 'transparent', color: '#5E6673' }}>
           {ICON.signout()}
           <span className="rail-label">Sign out</span>
         </button>

@@ -165,7 +165,7 @@ function Desktop({ c }: { c: C }) {
             <div role="group" aria-label="Filter services" style={S('display:flex;flex-wrap:wrap;gap:8px')}>
               {chips.map((x) => <FilterChip key={x.id} on={filter === x.id} onClick={() => setFilter(x.id)}>{x.label}</FilterChip>)}
             </div>
-            <span style={S('color:#5E6673;font-size:13.5px')}>{'Showing ' + rows.length + ' of ' + services.length}</span>
+            <span style={S('color:#5E6673;font-size:13px')}>{'Showing ' + rows.length + ' of ' + services.length}</span>
           </div>
           <DeskTable cols={COLS} sorted={sorted} onPick={c.select} isOn={(s) => c.open && mode === 'edit' && selectedId === s.id} label={rowLabel} />
           {rows.length === 0 && <Note inList>{services.length === 0 ? (c.canEdit ? 'No services yet. Add a category, then your first service.' : 'No services yet.') : 'Nothing matches "' + c.query.trim() + '".'}</Note>}
@@ -209,8 +209,8 @@ function Mobile({ c, drawer }: { c: C; drawer?: boolean }) {
             <li key={s.id}>
               <button onClick={() => c.select(s.id)} aria-label={rowLabel(s)} style={S('display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:68px;padding:10px 16px;border:0;border-bottom:1px solid #EEF0F3;background:transparent;text-align:left;font:inherit;color:#0E1116;cursor:pointer')}>
                 <span style={S(tile(s.catIdx, s.cat))}>{initialsOf(s.name, { fallback: 'S' })}</span>
-                <span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{s.name}{s.addon && <span style={S('margin-left:8px')}><Chip size="xs" tone="purple">Add-on</Chip></span>}</span><span style={S('display:block;font-size:12.5px;color:#5E6673;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{duration(s.dur) + ', ' + s.cat}</span></span>
-                <span style={S('flex:0 0 auto;text-align:right')}><span style={S('display:block;font-size:14.5px;font-weight:600')}>{dollars(s.priceCents)}</span><span style={S('display:block;margin-top:2px')}><Chip tone={s.online ? 'green' : 'grey'}>{s.online ? 'Online' : 'Hidden'}</Chip></span></span>
+                <span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{s.name}{s.addon && <span style={S('margin-left:8px')}><Chip size="xs" tone="purple">Add-on</Chip></span>}</span><span style={S('display:block;font-size:13px;color:#5E6673;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{duration(s.dur) + ', ' + s.cat}</span></span>
+                <span style={S('flex:0 0 auto;text-align:right')}><span style={S('display:block;font-size:15px;font-weight:600')}>{dollars(s.priceCents)}</span><span style={S('display:block;margin-top:2px')}><Chip tone={s.online ? 'green' : 'grey'}>{s.online ? 'Online' : 'Hidden'}</Chip></span></span>
               </button>
             </li>
           ))}

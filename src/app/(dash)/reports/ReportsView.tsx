@@ -18,7 +18,7 @@ const CARD = (pad: number) => `box-sizing:border-box;background:#FFFFFF;border:1
 const HEAD = 'display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px';
 
 function Head({ title, right }: { title: string; right: string }) {
-  return <div style={S(HEAD)}><h2 style={S('margin:0;font-size:16px;font-weight:600')}>{title}</h2><span style={S('color:#5E6673;font-size:13.5px')}>{right}</span></div>;
+  return <div style={S(HEAD)}><h2 style={S('margin:0;font-size:16px;font-weight:600')}>{title}</h2><span style={S('color:#5E6673;font-size:13px')}>{right}</span></div>;
 }
 
 function useReports(props: Props) {
@@ -59,7 +59,7 @@ function Body({ c, m }: { c: C; m: boolean }) {
         {p.bars.map((b, i) => (
           <div key={b[0]} role="img" aria-label={b[0] + ', ' + dollars(b[1])} style={S('flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px')}>
             {!m && <span style={S('font-size:12px;color:#5E6673;white-space:nowrap')}>{dollars(b[1])}</span>}
-            <div style={S('width:100%;height:' + Math.max(4, Math.round(max ? b[1] / max * barMax : 0)) + 'px;border-radius:10px;background:' + (i === p.hi ? '#0E1116' : '#DADDE4'))} />
+            <div style={S('width:100%;height:' + Math.max(4, Math.round(max ? b[1] / max * barMax : 0)) + 'px;border-radius:8px;background:' + (i === p.hi ? '#0E1116' : '#D5D9E0'))} />
             <span style={S('font-size:12px;font-weight:500;white-space:nowrap')}>{b[0]}</span>
           </div>
         ))}
@@ -68,13 +68,13 @@ function Body({ c, m }: { c: C; m: boolean }) {
   );
   const services = (
     <section style={S(CARD(pad))}><Head title="Top services" right="By revenue" />
-      {p.services.length === 0 && <span style={S('color:#5E6673;font-size:13.5px')}>No appointments in this period.</span>}
+      {p.services.length === 0 && <span style={S('color:#5E6673;font-size:13px')}>No appointments in this period.</span>}
       <ol style={S('margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:16px')}>
         {p.services.map((s) => (
           <li key={s[0]} style={S('display:flex;flex-direction:column;gap:8px')}>
-            <div style={S('display:flex;align-items:baseline;justify-content:space-between;gap:12px')}><span style={S('min-width:0;font-size:14.5px;font-weight:600;overflow-wrap:anywhere')}>{s[0]}</span><span style={S('flex:0 0 auto;font-size:14.5px;font-weight:600')}>{dollars(s[2])}</span></div>
+            <div style={S('display:flex;align-items:baseline;justify-content:space-between;gap:12px')}><span style={S('min-width:0;font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{s[0]}</span><span style={S('flex:0 0 auto;font-size:15px;font-weight:600')}>{dollars(s[2])}</span></div>
             <div style={S('height:8px;border-radius:999px;background:#EEF0F3;overflow:hidden')}><div style={S('height:100%;border-radius:999px;background:#0E1116;width:' + (smax ? Math.round(s[2] / smax * 100) : 0) + '%')} /></div>
-            <span style={S('font-size:12.5px;color:#5E6673')}>{plural(s[1], 'appointment')}</span>
+            <span style={S('font-size:13px;color:#5E6673')}>{plural(s[1], 'appointment')}</span>
           </li>
         ))}
       </ol></section>
@@ -86,9 +86,9 @@ function Body({ c, m }: { c: C; m: boolean }) {
           <li key={t[0]} style={S('display:flex;align-items:center;gap:12px')}>
             <Avatar name={t[0]} photo={(t[3] && c.photos?.[t[3]]) || c.photos?.['n:' + t[0]] || null} size="md" />
             <div style={S('flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:6px')}>
-              <div style={S('display:flex;align-items:baseline;justify-content:space-between;gap:12px')}><span style={S('min-width:0;font-size:14.5px;font-weight:600;overflow-wrap:anywhere')}>{t[0]}</span><span style={S('flex:0 0 auto;font-size:14.5px;font-weight:600')}>{dollars(t[1])}</span></div>
+              <div style={S('display:flex;align-items:baseline;justify-content:space-between;gap:12px')}><span style={S('min-width:0;font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{t[0]}</span><span style={S('flex:0 0 auto;font-size:15px;font-weight:600')}>{dollars(t[1])}</span></div>
               <div style={S('height:8px;border-radius:999px;background:#EEF0F3;overflow:hidden')}><div style={S('height:100%;border-radius:999px;background:#0E1116;width:' + t[2] + '%')} /></div>
-              <span style={S('font-size:12.5px;color:#5E6673')}>{t[2] + '% of available time booked'}</span>
+              <span style={S('font-size:13px;color:#5E6673')}>{t[2] + '% of available time booked'}</span>
             </div>
           </li>
         ))}
@@ -104,7 +104,7 @@ function Body({ c, m }: { c: C; m: boolean }) {
         <div style={S('display:flex;align-items:center;gap:8px')}><span style={S('flex:0 0 72px')} />{DAYS.map((d) => <span key={d} style={S('flex:1 1 0;min-width:0;text-align:center;font-size:12px;color:#5E6673')}>{d}</span>)}</div>
         {c.heat.map((row) => (
           <div key={row.label} style={S('display:flex;align-items:center;gap:8px')}>
-            <span style={S('flex:0 0 72px;font-size:12.5px;color:#5E6673')}>{row.label}</span>
+            <span style={S('flex:0 0 72px;font-size:13px;color:#5E6673')}>{row.label}</span>
             {row.values.map((v, i) => <span key={i} role="img" aria-label={DAY_FULL[i] + ' ' + row.label.toLowerCase() + ', ' + (v ? v + ' percent busy' : 'closed')} style={S('flex:1 1 0;min-width:0;height:' + cellH + 'px;border-radius:8px;box-sizing:border-box;' + (v ? 'background:rgba(14,17,22,' + shade(v).toFixed(2) + ')' : 'border:1px dashed #D5D9E0'))} />)}
           </div>
         ))}
@@ -118,7 +118,7 @@ function Body({ c, m }: { c: C; m: boolean }) {
         <div role="img" aria-label={p.fresh + ' percent new clients, ' + retPct + ' percent returning clients'} style={S('display:flex;height:12px;border-radius:999px;overflow:hidden;background:#EEF0F3')}>
           <div style={S('height:100%;background:#0E1116;width:' + p.fresh + '%')} /><div style={S('height:100%;background:#D5D9E0;width:' + retPct + '%')} />
         </div>
-        <div style={S('display:flex;flex-wrap:wrap;gap:8px 24px;font-size:13.5px')}>
+        <div style={S('display:flex;flex-wrap:wrap;gap:8px 24px;font-size:13px')}>
           <span style={S('display:flex;align-items:center;gap:8px')}><span style={S('width:10px;height:10px;border-radius:999px;background:#0E1116')} />New clients, <b style={S('font-weight:600')}>{p.fresh}%</b></span>
           <span style={S('display:flex;align-items:center;gap:8px')}><span style={S('width:10px;height:10px;border-radius:999px;background:#D5D9E0')} />Returning, <b style={S('font-weight:600')}>{retPct}%</b></span>
         </div></div></section>
@@ -134,7 +134,7 @@ function Body({ c, m }: { c: C; m: boolean }) {
         <div key={l} style={S(TILE)}>
           <div style={S('color:#5E6673;font-size:13px')}>{l}</div>
           <div style={S('margin-top:2px;font-size:28px;line-height:1.1;font-weight:500;letter-spacing:-0.03em')}>{v}</div>
-          <div style={S('margin-top:6px;font-size:12.5px;color:#8A93A0')}><span style={S(dstyle(d[1]).replace('font-size:13px', 'font-size:12.5px'))}>{d[0]}</span> vs before</div>
+          <div style={S('margin-top:6px;font-size:13px;color:#8A93A0')}><span style={S(dstyle(d[1]).replace('font-size:13px', 'font-size:13px'))}>{d[0]}</span> vs before</div>
         </div>
       ))}
     </section>
@@ -145,7 +145,7 @@ function Body({ c, m }: { c: C; m: boolean }) {
     <div style={S('display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px')}>{chips}<ReportDownload p={p} heat={c.heat} /></div>
     <section aria-label="Key numbers" style={S('display:flex;flex-wrap:wrap;gap:24px 64px')}>
       {kpis.map(([l, v, d]) => (
-        <div key={l}><div style={S('color:#5E6673;font-size:13.5px')}>{l}</div><div style={S('margin-top:4px;font-size:38px;line-height:1.1;font-weight:500;letter-spacing:-0.03em')}>{v}</div>
+        <div key={l}><div style={S('color:#5E6673;font-size:13px')}>{l}</div><div style={S('margin-top:4px;font-size:38px;line-height:1.1;font-weight:500;letter-spacing:-0.03em')}>{v}</div>
           <div style={S('margin-top:6px')}><span style={S(dstyle(d[1]))}>{d[0]}</span> <span style={S('font-size:13px;color:#5E6673')}>vs {p.prev}</span></div></div>
       ))}
     </section>

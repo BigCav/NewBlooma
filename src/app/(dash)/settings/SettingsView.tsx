@@ -68,7 +68,7 @@ const CARD_D = 'display:flex;align-items:center;gap:16px;box-sizing:border-box;m
 export function SettingsCards({ pick }: { pick?: (id: string) => void }) {
   const body = (id: string, label: string, desc: string) => (<>
     <span style={S(TILE_D)}>{SEC_ICON[id]}</span>
-    <span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:16px;font-weight:600;letter-spacing:-0.01em')}>{label}</span><span style={S('display:block;margin-top:2px;font-size:13.5px;color:#5E6673')}>{desc}</span></span>
+    <span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:16px;font-weight:600;letter-spacing:-0.01em')}>{label}</span><span style={S('display:block;margin-top:2px;font-size:13px;color:#5E6673')}>{desc}</span></span>
     {CHEV}
   </>);
   return (
@@ -100,7 +100,7 @@ function Mobile({ c }: { c: C }) {
         {!!c.notice && <Notice>{c.notice}</Notice>}
         <section aria-label="Your business" style={S('display:flex;align-items:center;gap:14px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px;padding:20px')}>
           <div style={S('flex:0 0 48px;width:48px;height:48px;border-radius:16px;background:#0E1116;display:flex;align-items:center;justify-content:center')}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="7.5" /><path d="M8.5 13.5c1 1.6 2.2 2.3 3.5 2.3s2.5-.7 3.5-2.3" /></svg></div>
-          <div style={S('min-width:0')}><div style={S('font-size:17px;font-weight:600;letter-spacing:-0.01em;overflow-wrap:anywhere')}>{c.v.bizName.trim() || 'Your business'}</div><div style={S('font-size:13px;color:#5E6673;overflow-wrap:anywhere')}>{c.v.bizAddress.trim() || 'No address yet'}</div></div>
+          <div style={S('min-width:0')}><div style={S('font-size:16px;font-weight:600;letter-spacing:-0.01em;overflow-wrap:anywhere')}>{c.v.bizName.trim() || 'Your business'}</div><div style={S('font-size:13px;color:#5E6673;overflow-wrap:anywhere')}>{c.v.bizAddress.trim() || 'No address yet'}</div></div>
         </section>
         <ul style={S(ROW_LIST)}>
           {SECTIONS.map((x, i) => (

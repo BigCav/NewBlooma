@@ -163,7 +163,7 @@ function Body({ c }: { c: C }) {
             <button type="button" onClick={() => c.setConfirm(true)} disabled={c.busy || !c.preview || c.preview.reach === 0 || !c.subject.trim() || !c.text.trim()} style={S(BLACK + ';flex:0 0 auto;height:44px;padding:0 24px' + dim(c.busy || !c.preview || c.preview.reach === 0 || !c.subject.trim() || !c.text.trim()))}>Review and send</button>
           </div>
         ) : (
-          <div role="alertdialog" aria-label="Confirm sending" style={S('display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:18px;border:1px solid #E6E8EC;background:#FAFAFB')}>
+          <div role="alertdialog" aria-label="Confirm sending" style={S('display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:16px;border:1px solid #E6E8EC;background:#FAFAFB')}>
             <div style={S('font-size:15px;font-weight:600')}>Send to {plural(c.preview?.reach ?? 0, 'client')}?</div>
             <p style={S(SMALL)}>Messages go out straight away and cannot be taken back.</p>
             <div style={S('display:flex;gap:10px')}>
@@ -179,7 +179,7 @@ function Body({ c }: { c: C }) {
         {c.recent.length === 0 ? <Note>Nothing has been sent yet.</Note> : (
           <ul style={S('margin:0;padding:0;list-style:none')}>
             {c.recent.map((r, i) => (
-              <li key={i} style={S('display:flex;justify-content:space-between;gap:12px;padding:10px 0;font-size:14.5px;' + (i ? 'border-top:1px solid #EEF0F3' : ''))}>
+              <li key={i} style={S('display:flex;justify-content:space-between;gap:12px;padding:10px 0;font-size:15px;' + (i ? 'border-top:1px solid #EEF0F3' : ''))}>
                 <span style={S('min-width:0;overflow-wrap:anywhere')}>{r.name}<span style={S('color:#5E6673')}> · {KIND_LABEL[r.kind] ?? r.kind}</span></span>
                 <span style={S('flex:0 0 auto;color:#5E6673')}>{r.when}</span>
               </li>

@@ -46,7 +46,7 @@ export function NewClientFlow({ c }: { c: ClientsCtl }) {
         </>)}
 
         {kind === 'summary' && (<>
-          <div style={S('display:flex;align-items:center;gap:14px;box-sizing:border-box;padding:14px 16px;border:1px solid #E6E8EC;border-radius:20px;background:#FAFAFB')}>
+          <div style={S('display:flex;align-items:center;gap:14px;box-sizing:border-box;padding:14px 16px;border:1px solid #E6E8EC;border-radius:16px;background:#FAFAFB')}>
             <Avatar name={nc.name.trim() || '?'} size="lg" />
             <div style={S('flex:1 1 auto;min-width:0')}>
               <div style={S('font-size:16px;font-weight:600;overflow-wrap:anywhere')}>{nc.name.trim() || 'Client name'}</div>

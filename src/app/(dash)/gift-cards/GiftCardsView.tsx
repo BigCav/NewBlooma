@@ -103,9 +103,9 @@ function Panel({ c }: { c: C }) {
         {!!c.notice && <Notice>{c.notice}</Notice>}
         {close}
       </div>
-      <div style={S('box-sizing:border-box;border-radius:20px;background:#0E1116;color:#FFFFFF;padding:22px;display:flex;flex-direction:column;gap:24px')}>
-        <div style={S('display:flex;align-items:center;justify-content:space-between;gap:12px')}><span style={S('font-size:15px;font-weight:600')}>{c.salonName}</span><span style={S('font-size:12.5px;color:#C4C9D2')}>Gift card</span></div>
-        <div><div style={S('font-size:12.5px;color:#C4C9D2')}>Balance</div><div style={S('margin-top:2px;font-size:36px;line-height:1.1;font-weight:500;letter-spacing:-0.03em')}>{dollars(sel.balance)}</div></div>
+      <div style={S('box-sizing:border-box;border-radius:16px;background:#0E1116;color:#FFFFFF;padding:22px;display:flex;flex-direction:column;gap:24px')}>
+        <div style={S('display:flex;align-items:center;justify-content:space-between;gap:12px')}><span style={S('font-size:15px;font-weight:600')}>{c.salonName}</span><span style={S('font-size:13px;color:#C4C9D2')}>Gift card</span></div>
+        <div><div style={S('font-size:13px;color:#C4C9D2')}>Balance</div><div style={S('margin-top:2px;font-size:38px;line-height:1.1;font-weight:500;letter-spacing:-0.03em')}>{dollars(sel.balance)}</div></div>
         <div style={S('font-size:15px;font-weight:500;letter-spacing:0.06em;overflow-wrap:anywhere;' + MONO)}>{sel.code}</div>
       </div>
       <div style={S('display:flex;gap:10px')}>
@@ -127,7 +127,7 @@ function Panel({ c }: { c: C }) {
         <ul style={S('margin:0;padding:0;list-style:none')}>
           {hist.map((h, i) => (
             <li key={i} style={S('display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #EEF0F3')}>
-              <span style={S('min-width:0')}><span style={S('display:block;font-size:14px;font-weight:500;overflow-wrap:anywhere')}>{h.label}</span><span style={S('display:block;font-size:12.5px;color:#5E6673')}>{dLong(h.d, c.today)}</span></span>
+              <span style={S('min-width:0')}><span style={S('display:block;font-size:14px;font-weight:500;overflow-wrap:anywhere')}>{h.label}</span><span style={S('display:block;font-size:13px;color:#5E6673')}>{dLong(h.d, c.today)}</span></span>
               <span style={S('flex:0 0 auto;font-weight:600;color:' + (h.a > 0 ? '#14624A' : '#0E1116'))}>{(h.a > 0 ? '+' : '-') + dollars(Math.abs(h.a))}</span>
             </li>
           ))}
@@ -151,11 +151,11 @@ function Desktop({ c }: { c: C }) {
         <section aria-label="Gift card list" style={S(DESK_LIST)}>
           <div style={S('display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid #E6E8EC')}>
             <div role="group" aria-label="Filter gift cards" style={S('display:flex;flex-wrap:wrap;gap:8px')}>{FILTERS.map(([id, l]) => <FilterChip key={id} on={c.filter === id} onClick={() => c.setFilter(id)}>{l}</FilterChip>)}</div>
-            <span style={S('color:#5E6673;font-size:13.5px')}>{plural(c.shown.length, 'card')}</span>
+            <span style={S('color:#5E6673;font-size:13px')}>{plural(c.shown.length, 'card')}</span>
           </div>
           <div style={S('overflow-x:auto')}>
             <div style={S('min-width:720px')}>
-              <div style={S('display:flex;align-items:center;gap:16px;padding:12px 20px;border-bottom:1px solid #EEF0F3;color:#5E6673;font-size:12.5px;font-weight:500')}>
+              <div style={S('display:flex;align-items:center;gap:16px;padding:12px 20px;border-bottom:1px solid #EEF0F3;color:#5E6673;font-size:13px;font-weight:500')}>
                 <div style={S('flex:1.5 1 0;min-width:0')}>Code</div><div style={S('flex:1.3 1 0;min-width:0')}>For</div><div style={S('flex:0.9 1 0;min-width:0')}>Issued</div><div style={S('flex:0.8 1 0;min-width:0')}>Original</div><div style={S('flex:1.3 1 0;min-width:0')}>Balance</div><div style={S('flex:0.9 1 0;min-width:0')}>Status</div>
               </div>
               <ul style={S('margin:0;padding:0;list-style:none')}>
@@ -163,7 +163,7 @@ function Desktop({ c }: { c: C }) {
                   const s = statusOf(g), on = c.open && c.mode === 'view' && c.sel?.id === g.id, pct = g.original ? Math.round(g.balance / g.original * 100) : 0;
                   return (
                     <li key={g.id}><button className="row" onClick={() => c.pick(g.id)} aria-pressed={on} aria-label={`${g.code}, ${dollars(g.balance)} left, ${s}`} style={S('display:flex;align-items:center;gap:16px;width:100%;box-sizing:border-box;min-height:68px;padding:10px 20px;border:0;border-bottom:1px solid #EEF0F3;text-align:left;font:inherit;color:#0E1116;cursor:pointer;background:' + (on ? '#F4F5F7' : 'transparent'))}>
-                      <span style={S('flex:1.5 1 0;min-width:0;font-size:13.5px;font-weight:500;letter-spacing:0.02em;' + MONO)}>{g.code}</span>
+                      <span style={S('flex:1.5 1 0;min-width:0;font-size:13px;font-weight:500;letter-spacing:0.02em;' + MONO)}>{g.code}</span>
                       <span style={S('flex:1.3 1 0;min-width:0;overflow-wrap:anywhere;color:' + (g.name ? '#0E1116' : '#8A93A0'))}>{g.name || 'No name'}</span>
                       <span style={S('flex:0.9 1 0;min-width:0;color:#5E6673')}>{dShort(g.issued, c.today)}</span>
                       <span style={S('flex:0.8 1 0;min-width:0;color:#5E6673')}>{dollars(g.original)}</span>
@@ -209,11 +209,11 @@ function Mobile({ c, drawer }: { c: C; drawer?: boolean }) {
           {c.shown.map((g) => {
             const s = statusOf(g), pct = g.original ? Math.round(g.balance / g.original * 100) : 0;
             return (
-              <li key={g.id}><button className="ghost" onClick={() => c.pick(g.id)} aria-label={`${g.code}, ${dollars(g.balance)} left, ${s}`} style={S('display:flex;flex-direction:column;gap:10px;width:100%;box-sizing:border-box;padding:16px 18px;border:1px solid #E6E8EC;border-radius:20px;background:#FFFFFF;text-align:left;font:inherit;color:#0E1116;cursor:pointer')}>
-                <span style={S('display:flex;align-items:center;justify-content:space-between;gap:12px')}><span style={S('font-size:13.5px;font-weight:500;letter-spacing:0.02em;' + MONO)}>{g.code}</span><Chip tone={TONE_OF[s]}>{s}</Chip></span>
+              <li key={g.id}><button className="ghost" onClick={() => c.pick(g.id)} aria-label={`${g.code}, ${dollars(g.balance)} left, ${s}`} style={S('display:flex;flex-direction:column;gap:10px;width:100%;box-sizing:border-box;padding:16px 18px;border:1px solid #E6E8EC;border-radius:16px;background:#FFFFFF;text-align:left;font:inherit;color:#0E1116;cursor:pointer')}>
+                <span style={S('display:flex;align-items:center;justify-content:space-between;gap:12px')}><span style={S('font-size:13px;font-weight:500;letter-spacing:0.02em;' + MONO)}>{g.code}</span><Chip tone={TONE_OF[s]}>{s}</Chip></span>
                 <span style={S('display:flex;align-items:baseline;justify-content:space-between;gap:12px')}><span style={S('min-width:0;overflow-wrap:anywhere;font-size:14px;color:' + (g.name ? '#0E1116' : '#8A93A0'))}>{g.name || 'No name'}</span><span style={S('flex:0 0 auto;font-size:18px;font-weight:600;letter-spacing:-0.01em')}>{dollars(g.balance)}</span></span>
                 <span style={S('display:block;height:6px;border-radius:999px;background:#EEF0F3')}><span style={S('display:block;height:6px;border-radius:999px;background:#0E1116;width:' + pct + '%')} /></span>
-                <span style={S('font-size:12.5px;color:#5E6673')}>{dollars(g.original)} issued {dShort(g.issued, c.today)}</span>
+                <span style={S('font-size:13px;color:#5E6673')}>{dollars(g.original)} issued {dShort(g.issued, c.today)}</span>
               </button></li>
             );
           })}

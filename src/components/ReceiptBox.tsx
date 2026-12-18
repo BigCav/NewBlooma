@@ -45,7 +45,7 @@ export function ReceiptBox({ txn, receipt, signing = false }: { txn: string; rec
     <section aria-label={title} style={S('width:100%;max-width:360px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;text-align:center')}>
       <div style={S('font-size:13px;font-weight:600;color:#5E6673')}>{title}</div>
       {/* The receipt keeps its own spacing; the block as a whole sits in the middle of the box. */}
-      <div style={S('padding:14px;border:1px solid #E6E8EC;border-radius:14px;background:#FFFFFF;overflow:auto;max-height:280px')}>
+      <div style={S('padding:14px;border:1px solid #E6E8EC;border-radius:16px;background:#FFFFFF;overflow:auto;max-height:280px')}>
         <pre style={S(`margin:0 auto;width:max-content;max-width:none;text-align:left;color:#0E1116;font:12.5px/1.3 ${MONO};white-space:pre`)}>{lines.join('\n')}</pre>
       </div>
       <div style={S('display:flex;flex-wrap:wrap;justify-content:center;gap:8px')}>

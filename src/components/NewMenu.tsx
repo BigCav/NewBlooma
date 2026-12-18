@@ -35,13 +35,13 @@ function NewSheet({ onClose, onAppt }: { onClose: () => void; onAppt: () => void
           <h2 style={S('margin:0;font-size:20px;font-weight:600;letter-spacing:-0.02em')}>Create new</h2>
           <button onClick={onClose} aria-label="Close" data-close="" style={S(RING)}>{CLOSE}</button>
         </div>
-        <button onClick={() => { onClose(); onAppt(); }} style={S('display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;min-height:64px;padding:10px 18px;border:0;border-radius:22px;background:#0E1116;color:#FFFFFF;font:inherit;font-size:16px;font-weight:600;text-align:left;cursor:pointer')}>
-          <span style={S('flex:0 0 40px;width:40px;height:40px;border-radius:14px;background:rgba(255,255,255,0.14);display:flex;align-items:center;justify-content:center')}>{ic('#FFFFFF', <><rect x="3.5" y="5" width="17" height="15.5" rx="3" /><path d="M3.5 10h17M8 3v4M16 3v4M12 13v4M10 15h4" /></>)}</span>
+        <button onClick={() => { onClose(); onAppt(); }} style={S('display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;min-height:64px;padding:10px 18px;border:0;border-radius:24px;background:#0E1116;color:#FFFFFF;font:inherit;font-size:16px;font-weight:600;text-align:left;cursor:pointer')}>
+          <span style={S('flex:0 0 40px;width:40px;height:40px;border-radius:16px;background:rgba(255,255,255,0.14);display:flex;align-items:center;justify-content:center')}>{ic('#FFFFFF', <><rect x="3.5" y="5" width="17" height="15.5" rx="3" /><path d="M3.5 10h17M8 3v4M16 3v4M12 13v4M10 15h4" /></>)}</span>
           New appointment
         </button>
         {NEW_ITEMS.map(([label, href, svg]) => (
-          <button key={label} onClick={() => go(href)} style={S('display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;min-height:64px;padding:10px 18px;border:1px solid #E6E8EC;border-radius:22px;background:#FFFFFF;color:#0E1116;font:inherit;font-size:16px;font-weight:500;text-align:left;cursor:pointer')}>
-            <span style={S('flex:0 0 40px;width:40px;height:40px;border-radius:14px;background:' + TONE.purple.bg + ';display:flex;align-items:center;justify-content:center')}>{ic(TONE.purple.fg, svg)}</span>
+          <button key={label} onClick={() => go(href)} style={S('display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;min-height:64px;padding:10px 18px;border:1px solid #E6E8EC;border-radius:24px;background:#FFFFFF;color:#0E1116;font:inherit;font-size:16px;font-weight:500;text-align:left;cursor:pointer')}>
+            <span style={S('flex:0 0 40px;width:40px;height:40px;border-radius:16px;background:' + TONE.purple.bg + ';display:flex;align-items:center;justify-content:center')}>{ic(TONE.purple.fg, svg)}</span>
             {label}
           </button>
         ))}

@@ -81,7 +81,7 @@ export function EntryPage({ c, r }: { c: WaitlistCtl; r: WlRow }) {
         {!!r.offer && r.status === 'Offered' && <div style={S('border-radius:16px;background:' + TONE.purple.bg + ';color:' + TONE.purple.fg + ';padding:12px 16px;font-size:14px;font-weight:500;overflow-wrap:anywhere')}>{r.offer}. Waiting for a reply.</div>}
         {r.status !== 'Booked' && (
           <section aria-label="Times that fit">
-            <h3 style={S('margin:0 0 10px;font-size:17px;font-weight:600;letter-spacing:-0.01em')}>Times that fit</h3>
+            <h3 style={S('margin:0 0 10px;font-size:16px;font-weight:600;letter-spacing:-0.01em')}>Times that fit</h3>
             {sl === 'loading' && <Note>Looking for times…</Note>}
             {Array.isArray(sl) && sl.length === 0 && <Note>Nothing fits in the next two weeks. Loosen the preferences or try another team member.</Note>}
             {Array.isArray(sl) && sl.map((s) => {

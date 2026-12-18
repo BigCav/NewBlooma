@@ -20,9 +20,9 @@ export type TermView = {
   onBack: () => void;
 };
 
-const BTN = 'flex:0 0 auto;width:100%;height:52px;border-radius:999px;font:inherit;font-size:14.5px;font-weight:500;cursor:pointer';
+const BTN = 'flex:0 0 auto;width:100%;height:52px;border-radius:999px;font:inherit;font-size:15px;font-weight:500;cursor:pointer';
 const PRIMARY = BTN + ';border:0;background:#0E1116;color:#FFFFFF';
-const SECOND = BTN + ';border:1px solid #E1E4E9;background:#FFFFFF;color:#0E1116';
+const SECOND = BTN + ';border:1px solid #E6E8EC;background:#FFFFFF;color:#0E1116';
 
 function Mark({ phase }: { phase: Exclude<TermPhase, 'idle'> }) {
   if (phase === 'pending') return (
@@ -34,7 +34,7 @@ function Mark({ phase }: { phase: Exclude<TermPhase, 'idle'> }) {
   const ok = phase === 'approved';
   return (
     <svg className="tp-pop" width="96" height="96" viewBox="0 0 96 96" fill="none" aria-hidden="true">
-      <circle cx="48" cy="48" r="44" fill={ok ? '#1E9E6A' : '#D92D20'} />
+      <circle cx="48" cy="48" r="44" fill={ok ? '#12805C' : '#B42318'} />
       {ok
         ? <path className="tp-draw" d="M28 50l14 14 27-30" stroke="#FFFFFF" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
         : <g className="tp-draw" stroke="#FFFFFF" strokeWidth="7" strokeLinecap="round"><path d="M32 32l32 32" /><path d="M64 32L32 64" /></g>}
@@ -53,9 +53,9 @@ export function TerminalStatus({ t, amount, refund }: { t: TermView; amount: str
         <Mark phase={phase} />
         <h2 style={S('margin:6px 0 0;font-size:26px;line-height:1.15;font-weight:600;letter-spacing:-0.03em')}>{title}</h2>
         <div style={S('font-size:34px;font-weight:600;letter-spacing:-0.03em')}>{amount}</div>
-        {!!sub && <p style={S('margin:0;max-width:320px;color:#5E6673;font-size:14.5px;line-height:1.45')}>{sub}</p>}
+        {!!sub && <p style={S('margin:0;max-width:320px;color:#5E6673;font-size:15px;line-height:1.45')}>{sub}</p>}
         {/* While pending, the terminal's own display lines (DL1, DL2) are shown as they change, as Windcave asks. */}
-        {!!t.text && (phase === 'failed' || phase === 'pending') && <p style={S('margin:0;max-width:340px;font-size:14.5px;font-weight:500;line-height:1.45;color:' + (phase === 'failed' ? '#B42318' : '#0E1116'))}>{t.text}</p>}
+        {!!t.text && (phase === 'failed' || phase === 'pending') && <p style={S('margin:0;max-width:340px;font-size:15px;font-weight:500;line-height:1.45;color:' + (phase === 'failed' ? '#B42318' : '#0E1116'))}>{t.text}</p>}
         {phase === 'pending' && !!t.btns.length && (
           <div style={S('display:flex;gap:10px;width:100%;max-width:340px')}>
             {t.btns.map((b) => <button key={b.name} onClick={() => t.onPress(b)} style={S(SECOND + ';flex:1 1 0;width:auto')}>{b.label}</button>)}

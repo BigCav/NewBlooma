@@ -3,7 +3,7 @@
 export const TONE = {
   green: { bg: '#DDF3EA', fg: '#14624A' },
   amber: { bg: '#FFEBD0', fg: '#7A4204' },
-  red: { bg: '#FCE3E3', fg: '#9B1C1C' },
+  red: { bg: '#FCE3E3', fg: '#B42318' },
   purple: { bg: '#EEEAFE', fg: '#3A2BB5' },
   blue: { bg: '#E9F0FF', fg: '#1B4A8A' },
   grey: { bg: '#EEF0F3', fg: '#4A525E' },

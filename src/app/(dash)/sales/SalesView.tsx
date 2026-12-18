@@ -288,13 +288,13 @@ function Desktop({ c }: { c: C }) {
       <div style={S('display:flex;flex-wrap:wrap;align-items:flex-start;gap:20px')}>
         <div style={S('flex:999 1 620px;min-width:0;display:flex;flex-direction:column;gap:20px')}>
           <section aria-label="Last 7 days" style={S('background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px;padding:24px')}>
-            <div style={S('display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px')}><h2 style={S('margin:0;font-size:16px;font-weight:600')}>Last 7 days</h2><span style={S('color:#5E6673;font-size:13.5px')}>{dollars(week)} in total</span></div>
+            <div style={S('display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px')}><h2 style={S('margin:0;font-size:16px;font-weight:600')}>Last 7 days</h2><span style={S('color:#5E6673;font-size:13px')}>{dollars(week)} in total</span></div>
             <div role="group" aria-label="Daily sales for the last 7 days" style={S('margin-top:20px;display:flex;align-items:flex-end;gap:16px;height:186px')}>
               {c.bars.map((b, i) => (
                 <div key={i} role="img" aria-label={b.day + ', ' + dollars(b.cents)} style={S('flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px')}>
-                  <span style={S('font-size:12.5px;color:#5E6673')}>{dollars(b.cents)}</span>
-                  <div style={S('width:100%;height:' + Math.max(6, Math.round(b.cents / max * 130)) + 'px;border-radius:10px;background:' + (b.today ? '#0E1116' : '#DADDE4'))} />
-                  <span style={S('font-size:12.5px;font-weight:500')}>{b.day}</span>
+                  <span style={S('font-size:13px;color:#5E6673')}>{dollars(b.cents)}</span>
+                  <div style={S('width:100%;height:' + Math.max(6, Math.round(b.cents / max * 130)) + 'px;border-radius:8px;background:' + (b.today ? '#0E1116' : '#D5D9E0'))} />
+                  <span style={S('font-size:13px;font-weight:500')}>{b.day}</span>
                 </div>
               ))}
             </div>
@@ -303,7 +303,7 @@ function Desktop({ c }: { c: C }) {
             <div style={S('display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid #E6E8EC')}>
               <div role="group" aria-label="Filter sales" style={S('display:flex;flex-wrap:wrap;gap:8px')}>{FILTERS.map((f) => <FilterChip key={f.id} on={c.filter === f.id} onClick={() => c.setFilter(f.id)}>{f.label}</FilterChip>)}</div>
               <div style={S('display:flex;align-items:center;gap:16px')}>
-                <span style={S('color:#5E6673;font-size:13.5px')}>{`Showing ${c.list.length} of ${c.rows.length}`}</span>
+                <span style={S('color:#5E6673;font-size:13px')}>{`Showing ${c.list.length} of ${c.rows.length}`}</span>
                 {c.owner && <SalesDownload today={c.today} yearFrom={c.yearFrom} />}
               </div>
             </div>
@@ -335,7 +335,7 @@ function Mobile({ c, drawer }: { c: C; drawer?: boolean }) {
           </button>
         </div>
         {c.canDiscount && (
-          <Link href="/sales/summary" style={S('display:flex;align-items:center;gap:12px;box-sizing:border-box;min-height:56px;padding:0 18px;border:1px solid #E6E8EC;border-radius:20px;background:#FFFFFF;color:#0E1116;font-size:15px;font-weight:500;text-decoration:none')}>
+          <Link href="/sales/summary" style={S('display:flex;align-items:center;gap:12px;box-sizing:border-box;min-height:56px;padding:0 18px;border:1px solid #E6E8EC;border-radius:16px;background:#FFFFFF;color:#0E1116;font-size:15px;font-weight:500;text-decoration:none')}>
             <span style={S('flex:1 1 auto')}>Daily summary and cash-up</span>
             <Icon name="next" size={18} color="#5E6673" w={1.9} decorative />
           </Link>
@@ -345,7 +345,7 @@ function Mobile({ c, drawer }: { c: C; drawer?: boolean }) {
           <div role="group" aria-label="Daily sales for the last 7 days" style={S('margin-top:16px;display:flex;align-items:flex-end;gap:8px;height:128px')}>
             {c.bars.map((b, i) => (
               <div key={i} role="img" aria-label={b.day + ', ' + dollars(b.cents)} style={S('flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px')}>
-                <div style={S('width:100%;height:' + Math.max(6, Math.round(b.cents / max * 96)) + 'px;border-radius:10px;background:' + (b.today ? '#0E1116' : '#DADDE4'))} />
+                <div style={S('width:100%;height:' + Math.max(6, Math.round(b.cents / max * 96)) + 'px;border-radius:8px;background:' + (b.today ? '#0E1116' : '#D5D9E0'))} />
                 <span style={S('font-size:12px;font-weight:500')}>{b.day}</span>
               </div>
             ))}
@@ -353,12 +353,12 @@ function Mobile({ c, drawer }: { c: C; drawer?: boolean }) {
         </section>
         {c.filter !== 'all' && <ActiveFilter label={fl} onClear={() => c.setFilter('all')} />}
         {c.list.map((t) => (
-          <button key={t.id} onClick={() => c.pick(t.id)} aria-label={`${t.client}, ${t.service}, ${dollars(t.total)}, ${t.status}`} style={S('display:flex;align-items:flex-start;gap:14px;width:100%;box-sizing:border-box;padding:16px;border-radius:22px;text-align:left;font:inherit;color:#0E1116;cursor:pointer;border:1px solid ' + (t.status === 'Pending' ? '#F6D9A8' : '#E6E8EC') + ';background:' + (t.status === 'Pending' ? '#FFF4E5' : '#FFFFFF'))}>
+          <button key={t.id} onClick={() => c.pick(t.id)} aria-label={`${t.client}, ${t.service}, ${dollars(t.total)}, ${t.status}`} style={S('display:flex;align-items:flex-start;gap:14px;width:100%;box-sizing:border-box;padding:16px;border-radius:24px;text-align:left;font:inherit;color:#0E1116;cursor:pointer;border:1px solid ' + (t.status === 'Pending' ? '#F6D9A8' : '#E6E8EC') + ';background:' + (t.status === 'Pending' ? '#FFF4E5' : '#FFFFFF'))}>
             <Avatar name={t.client} size="lg" />
             <span style={S('flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px')}>
               <span style={S('display:flex;align-items:center;justify-content:space-between;gap:10px')}><span style={S('min-width:0;font-size:16px;font-weight:600;letter-spacing:-0.01em;overflow-wrap:anywhere')}>{t.client}</span><span style={S('flex:0 0 auto;font-size:16px;font-weight:600')}>{dollars(t.total)}</span></span>
-              <span style={S('font-size:14px;color:#4A525E;overflow-wrap:anywhere')}>{t.service}</span>
-              <span style={S('font-size:12.5px;color:#8A93A0')}>{t.ref ? t.ref + ' · ' : ''}{t.time}</span>
+              <span style={S('font-size:14px;color:#5E6673;overflow-wrap:anywhere')}>{t.service}</span>
+              <span style={S('font-size:13px;color:#8A93A0')}>{t.ref ? t.ref + ' · ' : ''}{t.time}</span>
               <span style={S('align-self:flex-start;margin-top:6px')}><Chip tone={STATUS[t.status]}>{t.status}</Chip></span>
             </span>
           </button>

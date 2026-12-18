@@ -67,7 +67,7 @@ export type FormsCtl = C;
 
 /** Phone: a list of forms like Settings, and each one opens as a full-page sheet. */
 const FORM_ICON = <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3A2BB5" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2.5" /><path d="M9 9h6M9 13h6M9 17h3" /></svg>;
-const TILE = `flex:0 0 44px;width:44px;height:44px;border-radius:14px;background:${TONE.purple.bg};display:flex;align-items:center;justify-content:center`;
+const TILE = `flex:0 0 44px;width:44px;height:44px;border-radius:16px;background:${TONE.purple.bg};display:flex;align-items:center;justify-content:center`;
 
 /** Phone: a card per form, then ready-made ones. A form opens as its own page. */
 function MobileList({ c }: { c: C }) {
@@ -77,20 +77,20 @@ function MobileList({ c }: { c: C }) {
     {!!c.error && !c.open && <FieldError>{c.error}</FieldError>}
     {!!c.notice && !c.open && <Notice>{c.notice}</Notice>}
     {c.forms.map((d) => (
-      <button key={d.id} onClick={() => c.pick(d.id)} aria-label={(d.name || 'Untitled form') + ', ' + sub(d)} style={S('display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;padding:16px;border:1px solid #E6E8EC;border-radius:22px;background:#FFFFFF;text-align:left;font:inherit;color:#0E1116;cursor:pointer')}>
+      <button key={d.id} onClick={() => c.pick(d.id)} aria-label={(d.name || 'Untitled form') + ', ' + sub(d)} style={S('display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;padding:16px;border:1px solid #E6E8EC;border-radius:24px;background:#FFFFFF;text-align:left;font:inherit;color:#0E1116;cursor:pointer')}>
         <span style={S(TILE)}>{FORM_ICON}</span>
         <span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:16px;font-weight:600;letter-spacing:-0.01em;overflow-wrap:anywhere')}>{d.name || 'Untitled form'}</span><span style={S('display:block;margin-top:2px;font-size:13px;color:#5E6673;overflow-wrap:anywhere')}>{sub(d)}</span></span>{CHEV}
       </button>
     ))}
-    {c.forms.length === 0 && <section style={S('box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:6px')}><h2 style={S('margin:0;font-size:17px;font-weight:600')}>No forms yet</h2><Note>Forms are what clients fill in before a visit. Add a ready-made one below, or make your own.</Note></section>}
+    {c.forms.length === 0 && <section style={S('box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:6px')}><h2 style={S('margin:0;font-size:16px;font-weight:600')}>No forms yet</h2><Note>Forms are what clients fill in before a visit. Add a ready-made one below, or make your own.</Note></section>}
     {c.unused.length > 0 && (
       <section aria-label="Ready-made forms" style={S('display:flex;flex-direction:column;gap:10px')}>
-        <h2 style={S('margin:6px 0 0;font-size:17px;font-weight:600;letter-spacing:-0.01em')}>Ready-made forms</h2>
+        <h2 style={S('margin:6px 0 0;font-size:16px;font-weight:600;letter-spacing:-0.01em')}>Ready-made forms</h2>
         {c.unused.map((s) => (
-          <div key={s.key} style={S('display:flex;align-items:center;gap:14px;box-sizing:border-box;padding:14px 16px;border:1px solid #E6E8EC;border-radius:22px;background:#FFFFFF')}>
+          <div key={s.key} style={S('display:flex;align-items:center;gap:14px;box-sizing:border-box;padding:14px 16px;border:1px solid #E6E8EC;border-radius:24px;background:#FFFFFF')}>
             <span style={S(TILE)}>{FORM_ICON}</span>
             <span style={S('flex:1 1 auto;min-width:0;font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{s.name}</span>
-            <button onClick={() => c.starter(s.key)} disabled={c.busy} className="ghost" aria-label={'Add ' + s.name} style={S('flex:0 0 auto;height:40px;padding:0 18px;border:1px solid #E1E4E9;border-radius:999px;background:#FFFFFF;color:#0E1116;font:inherit;font-size:14px;font-weight:500;cursor:pointer' + dim(c.busy))}>Add</button>
+            <button onClick={() => c.starter(s.key)} disabled={c.busy} className="ghost" aria-label={'Add ' + s.name} style={S('flex:0 0 auto;height:40px;padding:0 18px;border:1px solid #E6E8EC;border-radius:999px;background:#FFFFFF;color:#0E1116;font:inherit;font-size:14px;font-weight:500;cursor:pointer' + dim(c.busy))}>Add</button>
           </div>
         ))}
       </section>

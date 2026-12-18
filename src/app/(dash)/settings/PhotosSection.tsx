@@ -7,7 +7,7 @@ import { addSalonPhoto, makeMainPhoto, removeSalonPhoto, type SalonPhoto } from 
 import { resizeForPage } from './photoResize';
 
 const MAX = 5;
-const BTN = 'flex:1 1 0;height:36px;padding:0 10px;border:1px solid #E1E4E9;border-radius:999px;background:#FFFFFF;color:#0E1116;font:inherit;font-size:13px;font-weight:500;cursor:pointer';
+const BTN = 'flex:1 1 0;height:36px;padding:0 10px;border:1px solid #E6E8EC;border-radius:999px;background:#FFFFFF;color:#0E1116;font:inherit;font-size:13px;font-weight:500;cursor:pointer';
 
 /** The pictures at the top of the public booking page. Each change saves straight away; the first picture is the large one. */
 export function PhotosSection({ initial }: { initial: SalonPhoto[] }) {
@@ -57,8 +57,8 @@ export function PhotosSection({ initial }: { initial: SalonPhoto[] }) {
     <p style={S('margin:0;font-size:13px;color:#5E6673')}>These show at the top of your booking page, up to {MAX}. The first one is the large picture. Until you add them, the page shows simple illustrations.</p>
     <ul style={S('margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px')}>
       {list.map((p, i) => (
-        <li key={p.id} style={S('box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:20px;padding:10px;display:flex;flex-direction:column;gap:10px')}>
-          <div style={S('position:relative;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:#EEF0F3')}>
+        <li key={p.id} style={S('box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:10px')}>
+          <div style={S('position:relative;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:#EEF0F3')}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={p.url} alt={`Salon photo ${i + 1}`} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
             {i === 0 && <span style={S('position:absolute;left:8px;top:8px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,0.92);font-size:12px;font-weight:600')}>Main photo</span>}
@@ -78,7 +78,7 @@ export function PhotosSection({ initial }: { initial: SalonPhoto[] }) {
       ))}
       {list.length < MAX && (
         <li>
-          <button type="button" className="ghost" onClick={() => input.current?.click()} disabled={busy} style={S('width:100%;aspect-ratio:4/3;min-height:140px;box-sizing:border-box;border:1.5px dashed #C9CED6;border-radius:20px;background:transparent;color:#0E1116;font:inherit;font-size:14.5px;font-weight:500;cursor:pointer' + dim(busy))}>{busy ? 'Uploading…' : list.length ? 'Add a photo' : 'Add photos'}</button>
+          <button type="button" className="ghost" onClick={() => input.current?.click()} disabled={busy} style={S('width:100%;aspect-ratio:4/3;min-height:140px;box-sizing:border-box;border:1.5px dashed #C4C9D2;border-radius:16px;background:transparent;color:#0E1116;font:inherit;font-size:15px;font-weight:500;cursor:pointer' + dim(busy))}>{busy ? 'Uploading…' : list.length ? 'Add a photo' : 'Add photos'}</button>
         </li>
       )}
     </ul>

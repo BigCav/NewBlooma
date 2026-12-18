@@ -17,7 +17,7 @@ import type { SettingsCtl } from './SettingsView';
 const TIME = S(TIME_INPUT);
 /** "Tue 3 Nov", with the year only when it is not this year. */
 const dayText = (d: string) => dayInfo(d).short + (d.slice(0, 4) === String(new Date().getFullYear()) ? '' : ' ' + d.slice(0, 4));
-const H3 = 'margin:6px 0 0;font-size:17px;font-weight:600;letter-spacing:-0.01em';
+const H3 = 'margin:6px 0 0;font-size:16px;font-weight:600;letter-spacing:-0.01em';
 const NOTE = 'margin:0;font-size:13px;color:#5E6673;overflow-wrap:anywhere';
 
 function Text({ id, label, c, k, type, mode, ph }: { id: string; label: string; c: SettingsCtl; k: 'bizName' | 'bizPhone' | 'bizEmail' | 'bizAddress' | 'slug' | 'tax'; type: string; mode?: string; ph: string }) {
@@ -51,16 +51,16 @@ function Closed({ c }: { c: SettingsCtl }) {
     <div><h3 style={S(H3)}>Closed dates</h3><p style={S('margin:2px 0 0;' + NOTE)}>Holidays and other days you are shut, even though the weekly hours say open. Nothing is offered online on these days.</p></div>
     {(() => { const x = c.closed.find((y) => y.id === ask); return x ? <ConfirmBox label="Confirm removal" title={'Open ' + (x.from === x.to ? dayText(x.from) : dayText(x.from) + ' to ' + dayText(x.to)) + ' again?'} body="Those days follow your weekly hours again." action="Remove closed dates" keep="Keep closed dates" onAction={() => { setAsk(null); remove(x.id); }} onKeep={() => setAsk(null)} busy={busy} /> : null; })()}
     {c.closed.map((x) => (
-      <div key={x.id} style={S('display:flex;align-items:center;gap:12px;box-sizing:border-box;padding:14px 16px;border:1px solid #E6E8EC;border-radius:22px;background:#FFFFFF')}>
+      <div key={x.id} style={S('display:flex;align-items:center;gap:12px;box-sizing:border-box;padding:14px 16px;border:1px solid #E6E8EC;border-radius:24px;background:#FFFFFF')}>
         <div style={S('flex:1 1 auto;min-width:0')}>
           <div style={S('font-size:15px;font-weight:600')}>{x.from === x.to ? dayText(x.from) : dayText(x.from) + ' to ' + dayText(x.to)}</div>
           {x.reason && <div style={S('font-size:13px;color:#5E6673;overflow-wrap:anywhere')}>{x.reason}</div>}
         </div>
-        <button onClick={() => setAsk(x.id)} disabled={busy} aria-label={'Remove closed dates ' + dayText(x.from)} className="ghost" style={S('flex:0 0 auto;height:40px;padding:0 16px;border:1px solid #E1E4E9;border-radius:999px;background:#FFFFFF;color:#B42318;font:inherit;font-size:13.5px;font-weight:500;cursor:pointer' + dim(busy))}>Remove</button>
+        <button onClick={() => setAsk(x.id)} disabled={busy} aria-label={'Remove closed dates ' + dayText(x.from)} className="ghost" style={S('flex:0 0 auto;height:40px;padding:0 16px;border:1px solid #E6E8EC;border-radius:999px;background:#FFFFFF;color:#B42318;font:inherit;font-size:13px;font-weight:500;cursor:pointer' + dim(busy))}>Remove</button>
       </div>
     ))}
     {c.closed.length === 0 && <p style={S(NOTE)}>No closed dates coming up.</p>}
-    <section aria-label="Add closed dates" style={S('box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:10px')}>
+    <section aria-label="Add closed dates" style={S('box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px;padding:14px;display:flex;flex-direction:column;gap:10px')}>
       <Field label="First day" htmlFor="cd-from"><input id="cd-from" type="date" value={from} onChange={(e) => { setFrom(e.target.value); setMsg(null); }} style={FIELD_IN} /></Field>
       <Field label="Last day (optional)" htmlFor="cd-to"><input id="cd-to" type="date" value={to} min={from || undefined} onChange={(e) => { setTo(e.target.value); setMsg(null); }} style={FIELD_IN} /></Field>
       <Field label="Reason (optional)" htmlFor="cd-why"><input id="cd-why" type="text" maxLength={80} value={why} onChange={(e) => { setWhy(e.target.value); setMsg(null); }} placeholder="For example, Christmas" style={FIELD_IN} /></Field>
@@ -106,7 +106,7 @@ export function SectionPage({ c }: { c: SettingsCtl }) {
                 {r.open && (
                   <div style={S('display:flex;align-items:center;gap:8px')}>
                     <input type="time" aria-label={DAY_FULL[i] + ' opens'} value={r.from} onChange={(e) => c.setHour(i, 'from', e.target.value)} style={TIME} />
-                    <span style={S('flex:0 0 auto;color:#5E6673;font-size:13.5px')}>to</span>
+                    <span style={S('flex:0 0 auto;color:#5E6673;font-size:13px')}>to</span>
                     <input type="time" aria-label={DAY_FULL[i] + ' closes'} value={r.to} onChange={(e) => c.setHour(i, 'to', e.target.value)} style={TIME} />
                   </div>
                 )}
@@ -139,7 +139,7 @@ export function SectionPage({ c }: { c: SettingsCtl }) {
             <SettingRow label="Suggested tip" value={nameOf('tipDefault', v.tipDefault)} onClick={() => setPick('tipDefault')} last />
           </section>
           <Text id="st-tax" label="GST rate (%)" c={c} k="tax" type="text" mode="decimal" ph="0" />
-          <Link href="/settings/windcave" aria-label="Windcave card setup and GST mode" style={S('display:flex;align-items:center;gap:12px;box-sizing:border-box;min-height:64px;padding:12px 18px;border:1px solid #E6E8EC;border-radius:22px;background:#FFFFFF;text-decoration:none;color:#0E1116')}>
+          <Link href="/settings/windcave" aria-label="Windcave card setup and GST mode" style={S('display:flex;align-items:center;gap:12px;box-sizing:border-box;min-height:64px;padding:12px 18px;border:1px solid #E6E8EC;border-radius:24px;background:#FFFFFF;text-decoration:none;color:#0E1116')}>
             <span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:15px;font-weight:600')}>Windcave card setup</span><span style={S('display:block;margin-top:2px;font-size:13px;color:#5E6673')}>Card keys, terminal and GST mode</span></span>
             <Icon name="next" color="#8A93A0" decorative />
           </Link>
@@ -164,7 +164,7 @@ export function SectionPage({ c }: { c: SettingsCtl }) {
           {!!c.error && <FieldError>{c.error}</FieldError>}
           <div style={S('display:flex;gap:10px')}>
             {c.dirty && <button type="button" className="ghost" onClick={c.discard} style={S(OUTLINE)}>Discard</button>}
-            <button type="button" onClick={c.save} disabled={!c.dirty || c.busy} style={S(BLACK + ';flex:2 1 0' + (c.dirty ? '' : ';background:#E9ECF0;color:#5E6673;cursor:default') + dim(c.busy))}>{c.busy ? 'Saving…' : c.dirty ? 'Save changes' : 'Saved'}</button>
+            <button type="button" onClick={c.save} disabled={!c.dirty || c.busy} style={S(BLACK + ';flex:2 1 0' + (c.dirty ? '' : ';background:#EEF0F3;color:#5E6673;cursor:default') + dim(c.busy))}>{c.busy ? 'Saving…' : c.dirty ? 'Save changes' : 'Saved'}</button>
           </div>
         </div>
       )}

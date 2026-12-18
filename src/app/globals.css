@@ -1,4 +1,4 @@
-:root{--t-fast:.12s;--t-base:.2s;--t-slow:.3s;--ease:cubic-bezier(.2,.8,.2,1);--bg:#F4F5F7;--card:#fff;--ink:#0E1116;--muted:#5E6673;--line:#E6E8EC;--line2:#E1E4E9;--accent:#5B3DF5;--accent-ink:#fff;--ok:#12805C;--okbg:#E7F6EF;--warn:#B25E09;--warnbg:#FFF4E5;--bad:#B42318;--badbg:#FDECEA;--r:24px}
+:root{--t-fast:.12s;--t-base:.2s;--t-slow:.3s;--ease:cubic-bezier(.2,.8,.2,1);--bg:#F4F5F7;--card:#fff;--ink:#0E1116;--muted:#5E6673;--line:#E6E8EC;--line2:#E6E8EC;--accent:#5B3DF5;--accent-ink:#fff;--ok:#12805C;--okbg:#E7F6EF;--warn:#B25E09;--warnbg:#FFF4E5;--bad:#B42318;--badbg:#FDECEA;--r:24px}
 *{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--font-geist-sans),ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}h1{font-size:26px;letter-spacing:-.02em;margin:0}h2{font-size:17px;margin:0}h3{font-size:15px;margin:0}
 .muted{color:var(--muted)}.small{font-size:13px}.row{display:flex;align-items:center;gap:12px}
@@ -7,10 +7,10 @@ a{color:inherit;text-decoration:none}h1{font-size:26px;letter-spacing:-.02em;mar
 .rail-link:hover{background:#E8EAEE !important}
 .rail{border-right:1px solid #E6E8EC;transition:width var(--t-base) var(--ease),flex-basis var(--t-base) var(--ease);align-items:flex-start;padding-left:14px;padding-right:14px;overflow:hidden}
 .rail-head{display:flex;align-items:center;gap:12px;margin:0 0 20px 2px;flex:0 0 auto}
-.rail-name{font-size:19px;font-weight:600;letter-spacing:-0.02em;color:#0E1116;white-space:nowrap;opacity:0;transition:opacity var(--t-base) var(--ease)}
+.rail-name{font-size:20px;font-weight:600;letter-spacing:-0.02em;color:#0E1116;white-space:nowrap;opacity:0;transition:opacity var(--t-base) var(--ease)}
 .rail-link{width:44px !important;box-sizing:border-box;overflow:hidden;justify-content:flex-start !important;gap:12px;padding:0 12px;flex:0 0 auto;transition:width var(--t-base) var(--ease),background var(--t-fast) var(--ease)}
 .rail-link>svg{flex:0 0 auto}
-.rail-label{font-size:14.5px;font-weight:500;white-space:nowrap;opacity:0;transition:opacity var(--t-base) var(--ease)}
+.rail-label{font-size:15px;font-weight:500;white-space:nowrap;opacity:0;transition:opacity var(--t-base) var(--ease)}
 .rail-badge{position:absolute;top:0;right:0;transition:top var(--t-base) var(--ease),right var(--t-base) var(--ease)}
 .rail.wide{width:224px;flex-basis:224px}
 .rail.wide .rail-link{width:196px !important}
@@ -27,8 +27,8 @@ button:disabled{cursor:default}
 .subpanel{position:sticky;top:0;height:100dvh;flex:0 0 auto;width:0;overflow:hidden;background:#F4F5F7;transition:width var(--t-base) var(--ease),margin-right var(--t-base) var(--ease)}.subpanel.open{width:217px;margin-right:16px}
 .subpanel-in{box-sizing:border-box;width:217px;height:100%;padding:28px 12px 24px;border-right:1px solid #E6E8EC;display:flex;flex-direction:column;gap:2px;opacity:0;visibility:hidden;transform:translateX(-8px);transition:opacity var(--t-base) var(--ease),transform var(--t-base) var(--ease),visibility 0s var(--t-base)}
 .subpanel.open .subpanel-in{opacity:1;visibility:visible;transform:none;transition:opacity var(--t-base) var(--ease) calc(var(--t-base)*.3),transform var(--t-base) var(--ease),visibility 0s}
-.subpanel-title{font-size:19px;font-weight:600;letter-spacing:-.02em;margin:0 0 14px 14px;white-space:nowrap}
-.subpanel-link{display:flex;align-items:center;flex:0 0 auto;min-height:42px;padding:0 14px;border-radius:14px;font-size:14.5px;font-weight:500;color:#4A525E;white-space:nowrap}
+.subpanel-title{font-size:20px;font-weight:600;letter-spacing:-.02em;margin:0 0 14px 14px;white-space:nowrap}
+.subpanel-link{display:flex;align-items:center;flex:0 0 auto;min-height:42px;padding:0 14px;border-radius:12px;font-size:15px;font-weight:500;color:#5E6673;white-space:nowrap}
 .subpanel-link:hover{background:#E8EAEE}.subpanel-link[aria-current=page]{background:#E8EAEE;color:#0E1116;font-weight:600}
 @media (prefers-reduced-motion:reduce){.subpanel,.subpanel-in,.subpanel.open .subpanel-in{transition:none}}
 .sum-rows>*+*{border-top:1px solid #EEF0F3}
@@ -38,7 +38,7 @@ button:disabled{cursor:default}
 .field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}.field>label{font-size:13px;font-weight:600;color:var(--muted)}
 /* .field is for a label/div wrapper; on the control itself it must not turn the input into a flex box with a margin. */
 input.field,textarea.field,select.field{display:revert;margin:0}
-input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line2);border-radius:14px;padding:10px 14px;min-height:42px;width:100%}input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line2);border-radius:16px;padding:10px 14px;min-height:42px;width:100%}input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
 input[type=checkbox],input[type=radio]{width:auto;min-height:0}
 /* iPhone and iPad Safari zoom the whole page in when a text box smaller than 16px is tapped. On touch screens every text box is 16px, whatever its own style says. */
 @media (pointer:coarse){input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px !important}}
@@ -79,7 +79,7 @@ input[type=checkbox],input[type=radio]{width:auto;min-height:0}
 @media (prefers-reduced-motion:reduce){.cal-new{animation:none}}
 html[data-drag]{user-select:none;-webkit-user-select:none}
 html[data-drag=move] *{cursor:grabbing !important}html[data-drag=size] *{cursor:ns-resize !important}
-.d-cal .s-row:hover{background:#F7F8FA !important}
+.d-cal .s-row:hover{background:#FAFAFB !important}
 .d-cal .s-row:last-child{border-bottom:0 !important}
 .m-cal li:last-child>button:not(.s-card){border-bottom:0 !important}
 .m-cal input:focus,.m-cal textarea:focus,.d-cal textarea:focus{outline:2px solid #5B3DF5;outline-offset:2px}
@@ -313,7 +313,7 @@ label:has(> input:focus-visible),label:has(> textarea:focus-visible),label:has(>
 .dt-in{--dt-gap:16px;--dt-pad:20px;position:relative}
 .dt-head,.dt-row{display:flex;align-items:center;gap:var(--dt-gap);width:100%;box-sizing:border-box;border:0;border-bottom:1px solid #EEF0F3}
 .dt-head{padding:0 var(--dt-pad);align-items:stretch}
-.dt-head>button{box-sizing:border-box;display:block;margin:0;padding:12px 0;border:0;border-radius:8px;background:transparent;color:#5E6673;font:inherit;font-size:12.5px;font-weight:500;line-height:1.35;text-align:left;min-height:0}
+.dt-head>button{box-sizing:border-box;display:block;margin:0;padding:12px 0;border:0;border-radius:8px;background:transparent;color:#5E6673;font:inherit;font-size:13px;font-weight:500;line-height:1.35;text-align:left;min-height:0}
 .dt-head>button>span{position:relative}
 .dt-head svg{position:absolute;left:100%;bottom:2px;margin-left:2px;opacity:0;transition:opacity var(--t-fast) var(--ease)}
 .dt-head svg.on{opacity:1}
@@ -325,9 +325,9 @@ label:has(> input:focus-visible),label:has(> textarea:focus-visible),label:has(>
 @container dt (max-width:900px){.dt-in{--dt-gap:12px;--dt-pad:16px}}
 @container dt (max-width:720px){.dt-in{--dt-gap:8px;--dt-pad:14px}.dt-pic{display:none}.dt-row,.dt-row>span{font-size:13px !important}.dt-row>.dt-mid{font-size:12px !important}}
 /* Next to a second side menu in a small window: the name takes a line of its own, with the other columns under it. */
-@container dt (max-width:600px){.dt-in{--dt-gap:6px;--dt-pad:12px}.dt-head,.dt-row{flex-wrap:wrap;row-gap:4px}.dt-head>button:first-child,.dt-row>span:first-child{flex:1 0 100% !important}.dt-head{padding-block:8px}.dt-head>button{padding:4px 0}.dt-row{padding-block:12px}.dt-row,.dt-row>span{font-size:12.5px !important}}
+@container dt (max-width:600px){.dt-in{--dt-gap:6px;--dt-pad:12px}.dt-head,.dt-row{flex-wrap:wrap;row-gap:4px}.dt-head>button:first-child,.dt-row>span:first-child{flex:1 0 100% !important}.dt-head{padding-block:8px}.dt-head>button{padding:4px 0}.dt-row{padding-block:12px}.dt-row,.dt-row>span{font-size:13px !important}}
 /* Search everywhere (SearchBox.tsx): a field at the top of the rail, and the box it opens. Over everything but the floating messages; the whole screen on a phone. */
-.rail-find{height:44px;border:1px solid #E1E4E9 !important;border-radius:14px;background:#fff;color:#5E6673;font:inherit;cursor:pointer;display:flex;align-items:center;padding:0 11px}
+.rail-find{height:44px;border:1px solid #E6E8EC !important;border-radius:12px;background:#fff;color:#5E6673;font:inherit;cursor:pointer;display:flex;align-items:center;padding:0 11px}
 .rail-find kbd{margin-left:auto;font-family:inherit;font-size:12px;color:#5E6673}
 .find-layer{position:fixed;left:0;right:0;top:0;bottom:0;z-index:1000;box-sizing:border-box;padding:min(12vh,110px) 20px 20px;background:rgba(14,17,22,.35);display:flex;justify-content:center;align-items:flex-start;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4;color:#0E1116}
 .find-box{position:relative;width:100%;max-width:640px;max-height:min(640px,100%);box-sizing:border-box;background:#fff;border-radius:24px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 64px rgba(14,17,22,.22)}

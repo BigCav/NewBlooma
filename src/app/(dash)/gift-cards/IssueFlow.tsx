@@ -49,7 +49,7 @@ export function IssueFlow({ c, genCode }: { c: GiftCtl; genCode: () => string })
       </>)}
 
       {kind === 'summary' && (<>
-        <div style={S('display:flex;flex-direction:column;gap:4px;padding:18px 20px;border:1px solid #E6E8EC;border-radius:22px;background:#FAFAFB')}>
+        <div style={S('display:flex;flex-direction:column;gap:4px;padding:18px 20px;border:1px solid #E6E8EC;border-radius:24px;background:#FAFAFB')}>
           <span style={S('font-size:13px;color:#5E6673')}>Gift card</span>
           <span style={S('font-size:34px;line-height:1.1;font-weight:600;letter-spacing:-0.03em')}>{valid ? dollars(cents) : '$0'}</span>
         </div>

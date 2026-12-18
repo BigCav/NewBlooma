@@ -7,29 +7,29 @@ import { TONE, type ToneName } from '@/lib/tones';
 import { initialsOf } from '@/lib/people';
 
 /** A 44px round outlined button (back, close, three dots, message). */
-export const RING = 'flex:0 0 44px;width:44px;height:44px;border:1px solid #E1E4E9;border-radius:999px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;cursor:pointer;text-decoration:none;padding:0';
+export const RING = 'flex:0 0 44px;width:44px;height:44px;border:1px solid #E6E8EC;border-radius:999px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;cursor:pointer;text-decoration:none;padding:0';
 /** The big black button and its outlined partner: 52px, sharing the row equally. */
-export const BLACK = 'flex:1 1 0;height:52px;box-sizing:border-box;border:0;border-radius:999px;background:#0E1116;color:#FFFFFF;font:inherit;font-size:14.5px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none';
-export const OUTLINE = 'flex:1 1 0;height:52px;box-sizing:border-box;border:1px solid #E1E4E9;border-radius:999px;background:#FFFFFF;color:#0E1116;font:inherit;font-size:14.5px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none';
+export const BLACK = 'flex:1 1 0;height:52px;box-sizing:border-box;border:0;border-radius:999px;background:#0E1116;color:#FFFFFF;font:inherit;font-size:15px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none';
+export const OUTLINE = 'flex:1 1 0;height:52px;box-sizing:border-box;border:1px solid #E6E8EC;border-radius:999px;background:#FFFFFF;color:#0E1116;font:inherit;font-size:15px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none';
 /** Smaller pill buttons for toolbars, cards and forms: 48px inside a card, 44px for a page's main action, 40px beside other controls. */
 const PILL = 'box-sizing:border-box;border-radius:999px;font:inherit;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;flex:0 0 auto';
 const DARK = ';border:0;background:#0E1116;color:#FFFFFF';
-const LIGHT = ';border:1px solid #E1E4E9;background:#FFFFFF;color:#0E1116';
-export const BLACK_MD = PILL + ';height:48px;padding:0 18px;font-size:14.5px' + DARK;
-export const OUTLINE_MD = PILL + ';height:48px;padding:0 18px;font-size:14.5px' + LIGHT;
+const LIGHT = ';border:1px solid #E6E8EC;background:#FFFFFF;color:#0E1116';
+export const BLACK_MD = PILL + ';height:48px;padding:0 18px;font-size:15px' + DARK;
+export const OUTLINE_MD = PILL + ';height:48px;padding:0 18px;font-size:15px' + LIGHT;
 export const BLACK_ACTION = PILL + ';height:44px;padding:0 20px;font-size:14px' + DARK;
-export const BLACK_SM = PILL + ';height:40px;padding:0 16px;font-size:13.5px' + DARK;
-export const OUTLINE_SM = PILL + ';height:40px;padding:0 16px;font-size:13.5px' + LIGHT;
+export const BLACK_SM = PILL + ';height:40px;padding:0 16px;font-size:13px' + DARK;
+export const OUTLINE_SM = PILL + ';height:40px;padding:0 16px;font-size:13px' + LIGHT;
 /** The small dark "Book" tag at the end of a service row. */
-export const BOOK_TAG = 'flex:0 0 auto;padding:8px 16px;border-radius:999px;background:#0E1116;color:#FFFFFF;font-size:13.5px;font-weight:500';
+export const BOOK_TAG = 'flex:0 0 auto;padding:8px 16px;border-radius:999px;background:#0E1116;color:#FFFFFF;font-size:13px;font-weight:500';
 /** A 40px round outlined button (previous / next arrows on a toolbar). */
-export const RING_SM = 'flex:0 0 40px;width:40px;height:40px;border:1px solid #E1E4E9;border-radius:999px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0';
+export const RING_SM = 'flex:0 0 40px;width:40px;height:40px;border:1px solid #E6E8EC;border-radius:999px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0';
 /** One row of a quick-actions menu. */
 export const MENU_ROW = 'display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:58px;padding:0 4px;border:0;background:transparent;font:inherit;font-size:16px;text-align:left;color:#0E1116;cursor:pointer;text-decoration:none';
 /** The input inside a labelled box (the box draws the border). */
 export const FIELD_IN = { ...S('box-sizing:border-box;width:100%;margin-top:2px;padding:0;border:0;outline:none;background:transparent;font:inherit;font-size:16px;color:#0E1116'), minHeight: 0, borderRadius: 0 } as const;
 /** A text box that stands on its own (sign in, booking, setup, search): 48px tall, 14px corners, 16px text so phones do not zoom in. */
-const BOX = 'box-sizing:border-box;width:100%;min-height:0;border:1px solid #E1E4E9;border-radius:14px;font:inherit;font-size:16px;color:#0E1116;background:#FFFFFF';
+const BOX = 'box-sizing:border-box;width:100%;min-height:0;border:1px solid #E6E8EC;border-radius:16px;font:inherit;font-size:16px;color:#0E1116;background:#FFFFFF';
 export const INPUT = BOX + ';height:48px;padding:0 14px';
 /** The same for a longer answer. */
 export const TEXTAREA = BOX + ';padding:12px 14px';
@@ -48,7 +48,7 @@ export function PasswordInput({ id, value, onChange, show, onToggle, placeholder
   return (
     <div style={S('position:relative')}>
       <input id={id} className="bkf" type={show ? 'text' : 'password'} value={value} onChange={(e) => onChange(e.target.value)} onKeyDown={onEnter ? (e) => { if (e.key === 'Enter') onEnter(); } : undefined} placeholder={placeholder} autoComplete={autoComplete} style={S(INPUT + ';padding-right:76px')} />
-      <button type="button" onClick={onToggle} style={S('position:absolute;right:6px;top:4px;height:40px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:#5B3DF5;font-size:13.5px;font-weight:600')}>{show ? 'Hide' : 'Show'}</button>
+      <button type="button" onClick={onToggle} style={S('position:absolute;right:6px;top:4px;height:40px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:#5B3DF5;font-size:13px;font-weight:600')}>{show ? 'Hide' : 'Show'}</button>
     </div>
   );
 }
@@ -82,7 +82,7 @@ export function Avatar({ name, photo, size = 'md', icon, tone, label }: { name: 
 }
 
 /* ---------- Chips and notices ---------- */
-const CHIP_SIZE = { xs: '2px 8px;font-size:11.5px', md: '4px 12px;font-size:12.5px', lg: '8px 16px;font-size:14px' } as const;
+const CHIP_SIZE = { xs: '2px 8px;font-size:12px', md: '4px 12px;font-size:13px', lg: '8px 16px;font-size:14px' } as const;
 /** The style of a status chip, for the few places that still build a style string. */
 export const chipCss = (tone: ToneName = 'grey', size: keyof typeof CHIP_SIZE = 'md') =>
   `flex:0 0 auto;display:inline-block;border-radius:999px;font-weight:500;white-space:nowrap;padding:${CHIP_SIZE[size]};background:${TONE[tone].bg};color:${TONE[tone].fg}`;
@@ -94,26 +94,26 @@ export function Chip({ tone = 'grey', size = 'md', children }: { tone?: ToneName
 export { Notice } from './Notice';
 /** A problem with a form or action, in red under the field or above the buttons. */
 export function FieldError({ children }: { children: ReactNode }) {
-  return <p role="alert" style={S('margin:0;color:#B42318;font-size:13.5px;font-weight:500')}>{children}</p>;
+  return <p role="alert" style={S('margin:0;color:#B42318;font-size:13px;font-weight:500')}>{children}</p>;
 }
 
 /** The choice chips along the top of a list (All, Paid, Pending...). 44px on a phone, 40px on a computer. */
 export const filterChipCss = (on: boolean, phone = false) =>
-  `flex:0 0 auto;box-sizing:border-box;height:${phone ? 44 : 40}px;padding:0 16px;border-radius:999px;font:inherit;font-size:${phone ? 14 : 13.5}px;font-weight:500;cursor:pointer;white-space:nowrap;border:1px solid ${on ? '#0E1116' : '#E1E4E9'};background:${on ? '#0E1116' : '#FFFFFF'};color:${on ? '#FFFFFF' : '#0E1116'}`;
+  `flex:0 0 auto;box-sizing:border-box;height:${phone ? 44 : 40}px;padding:0 16px;border-radius:999px;font:inherit;font-size:${phone ? 14 : 13.5}px;font-weight:500;cursor:pointer;white-space:nowrap;border:1px solid ${on ? '#0E1116' : '#E6E8EC'};background:${on ? '#0E1116' : '#FFFFFF'};color:${on ? '#FFFFFF' : '#0E1116'}`;
 export function FilterChip({ on, phone, onClick, children }: { on: boolean; phone?: boolean; onClick: () => void; children: ReactNode }) {
   return <button onClick={onClick} aria-pressed={on} style={S(filterChipCss(on, phone))}>{children}</button>;
 }
 
 /* ---------- Buttons and switches ---------- */
 /** A destructive big button (Remove, Delete): the black button's red twin. */
-export const DANGER = 'flex:1 1 0;height:52px;box-sizing:border-box;border:0;border-radius:999px;background:#B42318;color:#FFFFFF;font:inherit;font-size:14.5px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none';
+export const DANGER = 'flex:1 1 0;height:52px;box-sizing:border-box;border:0;border-radius:999px;background:#B42318;color:#FFFFFF;font:inherit;font-size:15px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none';
 /** Fades a button that cannot be pressed (the stylesheet resets opacity on dashboard buttons, so it is set here). */
 export const dim = (off: boolean) => (off ? ';opacity:.5;cursor:default' : '');
 
 /** An on/off switch. Give it the id of the text that names it. */
 export function Switch({ on, onToggle, labelledBy, label, green }: { on: boolean; onToggle: () => void; labelledBy?: string; label?: string; green?: boolean }) {
   return (
-    <button role="switch" aria-checked={on} aria-labelledby={labelledBy} aria-label={label} onClick={onToggle} style={S('position:relative;flex:0 0 52px;width:52px;height:32px;padding:0;border:0;border-radius:999px;cursor:pointer;background:' + (on ? (green ? '#1F9D55' : '#0E1116') : '#D5D9E0'))}>
+    <button role="switch" aria-checked={on} aria-labelledby={labelledBy} aria-label={label} onClick={onToggle} style={S('position:relative;flex:0 0 52px;width:52px;height:32px;padding:0;border:0;border-radius:999px;cursor:pointer;background:' + (on ? (green ? '#12805C' : '#0E1116') : '#D5D9E0'))}>
       <span style={S('position:absolute;top:3px;left:' + (on ? 23 : 3) + 'px;width:26px;height:26px;border-radius:999px;background:#FFFFFF')} />
     </button>
   );
@@ -132,7 +132,7 @@ export function SwitchRow({ id, title, sub, on, toggle, last, green }: { id: str
 export function Stat({ label, value, small }: { label: ReactNode; value: ReactNode; small?: boolean }) {
   return (
     <div>
-      <div style={S('color:#5E6673;font-size:' + (small ? 13 : 13.5) + 'px')}>{label}</div>
+      <div style={S('color:#5E6673;font-size:13px')}>{label}</div>
       <div style={S('margin-top:' + (small ? 2 : 4) + 'px;font-size:' + (small ? 30 : 38) + 'px;line-height:1.1;font-weight:500;letter-spacing:-0.03em')}>{value}</div>
     </div>
   );
@@ -141,7 +141,7 @@ export function Stat({ label, value, small }: { label: ReactNode; value: ReactNo
 /** A figure on a white card, for the phone's row of numbers. `tint` turns it amber when something needs attention. */
 export function StatCard({ label, value, tint }: { label: ReactNode; value: ReactNode; tint?: boolean }) {
   return (
-    <div style={S('flex:1 1 0;min-width:0;box-sizing:border-box;padding:16px;border-radius:20px;border:1px solid ' + (tint ? '#F6D9A8' : '#E6E8EC') + ';background:' + (tint ? TONE.amber.bg : '#FFFFFF'))}>
+    <div style={S('flex:1 1 0;min-width:0;box-sizing:border-box;padding:16px;border-radius:16px;border:1px solid ' + (tint ? '#F6D9A8' : '#E6E8EC') + ';background:' + (tint ? TONE.amber.bg : '#FFFFFF'))}>
       <div style={S('color:#5E6673;font-size:13px')}>{label}</div>
       <div style={S('margin-top:2px;font-size:28px;line-height:1.1;font-weight:500;letter-spacing:-0.03em;font-variant-numeric:tabular-nums')}>{value}</div>
     </div>
@@ -159,7 +159,7 @@ export function Icon({ name, size = 16, color = 'currentColor', w = 2, style, de
 
 /* ---------- Boxes and rows ---------- */
 /** A small white tile (a figure, a last-visit line). */
-export const TILE = 'box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:20px;padding:16px';
+export const TILE = 'box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:16px;padding:16px';
 /** The white rounded box a phone list sits in. */
 export const ROW_LIST = 'margin:0;padding:4px 0;list-style:none;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px';
 /** The white rounded box a computer's list sits in, beside its detail panel. */
@@ -196,13 +196,13 @@ export function ScreenHeader({ title, sub, onBack, backHref, backLabel = 'Back',
 }
 /** A labelled box on a form: the caption on top, the input (FIELD_IN) inside. */
 export function Field({ label, children, htmlFor }: { label: string; children: ReactNode; htmlFor?: string }) {
-  return <label htmlFor={htmlFor} style={S('display:block;box-sizing:border-box;padding:10px 16px 12px;border:1px solid #E1E4E9;border-radius:16px;background:#FFFFFF')}><span style={S('display:block;font-size:12.5px;color:#5E6673')}>{label}</span>{children}</label>;
+  return <label htmlFor={htmlFor} style={S('display:block;box-sizing:border-box;padding:10px 16px 12px;border:1px solid #E6E8EC;border-radius:16px;background:#FFFFFF')}><span style={S('display:block;font-size:13px;color:#5E6673')}>{label}</span>{children}</label>;
 }
 /** The same box showing an answer instead of asking for one. */
 export function AnswerBox({ label, children, muted }: { label: string; children: ReactNode; muted?: boolean }) {
   return (
-    <div style={S('box-sizing:border-box;padding:10px 16px 12px;border:1px solid #E1E4E9;border-radius:16px;background:#FFFFFF')}>
-      <div style={S('font-size:12.5px;color:#5E6673;overflow-wrap:anywhere')}>{label}</div>
+    <div style={S('box-sizing:border-box;padding:10px 16px 12px;border:1px solid #E6E8EC;border-radius:16px;background:#FFFFFF')}>
+      <div style={S('font-size:13px;color:#5E6673;overflow-wrap:anywhere')}>{label}</div>
       <div style={S('margin-top:3px;font-size:16px;overflow-wrap:anywhere;' + (muted ? 'color:#8A93A0;font-weight:400' : 'font-weight:600'))}>{children}</div>
     </div>
   );

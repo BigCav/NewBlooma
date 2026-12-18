@@ -12,8 +12,8 @@ import type { FormsCtl } from './FormsView';
 const UP = <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 14l6-6 6 6" /></svg>;
 const DOWN = <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 10l6 6 6-6" /></svg>;
 const TRASH = <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" /></svg>;
-const MINI = { ...S('box-sizing:border-box;height:36px;padding:0 10px;border:1px solid #E1E4E9;border-radius:999px;font:inherit;font-size:13px;color:#0E1116;background:#FFFFFF'), minHeight: 0, width: 'auto' } as const;
-const ICON_BTN = 'flex:0 0 auto;width:36px;height:36px;border:1px solid #E1E4E9;border-radius:999px;background:#FFFFFF;color:#0E1116;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;';
+const MINI = { ...S('box-sizing:border-box;height:36px;padding:0 10px;border:1px solid #E6E8EC;border-radius:999px;font:inherit;font-size:13px;color:#0E1116;background:#FFFFFF'), minHeight: 0, width: 'auto' } as const;
+const ICON_BTN = 'flex:0 0 auto;width:36px;height:36px;border:1px solid #E6E8EC;border-radius:999px;background:#FFFFFF;color:#0E1116;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;';
 
 type Opt = { id: string; label: string; off?: boolean };
 
@@ -25,7 +25,7 @@ export function PickSheet({ title, options, values, multi, help, onPick, onClose
           <h2 style={S('margin:0;font-size:20px;font-weight:600;letter-spacing:-0.02em')}>{title}</h2>
           <button onClick={onClose} aria-label="Close" style={S(RING)}>{CLOSE}</button>
         </div>
-        {!!help && <p style={S('margin:0 0 6px;font-size:13.5px;color:#5E6673')}>{help}</p>}
+        {!!help && <p style={S('margin:0 0 6px;font-size:13px;color:#5E6673')}>{help}</p>}
         <div role="group" aria-label={title} style={S('display:flex;flex-direction:column;padding:4px 0;border-top:1px solid #EEF0F3')}>
           {options.length === 0 && <p style={S('margin:12px 0;font-size:14px;color:#5E6673')}>Nothing to choose yet.</p>}
           {options.map((o) => {
@@ -92,18 +92,18 @@ export function FormPage({ c }: { c: FormsCtl }) {
         )}
 
         <div>
-          <h3 style={S('margin:6px 0 0;font-size:17px;font-weight:600;letter-spacing:-0.01em')}>Questions</h3>
+          <h3 style={S('margin:6px 0 0;font-size:16px;font-weight:600;letter-spacing:-0.01em')}>Questions</h3>
           <p style={S('margin:2px 0 0;font-size:13px;color:#5E6673')}>{staff && d.isPatch ? 'A patch test is recorded as a date, a result and notes. These questions are shown with the answers.' : 'Clients see these in this order.'}</p>
         </div>
         {d.qs.length === 0 && <Note>{d.consentText.trim() ? 'No questions. Clients only see the consent statement.' : 'No questions yet. Add the first one below.'}</Note>}
         {d.qs.map((q, i) => (
-          <section key={q.id} style={S('box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:10px')}>
+          <section key={q.id} style={S('box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px;padding:14px;display:flex;flex-direction:column;gap:10px')}>
             <Field label={'Question ' + (i + 1)}><input type="text" maxLength={200} value={q.label} onChange={(e) => c.patch((x) => { x.qs[i].label = e.target.value; })} style={FIELD_IN} /></Field>
             <div style={S('display:flex;flex-wrap:wrap;align-items:center;gap:8px')}>
               <select aria-label={'Answer type for question ' + (i + 1)} value={q.type} onChange={(e) => c.patch((x) => { x.qs[i].type = e.target.value as QType; })} style={{ ...MINI, flex: '1 1 0', minWidth: 0 }}>
                 {QTYPES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
               </select>
-              <button type="button" aria-pressed={q.required} onClick={() => c.patch((x) => { x.qs[i].required = !x.qs[i].required; })} style={S('flex:0 0 auto;height:36px;padding:0 14px;border-radius:999px;font:inherit;font-size:13px;font-weight:500;cursor:pointer;border:1px solid ' + (q.required ? TONE.green.fg : '#E1E4E9') + ';background:' + (q.required ? TONE.green.bg : '#FFFFFF') + ';color:' + (q.required ? TONE.green.fg : '#5E6673'))}>{q.required ? 'Required' : 'Optional'}</button>
+              <button type="button" aria-pressed={q.required} onClick={() => c.patch((x) => { x.qs[i].required = !x.qs[i].required; })} style={S('flex:0 0 auto;height:36px;padding:0 14px;border-radius:999px;font:inherit;font-size:13px;font-weight:500;cursor:pointer;border:1px solid ' + (q.required ? TONE.green.fg : '#E6E8EC') + ';background:' + (q.required ? TONE.green.bg : '#FFFFFF') + ';color:' + (q.required ? TONE.green.fg : '#5E6673'))}>{q.required ? 'Required' : 'Optional'}</button>
               <span style={S('flex:1 1 100%;height:0')} />
               <span style={S('flex:1 1 auto')} />
               <button type="button" onClick={() => mv(i, -1)} disabled={i === 0} aria-label="Move up" style={S(ICON_BTN + 'opacity:' + (i > 0 ? 1 : 0.35))}>{UP}</button>
@@ -115,7 +115,7 @@ export function FormPage({ c }: { c: FormsCtl }) {
           </section>
         ))}
 
-        <section style={S('box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:10px')} aria-label="Add a question">
+        <section style={S('box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px;padding:14px;display:flex;flex-direction:column;gap:10px')} aria-label="Add a question">
           <Field label="Add a question" htmlFor="fm-new"><input id="fm-new" type="text" maxLength={200} value={c.nq.label} onChange={(e) => { c.setNq({ ...c.nq, label: e.target.value }); c.setError(''); }} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); c.addQ(); } }} placeholder="For example, Are you pregnant or breastfeeding?" style={FIELD_IN} /></Field>
           <div style={S('display:flex;gap:10px;align-items:center')}>
             <select aria-label="Answer type" value={c.nq.type} onChange={(e) => c.setNq({ ...c.nq, type: e.target.value as QType })} style={{ ...MINI, height: 48, flex: '1 1 0', minWidth: 0, borderRadius: 16, padding: '0 12px', fontSize: 14 }}>
@@ -128,7 +128,7 @@ export function FormPage({ c }: { c: FormsCtl }) {
       <div style={S(BAR)}>
         {!!c.error && <FieldError>{c.error}</FieldError>}
         {!!c.notice && <Notice>{c.notice}</Notice>}
-        <button type="button" onClick={c.save} disabled={c.busy || !c.isDirty} style={S(BLACK + ';flex:0 0 auto' + (c.isDirty ? '' : ';background:#E9ECF0;color:#5E6673;cursor:default') + dim(c.busy))}>{c.busy ? 'Saving…' : c.isDirty ? 'Save changes' : 'Saved'}</button>
+        <button type="button" onClick={c.save} disabled={c.busy || !c.isDirty} style={S(BLACK + ';flex:0 0 auto' + (c.isDirty ? '' : ';background:#EEF0F3;color:#5E6673;cursor:default') + dim(c.busy))}>{c.busy ? 'Saving…' : c.isDirty ? 'Save changes' : 'Saved'}</button>
       </div>
 
       {sheet === 'cats' && <PickSheet title="Needed for" multi help={c.cats.length ? 'Pick the service categories that need this form.' : 'Add a service category under Services first.'} options={c.cats.map((o) => ({ id: o.id, label: o.name }))} values={d.catIds} onPick={(id) => c.patch((x) => { x.catIds = x.catIds.includes(id) ? x.catIds.filter((y) => y !== id) : x.catIds.concat(id); })} onClose={() => setSheet(null)} />}

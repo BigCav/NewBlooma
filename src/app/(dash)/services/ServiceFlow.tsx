@@ -167,16 +167,16 @@ export function ServiceFlow({ c }: { c: ServicesCtl }) {
 
         {kind === 'summary' && (<>
           {d.online ? (
-            <div aria-label="How clients see this service online" style={S('display:flex;align-items:center;gap:12px;box-sizing:border-box;padding:14px 16px;border:1px solid #E6E8EC;border-radius:20px;background:#FAFAFB')}>
+            <div aria-label="How clients see this service online" style={S('display:flex;align-items:center;gap:12px;box-sizing:border-box;padding:14px 16px;border:1px solid #E6E8EC;border-radius:16px;background:#FAFAFB')}>
               <div style={S('flex:1 1 auto;min-width:0')}>
                 <div style={S('font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{d.name.trim() || 'Service name'}</div>
-                <div style={S('font-size:12.5px;color:#5E6673')}>{duration(d.dur || 0) + (d.addon ? ', add-on' : ', ' + catName)}</div>
+                <div style={S('font-size:13px;color:#5E6673')}>{duration(d.dur || 0) + (d.addon ? ', add-on' : ', ' + catName)}</div>
               </div>
               <div style={S('flex:0 0 auto;font-size:15px;font-weight:600')}>{dollars(cents)}</div>
               <span style={S(BOOK_TAG)}>Book</span>
             </div>
           ) : (
-            <div style={S('box-sizing:border-box;padding:14px 16px;border:1px dashed #D5D9E0;border-radius:20px;color:#5E6673;font-size:13.5px')}>Hidden from online booking. You can still add it to the calendar yourself.</div>
+            <div style={S('box-sizing:border-box;padding:14px 16px;border:1px dashed #D5D9E0;border-radius:16px;color:#5E6673;font-size:13px')}>Hidden from online booking. You can still add it to the calendar yourself.</div>
           )}
           <DetailRows go={canEdit ? jump : () => {}} rows={[
             { icon: ICONS.scissors, text: (d.name.trim() || 'No name') + (d.addon ? ' (add-on)' : ''), step: canEdit ? at('details') : undefined },
@@ -187,7 +187,7 @@ export function ServiceFlow({ c }: { c: ServicesCtl }) {
             ...(solo && !d.addon ? [] : [{ icon: d.addon ? ICONS.scissors : ICONS.person, text: d.addon ? (people ? 'Offered with ' + people : 'No services chosen') : (people || 'No one chosen'), step: canEdit ? at(d.addon ? 'with' : 'who') : undefined }]),
             { icon: ICONS.day, text: d.online ? 'Bookable online' : 'Hidden online', step: canEdit ? at('online') : undefined },
           ]} />
-          {!canEdit && <p style={S('margin:0;color:#5E6673;font-size:13.5px')}>Only the owner can change services.</p>}
+          {!canEdit && <p style={S('margin:0;color:#5E6673;font-size:13px')}>Only the owner can change services.</p>}
         </>)}
       </fieldset>
     </StepShell>

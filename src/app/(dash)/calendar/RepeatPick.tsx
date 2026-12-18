@@ -49,7 +49,7 @@ const ROW = 'display:flex;align-items:center;gap:12px;min-height:52px;padding:8p
 /** `first`: count the appointment itself too ("6 appointments"), as when booking a new one. Otherwise it is how many more to add. */
 export function RepeatPick({ r, first, off }: { r: Repeat; first?: boolean; off?: boolean }) {
   const n = r.more + (first ? 1 : 0), step = (by: number) => r.setMore(r.more + by), top = r.more >= most(r.every);
-  const round = (label: string, text: string, by: number, dead: boolean) => <button type="button" aria-label={label} onClick={() => step(by)} disabled={dead} style={S(RING + ';font-size:22px;line-height:1')}>{text}</button>;
+  const round = (label: string, text: string, by: number, dead: boolean) => <button type="button" aria-label={label} onClick={() => step(by)} disabled={dead} style={S(RING + ';font-size:20px;line-height:1')}>{text}</button>;
   const booked = r.starts.length, skipped = r.rows.length - booked;
   return (<>
     <h3 id="rep-every" style={S(H3)}>How often</h3>

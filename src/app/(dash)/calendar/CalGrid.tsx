@@ -185,8 +185,8 @@ export function CalGrid({ c, props }: { c: ReturnType<typeof useCalendar>; props
     return (
       <div key={b.id} {...acts} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } }} style={S(pos + 'pointer-events:none')}>
         {waitsOf(b.start, b.gaps).map((w) => (
-          <span key={w.s} aria-hidden="true" style={S(at(w) + 'box-sizing:border-box;border-radius:6px;background:repeating-linear-gradient(135deg,' + tone.bg + ' 0,' + tone.bg + ' 5px,transparent 5px,transparent 11px);display:flex;align-items:center;justify-content:flex-end;padding:0 8px')}>
-            {w.e - w.s >= 15 && !hit([w], others) && <span style={line(11.5, ';background:#FFFFFF;color:#4A525E;border-radius:999px;padding:0 8px')}>Processing</span>}
+          <span key={w.s} aria-hidden="true" style={S(at(w) + 'box-sizing:border-box;border-radius:8px;background:repeating-linear-gradient(135deg,' + tone.bg + ' 0,' + tone.bg + ' 5px,transparent 5px,transparent 11px);display:flex;align-items:center;justify-content:flex-end;padding:0 8px')}>
+            {w.e - w.s >= 15 && !hit([w], others) && <span style={line(11.5, ';background:#FFFFFF;color:#5E6673;border-radius:999px;padding:0 8px')}>Processing</span>}
           </span>
         ))}
         {parts.map((p, n) => { const short = p.e - p.s <= 30; return (
@@ -201,7 +201,7 @@ export function CalGrid({ c, props }: { c: ReturnType<typeof useCalendar>; props
     const k = kindName(b.kind), mins = b.end - b.start, sub = firstName(staffName(b.staffId), '') + ', ' + spanText(b.start, b.end), tiny = mins <= 15;
     return (
       <button key={b.id} onClick={() => { if (!skipClick.current) openBlock(b.id); }} onPointerEnter={() => setSlot(null)} aria-label={k + ', ' + sub}
-        style={S('position:absolute;left:5px;right:5px;top:' + (y(b.start) + 2) + 'px;height:' + (mins / 60 * HOUR_PX - 4) + 'px;box-sizing:border-box;border:1px solid #DDE0E6;border-radius:' + (tiny ? 7 : 12) + 'px;background:' + HATCH + ';color:#4A525E;font:inherit;text-align:left;padding:' + (mins <= 30 ? '0 10px' : '6px 10px') + ';overflow:hidden;display:flex;flex-direction:column;justify-content:' + (mins <= 30 ? 'center' : 'flex-start') + ';gap:1px;outline:' + (mode === 'blockview' && c.blockId === b.id ? '1.5px solid rgba(14,17,22,0.35)' : 'none') + ';outline-offset:1px')}>
+        style={S('position:absolute;left:5px;right:5px;top:' + (y(b.start) + 2) + 'px;height:' + (mins / 60 * HOUR_PX - 4) + 'px;box-sizing:border-box;border:1px solid #E6E8EC;border-radius:' + (tiny ? 7 : 12) + 'px;background:' + HATCH + ';color:#5E6673;font:inherit;text-align:left;padding:' + (mins <= 30 ? '0 10px' : '6px 10px') + ';overflow:hidden;display:flex;flex-direction:column;justify-content:' + (mins <= 30 ? 'center' : 'flex-start') + ';gap:1px;outline:' + (mode === 'blockview' && c.blockId === b.id ? '1.5px solid rgba(14,17,22,0.35)' : 'none') + ';outline-offset:1px')}>
         <span style={S('font-size:' + (tiny ? 11.5 : week ? 12.5 : 13) + 'px;font-weight:600;line-height:1.25')}>{k}</span>{!week && mins >= 60 && <span style={S('font-size:12px')}>{sub}</span>}
       </button>
     );
@@ -215,7 +215,7 @@ export function CalGrid({ c, props }: { c: ReturnType<typeof useCalendar>; props
     return (
       <div aria-hidden="true" style={S('position:absolute;left:3px;right:3px;top:' + y(d.to.start) + 'px;height:' + (mins / 60 * HOUR_PX) + 'px;box-sizing:border-box;border:2px solid ' + (bad ? '#B42318' : '#5B3DF5') + ';border-radius:' + (mins <= 15 ? 7 : 12) + 'px;background:' + paint + ';color:' + (bad ? '#B42318' : tone.fg) + ';padding:' + (mins <= 30 ? '0 8px' : '5px 8px') + ';z-index:4;pointer-events:none;box-shadow:0 12px 28px -10px rgba(14,17,22,.35);display:flex;flex-direction:column;justify-content:' + (mins <= 30 ? 'center' : 'flex-start'))}>
         <span style={S('font-size:' + (mins <= 15 ? 11 : 13) + 'px;font-weight:600;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{d.b.client}</span>
-        <span style={S('position:absolute;' + (low ? 'top:calc(100% + 6px)' : 'bottom:calc(100% + 6px)') + ';' + (right ? 'right:-2px' : 'left:-2px') + ';padding:4px 10px;border-radius:999px;background:' + (bad ? '#B42318' : '#0E1116') + ';color:#FFFFFF;font-size:12.5px;font-weight:500;line-height:1.4;white-space:nowrap')}>{d.why || (d.kind === 'size' ? duration(mins) + ', until ' + fmtMin(d.to.end) : spanText(d.to.start, d.to.end))}</span>
+        <span style={S('position:absolute;' + (low ? 'top:calc(100% + 6px)' : 'bottom:calc(100% + 6px)') + ';' + (right ? 'right:-2px' : 'left:-2px') + ';padding:4px 10px;border-radius:999px;background:' + (bad ? '#B42318' : '#0E1116') + ';color:#FFFFFF;font-size:13px;font-weight:500;line-height:1.4;white-space:nowrap')}>{d.why || (d.kind === 'size' ? duration(mins) + ', until ' + fmtMin(d.to.end) : spanText(d.to.start, d.to.end))}</span>
       </div>
     );
   };
@@ -233,8 +233,8 @@ export function CalGrid({ c, props }: { c: ReturnType<typeof useCalendar>; props
         onPointerLeave={() => setSlot(null)}
         onClick={(e) => { if (skipClick.current || e.target !== e.currentTarget) return; const t = freeAt(i, e.clientY); if (t !== null) { setSlot(null); openAt(k.staffId, k.ymd, t); } }}>
         {w ? <>{shade(from0, Math.min(w[0], to0))}{shade(Math.max(w[1], from0), to0)}</> : shade(from0, to0)}
-        {!w && <span style={S('position:absolute;left:0;right:0;top:12px;text-align:center;font-size:12.5px;color:#5E6673;pointer-events:none')}>{closed ? 'Closed' : 'Not working'}</span>}
-        {slot?.col === i && <div aria-hidden="true" style={S('position:absolute;left:3px;right:3px;top:' + (y(slot.start) + 1) + 'px;height:' + (SNAP / 60 * HOUR_PX - 1) + 'px;box-sizing:border-box;z-index:1;border-radius:6px;background:#EEEAFE;color:#3A2BB5;padding:0 8px;font-size:12px;line-height:17px;font-weight:600;pointer-events:none')}>{fmtMin(slot.start)}</div>}
+        {!w && <span style={S('position:absolute;left:0;right:0;top:12px;text-align:center;font-size:13px;color:#5E6673;pointer-events:none')}>{closed ? 'Closed' : 'Not working'}</span>}
+        {slot?.col === i && <div aria-hidden="true" style={S('position:absolute;left:3px;right:3px;top:' + (y(slot.start) + 1) + 'px;height:' + (SNAP / 60 * HOUR_PX - 1) + 'px;box-sizing:border-box;z-index:1;border-radius:8px;background:#EEEAFE;color:#3A2BB5;padding:0 8px;font-size:12px;line-height:17px;font-weight:600;pointer-events:none')}>{fmtMin(slot.start)}</div>}
         {/* Anyone booked while someone else is processing is drawn over that visit, so visits with a wait come first. */}
         {bookings.filter((b) => b.staffId === k.staffId && b.dayYmd === k.ymd).sort((a, b) => (b.gaps?.length ? 1 : 0) - (a.gaps?.length ? 1 : 0)).map((b) => booking(b, i))}
         {blocks.filter((b) => b.staffId === k.staffId && b.dayYmd === k.ymd).map(block)}
@@ -251,7 +251,7 @@ export function CalGrid({ c, props }: { c: ReturnType<typeof useCalendar>; props
           <Avatar name={m.name} photo={m.photo} size="md" />
           <div style={S('min-width:0')}>
             <div style={S('font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{m.name}</div>
-            <div style={S('font-size:12.5px;color:#5E6673;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{m.role}</div>
+            <div style={S('font-size:13px;color:#5E6673;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{m.role}</div>
           </div>
         </div>
       );
@@ -259,7 +259,7 @@ export function CalGrid({ c, props }: { c: ReturnType<typeof useCalendar>; props
     const d = dayInfo(k.ymd), closed = !hrsOf(k.ymd)?.open;
     return (
       <button key={k.key} onClick={() => go(k.ymd, 'day')} aria-label={d.full + (closed ? ', closed' : '') + '. Open this day'} style={S('flex:1 1 0;min-width:0;box-sizing:border-box;min-height:72px;justify-content:center;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border:0;border-left:1px solid #EEF0F3;background:transparent;font:inherit;color:#0E1116;cursor:pointer')}>
-        <span style={S('font-size:12.5px;color:#5E6673')}>{d.abbr}</span>
+        <span style={S('font-size:13px;color:#5E6673')}>{d.abbr}</span>
         <span style={S('display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:999px;font-size:16px;font-weight:600;' + (k.ymd === today ? 'background:#0E1116;color:#FFFFFF' : 'color:#0E1116'))}>{d.num}</span>
       </button>
     );
@@ -285,7 +285,7 @@ export function CalGrid({ c, props }: { c: ReturnType<typeof useCalendar>; props
         {showNow && (
           <div style={S('position:absolute;left:' + GUTTER + 'px;right:0;top:' + y(now) + 'px;height:0;border-top:2px solid #5B3DF5;pointer-events:none;z-index:2')}>
             <span style={S('position:absolute;left:-5px;top:-6px;width:10px;height:10px;border-radius:999px;background:#5B3DF5')} />
-            <span style={S('position:absolute;left:-62px;top:-11px;padding:2px 7px;border-radius:999px;background:#5B3DF5;color:#FFFFFF;font-size:11.5px;font-weight:500')}>{fmtMin(now)}</span>
+            <span style={S('position:absolute;left:-62px;top:-11px;padding:2px 7px;border-radius:999px;background:#5B3DF5;color:#FFFFFF;font-size:12px;font-weight:500')}>{fmtMin(now)}</span>
           </div>
         )}
       </div>

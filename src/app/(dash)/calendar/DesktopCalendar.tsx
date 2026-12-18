@@ -87,13 +87,13 @@ export function DesktopCalendar({ c, props }: { c: ReturnType<typeof useCalendar
                 <Icon name="next" size={18} color="#0E1116" w={1.8} />
               </button>
               <DayPick day={day} today={today} week={view === 'week'} label={view === 'week' ? wkRange : di.short} closed={(d) => !hrsOf(d)?.open} onPick={(d) => go(d)} />
-              {dayClosed && <span style={S('color:#5E6673;font-size:13.5px')}>{c.closedWhy(day) !== undefined ? 'Closed' + (c.closedWhy(day) ? ': ' + c.closedWhy(day) : '') : 'Closed'}</span>}
+              {dayClosed && <span style={S('color:#5E6673;font-size:13px')}>{c.closedWhy(day) !== undefined ? 'Closed' + (c.closedWhy(day) ? ': ' + c.closedWhy(day) : '') : 'Closed'}</span>}
             </div>
               <div style={S('display:flex;align-items:center;gap:8px;flex:0 0 auto;margin-left:auto')}>
               <div role="group" aria-label="Calendar view" style={S('display:flex;gap:2px;padding:3px;border-radius:999px;background:#F4F5F7')}>
               {([['day', 'Day'], ['week', 'Week']] as const).map(([v, l]) => (
                 <button key={v} onClick={() => { if (v === 'week' && staffSel === 'all') setStaffSel(team[0]?.id ?? 'all'); setMode('view'); setError(''); go(day, v); }} aria-pressed={view === v}
-                  style={S('height:34px;padding:0 16px;border:0;border-radius:999px;font-size:13.5px;font-weight:500;background:' + (view === v ? '#0E1116' : 'transparent') + ';color:' + (view === v ? '#FFFFFF' : '#0E1116'))}>{l}</button>
+                  style={S('height:34px;padding:0 16px;border:0;border-radius:999px;font-size:13px;font-weight:500;background:' + (view === v ? '#0E1116' : 'transparent') + ';color:' + (view === v ? '#FFFFFF' : '#0E1116'))}>{l}</button>
               ))}
             </div>
             <div style={S('display:flex;gap:8px')}>
@@ -123,10 +123,10 @@ export function DesktopCalendar({ c, props }: { c: ReturnType<typeof useCalendar
                 {(hits ?? []).map((h) => {
                   const f = firstName(h.staff, ''), when = dayInfo(h.dayYmd).short + ', ' + fmtMin(h.start);
                   return (
-                    <li key={h.id}><button className="ghost" onClick={() => { setQuery(''); if (h.dayYmd !== day || view === 'week') go(h.dayYmd, 'day'); openBooking(h.id); }} aria-label={h.client + ', ' + h.services + ', ' + when} style={S('display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:56px;padding:8px 10px;border:0;border-radius:14px;background:transparent;text-align:left;color:#0E1116')}>
+                    <li key={h.id}><button className="ghost" onClick={() => { setQuery(''); if (h.dayYmd !== day || view === 'week') go(h.dayYmd, 'day'); openBooking(h.id); }} aria-label={h.client + ', ' + h.services + ', ' + when} style={S('display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:56px;padding:8px 10px;border:0;border-radius:16px;background:transparent;text-align:left;color:#0E1116')}>
                       <Avatar name={h.client} size="md" />
-                      <span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{h.client}</span><span style={S('display:block;font-size:12.5px;color:#5E6673;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{h.services + ' with ' + f}</span></span>
-                      <span style={S('flex:0 0 auto;font-size:12.5px;color:#5E6673')}>{when}</span>
+                      <span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{h.client}</span><span style={S('display:block;font-size:13px;color:#5E6673;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{h.services + ' with ' + f}</span></span>
+                      <span style={S('flex:0 0 auto;font-size:13px;color:#5E6673')}>{when}</span>
                     </button></li>
                   );
                 })}

@@ -34,7 +34,7 @@ export function DayPick({ day, today, label, week, closed, onPick }: { day: stri
         <span style={S('font-size:16px;font-weight:600;letter-spacing:-0.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{label}</span><Icon name="down" size={16} color="#5E6673" decorative />
       </button>
       {open && (
-        <div role="dialog" aria-label="Pick a date" className="mo-pop" style={S('position:absolute;left:0;top:48px;z-index:20;width:316px;box-sizing:border-box;padding:14px;border:1px solid #E6E8EC;border-radius:20px;background:#FFFFFF;box-shadow:0 18px 44px -14px rgba(14,17,22,.28)')}>
+        <div role="dialog" aria-label="Pick a date" className="mo-pop" style={S('position:absolute;left:0;top:48px;z-index:20;width:316px;box-sizing:border-box;padding:14px;border:1px solid #E6E8EC;border-radius:16px;background:#FFFFFF;box-shadow:0 18px 44px -14px rgba(14,17,22,.28)')}>
           <div style={S('display:flex;align-items:center;justify-content:space-between;margin-bottom:8px')}>
             {arrow(-1, 'Previous month')}<span aria-live="polite" style={S('font-size:15px;font-weight:600')}>{MONTHS_FULL[Number(ym.slice(5)) - 1] + ' ' + ym.slice(0, 4)}</span>{arrow(1, 'Next month')}
           </div>

@@ -8,7 +8,7 @@ import type { Shifts } from '@/lib/cal-move';
 import type { Gap, GapLine, Part } from '@/lib/gaps';
 import type { CoPackage, CoProduct } from '../sales/shared';
 import { fmtMin, type CalBlock, type CalBooking, type CalHours, type CalService, type CalSettings, type CalStaff } from '@/lib/cal';
-export const HATCH = 'repeating-linear-gradient(135deg,#F7F8FA 0,#F7F8FA 8px,#ECEEF2 8px,#ECEEF2 16px)';
+export const HATCH = 'repeating-linear-gradient(135deg,#FAFAFB 0,#FAFAFB 8px,#EEF0F3 8px,#EEF0F3 16px)';
 export const BLOCK_DURS_M: [number, string][] = [[30, duration(30)], [60, duration(60)], [120, duration(120)], [180, duration(180)], [-1, 'All day']];
 export const METHODS: [string, string][] = [['card', 'Card'], ['cash', 'Cash'], ['gift_card', 'Gift card']];
 export const TIP_OPTS: [number, string][] = [[0, 'No tip'], [10, '10%'], [15, '15%'], [20, '20%']];
@@ -24,7 +24,7 @@ export const spanText = (a: number, b: number) => timeRange(fmtMin(a), fmtMin(b)
 /** A note box in the colours of a tone (green good news, red a problem, purple a heads-up). */
 export const noteTone = (t: ToneName) => note(TONE[t].bg, TONE[t].fg);
 export const kindOf = (s: CalBooking['status']) => (s === 'checked_in' || s === 'in_progress' ? 'live' : s === 'completed' ? 'done' : s === 'pending' ? 'pending' : 'confirmed');
-export const note = (bg: string, fg: string) => 'border-radius:16px;background:' + bg + ';color:' + fg + ';padding:12px 14px;font-size:13.5px;font-weight:500';
+export const note = (bg: string, fg: string) => 'border-radius:16px;background:' + bg + ';color:' + fg + ';padding:12px 14px;font-size:13px;font-weight:500';
 /** @deprecated Use RING from components/ui. */
 export const CLOSE_BTN = RING;
 export const H2S = 'margin:0;font-size:20px;font-weight:600;letter-spacing:-0.02em';

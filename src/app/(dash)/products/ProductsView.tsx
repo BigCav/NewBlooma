@@ -104,7 +104,7 @@ function Desktop({ c }: { c: C }) {
         <section aria-label="Product list" style={S(DESK_LIST)}>
           <div style={S('display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid #E6E8EC')}>
             <div role="group" aria-label="Filter products" style={S('display:flex;flex-wrap:wrap;gap:8px')}>{FILTERS.map((f) => <FilterChip key={f.id} on={c.filter === f.id} onClick={() => c.setFilter(f.id)}>{f.label}</FilterChip>)}</div>
-            <span style={S('color:#5E6673;font-size:13.5px')}>{`Showing ${c.list.length} of ${c.rows.length}`}</span>
+            <span style={S('color:#5E6673;font-size:13px')}>{`Showing ${c.list.length} of ${c.rows.length}`}</span>
           </div>
           <DeskTable cols={list} sorted={sorted} onPick={c.pick} isOn={(p) => c.open && c.sel?.id === p.id} label={(p) => `${p.name}, ${p.brand}, ${p.stock} in stock, ${p.status}`} />
           {c.list.length === 0 && <Note inList>{c.query.trim() ? `Nothing matches "${c.query.trim()}".` : 'No products yet.'}</Note>}
@@ -138,8 +138,8 @@ function Mobile({ c, drawer }: { c: C; drawer?: boolean }) {
               <li key={p.id}>
                 <button onClick={() => c.pick(p.id)} aria-label={`${p.name}, ${p.brand}, ${p.stock} in stock, ${p.status}`} style={S('display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:68px;padding:10px 16px;border:0;border-bottom:1px solid #EEF0F3;background:transparent;text-align:left;font:inherit;color:#0E1116;cursor:pointer')}>
                   <span style={S(tile(c, p.cat, 40, 12, 13))}>{initialsOf(p.name)}</span>
-                  <span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{p.name}</span><span style={S('display:block;font-size:12.5px;color:#5E6673;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{p.brand}, {dollars(p.priceCents)}</span></span>
-                  <span style={S('flex:0 0 auto;text-align:right')}><span style={S('display:block;font-size:14.5px;font-weight:600')}>{p.stock}</span><span style={S('display:block;margin-top:2px')}><Chip tone={STATUS[p.status].tone}>{p.status}</Chip></span></span>
+                  <span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{p.name}</span><span style={S('display:block;font-size:13px;color:#5E6673;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{p.brand}, {dollars(p.priceCents)}</span></span>
+                  <span style={S('flex:0 0 auto;text-align:right')}><span style={S('display:block;font-size:15px;font-weight:600')}>{p.stock}</span><span style={S('display:block;margin-top:2px')}><Chip tone={STATUS[p.status].tone}>{p.status}</Chip></span></span>
                 </button>
               </li>
             ))}

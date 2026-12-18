@@ -175,7 +175,7 @@ export async function sendReceipt(saleId: string): Promise<Res> {
   const slip = cp?.txn_ref ? latestReceipt(await storedReceipts(cp.txn_ref)) : undefined;
   const attachments = slip ? [{ filename: 'card-receipt.pdf', content: Buffer.from(await cardReceiptPdf(receiptLines(slip.text, slip.width), slip.width)).toString('base64') }] : undefined;
   const html = mailP(`Hi ${it.first}, thanks for visiting. Here is your receipt.`) + it.meta + it.table
-    + (slip ? `<p style="margin:18px 0 0;font-size:13.5px;color:#5E6673">Your card receipt is attached as a PDF.</p>` : '');
+    + (slip ? `<p style="margin:18px 0 0;font-size:13px;color:#5E6673">Your card receipt is attached as a PDF.</p>` : '');
   const r = await sendCustomMessage(salon.id, { phone: it.c.phone, email: it.c.email }, text, { subject: `Your receipt from ${salon.name}`, heading: 'Your receipt', html, footer: it.refNo ? `${salon.name} · Booking ${bookingRef(it.refNo)}` : undefined, attachments });
   return r.ok ? { notice: `Receipt sent to ${it.first}` } : { error: r.error };
 }
