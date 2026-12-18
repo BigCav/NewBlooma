@@ -76,7 +76,7 @@ export function SettingsCards({ pick }: { pick?: (id: string) => void }) {
       {SECTIONS.map((x) => pick
         ? <button key={x.id} onClick={() => pick(x.id)} aria-label={x.label + ', ' + x.desc} className="s-card" style={S(CARD_D)}>{body(x.id, x.label, x.desc)}</button>
         : <Link key={x.id} href={'/settings?section=' + x.id} aria-label={x.label + ', ' + x.desc} className="s-card" style={S(CARD_D)}>{body(x.id, x.label, x.desc)}</Link>)}
-      <Link href="/settings/forms" aria-label="Forms, what clients fill in before a visit" className="s-card" style={S(CARD_D)}>{body('forms', 'Forms', 'What clients fill in before a visit')}</Link>
+      <Link href="/settings/forms" aria-label="Forms, what clients fill in before an appointment" className="s-card" style={S(CARD_D)}>{body('forms', 'Forms', 'What clients fill in before a visit')}</Link>
     </section>
   );
 }
@@ -111,7 +111,7 @@ function Mobile({ c }: { c: C }) {
             </li>
           ))}
         </ul>
-        <div style={S('background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px;overflow:hidden')}><Link href="/settings/forms" aria-label="Forms, what clients fill in before a visit" style={S('display:flex;align-items:center;gap:12px;box-sizing:border-box;min-height:68px;padding:10px 16px;text-decoration:none;color:#0E1116')}><span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:15px;font-weight:600')}>Forms</span><span style={S('display:block;margin-top:2px;font-size:13px;color:#5E6673')}>What clients fill in before a visit</span></span>{CHEV}</Link></div>
+        <div style={S('background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px;overflow:hidden')}><Link href="/settings/forms" aria-label="Forms, what clients fill in before an appointment" style={S('display:flex;align-items:center;gap:12px;box-sizing:border-box;min-height:68px;padding:10px 16px;text-decoration:none;color:#0E1116')}><span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:15px;font-weight:600')}>Forms</span><span style={S('display:block;margin-top:2px;font-size:13px;color:#5E6673')}>What clients fill in before an appointment</span></span>{CHEV}</Link></div>
       </main>
       <MobileTabs active="more" />
       {c.open && <SectionPage c={c} />}

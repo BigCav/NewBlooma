@@ -1,6 +1,9 @@
 'use client';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { LIVE, watchLayers } from './layers';
+import { ConfirmBox } from './ConfirmBox';
+import { S } from '@/app/(dash)/calendar/s';
 
 /** Closes the front-most layer of the open desktop drawer the same way its own close button does. */
 function closeFront() {
@@ -28,6 +31,9 @@ function closeFront() {
  * reverse when it closes, on phones and computers.
  */
 export function DrawerKeys() {
+  const router = useRouter();
+  // Where a link was taking the person while the terminal was working: asked about in Blooma's own box, not the browser's.
+  const [leaveTo, setLeaveTo] = useState<string | null>(null);
   useEffect(() => {
     const f = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && closeFront()) e.preventDefault();
@@ -40,7 +46,7 @@ export function DrawerKeys() {
     const leave = (e: MouseEvent) => {
       if (!document.querySelector('[data-pay-lock]')) return;
       const a = (e.target as HTMLElement).closest?.('a[href]');
-      if (a && !window.confirm('A card payment is still in progress on the terminal. Leaving this page does not stop it, but you will not see the result here. Leave anyway?')) { e.preventDefault(); e.stopPropagation(); }
+      if (a) { e.preventDefault(); e.stopPropagation(); setLeaveTo(a.getAttribute('href')); }
     };
     window.addEventListener('keydown', f);
     window.addEventListener('click', leave, true);
@@ -50,5 +56,18 @@ export function DrawerKeys() {
     const stop = watchLayers(document, { wide: () => wide.matches, calm: () => calm.matches, path: () => window.location.pathname });
     return () => { window.removeEventListener('keydown', f); window.removeEventListener('click', leave, true); window.removeEventListener('click', g); stop(); };
   }, []);
-  return null;
+  useEffect(() => {
+    if (!leaveTo) return;
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); setLeaveTo(null); } };
+    window.addEventListener('keydown', esc, true);
+    return () => window.removeEventListener('keydown', esc, true);
+  }, [leaveTo]);
+  if (!leaveTo) return null;
+  return (
+    <div style={S('position:fixed;left:0;right:0;top:0;bottom:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(14,17,22,0.4);font-family:var(--font-geist-sans),system-ui,sans-serif;color:#0E1116')}>
+      <div style={S('width:min(400px,100%);border-radius:24px;background:#FFFFFF')}>
+        <ConfirmBox label="Leave this page?" title="Leave while the terminal is working?" body="Leaving does not stop the card payment, but you will not see the result here." action="Leave page" keep="Stay" onKeep={() => setLeaveTo(null)} onAction={() => { const to = leaveTo; setLeaveTo(null); if (to) router.push(to); }} />
+      </div>
+    </div>
+  );
 }

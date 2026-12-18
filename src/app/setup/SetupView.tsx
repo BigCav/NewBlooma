@@ -73,7 +73,7 @@ function StepBody({ c, m }: { c: C; m: boolean }) {
   return (<>
     {c.step === 0 && (
       <div style={S(`display:flex;flex-direction:column;gap:${g}px`)}>
-        {inp('su-name', 'Salon name', c.name, c.setName, 'e.g. Aster & Co')}
+        {inp('su-name', 'Salon name', c.name, c.setName, 'e.g. Willow Hair Studio')}
         {inp('su-phone', 'Phone', c.phone, c.setPhone, 'Optional', 'tel')}
         {inp('su-addr', 'Address', c.address, c.setAddress, 'Street, city')}
         <div style={S('padding:14px 16px;border-radius:16px;background:#F4F5F7;display:flex;flex-direction:column;gap:2px')}><span style={S('font-size:13px;color:#5E6673')}>Your online booking link</span><span style={S('font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{'/b/' + slugOf(c.name)}</span></div>

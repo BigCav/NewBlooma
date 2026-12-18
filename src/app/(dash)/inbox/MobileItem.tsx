@@ -82,7 +82,7 @@ export function MobileItem({ c, onClose }: { c: InboxCtl; onClose: () => void })
           <div style={S('display:flex;flex-direction:column')}>
             {!isMsg && <button onClick={() => { setQa(false); c.compose(); }} style={S(MENU_ROW)}>Message {first}</button>}
             {clientHref && <Link href={clientHref} style={S(MENU_ROW)}>Open profile</Link>}
-            {sel.booking && <button onClick={() => { setQa(false); setBq(true); }} style={S(MENU_ROW)}>Quick view booking</button>}
+            {sel.booking && <button onClick={() => { setQa(false); setBq(true); }} style={S(MENU_ROW)}>Quick view appointment</button>}
             {calHref && <Link href={calHref} style={S(MENU_ROW)}>View in calendar</Link>}
             {isCancel && <Link href={rebookHref} style={S(MENU_ROW)}>Book again</Link>}
             {canDone && <button onClick={() => { setQa(false); c.finish(); }} disabled={c.busy} style={S(MENU_ROW)}>Mark as done</button>}

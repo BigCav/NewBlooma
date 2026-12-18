@@ -177,7 +177,7 @@ export function CheckoutFlow({ who, methods, co, setCo, cfg, lines, gross, onCha
         {retail && (
           <div style={S('display:flex;flex-direction:column;gap:10px')}>
             <div style={S('display:flex;align-items:center;justify-content:space-between')}><h3 style={S('margin:0;font-size:17px;font-weight:600;letter-spacing:-0.01em')}>Products</h3><button onClick={() => { setError(''); setBefore(retail ? { ...retail.qty } : {}); setShopping(true); }} style={S('border:0;background:transparent;font:inherit;font-size:14px;font-weight:500;text-decoration:underline;cursor:pointer;color:#0E1116')}>{prodLines.length ? 'Edit' : 'Add'}</button></div>
-            {!prodLines.length && <span style={S('font-size:13.5px;color:#5E6673')}>Sell retail items with this visit.</span>}
+            {!prodLines.length && <span style={S('font-size:13.5px;color:#5E6673')}>Sell retail items with this appointment.</span>}
             {prodLines.map((l) => (
               <div key={l.p.id} style={S('display:flex;align-items:center;gap:12px')}>
                 <span style={S('flex:0 0 4px;align-self:stretch;border-radius:999px;background:#9ED9C0')} />

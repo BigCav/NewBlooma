@@ -143,7 +143,7 @@ function Desktop({ c }: { c: C }) {
   const stat = (l: string, v: string) => <Stat key={l} label={l} value={v} />;
   return (
     <div className="only-d d-cal cal-root" style={S("flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px 32px 40px 32px;display:flex;flex-direction:column;gap:28px;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
-      <PageHeader title="Gift cards" subtitle="Issue gift cards and track what is left on them" query={c.query} onQuery={c.setQuery} placeholder="Search code or name" actionLabel="Issue gift card" onAction={c.openNew} showAction={c.canIssue} />
+      <PageHeader title="Gift cards" subtitle="Issue gift cards and track balances" query={c.query} onQuery={c.setQuery} placeholder="Search code or name" actionLabel="Issue gift card" onAction={c.openNew} showAction={c.canIssue} />
       <section aria-label="Gift cards at a glance" style={S('display:flex;flex-wrap:wrap;gap:20px 64px')}>
         {stat('Owed to clients', dollars(c.owed))}{stat('Active cards', String(c.active))}{stat('Issued this month', dollars(c.issuedM))}{stat('Redeemed this month', dollars(c.redeemedM))}
       </section>
@@ -189,7 +189,7 @@ function Mobile({ c, drawer }: { c: C; drawer?: boolean }) {
   const stat = (l: string, v: string) => <StatCard key={l} label={l} value={v} />;
   return (
     <div className={rootCls(drawer)} style={S("position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}>
-      <MobileHeader title="Gift cards" subtitle="Issue and track balances" query={c.query} onQuery={c.setQuery} placeholder="Search code or name" />
+      <MobileHeader title="Gift cards" subtitle="Issue gift cards and track balances" query={c.query} onQuery={c.setQuery} placeholder="Search code or name" />
       <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:0 20px 20px;display:flex;flex-direction:column;gap:20px')}>
         <section aria-label="Gift cards at a glance" style={S('display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px')}>
           {stat('Owed to clients', dollars(c.owed))}{stat('Active cards', String(c.active))}{stat('Issued this month', dollars(c.issuedM))}{stat('Redeemed this month', dollars(c.redeemedM))}
