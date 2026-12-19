@@ -1,7 +1,7 @@
 'use client';
 // Pieces the first booking step and its loading screen share, so the loading screen can draw the very same cards, total and category row
 // the step will show, in the same places: when the step arrives nothing moves or changes, it only becomes tappable.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon } from '@/components/ui';
 import { duration, plural } from '@/lib/display';
 import { S } from '../../../(dash)/calendar/pickers';
@@ -72,8 +72,19 @@ export function SummaryBar({ open, count, dur, cents, money }: { open: boolean; 
 
 
 /** What the salon's page already knows when a service or Book now is tapped, kept for the loading screen so it can show the real menu. */
-export type Pre = { slug: string; cats: string[]; services: (PickSvc & { price: string })[] };
+export type Pre = { slug: string; cats: string[]; services: (PickSvc & { price: string })[]; addons?: (PickSvc & { price: string; parents: string[] })[] };
 export function savePre(v: Pre) { try { sessionStorage.setItem('bk-pre', JSON.stringify(v)); } catch { /* private mode */ } }
 export function readPre(slug: string): Pre | null {
   try { const v = JSON.parse(sessionStorage.getItem('bk-pre') ?? 'null') as Pre | null; return v && v.slug === slug && Array.isArray(v.services) ? v : null; } catch { return null; }
+}
+
+/** The extras to show under category c: those that go with a picked service, each under the first category that holds a picked service it goes with. */
+export function extrasFor<A extends { parents: string[] }>(c: string, cats: string[], services: { id: string; cat: string }[], addons: A[], sel: string[]): A[] {
+  const groups = (cats.length ? cats : ['']).map((g) => ({ c: g, list: services.filter((s) => !cats.length || s.cat === g) })).filter((g) => g.list.length);
+  const gi = groups.findIndex((x) => x.c === c);
+  return addons.filter((a) => a.parents.some((id) => sel.includes(id)) && groups.findIndex((x) => x.list.some((v) => sel.includes(v.id) && a.parents.includes(v.id))) === gi);
+}
+/** "Add an extra" and its cards, under a category. */
+export function ExtrasBlock({ wide, children }: { wide: boolean; children: ReactNode }) {
+  return <div role="group" aria-label="Extras" style={S('display:flex;flex-direction:column;gap:10px;margin-top:8px')}><h3 style={S('margin:0 0 2px;font-size:' + (wide ? 18 : 16) + 'px;font-weight:600;letter-spacing:-0.01em;scroll-margin-top:8px')}>Add an extra</h3>{children}</div>;
 }

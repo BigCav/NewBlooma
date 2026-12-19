@@ -18,7 +18,7 @@ import { AcctChip } from '../SalonHeader';
 import { OpenPill, areaOf } from '../parts';
 import { MenuList } from '../MenuList';
 import { BookSkeleton } from '../BookSkeleton';
-import { SummaryBar, SvcPick } from './pick';
+import { ExtrasBlock, SummaryBar, SvcPick, extrasFor } from './pick';
 import { useAppEnter } from '@/components/Motion';
 import { requestClientReset } from '../account/actions';
 import { clientSignIn, firstFreeDay, nextAvailable, publicBook, publicSlots, publicWaitlist, type Account, type Slot } from './actions';
@@ -285,8 +285,6 @@ export function BookFlow(p: Props) {
     if (m && !next.filter((x) => !p.addons.some((a) => a.id === x)).every((x) => m.svc.includes(x))) setStaff('');
     setSel(next); setError(''); setTimeNote('');
   };
-  // Extras are listed once one of the services they go with is picked.
-  const extras = p.addons.filter((a) => a.parents.some((id) => sel.includes(id)));
   // The whole menu is one list under category headings, like the salon's page. A service picked there (or a category opened from it) opens in view,
   // set before the first paint by the list itself, exactly where the loading screen showed it.
   const startCat = (p.preselect && p.services.find((x) => x.id === p.preselect)?.cat) || p.openCat || '';
@@ -344,8 +342,6 @@ export function BookFlow(p: Props) {
   /** Taps so far: a service picked before this page opened shows its tick at once; one the customer taps pops its tick in. */
   const tapped = useRef(false);
   const svcRow = (s: Svc, extra: boolean) => <SvcPick key={s.id} s={s} price={money(s.cents)} on={sel.includes(s.id)} extra={extra} wide={wide} pop={tapped.current} onToggle={() => { tapped.current = true; toggle(s.id); }} />;
-  const groupHead = (text: string, id?: string) => <h3 id={id} style={S('margin:0 0 2px;font-size:' + (wide ? 18 : 16) + 'px;font-weight:600;letter-spacing:-0.01em;scroll-margin-top:8px')}>{text}</h3>;
-  const groups = (p.cats.length ? p.cats : ['']).map((c) => ({ c, list: p.services.filter((s) => !p.cats.length || s.cat === c) })).filter((g) => g.list.length);
   /** White panel for pickers whose own tiles are grey (closed days, taken times), so they still show on the grey page. */
   /** The small "Change" pill on the last step, the same on every row that has one. */
   const CHANGE = 'flex:0 0 auto;height:36px;padding:0 14px;border:1px solid #E1E4E9;border-radius:999px;background:#FFFFFF;font:inherit;font-size:13.5px;font-weight:500;color:#0E1116;cursor:pointer';
@@ -368,9 +364,8 @@ export function BookFlow(p: Props) {
     <div style={S('display:flex;flex-direction:column;gap:' + (wide ? 28 : 22) + 'px')}>
       <MenuList items={p.services} cats={p.cats} m={!wide} gutter={wide ? 0 : 20} top={wide ? 0 : 4} around={wide ? 19 : 26} open={sel} start={startCat ? { cat: startCat, id: p.preselect || undefined } : undefined} render={(s) => svcRow(s, false)} after={(c) => {
         // An extra shows under the first category that holds a picked service it goes with, so it sits next to that service.
-        const gi = groups.findIndex((x) => x.c === c);
-        const mine = extras.filter((a) => groups.findIndex((x) => x.list.some((v) => sel.includes(v.id) && a.parents.includes(v.id))) === gi);
-        return mine.length > 0 && <div role="group" aria-label="Extras" style={S('display:flex;flex-direction:column;gap:10px;margin-top:8px')}>{groupHead('Add an extra')}{mine.map((s) => svcRow(s, true))}</div>;
+        const mine = extrasFor(c, p.cats, p.services, p.addons, sel);
+        return mine.length > 0 && <ExtrasBlock wide={wide}>{mine.map((s) => svcRow(s, true))}</ExtrasBlock>;
       }} />
     </div>
   ) : here === 'team' ? (

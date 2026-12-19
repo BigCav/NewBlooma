@@ -23,7 +23,9 @@ type Props = {
   photos: string[];
   reviews: Review[]; rating: { avg: number; count: number; dist: number[] };
   slug: string; name: string; headline: string; intro: string; about: string; address: string; phone: string; email: string;
-  services: Svc[]; cats: string[]; team: Member[]; hours: ({ from: string; to: string } | null)[];
+  services: Svc[]; cats: string[]; team: Member[];
+  /** Extras that go with services, only so the booking steps' loading screen can show them in place. */
+  addons?: (Svc & { parents: string[] })[]; hours: ({ from: string; to: string } | null)[];
   today: number; nowMin: number; cancel: string; bookable: boolean; next: string | null; account: { name: string; email: string; phone: string } | null; visits: { upcoming: BookingRow[]; past: BookingRow[] };
   /** A private preview page Blooma made for a salon that hasn't signed up: a banner on top, and Book opens a note instead of booking. */
   demo?: { home: string; hoursKnown: boolean };
@@ -249,7 +251,7 @@ export function ProfileView(p: Props) {
     return () => mq.removeEventListener('change', f);
   }, []);
   // The menu, for the booking steps' loading screen to draw straight away.
-  useEffect(() => { savePre({ slug: p.slug, cats: p.cats, services: p.services.map((s) => ({ id: s.id, name: s.name, desc: s.desc, cat: s.cat, dur: s.dur, price: s.price })) }); }, [p.slug]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { savePre({ slug: p.slug, cats: p.cats, services: p.services.map((s) => ({ id: s.id, name: s.name, desc: s.desc, cat: s.cat, dur: s.dur, price: s.price })), addons: (p.addons ?? []).map((s) => ({ id: s.id, name: s.name, desc: s.desc, cat: s.cat, dur: s.dur, price: s.price, parents: s.parents })) }); }, [p.slug]); // eslint-disable-line react-hooks/exhaustive-deps
   // Coming back from the booking steps: slide in from the left, with the profile that was open still open.
   const [ret, setRet] = useState(false);
   useLayoutEffect(() => {

@@ -7,7 +7,7 @@
 import { useLayoutEffect, useState } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
 import { MenuList } from './MenuList';
-import { SummaryBar, SvcPick, readPre, type Pre } from './book/pick';
+import { ExtrasBlock, SummaryBar, SvcPick, extrasFor, readPre, type Pre } from './book/pick';
 import { BLACK } from '@/components/ui';
 import { S } from '../../(dash)/calendar/s';
 import { StepShell } from '../../(dash)/calendar/wizardUi';
@@ -31,7 +31,8 @@ export function BookSkeleton({ slide = true, picked }: { slide?: boolean; picked
   const openCat = q?.get('cat') ?? '';
   const startCat = pick?.cat || (pre?.cats.includes(openCat) ? openCat : '');
   const menu = (wide: boolean) => pre && <MenuList items={pre.services} cats={pre.cats} m={!wide} gutter={wide ? 0 : 20} top={wide ? 0 : 4} around={wide ? 19 : 26} open={pick ? [pick.id] : []}
-    start={startCat ? { cat: startCat, id: pick?.id } : undefined} render={(s) => <SvcPick s={s} price={s.price} on={s.id === pick?.id} wide={wide} pop={false} />} />;
+    start={startCat ? { cat: startCat, id: pick?.id } : undefined} render={(s) => <SvcPick s={s} price={s.price} on={s.id === pick?.id} wide={wide} pop={false} />}
+    after={(c) => { const mine = pick ? extrasFor(c, pre.cats, pre.services, pre.addons ?? [], [pick.id]) : []; return mine.length > 0 && <ExtrasBlock wide={wide}>{mine.map((s) => <SvcPick key={s.id} s={s} price={s.price} on={false} extra wide={wide} pop={false} />)}</ExtrasBlock>; }} />;
   const total = pick ? <SummaryBar open count={1} dur={pick.dur} cents={1} money={() => pick.price} /> : chosen && <div style={S('display:flex;justify-content:space-between;align-items:center;height:28px')}><div className="sk" style={S('width:118px;height:14px;border-radius:999px')} /><div className="sk" style={S('width:48px;height:22px;border-radius:8px')} /></div>;
   const steps = <div style={S('display:flex;gap:6px')}>{TITLES.map((t, i) => <span key={t} style={S('flex:1 1 0;height:4px;border-radius:999px;background:' + (i === 0 ? '#0E1116' : '#E6E8EC'))} />)}</div>;
   return (

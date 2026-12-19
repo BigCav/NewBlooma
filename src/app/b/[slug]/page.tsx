@@ -35,6 +35,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const money = makeMoney(salon.currency || 'NZD');
   const catName = (id: string | null) => d.cats.find((c) => c.id === id)?.name ?? 'Other';
   const services = d.services.map((s) => ({ id: s.id, name: s.name, desc: s.description ?? '', cat: catName(s.category_id), dur: s.duration_min, price: money(s.price_cents) }));
+  const addons = d.addons.map((s) => ({ id: s.id, name: s.name, desc: s.description ?? '', cat: catName(s.category_id), dur: s.duration_min, price: money(s.price_cents), parents: s.parents }));
   const cats = d.cats.map((c) => c.name).filter((n) => services.some((s) => s.cat === n));
   if (services.some((s) => s.cat === 'Other')) cats.push('Other');
   const cancel = ({ '2h': '2 hours', '24h': '24 hours', '48h': '48 hours' } as Record<string, string>)[settings.free_cancel_before] ?? '24 hours';
@@ -58,7 +59,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
     const mine = allRv.filter((r) => r.staff_id === t.id);
     return { id: t.id, name: t.name, role: t.role_title, photo: t.photo_url ?? null, bio: (t.bio ?? '').trim(), svc: d.links.filter((l) => l.staff_id === t.id && svcIds.has(l.service_id)).map((l) => l.service_id), rating: { avg: mine.length ? mine.reduce((a, r) => a + r.stars, 0) / mine.length : 0, count: mine.length }, reviews: mine.slice(0, 4).map(shape) };
   });
-  return <ProfileView photos={(ph ?? []).map((x) => x.url as string)} reviews={reviews} rating={rating} slug={slug} name={salon.name} headline={salon.headline || salon.name} intro={salon.intro || 'Book your next visit online in under a minute, with the team member you like and a time that suits you.'}
+  return <ProfileView addons={addons} photos={(ph ?? []).map((x) => x.url as string)} reviews={reviews} rating={rating} slug={slug} name={salon.name} headline={salon.headline || salon.name} intro={salon.intro || 'Book your next visit online in under a minute, with the team member you like and a time that suits you.'}
     about={salon.about || ''} address={salon.address || ''} phone={salon.phone || ''} email={salon.email || ''}
     services={services} cats={cats} team={team} hours={hours} today={today} nowMin={nowMin} cancel={cancel} bookable={settings.online_booking} next={next} account={me ? { name: me.name, email: me.email, phone: me.phone } : null} visits={visits} />;
 }
