@@ -86,7 +86,7 @@ export function BookFlow(p: Props) {
     if (reducedMotion()) { shimmerLeft(); setVeil(null); return; }
     const wait = shimmerLeft();
     const a = window.setTimeout(() => setVeil('out'), wait);
-    const b = window.setTimeout(() => setVeil(null), wait + 400);
+    const b = window.setTimeout(() => setVeil(null), wait + 2500);
     return () => { window.clearTimeout(a); window.clearTimeout(b); };
   }, []);
   return (<>

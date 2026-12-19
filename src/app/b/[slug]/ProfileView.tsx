@@ -17,7 +17,7 @@ import { Tabs } from './Tabs';
 import { ART } from './art';
 import { StaffSheet, type Member } from './StaffSheet';
 import { savePre } from './book/pick';
-import { SLIDE_IN, markShimmer, reducedMotion } from './bookMove';
+import { slideIn, markShimmer, reducedMotion } from './bookMove';
 import { BookSkeleton } from './BookSkeleton';
 import { useRouter } from 'next/navigation';
 
@@ -255,9 +255,10 @@ export function ProfileView(p: Props) {
     e.preventDefault();
     if (going) return;
     if (reducedMotion()) { markShimmer(performance.now(), true); router.push(href); return; }
-    markShimmer(performance.now() + SLIDE_IN, true);
+    const dur = slideIn();
+    markShimmer(performance.now() + dur, true);
     setGoing(href);
-    goTimer.current.push(window.setTimeout(() => router.push(href), SLIDE_IN));
+    goTimer.current.push(window.setTimeout(() => router.push(href), dur));
     // If the move does not happen, the salon page comes back rather than staying covered.
     goTimer.current.push(window.setTimeout(() => setGoing(null), 6000));
   };
