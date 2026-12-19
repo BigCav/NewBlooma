@@ -24,7 +24,7 @@ function scrollerOf(el: HTMLElement | null): HTMLElement | Window {
   return window;
 }
 
-export function MenuList<T extends Item>({ items, cats, m, render, after, open = [], gutter = 20, top = 0, memo, around = 16, start }: {
+export function MenuList<T extends Item>({ items, cats, m, render, after, open = [], gutter = 20, top = 0, memo, around = 16, start, ghost = false }: {
   items: T[]; cats: string[]; m: boolean;
   /** One service's card. */
   render: (s: T) => ReactNode;
@@ -43,6 +43,8 @@ export function MenuList<T extends Item>({ items, cats, m, render, after, open =
   /** Where the list opens: this category's chip lit and its heading just under the chips, with this service (if any) in view.
    *  Set before the first paint, so the list never shows somewhere else first and then jumps. */
   start?: { cat: string; id?: string };
+  /** Loading: headings and "Show all" shimmer in their exact places and sizes (their words kept but hidden), until the real list arrives. */
+  ghost?: boolean;
 }) {
   const [shown, setShown] = useState<Record<string, boolean>>({});
   const memoKey = memo ? 'bk-shown:' + memo.key : '';
@@ -126,13 +128,13 @@ export function MenuList<T extends Item>({ items, cats, m, render, after, open =
         const list = full ? g.list : g.list.slice(0, FIRST);
         return (
           <div key={g.c || 'all'} style={S('display:flex;flex-direction:column;gap:10px')}>
-            {!!g.c && <h2 id={headId(g.c)} style={S('margin:0 0 2px;font-size:' + (m ? 16 : 18) + 'px;font-weight:600;letter-spacing:-0.01em;scroll-margin-top:72px')}>{g.c}{<span style={S('margin-left:8px;font-size:13.5px;font-weight:400;color:#8A93A0')}>{all}</span>}</h2>}
+            {!!g.c && <h2 id={headId(g.c)} style={S('margin:0 0 2px;font-size:' + (m ? 16 : 18) + 'px;font-weight:600;letter-spacing:-0.01em;scroll-margin-top:72px')}>{ghost ? <span className="sk" style={S('border-radius:8px')}><span style={S('visibility:hidden')}>{g.c}<span style={S('margin-left:8px;font-size:13.5px;font-weight:400')}>{all}</span></span></span> : <>{g.c}{<span style={S('margin-left:8px;font-size:13.5px;font-weight:400;color:#8A93A0')}>{all}</span>}</>}</h2>}
             <ul style={S('margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px')}>{list.map((s, i) => {
               // Services that "Show all" just revealed ease in one after another.
               const fresh = shown[g.c] && i >= FIRST && !still.current;
               return <li key={s.id} className={fresh ? 'card-in' : undefined} style={{ ...S('flex:0 0 auto'), ...(fresh ? { animationDelay: Math.min(i - FIRST, 8) * 30 + 'ms' } : null) }}>{render(s)}</li>;
             })}</ul>
-            {!full && <button type="button" className="ghost" onClick={() => setOpen(g.c, true)} aria-expanded={false} style={S(MORE)}>Show all {all}</button>}
+            {!full && (ghost ? <div aria-hidden="true" className="sk" style={S('border-radius:999px')}><div style={S(MORE + ';visibility:hidden')}>Show all {all}</div></div> : <button type="button" className="ghost" onClick={() => setOpen(g.c, true)} aria-expanded={false} style={S(MORE)}>Show all {all}</button>)}
             {full && shown[g.c] && all > FIRST + 1 && <button type="button" className="ghost" aria-expanded onClick={() => {
               setOpen(g.c, false);
               // Back to the category's heading if folding it away would leave the person further down the page than its first services.

@@ -31,7 +31,10 @@ export function BookSkeleton({ slide = true, picked }: { slide?: boolean; picked
   const openCat = q?.get('cat') ?? '';
   const startCat = pick?.cat || (pre?.cats.includes(openCat) ? openCat : '');
   const menu = (wide: boolean) => pre && <MenuList items={pre.services} cats={pre.cats} m={!wide} gutter={wide ? 0 : 20} top={wide ? 0 : 4} around={wide ? 19 : 26} open={pick ? [pick.id] : []}
-    start={startCat ? { cat: startCat, id: pick?.id } : undefined} render={(s) => <SvcPick s={s} price={s.price} on={s.id === pick?.id} wide={wide} pop={false} />}
+    start={startCat ? { cat: startCat, id: pick?.id } : undefined} ghost
+    render={(s) => s.id === pick?.id ? <SvcPick s={s} price={s.price} on wide={wide} pop={false} />
+      // Still loading: a shimmer the exact size of the card that will land there (the card is laid out but hidden inside it).
+      : <div aria-hidden="true" className="sk" style={S('border-radius:18px')}><div style={S('visibility:hidden')}><SvcPick s={s} price={s.price} on={false} wide={wide} pop={false} /></div></div>}
     after={(c) => { const mine = pick ? extrasFor(c, pre.cats, pre.services, pre.addons ?? [], [pick.id]) : []; return mine.length > 0 && <ExtrasBlock wide={wide}>{mine.map((s) => <SvcPick key={s.id} s={s} price={s.price} on={false} extra wide={wide} pop={false} />)}</ExtrasBlock>; }} />;
   const total = pick ? <SummaryBar open count={1} dur={pick.dur} cents={1} money={() => pick.price} /> : chosen && <div style={S('display:flex;justify-content:space-between;align-items:center;height:28px')}><div className="sk" style={S('width:118px;height:14px;border-radius:999px')} /><div className="sk" style={S('width:48px;height:22px;border-radius:8px')} /></div>;
   const steps = <div style={S('display:flex;gap:6px')}>{TITLES.map((t, i) => <span key={t} style={S('flex:1 1 0;height:4px;border-radius:999px;background:' + (i === 0 ? '#0E1116' : '#E6E8EC'))} />)}</div>;
