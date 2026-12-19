@@ -5,7 +5,7 @@ import { supabaseAdmin } from '@/lib/supabase/admin';
 import { headers } from 'next/headers';
 import { DAY_FULL } from './shared';
 
-type Input = { id: string | null; name: string; role: string; cats: string[]; days: number[]; times: [string, string][]; online: boolean };
+type Input = { id: string | null; name: string; role: string; bio: string; cats: string[]; days: number[]; times: [string, string][]; online: boolean };
 type Res = { error?: string; id?: string; notice?: string };
 
 const BUCKET = 'staff-photos';
@@ -53,7 +53,9 @@ export async function saveMember(i: Input): Promise<Res> {
     if (!t || !/^([01]\d|2[0-3]):[0-5]\d$/.test(t[0]) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(t[1])) return { error: 'Choose a start and finish time for each working day.' };
     if (t[1] <= t[0]) return { error: `${DAY_FULL[d]}: finish time must be after start time.` };
   }
-  const row = { name, role_title: i.role.trim() || 'Team member', online_bookable: !!i.online };
+  const bio = (i.bio ?? '').trim();
+  if (bio.length > 600) return { error: 'Keep the About to 600 characters or fewer.' };
+  const row = { name, role_title: i.role.trim() || 'Team member', bio: bio || null, online_bookable: !!i.online };
   let sid = i.id;
   if (sid) { const { error } = await sb.from('staff').update(row).eq('id', sid); if (error) return { error: friendly(error.message) }; }
   else {

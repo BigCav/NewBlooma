@@ -20,7 +20,7 @@ import { MenuList } from '../MenuList';
 import { BookSkeleton } from '../BookSkeleton';
 import { useAppEnter } from '@/components/Motion';
 import { requestClientReset } from '../account/actions';
-import { clientSignIn, nextAvailable, publicBook, publicSlots, publicWaitlist, type Account, type Slot } from './actions';
+import { clientSignIn, firstFreeDay, nextAvailable, publicBook, publicSlots, publicWaitlist, type Account, type Slot } from './actions';
 
 type Svc = { id: string; name: string; desc: string; cat: string; dur: number; cents: number };
 type Addon = Svc & { parents: string[] };
@@ -193,6 +193,22 @@ export function BookFlow(p: Props) {
   const hoursToday = p.hours[dayInfo(day).wd];
   const minRef = useRef<number | null>(null);
   minRef.current = min;
+  // The time step opens on the first day that still has a free time for these services and this person, not just the first open day.
+  // Once the customer taps a day themselves, or has a time picked, their choice stays.
+  const dayKey = sel.join(',') + '|' + who;
+  const [freeDay, setFreeDay] = useState<{ k: string; d: string | null }>({ k: '', d: null });
+  const ownDay = useRef(false);
+  useEffect(() => {
+    if (!sel.length || !who) return;
+    let live = true;
+    firstFreeDay(p.slug, sel, who, days[0].ymd, days[days.length - 1].ymd).then((d) => { if (live) setFreeDay({ k: dayKey, d }); }).catch(() => { if (live) setFreeDay({ k: dayKey, d: null }); });
+    return () => { live = false; };
+  }, [p.slug, dayKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (freeDay.k !== dayKey || !freeDay.d || ownDay.current || minRef.current !== null) return;
+    if (freeDay.d !== day) { setDay(freeDay.d); setSlotKey(''); setTimeNote(''); }
+  }, [freeDay, dayKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const findingDay = !!sel.length && !!who && freeDay.k !== dayKey && !ownDay.current && min === null;
   useEffect(() => {
     if (!sel.length || !who || !hoursToday) { setSlots([]); setLoading(false); setSlotErr(''); setGot(slotsKey); return; }
     const id = ++req.current; setLoading(true); setSlotErr('');
@@ -339,7 +355,7 @@ export function BookFlow(p: Props) {
       setDone({ staffName: r.staffName || member?.name || 'The team', email: form.email.trim(), ics: r.ics, note, forms: r.forms, when: whenText, day: dayInfo(day).full, services: list.map((s) => s.name).join(' + '), total: money(totalCents) });
     } catch { setError('Something went wrong. Please try again.'); } finally { setBusy(false); }
   };
-  const reset = () => { setDone(null); setSel([]); setStaff(''); setDay(firstOpen); setSlotKey(''); setMin(null); setKind('services'); setRet(false); setQueue([]); setError(''); setSave(false); setSavePw(''); setMk(false); setForm((f) => ({ ...f, notes: '' })); setWl({ open: false, done: false, name: '', phone: '', error: '' }); };
+  const reset = () => { ownDay.current = false; setDone(null); setSel([]); setStaff(''); setDay(firstOpen); setSlotKey(''); setMin(null); setKind('services'); setRet(false); setQueue([]); setError(''); setSave(false); setSavePw(''); setMk(false); setForm((f) => ({ ...f, notes: '' })); setWl({ open: false, done: false, name: '', phone: '', error: '' }); };
 
   /* ---------- the screens ---------- */
   const wide = narrow === false;
@@ -416,16 +432,16 @@ export function BookFlow(p: Props) {
   ) : here === 'time' ? (
     <div style={S('display:flex;flex-direction:column;gap:14px')}>
       <div style={S(PANEL)}>
-      <DayStrip days={days} selected={day} width={wide ? 84 : 60} pickClosed onPick={(d) => { setDay(d); setMin(null); setSlotKey(''); setTimeNote(''); setError(''); }} />
+      <DayStrip days={days} selected={day} width={wide ? 84 : 60} pickClosed onPick={(d) => { ownDay.current = true; setDay(d); setMin(null); setSlotKey(''); setTimeNote(''); setError(''); }} />
       </div>
       <div style={S(PANEL)}>
-      {!hoursToday ? <div style={S('font-size:14px;color:#5E6673')}>We are closed on {dayInfo(day).weekday}s. Pick another day.</div> : <>
-        {got !== slotsKey ? (
+      {!findingDay && !hoursToday ? <div style={S('font-size:14px;color:#5E6673')}>We are closed on {dayInfo(day).weekday}s. Pick another day.</div> : <>
+        {got !== slotsKey || findingDay ? (
           <div aria-busy="true" aria-label="Checking availability" style={S(`display:grid;grid-template-columns:${wide ? 'repeat(auto-fill,minmax(104px,1fr))' : 'repeat(3,minmax(0,1fr))'};gap:8px`)}>{Array.from({ length: 12 }, (_, i) => <div key={i} className="sk" style={S('height:44px;border-radius:14px')} />)}</div>
         ) : (
                   <div><TimeGrid times={grid.map((m) => ({ min: m, ok: open.has(m) }))} selected={min} cols={wide ? 'repeat(auto-fill,minmax(104px,1fr))' : 'repeat(3,minmax(0,1fr))'} onPick={(m) => { setMin(m); setSlotKey(open.get(m) ?? ''); setTimeNote(''); setError(''); }} /></div>
         )}
-        {got !== slotsKey ? null : slotErr ? <div style={S('font-size:14px;color:#B42318')}>{slotErr}</div> : !slots.length ? <div style={S('font-size:14px;color:#5E6673')}>No times left on this day. Try another day.</div> : null}
+        {got !== slotsKey || findingDay ? null : slotErr ? <div style={S('font-size:14px;color:#B42318')}>{slotErr}</div> : !slots.length ? <div style={S('font-size:14px;color:#5E6673')}>No times left on this day. Try another day.</div> : null}
       </>}
       </div>
       {!!timeNote && note(timeNote)}

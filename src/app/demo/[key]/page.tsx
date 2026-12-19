@@ -27,7 +27,7 @@ export default async function Page({ params }: { params: Promise<{ key: string }
   const nowMin = Number(get('hour')) * 60 + Number(get('minute'));
   const money = makeMoney('NZD');
   const services = d.services.map((s, i) => ({ id: 's' + i, name: s.name, desc: s.desc, cat: s.cat, dur: s.dur, price: (s.from ? 'From ' : '') + money(s.cents) }));
-  const team = d.team.map((t, i) => ({ id: 't' + i, name: t.name, role: t.role, photo: null, svc: [], rating: { avg: 0, count: 0 }, reviews: [] }));
+  const team = d.team.map((t, i) => ({ id: 't' + i, name: t.name, role: t.role, photo: null, bio: '', svc: [], rating: { avg: 0, count: 0 }, reviews: [] }));
   return <ProfileView photos={[]} reviews={[]} rating={{ avg: 0, count: 0, dist: [0, 0, 0, 0, 0] }} slug={key} name={d.name} headline={d.name}
     intro={`Book your next visit with ${d.name} online, any time, with the team member you like and a time that suits you.`}
     about="" address={d.address} phone="" email="" services={services} cats={d.cats} team={team} hours={d.hours ?? Array(7).fill(null)}

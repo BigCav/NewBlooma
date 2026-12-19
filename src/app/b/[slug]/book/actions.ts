@@ -27,6 +27,22 @@ export async function publicSlots(slug: string, date: string, serviceIds: string
   return { slots };
 }
 
+/** The first day between from and to (inclusive) that still has an open online time for these services and this team member ("any" for anyone), so the time step can open there. */
+export async function firstFreeDay(slug: string, serviceIds: string[], staffId: string, from: string, to: string): Promise<string | null> {
+  const ok = /^\d{4}-\d{2}-\d{2}$/;
+  if (!ok.test(from) || !ok.test(to) || to < from || !serviceIds.length || serviceIds.length > 12) return null;
+  if ((Date.parse(to) - Date.parse(from)) / 864e5 > 62) return null;
+  if (!(await allow('slots:' + (await clientIp()), 240, 600))) return null;
+  const sb = supabaseAdmin();
+  const { data: salon } = await sb.from('salons').select('id,timezone').eq('slug', slug).maybeSingle();
+  if (!salon) return null;
+  const { data, error } = await sb.rpc('available_slots', { p_salon: salon.id, p_service_ids: serviceIds, p_staff: staffId && staffId !== 'any' ? staffId : null, p_from: from, p_to: to, p_mode: 'public' });
+  if (error || !data?.length) return null;
+  let first = data[0].starts_at as string;
+  for (const r of data) if (new Date(r.starts_at) < new Date(first)) first = r.starts_at;
+  return new Intl.DateTimeFormat('en-CA', { timeZone: salon.timezone }).format(new Date(first));
+}
+
 /** Next open online time for the chosen services (or the quickest on the menu), for the banner on the first step. */
 export async function nextAvailable(slug: string, serviceIds: string[], staffId?: string): Promise<string | null> {
   if (serviceIds.length > 12) return null;

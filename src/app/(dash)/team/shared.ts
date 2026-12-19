@@ -1,7 +1,7 @@
 import { clockStr, timeRange } from '@/lib/display';
 
 export type TeamRow = {
-  id: string; name: string; role: string; cats: string[]; days: number[]; shift: string | null; online: boolean;
+  id: string; name: string; role: string; bio: string; cats: string[]; days: number[]; shift: string | null; online: boolean;
   times: [string, string][]; cells: string[]; todayOn: boolean; todayLabel: string; photo: string | null;
   /** The salon owner (cannot be removed). */
   isOwner: boolean;

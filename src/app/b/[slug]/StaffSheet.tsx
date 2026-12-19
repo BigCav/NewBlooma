@@ -4,14 +4,14 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { plural } from '@/lib/display';
 import { firstName } from '@/lib/people';
-import { Avatar, BAR, BLACK, PAGE, ScreenHeader } from '@/components/ui';
+import { Avatar, BAR, BLACK, KV_ROW, PAGE, ScreenHeader } from '@/components/ui';
 import { S } from '../../(dash)/calendar/pickers';
 import { nextAvailable } from './book/actions';
-import { ReviewCard, ServiceCard, Stars, bookHref, type Review, type Svc } from './parts';
+import { CARD, ReviewCard, ServiceCard, Stars, bookHref, type Review, type Svc } from './parts';
 import { MenuList } from './MenuList';
 import { Tabs } from './Tabs';
 
-export type Member = { id: string; name: string; role: string; photo: string | null; svc: string[]; rating: { avg: number; count: number }; reviews: Review[] };
+export type Member = { id: string; name: string; role: string; photo: string | null; bio: string; svc: string[]; rating: { avg: number; count: number }; reviews: Review[] };
 
 export function StaffSheet({ t, slug, salon, services, bookable, drawer, onClose }: { t: Member; slug: string; salon: string; services: Svc[]; bookable: boolean; drawer: boolean; onClose: () => void }) {
   const mine = services.filter((s) => t.svc.includes(s.id));
@@ -31,12 +31,6 @@ export function StaffSheet({ t, slug, salon, services, bookable, drawer, onClose
   // Their services under the salon's own categories, in the salon's order.
   const cats = [...new Set(services.map((s) => s.cat))].filter((c) => mine.some((s) => s.cat === c));
   const first = firstName(t.name);
-  const nextBox = canBook && (
-    <div style={S('display:flex;align-items:center;justify-content:space-between;gap:12px;box-sizing:border-box;border-radius:18px;background:#FFFFFF;border:1px solid #E6E8EC;padding:14px 16px')}>
-      <span style={S('color:#5E6673;font-size:13.5px')}>Next available</span>
-      <span style={S('font-size:15px;font-weight:600;text-align:right')}>{next === undefined ? 'Checking…' : next ?? 'No online times right now'}</span>
-    </div>
-  );
   const body = tab === 'services' ? (
     <MenuList items={mine} cats={cats} m={m} gutter={20} top={16} render={(s) => <ServiceCard s={s} m={m} href={bookable ? bookHref(slug, s.id, t.id) : undefined} />} />
   ) : tab === 'reviews' ? (
@@ -54,14 +48,21 @@ export function StaffSheet({ t, slug, salon, services, bookable, drawer, onClose
       <div style={S('box-sizing:border-box;padding:20px;border-radius:18px;background:#FFFFFF;border:1px solid #E6E8EC;color:#5E6673;font-size:14.5px;line-height:1.5')}>No reviews for {first} yet. Clients are asked for a review after their visit, and they show here.</div>
     )
   ) : (
-    <div style={S('display:flex;flex-direction:column;gap:10px')}>
-      {nextBox}
-      <div style={S('display:flex;flex-direction:column;gap:2px;box-sizing:border-box;border-radius:18px;background:#FFFFFF;border:1px solid #E6E8EC;padding:4px 16px')}>
-        <div style={S('display:flex;justify-content:space-between;gap:12px;padding:12px 0')}><span style={S('color:#5E6673')}>Role</span><span style={S('font-weight:500;text-align:right;overflow-wrap:anywhere')}>{t.role || 'Team member'}</span></div>
-        <div style={S('display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #EEF0F3')}><span style={S('color:#5E6673')}>Works at</span><span style={S('font-weight:500;text-align:right;overflow-wrap:anywhere')}>{salon}</span></div>
-        {cats.length > 0 && <div style={S('display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #EEF0F3')}><span style={S('color:#5E6673')}>Does</span><span style={S('font-weight:500;text-align:right;overflow-wrap:anywhere')}>{cats.join(', ')}</span></div>}
-        <div style={S('display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #EEF0F3')}><span style={S('color:#5E6673')}>Services</span><span style={S('font-weight:500;text-align:right')}>{mine.length}</span></div>
-      </div>
+    // Laid out like the salon's own About and opening hours: their words first, then the plain facts.
+    <div style={S('display:flex;flex-direction:column;gap:12px')}>
+      <section aria-label={'About ' + first} style={S(CARD(m ? 20 : 24, 12))}>
+        <h2 style={S('margin:0;font-size:20px;font-weight:600;letter-spacing:-0.02em')}>About {first}</h2>
+        <p style={S('margin:0;color:#5E6673;font-size:15px;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere')}>{t.bio || first + ' has not added an About yet. You can still see what they do and book a time with them here.'}</p>
+      </section>
+      <section aria-label="Details" style={S(CARD(m ? 20 : 24, 16))}>
+        <h2 style={S('margin:0;font-size:20px;font-weight:600;letter-spacing:-0.02em')}>Details</h2>
+        <dl style={S('margin:-8px 0 0;display:flex;flex-direction:column')}>
+          {canBook && <div style={S(KV_ROW)}><dt style={S('color:#5E6673')}>Next available</dt><dd style={S('margin:0;text-align:right;font-weight:600')}>{next === undefined ? 'Checking…' : next ?? 'No online times right now'}</dd></div>}
+          <div style={S(KV_ROW)}><dt style={S('color:#5E6673')}>Role</dt><dd style={S('margin:0;text-align:right;font-weight:500;overflow-wrap:anywhere')}>{t.role || 'Team member'}</dd></div>
+          <div style={S(KV_ROW)}><dt style={S('color:#5E6673')}>Works at</dt><dd style={S('margin:0;text-align:right;font-weight:500;overflow-wrap:anywhere')}>{salon}</dd></div>
+          {cats.length > 0 && <div style={S(KV_ROW)}><dt style={S('color:#5E6673')}>Does</dt><dd style={S('margin:0;text-align:right;font-weight:500;overflow-wrap:anywhere')}>{cats.join(', ')}</dd></div>}
+        </dl>
+      </section>
     </div>
   );
   return (

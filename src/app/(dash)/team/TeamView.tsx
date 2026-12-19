@@ -19,9 +19,9 @@ import { inviteMember, removeMember, removePhoto, saveMember, uploadPhoto } from
 import { DAYS, FILTERS, SHIFTS, squarePhoto, type TeamRow } from './shared';
 
 type Props = { rows: TeamRow[]; cats: string[]; todayWd: number; owner: boolean };
-type Draft = { name: string; role: string; cats: string[]; days: number[]; times: [string, string][]; shift: string | null; online: boolean };
-const blank = (): Draft => ({ name: '', role: '', cats: [], days: [0, 1, 2, 3, 4], times: Array.from({ length: 7 }, () => ['09:00', '17:00'] as [string, string]), shift: '9-17', online: true });
-const draftOf = (m: TeamRow): Draft => ({ name: m.name, role: m.role, cats: m.cats.slice(), days: m.days.slice(), times: m.times.map((t) => [t[0], t[1]] as [string, string]), shift: m.shift, online: m.online });
+type Draft = { name: string; role: string; bio: string; cats: string[]; days: number[]; times: [string, string][]; shift: string | null; online: boolean };
+const blank = (): Draft => ({ name: '', role: '', bio: '', cats: [], days: [0, 1, 2, 3, 4], times: Array.from({ length: 7 }, () => ['09:00', '17:00'] as [string, string]), shift: '9-17', online: true });
+const draftOf = (m: TeamRow): Draft => ({ name: m.name, role: m.role, bio: m.bio, cats: m.cats.slice(), days: m.days.slice(), times: m.times.map((t) => [t[0], t[1]] as [string, string]), shift: m.shift, online: m.online });
 
 function useTeam(props: Props) {
   const router = useRouter();
@@ -63,7 +63,7 @@ function useTeam(props: Props) {
     if (!draft.name.trim()) { setError("Add the team member's name."); return; }
     if (!draft.cats.length) { setError('Choose at least one service category.'); return; }
     startT(async () => {
-      const r = await saveMember({ id: mode === 'edit' ? selectedId : null, name: draft.name, role: draft.role, cats: draft.cats, online: draft.online, times: draft.times, days: draft.days.slice().sort((a, b) => a - b) });
+      const r = await saveMember({ id: mode === 'edit' ? selectedId : null, name: draft.name, role: draft.role, bio: draft.bio, cats: draft.cats, online: draft.online, times: draft.times, days: draft.days.slice().sort((a, b) => a - b) });
       if (r.error) { setError(r.error); return; }
       setError(''); setNotice(r.notice ?? ''); setFilter('all'); setOpen(!mobile);
       if (mode === 'new' && r.id) { setSelectedId(r.id); setMode('edit'); }

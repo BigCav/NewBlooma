@@ -56,7 +56,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const svcIds = new Set(services.map((s) => s.id));
   const team = d.team.map((t) => {
     const mine = allRv.filter((r) => r.staff_id === t.id);
-    return { id: t.id, name: t.name, role: t.role_title, photo: t.photo_url ?? null, svc: d.links.filter((l) => l.staff_id === t.id && svcIds.has(l.service_id)).map((l) => l.service_id), rating: { avg: mine.length ? mine.reduce((a, r) => a + r.stars, 0) / mine.length : 0, count: mine.length }, reviews: mine.slice(0, 4).map(shape) };
+    return { id: t.id, name: t.name, role: t.role_title, photo: t.photo_url ?? null, bio: (t.bio ?? '').trim(), svc: d.links.filter((l) => l.staff_id === t.id && svcIds.has(l.service_id)).map((l) => l.service_id), rating: { avg: mine.length ? mine.reduce((a, r) => a + r.stars, 0) / mine.length : 0, count: mine.length }, reviews: mine.slice(0, 4).map(shape) };
   });
   return <ProfileView photos={(ph ?? []).map((x) => x.url as string)} reviews={reviews} rating={rating} slug={slug} name={salon.name} headline={salon.headline || salon.name} intro={salon.intro || 'Book your next visit online in under a minute, with the team member you like and a time that suits you.'}
     about={salon.about || ''} address={salon.address || ''} phone={salon.phone || ''} email={salon.email || ''}

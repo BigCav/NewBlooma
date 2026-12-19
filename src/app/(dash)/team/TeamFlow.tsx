@@ -74,6 +74,7 @@ export function TeamFlow({ c }: { c: TeamCtl }) {
           {c.askPhoto && <ConfirmBox label="Confirm removal" title="Remove this photo?" body="The initials show instead until you add another." action="Remove photo" keep="Keep photo" onAction={() => { c.setAskPhoto(false); c.dropPhoto(); }} onKeep={() => c.setAskPhoto(false)} busy={c.photoBusy} />}
           <Field label="Name" htmlFor="tm-name"><input id="tm-name" type="text" value={d.name} onChange={(e) => c.setDraft('name', e.target.value)} placeholder="Full name" style={FIELD_IN} /></Field>
           <Field label="Role (optional)" htmlFor="tm-role"><input id="tm-role" type="text" value={d.role} onChange={(e) => c.setDraft('role', e.target.value)} placeholder="For example, Senior colourist" style={FIELD_IN} /></Field>
+          <Field label="About (optional)" htmlFor="tm-bio"><textarea id="tm-bio" rows={4} maxLength={600} value={d.bio} onChange={(e) => c.setDraft('bio', e.target.value)} placeholder="A few lines clients see on their profile, like what they love doing and how long they have been at it" style={{ ...FIELD_IN, resize: 'none' }} /></Field>
         </>)}
 
         {kind === 'services' && (<>
