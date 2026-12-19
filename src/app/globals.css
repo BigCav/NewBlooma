@@ -392,3 +392,6 @@ html:has(.find-layer:not(.layer-ghost)){overflow:hidden}
 @media (prefers-reduced-motion:reduce){.bk-veil-out{animation:none !important}}
 @media (prefers-reduced-motion:reduce){.bk-close,.bk-return{animation:none !important}}
 @media (prefers-reduced-motion:reduce){.bk-push,.bk-leave,.bk-fade,.tab-in,.card-in{animation:none !important}.tab-pill,.svc-pick{transition:none}}
+/* A phone stretches a scroll area when a fast scroll hits its end, and the stretch drags the sticky category bar up under the title and
+   back. The client's salon page, team profiles and booking steps turn that stretch off, so the bar never moves. */
+.bk-root .step-body,.m-cal main{overscroll-behavior-y:none}
