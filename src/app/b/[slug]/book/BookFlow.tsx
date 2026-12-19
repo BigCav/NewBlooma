@@ -416,6 +416,8 @@ export function BookFlow(p: Props) {
   const groupHead = (text: string, id?: string) => <h3 id={id} style={S('margin:0 0 2px;font-size:' + (wide ? 18 : 16) + 'px;font-weight:600;letter-spacing:-0.01em;scroll-margin-top:8px')}>{text}</h3>;
   const groups = (p.cats.length ? p.cats : ['']).map((c) => ({ c, list: p.services.filter((s) => !p.cats.length || s.cat === c) })).filter((g) => g.list.length);
   /** White panel for pickers whose own tiles are grey (closed days, taken times), so they still show on the grey page. */
+  /** The small "Change" pill on the last step, the same on every row that has one. */
+  const CHANGE = 'flex:0 0 auto;height:36px;padding:0 14px;border:1px solid #E1E4E9;border-radius:999px;background:#FFFFFF;font:inherit;font-size:13.5px;font-weight:500;color:#0E1116;cursor:pointer';
   const PANEL = 'box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px;padding:' + (wide ? 20 : 16) + 'px;display:flex;flex-direction:column;gap:14px;min-width:0';
   const team = [...([{ id: 'any', name: 'First available team member', role: 'Whoever is free first', photo: null as string | null, svc: [] as string[] }]), ...p.team];
   const note = (children: ReactNode, tone: 'green' | 'grey' = 'grey') => <div role="status" style={S(`box-sizing:border-box;border-radius:16px;padding:12px 16px;font-size:14px;background:${TONE[tone].bg};color:${TONE[tone].fg}`)}>{children}</div>;
@@ -478,7 +480,7 @@ export function BookFlow(p: Props) {
       {wl.done ? note('You are on the waitlist. We will message you if a time opens up.', 'green') : narrow !== false ? null : !wl.open ? (
         <div style={S('display:flex;flex-wrap:wrap;align-items:center;gap:10px')}><span style={S('flex:1 1 200px;font-size:14px;color:#5E6673')}>Cannot find a time that suits?</span><button className="ghost" onClick={() => setWl({ ...wl, open: true, error: '' })} style={S(OUTLINE + ';flex:0 0 auto;height:44px;padding:0 20px')}>Join the waitlist</button></div>
       ) : (
-        <div style={S('display:flex;flex-direction:column;gap:12px;padding:16px;border:1px solid #E6E8EC;border-radius:22px;background:#FFFFFF')}>
+        <div style={S('display:flex;flex-direction:column;gap:12px;padding:16px;border:1px solid #E6E8EC;border-radius:24px;background:#FFFFFF')}>
           <div style={S('font-size:15px;font-weight:600')}>Join the waitlist</div>
           <Field label="Your name" htmlFor="wl-n"><input id="wl-n" type="text" autoComplete="name" value={wl.name} onChange={(e) => setWl({ ...wl, name: e.target.value, error: '' })} style={FIELD_IN} /></Field>
           <Field label="Mobile number" htmlFor="wl-p"><input id="wl-p" type="tel" inputMode="tel" autoComplete="tel" value={wl.phone} onChange={(e) => setWl({ ...wl, phone: phoneInput(e.target.value), error: '' })} style={FIELD_IN} /></Field>
@@ -491,12 +493,12 @@ export function BookFlow(p: Props) {
     <div style={S('position:relative;display:flex;flex-direction:column;gap:14px')}>
       <input tabIndex={-1} autoComplete="off" aria-hidden="true" name="website" value={hp} onChange={(e) => setHp(e.target.value)} style={S('position:absolute;left:-9999px;width:1px;height:1px;min-height:0;padding:0;opacity:0')} />
       {acct ? (
-        <div style={S('display:flex;align-items:center;gap:14px;padding:16px;border:1px solid #E6E8EC;border-radius:22px;background:#FFFFFF')}>
+        <div style={S('display:flex;align-items:center;gap:14px;padding:16px;border:1px solid #E6E8EC;border-radius:24px;background:#FFFFFF')}>
           <Avatar name={acct.name || acct.email} size="xl" />
           <div style={S('min-width:0')}><div style={S('font-size:19px;font-weight:600;letter-spacing:-0.02em;overflow-wrap:anywhere')}>{acct.name || acct.email}</div><div style={S('margin-top:2px;font-size:13.5px;color:#5E6673;overflow-wrap:anywhere')}>{acct.email}</div></div>
         </div>
       ) : au.open && wide ? (
-        <div style={S('display:flex;flex-direction:column;gap:12px;padding:16px;border:1px solid #E6E8EC;border-radius:22px;background:#FFFFFF')}>
+        <div style={S('display:flex;flex-direction:column;gap:12px;padding:16px;border:1px solid #E6E8EC;border-radius:24px;background:#FFFFFF')}>
           <div key={au.step} className={au.dir || undefined} style={S('display:flex;flex-direction:column;gap:12px')}>
             <div style={S('font-size:15px;font-weight:600')}>{AU_TITLES[au.step]}</div>
             {authFields}
@@ -520,10 +522,10 @@ export function BookFlow(p: Props) {
       </>)}
       {!(acct && acct.phone) && !(au.open && wide) && <Field label="Phone" htmlFor="bk-phone"><input id="bk-phone" type="tel" inputMode="tel" autoComplete="tel" value={form.phone} onChange={(e) => { setForm({ ...form, phone: phoneInput(e.target.value) }); setError(''); }} placeholder="Required" style={FIELD_IN} /></Field>}
       <Field label="Notes for the salon" htmlFor="bk-notes"><textarea id="bk-notes" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder="Optional" rows={3} style={{ ...FIELD_IN, resize: 'none' }} /></Field>
-      {!(au.open && wide) && <div style={S('display:flex;flex-direction:column;border:1px solid #E6E8EC;border-radius:22px;padding:0 16px;background:#FFFFFF')}>
+      {!(au.open && wide) && <div style={S('display:flex;flex-direction:column;border:1px solid #E6E8EC;border-radius:24px;padding:0 16px;background:#FFFFFF')}>
         <SwitchRow id="bk-mk" title="Send me offers and news" sub={`An occasional email from ${p.name}. You can unsubscribe at any time.`} on={mk} green toggle={() => { setMk(!mk); setError(''); }} last={!mk} />
       </div>}
-      {!acct && !(au.open && wide) && <div style={S('display:flex;flex-direction:column;border:1px solid #E6E8EC;border-radius:22px;padding:0 16px;background:#FFFFFF')}>
+      {!acct && !(au.open && wide) && <div style={S('display:flex;flex-direction:column;border:1px solid #E6E8EC;border-radius:24px;padding:0 16px;background:#FFFFFF')}>
         <SwitchRow id="bk-save" title="Save my details for next time" sub="Create an account so you can skip this step on your next booking." on={save} green toggle={() => { setSave(!save); setError(''); }} last />
         <Collapse open={save}><div ref={pwRef} style={S('padding:14px 0 16px;border-top:1px solid #EEF0F3')}><LabelledField id="bk-pw" label="Choose a password"><PasswordInput id="bk-pw" value={savePw} onChange={(v) => { setSavePw(v); setError(''); }} show={showPw} onToggle={() => setShowPw(!showPw)} placeholder="At least 8 characters" autoComplete="new-password" /></LabelledField></div></Collapse>
       </div>}
@@ -531,10 +533,10 @@ export function BookFlow(p: Props) {
     </div>
   ) : (
     <div style={S('display:flex;flex-direction:column;gap:14px')}>
-      <div style={S('display:flex;align-items:center;gap:14px;padding:16px;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:22px')}>
+      <div style={S('display:flex;align-items:center;gap:14px;padding:16px;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px')}>
         <Avatar name={(form.name || acct?.name || '?').trim()} size="xl" />
         <div style={S('min-width:0;flex:1 1 auto')}><div style={S('font-size:19px;font-weight:600;letter-spacing:-0.02em;overflow-wrap:anywhere')}>{form.name.trim() || acct?.name}</div><div style={S('margin-top:2px;font-size:13.5px;color:#5E6673;overflow-wrap:anywhere')}>{form.email.trim()}</div></div>
-        <button onClick={() => jump('details')} style={S('flex:0 0 auto;height:36px;padding:0 14px;border:1px solid #E1E4E9;border-radius:999px;background:#FFFFFF;font:inherit;font-size:13.5px;font-weight:500;cursor:pointer')}>Change</button>
+        <button onClick={() => jump('details')} style={S(CHANGE)}>Change</button>
       </div>
       <DetailRows go={(n) => jump(n === 0 ? 'time' : 'team')} rows={[
         { icon: ICONS.day, text: dayInfo(day).full, step: 0 },
@@ -542,7 +544,7 @@ export function BookFlow(p: Props) {
         { icon: ICONS.person, text: member ? member.name : 'First available team member', step: lone ? undefined : 1 },
       ]} />
       <div style={S('display:flex;flex-direction:column;gap:10px;padding:16px;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px')}>
-        <div style={S('display:flex;align-items:center;justify-content:space-between')}><h3 style={S('margin:0;font-size:17px;font-weight:600;letter-spacing:-0.01em')}>Services</h3><button onClick={() => jump('services')} style={S('border:0;background:transparent;font:inherit;font-size:14px;font-weight:500;text-decoration:underline;cursor:pointer')}>Change</button></div>
+        <div style={S('display:flex;align-items:center;justify-content:space-between')}><h3 style={S('margin:0;font-size:16px;font-weight:600;letter-spacing:-0.01em')}>Services</h3><button onClick={() => jump('services')} style={S(CHANGE)}>Change</button></div>
         {list.map((v) => (
           <div key={v.id} style={S('display:flex;align-items:center;gap:12px')}>
             <span style={S('flex:0 0 4px;align-self:stretch;border-radius:999px;background:#B9AEFB')} />

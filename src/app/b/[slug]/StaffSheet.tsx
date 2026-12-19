@@ -48,7 +48,7 @@ export function StaffSheet({ t, slug, salon, services, bookable, drawer, restore
   ) : tab === 'reviews' ? (
     t.rating.count > 0 ? (
       <div style={S('display:flex;flex-direction:column;gap:12px')}>
-        <div style={S('display:flex;align-items:center;gap:14px;box-sizing:border-box;padding:16px;border-radius:18px;background:#FFFFFF;border:1px solid #E6E8EC')}>
+        <div style={S(CARD(20, 14) + ';flex-direction:row;align-items:center')}>
           <span style={S('font-size:34px;line-height:1;font-weight:600;letter-spacing:-0.03em')}>{t.rating.avg.toFixed(1)}</span>
           <span style={S('display:flex;flex-direction:column;gap:4px')}><Stars n={stars} size={16} label={t.rating.avg.toFixed(1) + ' out of 5 stars'} /><span style={S('font-size:13.5px;color:#5E6673')}>{plural(t.rating.count, 'review')}</span></span>
         </div>
@@ -57,7 +57,7 @@ export function StaffSheet({ t, slug, salon, services, bookable, drawer, restore
         </ul>
       </div>
     ) : (
-      <div style={S('box-sizing:border-box;padding:20px;border-radius:18px;background:#FFFFFF;border:1px solid #E6E8EC;color:#5E6673;font-size:14.5px;line-height:1.5')}>No reviews for {first} yet. Clients are asked for a review after their visit, and they show here.</div>
+      <div style={S(CARD(20, 0) + ';color:#5E6673;font-size:15px;line-height:1.55')}>No reviews for {first} yet. Clients are asked for a review after their visit, and they show here.</div>
     )
   ) : (
     // Laid out like the salon's own About and opening hours: their words first, then the plain facts.
