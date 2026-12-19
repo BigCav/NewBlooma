@@ -64,7 +64,9 @@ export function MenuList<T extends Item>({ items, cats, m, render, after, open =
   const chips = cats.length > 1;
   const headId = (c: string) => 'cat-' + c;
 
-  // The chip for the category being read lights up as you scroll. Listening from before the first paint, so a page that puts its
+  // The chip for the category being read lights up as you scroll. Headings are looked up inside this list only, since another list with the
+  // same categories can be on the page too (the booking screen sliding in over the salon page).
+  // Listening from before the first paint, so a page that puts its
   // scroll back (the way back from booking) lights the right chip before anything shows, instead of sliding the highlight across.
   useLayoutEffect(() => {
     if (!chips) return;
@@ -73,7 +75,7 @@ export function MenuList<T extends Item>({ items, cats, m, render, after, open =
       if (Date.now() < hold.current) return;
       const edge = (bar.current?.getBoundingClientRect().bottom ?? 0) + 48;
       let cur = cats[0] ?? '';
-      for (const c of cats) { const h = document.getElementById(headId(c)); if (h && h.offsetParent !== null && h.getBoundingClientRect().top <= edge) cur = c; }
+      for (const c of cats) { const h = root.current?.querySelector<HTMLElement>('#' + CSS.escape(headId(c))); if (h && h.offsetParent !== null && h.getBoundingClientRect().top <= edge) cur = c; }
       setActive(cur);
     };
     sc.addEventListener('scroll', onScroll, { passive: true });
@@ -138,7 +140,7 @@ export function MenuList<T extends Item>({ items, cats, m, render, after, open =
             {full && shown[g.c] && all > FIRST + 1 && <button type="button" className="ghost" aria-expanded onClick={() => {
               setOpen(g.c, false);
               // Back to the category's heading if folding it away would leave the person further down the page than its first services.
-              const h = document.getElementById(headId(g.c)); const b = bar.current?.getBoundingClientRect().bottom ?? 0;
+              const h = root.current?.querySelector<HTMLElement>('#' + CSS.escape(headId(g.c))); const b = bar.current?.getBoundingClientRect().bottom ?? 0;
               if (h && h.getBoundingClientRect().top < b) requestAnimationFrame(() => h.scrollIntoView({ behavior: 'smooth', block: 'start' }));
             }} style={S(MORE)}>Show fewer</button>}
             {after?.(g.c)}
