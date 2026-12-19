@@ -390,6 +390,5 @@ html:has(.find-layer:not(.layer-ghost)){overflow:hidden}
 .bk-veil-out{animation:fadeOut .22s var(--ease) forwards}
 @media (min-width:768px){.bk-open-in{box-shadow:none;animation:fadeIn var(--t-base) var(--ease) both}.bk-ghost{box-shadow:none}.bk-ghost-out{animation:fadeOut var(--t-base) var(--ease) forwards}}
 @media (prefers-reduced-motion:reduce){.bk-open-in,.bk-ghost-out,.bk-veil-out{animation:none !important}}
-/* TEMP-SLOWMO */ .slowmo .bk-open-in{animation-duration:3s !important}.slowmo .bk-ghost-out{animation-duration:2.6s !important}.slowmo .bk-veil-out{animation-duration:2.2s !important}
 @media (prefers-reduced-motion:reduce){.bk-close,.bk-return{animation:none !important}}
 @media (prefers-reduced-motion:reduce){.bk-push,.bk-leave,.bk-fade,.tab-in,.card-in{animation:none !important}.tab-pill,.svc-pick{transition:none}}

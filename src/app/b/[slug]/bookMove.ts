@@ -3,11 +3,9 @@
 // step only replaces the shimmer once the shimmer has been on screen long enough to read, and then fades in over it in place.
 // Closing: a still copy of the booking screen sits on top while the salon page draws underneath, then slides away to the right.
 
-// TEMP-SLOWMO: ?slowmo=1 on the salon page plays these moves ten times slower, for checking frame by frame. To be removed.
-const K = () => { try { if (/slowmo=1/.test(location.search)) sessionStorage.setItem('bk-slow', '1'); const on = sessionStorage.getItem('bk-slow') === '1'; document.documentElement.classList.toggle('slowmo', on); return on ? 10 : 1; } catch { return 1; } };
 /** How long the booking screen takes to slide in (matches --t-slow). */
-export const SLIDE_IN_MS = 300;
-export const slideIn = () => SLIDE_IN_MS * K();
+const SLIDE_IN_MS = 300;
+export const slideIn = () => SLIDE_IN_MS;
 /** How long the shimmer stays fully on screen, once settled, before the real step fades in over it. */
 const SHIMMER_MIN = 320;
 
@@ -28,7 +26,7 @@ export function shimmerLeft(): number {
   w().__bkSk = undefined;
   const fcp = (performance.getEntriesByName('first-contentful-paint')[0] as PerformanceEntry | undefined)?.startTime ?? 0;
   const settled = n ? n.settled : fcp;
-  return Math.max(0, settled + SHIMMER_MIN * K() - now);
+  return Math.max(0, settled + SHIMMER_MIN - now);
 }
 
 export const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -63,7 +61,7 @@ export function slideAway(root: HTMLElement, ready: () => boolean) {
     if (reducedMotion()) { wrap.remove(); return; }
     wrap.classList.add('bk-ghost-out');
     wrap.addEventListener('animationend', () => wrap.remove(), { once: true });
-    window.setTimeout(() => wrap.remove(), 600 * K());
+    window.setTimeout(() => wrap.remove(), 600);
   };
   // Wait for the page underneath, then two more frames so it has painted with its scroll put back.
   const tick = () => {
