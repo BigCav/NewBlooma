@@ -22,7 +22,7 @@ import { reducedMotion, shimmerLead, shimmerLeft } from '../bookMove';
 import { SummaryBar, SvcPick } from './pick';
 import { useAppEnter } from '@/components/Motion';
 import { requestClientReset } from '../account/actions';
-import { clientSignIn, firstFreeDay, nextAvailable, publicBook, publicSlots, publicWaitlist, type Account, type Slot } from './actions';
+import { clientSignIn, freeDays, nextAvailable, publicBook, publicSlots, publicWaitlist, type Account, type Slot } from './actions';
 
 type Svc = { id: string; name: string; desc: string; cat: string; dur: number; cents: number };
 type Addon = Svc & { parents: string[] };
@@ -214,21 +214,26 @@ function Flow(p: Props) {
   const minRef = useRef<number | null>(null);
   minRef.current = min;
   // The time step opens on the first day that still has a free time for these services and this person, not just the first open day.
-  // Once the customer taps a day themselves, or has a time picked, their choice stays.
+  // Every day with no free time (closed, fully booked, or already over today) is greyed out and cannot be tapped. Once the customer taps
+  // a day themselves, or has a time picked, their choice stays, unless a change of services or person leaves that day with no free time.
   const dayKey = sel.join(',') + '|' + who;
-  const [freeDay, setFreeDay] = useState<{ k: string; d: string | null }>({ k: '', d: null });
+  const [free, setFree] = useState<{ k: string; list: string[] | null }>({ k: '', list: null });
   const ownDay = useRef(false);
   useEffect(() => {
     if (!sel.length || !who) return;
     let live = true;
-    firstFreeDay(p.slug, sel, who, days[0].ymd, days[days.length - 1].ymd).then((d) => { if (live) setFreeDay({ k: dayKey, d }); }).catch(() => { if (live) setFreeDay({ k: dayKey, d: null }); });
+    freeDays(p.slug, sel, who, days[0].ymd, days[days.length - 1].ymd).then((list) => { if (live) setFree({ k: dayKey, list }); }).catch(() => { if (live) setFree({ k: dayKey, list: null }); });
     return () => { live = false; };
   }, [p.slug, dayKey]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (freeDay.k !== dayKey || !freeDay.d || ownDay.current || minRef.current !== null) return;
-    if (freeDay.d !== day) { setDay(freeDay.d); setSlotKey(''); setTimeNote(''); }
-  }, [freeDay, dayKey]); // eslint-disable-line react-hooks/exhaustive-deps
-  const findingDay = !!sel.length && !!who && freeDay.k !== dayKey && !ownDay.current && min === null;
+    if (free.k !== dayKey || !free.list?.length || min !== null) return;
+    const stay = ownDay.current && free.list.includes(day);
+    if (!stay && free.list[0] !== day) { setDay(free.list[0]); setSlotKey(''); }
+  }, [free, dayKey, min]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The last answer stays on screen while a new one loads, so greyed days change once rather than flashing back to white.
+  const freeSet = free.list ? new Set(free.list) : null;
+  const stripDays = freeSet ? days.map((d) => ({ ...d, closed: d.closed || !freeSet.has(d.ymd) })) : days;
+  const findingDay = !!sel.length && !!who && free.k !== dayKey && !ownDay.current && min === null;
   useEffect(() => {
     if (!sel.length || !who || !hoursToday) { setSlots([]); setLoading(false); setSlotErr(''); setGot(slotsKey); return; }
     const id = ++req.current; setLoading(true); setSlotErr('');
@@ -414,7 +419,7 @@ function Flow(p: Props) {
   ) : here === 'time' ? (
     <div style={S('display:flex;flex-direction:column;gap:14px')}>
       <div style={S(PANEL)}>
-      <DayStrip days={days} selected={day} width={wide ? 84 : 60} pickClosed onPick={(d) => { ownDay.current = true; setDay(d); setMin(null); setSlotKey(''); setTimeNote(''); setError(''); }} />
+      <DayStrip days={stripDays} selected={day} width={wide ? 84 : 60} onPick={(d) => { ownDay.current = true; setDay(d); setMin(null); setSlotKey(''); setTimeNote(''); setError(''); }} />
       </div>
       <div style={S(PANEL)}>
       {!findingDay && !hoursToday ? <div style={S('font-size:14px;color:#5E6673')}>We are closed on {dayInfo(day).weekday}s. Pick another day.</div> : <>
