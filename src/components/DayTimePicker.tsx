@@ -8,7 +8,7 @@ import { clock12 } from '@/lib/display';
 export type PickDay = { ymd: string; abbr: string; num: string | number; month: string; full: string; closed: boolean };
 
 const dayCss = (on: boolean, closed: boolean, width: number) =>
-  `flex:0 0 ${width}px;height:76px;box-sizing:border-box;padding:0;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:inherit;border:1px solid ${on ? '#0E1116' : '#E6E8EC'};background:${on ? '#0E1116' : closed ? '#F4F5F7' : '#FFFFFF'};color:${on ? '#FFFFFF' : closed ? '#8A93A0' : '#0E1116'};cursor:${closed && !on ? 'default' : 'pointer'}`;
+  `flex:0 0 ${width}px;height:76px;box-sizing:border-box;padding:0;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:inherit;border:1px solid ${on ? '#0E1116' : '#E6E8EC'};background:${on ? '#0E1116' : closed ? '#F4F5F7' : '#FFFFFF'};color:${on ? '#FFFFFF' : closed ? '#8A93A0' : '#0E1116'};cursor:${closed && !on ? 'default' : 'pointer'};opacity:1`;
 
 /**
  * A scrolling row of days. A closed day is greyed out; by default it cannot be picked, but pass pickClosed where choosing it should

@@ -1,4 +1,5 @@
 'use server';
+import { addDaysYmd } from '@/lib/cal';
 import { flushOutbox } from '@/lib/notify';
 import { checkPhone } from '@/lib/phone';
 import { supabaseAdmin } from '@/lib/supabase/admin';
@@ -37,11 +38,28 @@ export async function freeDays(slug: string, serviceIds: string[], staffId: stri
   const sb = supabaseAdmin();
   const { data: salon } = await sb.from('salons').select('id,timezone').eq('slug', slug).maybeSingle();
   if (!salon) return null;
-  const { data, error } = await sb.rpc('available_slots', { p_salon: salon.id, p_service_ids: serviceIds, p_staff: staffId && staffId !== 'any' ? staffId : null, p_from: from, p_to: to, p_mode: 'public' });
-  if (error) return null;
+  // The database hands back at most 1,000 times per request, and a busy team has more than that in a few weeks, so ask a week at a
+  // time (all weeks at once) and page through any week that fills a page. Otherwise later days would look fully booked.
   const fmt = new Intl.DateTimeFormat('en-CA', { timeZone: salon.timezone });
+  const staff = staffId && staffId !== 'any' ? staffId : null;
+  const week = async (a: string, b: string): Promise<string[] | null> => {
+    const got: string[] = [];
+    for (let i = 0; i < 20; i++) {
+      const { data, error } = await sb.rpc('available_slots', { p_salon: salon.id, p_service_ids: serviceIds, p_staff: staff, p_from: a, p_to: b, p_mode: 'public' })
+        .order('starts_at').range(i * 1000, i * 1000 + 999);
+      if (error) return null;
+      const rows = (data ?? []) as { starts_at: string }[];
+      for (const r of rows) got.push(r.starts_at);
+      if (rows.length < 1000) break;
+    }
+    return got;
+  };
+  const spans: [string, string][] = [];
+  for (let a = from; a <= to; a = addDaysYmd(a, 7)) { const b = addDaysYmd(a, 6); spans.push([a, b < to ? b : to]); }
+  const parts = await Promise.all(spans.map(([a, b]) => week(a, b)));
+  if (parts.some((x) => x === null)) return null;
   const out = new Set<string>();
-  for (const r of (data ?? []) as { starts_at: string }[]) out.add(fmt.format(new Date(r.starts_at)));
+  for (const part of parts) for (const t of part as string[]) out.add(fmt.format(new Date(t)));
   return [...out].sort();
 }
 
