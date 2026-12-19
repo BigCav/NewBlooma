@@ -31,6 +31,8 @@ export function StaffSheet({ t, slug, salon, services, bookable, drawer, restore
   const [moved, setMoved] = useState(false);
   // Reopened on the way back from booking: the same tab, scrolled to the same place.
   const main = useRef<HTMLElement>(null);
+  // The name in the top bar only fades in once their own name has scrolled away, so it is never shown twice.
+  const [stuck, setStuck] = useState(false);
   const [scrollBack, setScrollBack] = useState<number | null>(null);
   useLayoutEffect(() => {
     if (!restore) return;
@@ -44,7 +46,7 @@ export function StaffSheet({ t, slug, salon, services, bookable, drawer, restore
   const cats = [...new Set(services.map((s) => s.cat))].filter((c) => mine.some((s) => s.cat === c));
   const first = firstName(t.name);
   const body = tab === 'services' ? (
-    <MenuList items={mine} cats={cats} m={m} gutter={20} top={16} memo={{ slug, key: 'staff:' + t.id }} render={(s) => <ServiceCard s={s} m={m} href={bookable ? bookHref(slug, s.id, t.id) : undefined} />} />
+    <MenuList items={mine} cats={cats} m={m} gutter={20} top={16} around={12} memo={{ slug, key: 'staff:' + t.id }} render={(s) => <ServiceCard s={s} m={m} href={bookable ? bookHref(slug, s.id, t.id) : undefined} />} />
   ) : tab === 'reviews' ? (
     t.rating.count > 0 ? (
       <div style={S('display:flex;flex-direction:column;gap:12px')}>
@@ -79,8 +81,10 @@ export function StaffSheet({ t, slug, salon, services, bookable, drawer, restore
   );
   return (
     <div role="dialog" data-layer="right" aria-label={t.name + ', profile'} style={S(PAGE)}>
-      <ScreenHeader title={t.name} sub={t.role} onBack={onClose} backLabel="Back" />
-      <main ref={main} className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:16px 20px 24px;display:flex;flex-direction:column;gap:12px')}>
+      <ScreenHeader onBack={onClose} backLabel="Back" style={'transition:border-color var(--t-base) var(--ease)' + (stuck ? '' : ';border-bottom-color:transparent')}
+        title={<span aria-hidden={!stuck} style={S('display:block;transition:opacity var(--t-base) var(--ease);opacity:' + (stuck ? 1 : 0))}>{t.name}</span>}
+        sub={<span aria-hidden={!stuck} style={S('display:block;transition:opacity var(--t-base) var(--ease);opacity:' + (stuck ? 1 : 0))}>{t.role}</span>} />
+      <main ref={main} onScroll={(e) => setStuck(e.currentTarget.scrollTop > 64)} className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:16px 20px 24px;display:flex;flex-direction:column;gap:12px')}>
         {/* Who they are, on the grey page like the salon's own name and area, with their rating when they have one. */}
         <section aria-label="About this team member" style={S('display:flex;align-items:center;gap:16px;flex:0 0 auto')}>
           <Avatar name={t.name} photo={t.photo} size="xxl" />

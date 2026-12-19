@@ -435,7 +435,7 @@ export function BookFlow(p: Props) {
 
   const body: ReactNode = here === 'services' ? (
     <div style={S('display:flex;flex-direction:column;gap:' + (wide ? 28 : 22) + 'px')}>
-      <MenuList items={p.services} cats={p.cats} m={!wide} gutter={wide ? 0 : 20} top={wide ? 0 : 4} open={sel} render={(s) => svcRow(s, false)} after={(c) => {
+      <MenuList items={p.services} cats={p.cats} m={!wide} gutter={wide ? 0 : 20} top={wide ? 0 : 4} around={20} open={sel} render={(s) => svcRow(s, false)} after={(c) => {
         // An extra shows under the first category that holds a picked service it goes with, so it sits next to that service.
         const gi = groups.findIndex((x) => x.c === c);
         const mine = extras.filter((a) => groups.findIndex((x) => x.list.some((v) => sel.includes(v.id) && a.parents.includes(v.id))) === gi);

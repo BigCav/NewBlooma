@@ -24,7 +24,7 @@ function scrollerOf(el: HTMLElement | null): HTMLElement | Window {
   return window;
 }
 
-export function MenuList<T extends Item>({ items, cats, m, render, after, open = [], gutter = 20, top = 0, memo }: {
+export function MenuList<T extends Item>({ items, cats, m, render, after, open = [], gutter = 20, top = 0, memo, around = 16 }: {
   items: T[]; cats: string[]; m: boolean;
   /** One service's card. */
   render: (s: T) => ReactNode;
@@ -38,6 +38,8 @@ export function MenuList<T extends Item>({ items, cats, m, render, after, open =
   top?: number;
   /** Salon slug and a name for this list, so the categories opened with "Show all" are still open on the way back from booking. */
   memo?: { slug: string; key: string };
+  /** The space above the category row on this page; the same space is left below it, so the row sits evenly between what comes before and after. */
+  around?: number;
 }) {
   const [shown, setShown] = useState<Record<string, boolean>>({});
   const memoKey = memo ? 'bk-shown:' + memo.key : '';
@@ -82,7 +84,7 @@ export function MenuList<T extends Item>({ items, cats, m, render, after, open =
   return (
     <div ref={root} style={S('display:flex;flex-direction:column;gap:' + (m ? 18 : 22) + 'px;flex:0 0 auto')}>
       {chips && (
-        <div ref={bar} style={S('position:sticky;top:-' + top + 'px;z-index:3;display:flex;flex-direction:column;gap:10px;background:#F4F5F7;margin:-12px -' + gutter + 'px -2px;padding:12px ' + gutter + 'px')}>
+        <div ref={bar} style={S('position:sticky;top:-' + top + 'px;z-index:3;display:flex;flex-direction:column;gap:10px;background:#F4F5F7;margin:-12px -' + gutter + 'px ' + (around - 12 - (m ? 18 : 22)) + 'px;padding:12px ' + gutter + 'px')}>
             <div role="group" className={m ? 'hscroll' : undefined} aria-label="Jump to a category" style={S(m ? 'display:flex;gap:8px;overflow-x:auto;margin:0 -' + gutter + 'px;padding:0 ' + gutter + 'px' : 'display:flex;flex-wrap:wrap;gap:8px')}>
               {cats.map((c) => <button key={c} type="button" onClick={() => jump(c)} aria-pressed={active === c} style={S(filterChipCss(active === c, m) + ';height:38px')}>{c}</button>)}
             </div>
