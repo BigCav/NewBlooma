@@ -61,7 +61,7 @@ function Body({ p, m, today, openMember, onDemo }: { p: Props; m: boolean; today
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useLayoutEffect(() => {
     if (scrollBack === null) return;
-    if (m) main.current?.scrollTo(0, scrollBack); else window.scrollTo(0, scrollBack);
+    if (m) { main.current?.scrollTo(0, scrollBack); main.current?.dispatchEvent(new Event('scroll')); } else { window.scrollTo(0, scrollBack); window.dispatchEvent(new Event('scroll')); }
     setScrollBack(null);
   }, [scrollBack, m]);
   useEffect(() => { keep('bk-tab', tab); }, [tab]);

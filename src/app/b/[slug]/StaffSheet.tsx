@@ -42,7 +42,7 @@ export function StaffSheet({ t, slug, salon, services, bookable, drawer, restore
     if (k === 'services' || k === 'reviews' || k === 'about') setTab(k);
     setScrollBack(Number(kept('bk-sheet-scroll')) || 0);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  useLayoutEffect(() => { if (scrollBack === null) return; main.current?.scrollTo(0, scrollBack); setScrollBack(null); }, [scrollBack]);
+  useLayoutEffect(() => { if (scrollBack === null) return; main.current?.scrollTo(0, scrollBack); main.current?.dispatchEvent(new Event('scroll')); setScrollBack(null); }, [scrollBack]);
   useEffect(() => { keep('bk-sheet-tab', tab); }, [tab]);
   // Their services under the salon's own categories, in the salon's order.
   const cats = [...new Set(services.map((s) => s.cat))].filter((c) => mine.some((s) => s.cat === c));

@@ -2,7 +2,7 @@
 // A salon's service menu, used on its public page, in the booking steps and on a team member's profile, so a long menu (90 services)
 // stays easy to get through: a row of category chips that stays at the top while you scroll and jumps to a category, and each category
 // showing its first few services with "Show all" for the rest. The same component everywhere, so the chips, cards and spacing match.
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { filterChipCss } from '@/components/ui';
 import { S } from '../../(dash)/calendar/pickers';
 import { keep, kept, returning } from './returning';
@@ -62,8 +62,9 @@ export function MenuList<T extends Item>({ items, cats, m, render, after, open =
   const chips = cats.length > 1;
   const headId = (c: string) => 'cat-' + c;
 
-  // The chip for the category being read lights up as you scroll.
-  useEffect(() => {
+  // The chip for the category being read lights up as you scroll. Listening from before the first paint, so a page that puts its
+  // scroll back (the way back from booking) lights the right chip before anything shows, instead of sliding the highlight across.
+  useLayoutEffect(() => {
     if (!chips) return;
     const sc = scrollerOf(root.current);
     const onScroll = () => {
