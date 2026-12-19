@@ -65,21 +65,33 @@ export function MenuList<T extends Item>({ items, cats, m, render, after, open =
   const headId = (c: string) => 'cat-' + c;
 
   // The chip for the category being read lights up as you scroll. Headings are looked up inside this list only, since another list with the
-  // same categories can be on the page too (the booking screen sliding in over the salon page).
-  // Listening from before the first paint, so a page that puts its
-  // scroll back (the way back from booking) lights the right chip before anything shows, instead of sliding the highlight across.
+  // same categories can be on the page too. Listening from before the first paint, so a page that puts its scroll back (the way back from
+  // booking) lights the right chip before anything shows, instead of sliding the highlight across.
+  // Opened on a picked service (the booking steps), its category stays lit until the person scrolls themselves: a service near the end
+  // can't bring its heading up to the chips, and the scroll that shows it must not light the category above.
+  const pinned = useRef(!!start?.cat);
   useLayoutEffect(() => {
     if (!chips) return;
     const sc = scrollerOf(root.current);
     const onScroll = () => {
-      if (Date.now() < hold.current) return;
+      if (pinned.current || Date.now() < hold.current) return;
       const edge = (bar.current?.getBoundingClientRect().bottom ?? 0) + 48;
       let cur = cats[0] ?? '';
       for (const c of cats) { const h = root.current?.querySelector<HTMLElement>('#' + CSS.escape(headId(c))); if (h && h.offsetParent !== null && h.getBoundingClientRect().top <= edge) cur = c; }
+      // Scrolled right to the end: the last category whose heading is in view, since its heading may never reach the chips.
+      const end = sc instanceof HTMLElement ? sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2 : window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      if (end) {
+        const bottom = sc instanceof HTMLElement ? sc.getBoundingClientRect().bottom : window.innerHeight;
+        for (const c of cats) { const h = root.current?.querySelector<HTMLElement>('#' + CSS.escape(headId(c))); if (h && h.offsetParent !== null && h.getBoundingClientRect().top < bottom - 40) cur = c; }
+      }
       setActive(cur);
     };
+    // The person's own scroll (finger, wheel, keys) lets the highlight follow again.
+    const free = () => { pinned.current = false; };
+    const on: EventTarget = sc instanceof HTMLElement ? sc : window;
     sc.addEventListener('scroll', onScroll, { passive: true });
-    return () => sc.removeEventListener('scroll', onScroll);
+    for (const ev of ['touchstart', 'wheel', 'keydown', 'mousedown'] as const) on.addEventListener(ev, free, { passive: true });
+    return () => { sc.removeEventListener('scroll', onScroll); for (const ev of ['touchstart', 'wheel', 'keydown', 'mousedown'] as const) on.removeEventListener(ev, free); };
   }, [chips, cats.join('|')]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const chipRow = useRef<HTMLDivElement>(null);
