@@ -78,6 +78,15 @@ function Overlay({ open, children }: { open: boolean; children: ReactNode }) {
   return <div className={leaving ? 'bk-page-out' : 'bk-page-in'} style={S('position:fixed;top:0;right:0;bottom:0;left:0;z-index:60;background:#F4F5F7')}>{children}</div>;
 }
 
+/** How many steps the booking opens with: services, then extras when the chosen service has any, then the team member unless only
+ *  one person does it, then the time, details and summary. The loading screen works this out the same way (see layout.tsx). */
+function firstSteps(p: Props) {
+  if (!p.preselect) return 5;
+  const extras = p.addons.some((a) => a.parents.includes(p.preselect));
+  const able = p.team.filter((t) => t.svc.includes(p.preselect)).length;
+  return 4 + (extras ? 1 : 0) + (able === 1 ? 0 : 1);
+}
+
 /** The booking steps. The full loading skeleton stays on top until it has been on screen long enough to read, then fades off so the
  *  real step fades in over it. */
 export function BookFlow(p: Props) {
@@ -93,7 +102,7 @@ export function BookFlow(p: Props) {
   return (<>
     <Flow {...p} />
     {veil && <div className={'bk-veil' + (veil === 'out' ? ' bk-veil-out' : '')} aria-hidden="true" onAnimationEnd={(e) => { if (e.target === e.currentTarget) setVeil(null); }}>
-      <BookSkeleton slide={lead > 0} delay={lead} steps={p.addons.some((a) => a.parents.includes(p.preselect)) ? 6 : 5} />
+      <BookSkeleton slide={lead > 0} delay={lead} steps={firstSteps(p)} />
     </div>}
   </>);
 }
@@ -559,7 +568,7 @@ function Flow(p: Props) {
     </div>
   </>);
 
-  if (narrow === null) return <BookSkeleton slide={false} picked={sel.length > 0} />;
+  if (narrow === null) return <BookSkeleton slide={false} picked={sel.length > 0} steps={kinds.length} />;
   const fontCss = "font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4;color:#0E1116";
 
   /* ---------- a phone: one full-screen step at a time ---------- */
