@@ -2,7 +2,6 @@
 // 1:1 conversion of the prototype's SalonProfile.dc.html and MobileSalonProfile.dc.html (the public salon page).
 // Markup and style strings are kept as written; the {{ }} holes are the salon's real data.
 import { AcctChip } from './SalonHeader';
-import { TONE } from '@/lib/tones';
 import { clockStr, plural, timeRange } from '@/lib/display';
 import { WEEKDAYS_FULL } from '@/lib/cal';
 import { firstName } from '@/lib/people';
@@ -11,7 +10,7 @@ import Link from 'next/link';
 import { useEffect, useState, type ReactNode } from 'react';
 import { S } from '../../(dash)/calendar/pickers';
 import type { BookingRow } from './account/AccountView';
-import { CARD, ReviewCard, ServiceRow, Stars, bookHref, type Review, type Svc } from './parts';
+import { CARD, OpenPill, ReviewCard, ServiceRow, Stars, areaOf, bookHref, type Review, type Svc } from './parts';
 import { StaffSheet, type Member } from './StaffSheet';
 
 type Props = {
@@ -46,11 +45,8 @@ function Body({ p, m, today, openMember, onDemo }: { p: Props; m: boolean; today
   const open = !!t && p.nowMin >= toMin(t.from) && p.nowMin < toMin(t.to);
   const openText = open ? 'Open now, until ' + clockStr(t!.to) : 'Closed now';
   const book = (svc?: string, c?: string) => bookHref(p.slug, svc, undefined, c);
-  // The suburb or town from the address ("12 Victoria Street, Hamilton Central" shows "Hamilton Central"), as the line under the name.
-  const parts = p.address.split(',').map((x) => x.trim()).filter(Boolean);
-  const area = parts.length > 1 ? parts[parts.length - 1] : parts[0] ?? '';
-  const tone = TONE[open ? 'green' : 'grey'];
-  const pill = hoursKnown && <span style={S('flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;height:' + (m ? 30 : 34) + 'px;box-sizing:border-box;padding:0 12px;border-radius:999px;font-size:13px;font-weight:500;white-space:nowrap;background:' + tone.bg + ';color:' + tone.fg)} title={openText}><span aria-hidden="true" style={S('width:7px;height:7px;border-radius:999px;background:currentColor')} />{open ? 'Open now' : 'Closed now'}</span>;
+  const area = areaOf(p.address);
+  const pill = hoursKnown && <OpenPill open={open} title={openText} m={m} />;
   const head = (
     <header style={S('display:flex;flex-direction:column;gap:12px;flex:0 0 auto')}>
       <div style={S('display:flex;align-items:flex-start;justify-content:space-between;gap:12px')}>

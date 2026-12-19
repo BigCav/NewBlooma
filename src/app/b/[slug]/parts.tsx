@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { duration } from '@/lib/display';
 import { Avatar } from '@/components/ui';
+import { TONE } from '@/lib/tones';
 import { S } from '../../(dash)/calendar/pickers';
 
 export type Review = { name: string; stars: number; text: string; reply: string; date: string };
@@ -53,4 +54,16 @@ export function ServiceRow({ s, href, onPick, m }: { s: Svc; href?: string; onPi
   const label = s.name + (s.dur > 0 ? ', ' + duration(s.dur) : '') + ', ' + s.price + '. Book';
   if (onPick) return <li style={S('flex:0 0 auto')}><button type="button" onClick={onPick} aria-label={label} className="s-card" style={S(card + ';cursor:pointer')}>{inner}</button></li>;
   return <li style={S('flex:0 0 auto')}>{href ? <Link href={href} aria-label={label} className="s-card" style={S(card)}>{inner}</Link> : <div style={S(card)}>{inner}</div>}</li>;
+}
+
+/** The suburb or town from an address ("12 Victoria Street, Hamilton Central" gives "Hamilton Central"), shown under the salon's name. */
+export const areaOf = (address: string) => {
+  const parts = address.split(',').map((x) => x.trim()).filter(Boolean);
+  return parts.length > 1 ? parts[parts.length - 1] : parts[0] ?? '';
+};
+
+/** The small "Open now" / "Closed now" pill with a dot, beside the salon's name. `title` is the longer version for a hover or screen reader. */
+export function OpenPill({ open, title, m }: { open: boolean; title?: string; m?: boolean }) {
+  const t = TONE[open ? 'green' : 'grey'];
+  return <span title={title} style={S('flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;height:' + (m ? 30 : 34) + 'px;box-sizing:border-box;padding:0 12px;border-radius:999px;font-size:13px;font-weight:500;white-space:nowrap;background:' + t.bg + ';color:' + t.fg)}><span aria-hidden="true" style={S('width:7px;height:7px;border-radius:999px;background:currentColor')} />{open ? 'Open now' : 'Closed now'}</span>;
 }
