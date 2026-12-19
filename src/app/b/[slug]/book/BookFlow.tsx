@@ -331,14 +331,18 @@ export function BookFlow(p: Props) {
     return (
       <button key={s.id} id={'svc-' + s.id} type="button" onClick={() => toggle(s.id)} aria-pressed={on} aria-label={`${s.name}, ${extra ? 'add ' : ''}${duration(s.dur)}, ${money(s.cents)}`} className="s-card" style={S(card(on))}>
         <span style={S('flex:1 1 auto;min-width:0;display:flex;flex-direction:column')}>
-          <span style={S('font-size:15px;font-weight:500;line-height:1.35;overflow-wrap:anywhere')}>{s.name}</span>
-          {!!s.desc && <span style={S('margin-top:3px;font-size:13.5px;line-height:1.4;overflow-wrap:anywhere;color:' + grey)}>{s.desc}</span>}
+          <span style={S('display:flex;align-items:flex-start;gap:12px')}>
+            <span style={S('flex:1 1 auto;min-width:0;display:flex;flex-direction:column')}>
+              <span style={S('font-size:15px;font-weight:500;line-height:1.35;overflow-wrap:anywhere')}>{s.name}</span>
+              {!!s.desc && <span style={S('margin-top:3px;font-size:13.5px;line-height:1.4;overflow-wrap:anywhere;color:' + grey)}>{s.desc}</span>}
+            </span>
+            {on ? TICK_ON : PLUS}
+          </span>
           <span style={S('margin-top:8px;display:flex;align-items:baseline;justify-content:space-between;gap:12px')}>
             <span style={S('font-size:13.5px;color:' + grey)}>{s.dur > 0 ? (extra ? '+' : '') + duration(s.dur) : ''}</span>
             <span style={S('flex:0 0 auto;font-size:15px;font-weight:600')}>{(extra ? '+' : '') + money(s.cents)}</span>
           </span>
         </span>
-        {on ? TICK_ON : PLUS}
       </button>
     );
   };
@@ -362,8 +366,16 @@ export function BookFlow(p: Props) {
 
   const body: ReactNode = here === 'services' ? (
     <div style={S('display:flex;flex-direction:column;gap:' + (wide ? 28 : 22) + 'px')}>
-      {extras.length > 0 && <div role="group" aria-label="Extras" style={S('display:flex;flex-direction:column;gap:10px')}>{groupHead('Add an extra')}{extras.map((s) => svcRow(s, true))}</div>}
-      {groups.map((g) => <div key={g.c || 'all'} role="group" aria-label={g.c || 'Services'} style={S('display:flex;flex-direction:column;gap:10px')}>{!!g.c && groupHead(g.c, 'cat-' + g.c)}{g.list.map((s) => svcRow(s, false))}</div>)}
+      {groups.map((g, gi) => {
+        // An extra shows under the first category that holds a picked service it goes with, so it sits next to that service.
+        const mine = extras.filter((a) => groups.findIndex((x) => x.list.some((v) => sel.includes(v.id) && a.parents.includes(v.id))) === gi);
+        return (
+          <div key={g.c || 'all'} style={S('display:flex;flex-direction:column;gap:10px')}>
+            <div role="group" aria-label={g.c || 'Services'} style={S('display:flex;flex-direction:column;gap:10px')}>{!!g.c && groupHead(g.c, 'cat-' + g.c)}{g.list.map((s) => svcRow(s, false))}</div>
+            {mine.length > 0 && <div role="group" aria-label="Extras" style={S('display:flex;flex-direction:column;gap:10px;margin-top:8px')}>{groupHead('Add an extra')}{mine.map((s) => svcRow(s, true))}</div>}
+          </div>
+        );
+      })}
       {!p.services.length && <div style={S('font-size:14px;color:#5E6673')}>No services are open for online booking yet.</div>}
     </div>
   ) : here === 'team' ? (
