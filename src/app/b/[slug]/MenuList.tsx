@@ -38,6 +38,8 @@ export function MenuList<T extends Item>({ items, cats, m, render, after, open =
   const [active, setActive] = useState(cats[0] ?? '');
   const root = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
+  /** While a chip's jump is scrolling, the scroll does not move the highlight. */
+  const hold = useRef(0);
   const query = q.trim().toLowerCase();
   const match = (s: T) => !query || (s.name + ' ' + s.desc + ' ' + s.cat).toLowerCase().includes(query);
   const groups = (cats.length ? cats : ['']).map((c) => ({ c, list: items.filter((s) => (!cats.length || s.cat === c) && match(s)) })).filter((g) => g.list.length);
@@ -50,7 +52,8 @@ export function MenuList<T extends Item>({ items, cats, m, render, after, open =
     if (!chips) return;
     const sc = scrollerOf(root.current);
     const onScroll = () => {
-      const edge = (bar.current?.getBoundingClientRect().bottom ?? 0) + 12;
+      if (Date.now() < hold.current) return;
+      const edge = (bar.current?.getBoundingClientRect().bottom ?? 0) + 48;
       let cur = cats[0] ?? '';
       for (const c of cats) { const h = document.getElementById(headId(c)); if (h && h.offsetParent !== null && h.getBoundingClientRect().top <= edge) cur = c; }
       setActive(cur);
@@ -61,6 +64,7 @@ export function MenuList<T extends Item>({ items, cats, m, render, after, open =
 
   const jump = (c: string) => {
     setActive(c);
+    hold.current = Date.now() + 900;
     const h = root.current?.querySelector<HTMLElement>('#' + CSS.escape(headId(c)));
     h?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
