@@ -2,6 +2,7 @@
 // What shows the moment a client taps a service or Book now, while the booking steps load. On a phone it is built from the very same
 // step frame as the real first step (header, step bar, title, the pinned search and category row, the bottom bar), with grey
 // placeholders where the services go, so when the real step replaces it nothing moves; it only fills in.
+import { useSearchParams } from 'next/navigation';
 import { BLACK } from '@/components/ui';
 import { S } from '../../(dash)/calendar/s';
 import { StepShell } from '../../(dash)/calendar/wizardUi';
@@ -10,17 +11,21 @@ const TITLES = ['Choose your services', 'Choose a team member', 'Pick a date and
 const FONT = 'font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4;color:#0E1116';
 const noop = () => {};
 /** A service card's height: 16px padding, the name, a line of description, the length and price, 16px padding. */
-const card = (h = 104) => <div className="sk" style={S('flex:0 0 auto;height:' + h + 'px;border-radius:18px')} />;
+const card = (h = 106) => <div className="sk" style={S('flex:0 0 auto;height:' + h + 'px;border-radius:18px')} />;
 const chips = (h: number, ws: number[]) => <div style={S('display:flex;gap:8px')}>{ws.map((w, i) => <div key={i} className="sk" style={S('flex:0 0 auto;width:' + w + 'px;height:' + h + 'px;border-radius:999px')} />)}</div>;
 
-export function BookSkeleton({ slide = true }: { slide?: boolean }) {
+export function BookSkeleton({ slide = true, picked }: { slide?: boolean; picked?: boolean }) {
+  // A service tapped on the salon's page arrives already chosen, so the real step shows its running total above Continue: keep room for it.
+  const sp = useSearchParams();
+  const chosen = picked ?? !!sp?.get('service');
+  const total = chosen && <div style={S('display:flex;justify-content:space-between;align-items:center;height:28px')}><div className="sk" style={S('width:118px;height:14px;border-radius:999px')} /><div className="sk" style={S('width:48px;height:22px;border-radius:8px')} /></div>;
   const steps = <div style={S('display:flex;gap:6px')}>{TITLES.map((t, i) => <span key={t} style={S('flex:1 1 0;height:4px;border-radius:999px;background:' + (i === 0 ? '#0E1116' : '#E6E8EC'))} />)}</div>;
   return (
     <div aria-busy="true" aria-label="Loading booking" className={slide ? 'bk-push' : undefined}>
       {/* Phone: the real step frame, so the header, title, search, category row and bottom bar sit exactly where the real ones will. */}
       <div className="only-m cal-root" style={S(`height:100dvh;box-sizing:border-box;background:#F4F5F7;padding:20px 20px 40px;flex-direction:column;overflow:hidden;${FONT}`)}>
-        <StepShell step={0} titles={TITLES} onBack={noop} onClose={noop} actions={[]}
-          bar={<button type="button" disabled tabIndex={-1} style={S(BLACK + ';width:100%;flex:0 0 auto;height:52px;background:#E6E8EC;color:#8A93A0;cursor:default')}>Continue</button>}>
+        <StepShell step={0} titles={TITLES} onBack={noop} onClose={noop} actions={[]} summary={total}
+          bar={<button type="button" disabled tabIndex={-1} style={S(BLACK + ';width:100%;flex:0 0 auto;height:52px;cursor:default' + (chosen ? '' : ';background:#E6E8EC;color:#8A93A0'))}>Continue</button>}>
           <div style={S('display:flex;flex-direction:column;gap:18px;flex:0 0 auto')}>
             <div style={S('display:flex;flex-direction:column;gap:10px;margin:0 -20px;padding:8px 20px 10px')}>
               <div className="sk" style={S('height:46px;border-radius:999px')} />
