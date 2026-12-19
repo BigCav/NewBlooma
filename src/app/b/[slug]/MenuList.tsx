@@ -9,7 +9,7 @@ import { keep, kept, returning } from './returning';
 
 type Item = { id: string; name: string; desc: string; cat: string };
 
-/** "Show all" and "Show fewer": as wide as the cards above, so they line up with them. */
+/** "Show all": as wide as the cards above, so it lines up with them. Once opened, a category stays open (no "Show fewer"). */
 const MORE = 'width:100%;height:44px;padding:0 16px;box-sizing:border-box;border:1px solid #E1E4E9;border-radius:999px;background:#FFFFFF;font:inherit;font-size:14px;font-weight:500;color:#0E1116;cursor:pointer';
 
 /** How many services a category shows before "Show all". A category with just one more than this shows them all. */
@@ -148,12 +148,6 @@ export function MenuList<T extends Item>({ items, cats, m, render, after, open =
               return <li key={s.id} className={fresh ? 'card-in' : undefined} style={{ ...S('flex:0 0 auto'), ...(fresh ? { animationDelay: Math.min(i - FIRST, 8) * 30 + 'ms' } : null) }}>{render(s)}</li>;
             })}</ul>
             {!full && (ghost ? <div aria-hidden="true" className="sk" style={S('border-radius:999px')}><div style={S(MORE + ';visibility:hidden')}>Show all {all}</div></div> : <button type="button" className="ghost" onClick={() => setOpen(g.c, true)} aria-expanded={false} style={S(MORE)}>Show all {all}</button>)}
-            {full && shown[g.c] && all > FIRST + 1 && <button type="button" className="ghost" aria-expanded onClick={() => {
-              setOpen(g.c, false);
-              // Back to the category's heading if folding it away would leave the person further down the page than its first services.
-              const h = root.current?.querySelector<HTMLElement>('#' + CSS.escape(headId(g.c))); const b = bar.current?.getBoundingClientRect().bottom ?? 0;
-              if (h && h.getBoundingClientRect().top < b) requestAnimationFrame(() => h.scrollIntoView({ behavior: 'smooth', block: 'start' }));
-            }} style={S(MORE)}>Show fewer</button>}
             {after?.(g.c)}
           </div>
         );

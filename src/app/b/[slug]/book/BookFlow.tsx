@@ -19,7 +19,7 @@ import { OpenPill, areaOf } from '../parts';
 import { MenuList } from '../MenuList';
 import { BookSkeleton } from '../BookSkeleton';
 import { reducedMotion, shimmerLead, shimmerLeft } from '../bookMove';
-import { ExtrasBlock, SummaryBar, SvcPick, extrasFor } from './pick';
+import { SummaryBar, SvcPick } from './pick';
 import { useAppEnter } from '@/components/Motion';
 import { requestClientReset } from '../account/actions';
 import { clientSignIn, firstFreeDay, nextAvailable, publicBook, publicSlots, publicWaitlist, type Account, type Slot } from './actions';
@@ -32,8 +32,8 @@ type Props = {
   services: Svc[]; addons: Addon[]; cats: string[]; team: Member[]; hours: ({ from: string; to: string } | null)[];
   today: string; nowMin: number; autoConfirm: boolean; windowDays: number; emailOn: boolean; preselect: string; preStaff: string; openCat: string; account: Account | null;
 };
-type Kind = 'services' | 'team' | 'time' | 'details' | 'summary';
-const TITLES: Record<Kind, string> = { services: 'Choose your services', team: 'Choose a team member', time: 'Pick a date and time', details: 'Your details', summary: 'Check and confirm' };
+type Kind = 'services' | 'extras' | 'team' | 'time' | 'details' | 'summary';
+const TITLES: Record<Kind, string> = { services: 'Choose your services', extras: 'Add an extra', team: 'Choose a team member', time: 'Pick a date and time', details: 'Your details', summary: 'Check and confirm' };
 const AU_TITLES = ['Sign in', 'Reset your password', 'Check your email'];
 const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
 const same = (a: string[], b: string[]) => a.length === b.length && a.every((x) => b.includes(x));
@@ -93,7 +93,7 @@ export function BookFlow(p: Props) {
   return (<>
     <Flow {...p} />
     {veil && <div className={'bk-veil' + (veil === 'out' ? ' bk-veil-out' : '')} aria-hidden="true" onAnimationEnd={(e) => { if (e.target === e.currentTarget) setVeil(null); }}>
-      <BookSkeleton slide={lead > 0} delay={lead} />
+      <BookSkeleton slide={lead > 0} delay={lead} steps={p.addons.some((a) => a.parents.includes(p.preselect)) ? 6 : 5} />
     </div>}
   </>);
 }
@@ -187,7 +187,9 @@ function Flow(p: Props) {
   const noOne = sel.length > 0 && able.length === 0;
   const who = lone ?? staff;
   const member = p.team.find((t) => t.id === who);
-  const kinds: Kind[] = ['services', ...(lone ? [] : ['team' as const]), 'time', 'details', 'summary'];
+  // Extras that go with a chosen service get a step of their own right after the services, so they are not missed.
+  const extrasOn = p.addons.filter((a) => a.parents.some((id) => mains.some((m) => m.id === id)));
+  const kinds: Kind[] = ['services', ...(extrasOn.length ? ['extras' as const] : []), ...(lone ? [] : ['team' as const]), 'time', 'details', 'summary'];
   const [kind, setKind] = useState<Kind>('services');
   const here: Kind = kinds.includes(kind) ? kind : 'time';
   const stepNo = kinds.indexOf(here);
@@ -283,7 +285,7 @@ function Flow(p: Props) {
       const changed = !same(entry.current.sel, sel) || entry.current.who !== who;
       if (changed && here !== 'time' && here !== 'details') {
         entry.current = { sel: [...sel], who };
-        const need: Kind[] = [...((!who || noOne) && kinds.includes('team') && here !== 'team' ? ['team' as const] : []), 'time'];
+        const need: Kind[] = [...(here === 'services' && kinds.includes('extras') ? ['extras' as const] : []), ...((!who || noOne) && kinds.includes('team') && here !== 'team' ? ['team' as const] : []), 'time'];
         if (need.length > 1) { setQueue(need.slice(1)); }
         goto(need[0]); return;
       }
@@ -383,11 +385,12 @@ function Flow(p: Props) {
 
   const body: ReactNode = here === 'services' ? (
     <div style={S('display:flex;flex-direction:column;gap:' + (wide ? 28 : 22) + 'px')}>
-      <MenuList items={p.services} cats={p.cats} m={!wide} gutter={wide ? 0 : 20} top={wide ? 0 : 4} around={wide ? 19 : 26} open={sel} start={startCat ? { cat: startCat, id: p.preselect || undefined } : undefined} render={(s) => svcRow(s, false)} after={(c) => {
-        // An extra shows under the first category that holds a picked service it goes with, so it sits next to that service.
-        const mine = extrasFor(c, p.cats, p.services, p.addons, sel);
-        return mine.length > 0 && <ExtrasBlock wide={wide}>{mine.map((s) => svcRow(s, true))}</ExtrasBlock>;
-      }} />
+      <MenuList items={p.services} cats={p.cats} m={!wide} gutter={wide ? 0 : 20} top={wide ? 0 : 4} around={wide ? 19 : 26} open={sel} start={startCat ? { cat: startCat, id: p.preselect || undefined } : undefined} render={(s) => svcRow(s, false)} />
+    </div>
+  ) : here === 'extras' ? (
+    <div style={S('display:flex;flex-direction:column;gap:10px')}>
+      <p style={S('margin:0 0 4px;font-size:15px;line-height:1.45;color:#5E6673')}>Optional. Tap any you would like, or Continue to skip.</p>
+      {extrasOn.map((s) => svcRow(s, true))}
     </div>
   ) : here === 'team' ? (
     <div style={S('display:flex;flex-direction:column;gap:14px')}>

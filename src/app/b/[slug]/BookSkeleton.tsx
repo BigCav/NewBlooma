@@ -8,9 +8,10 @@ const chips = (ws: number[]) => <div style={S('display:flex;gap:8px')}>{ws.map((
 const ring = <div style={S('flex:0 0 44px;width:44px;height:44px;box-sizing:border-box;border-radius:999px;border:1px solid #E6E8EC;background:#FFFFFF')} />;
 
 /** `slide` eases it in from the right; `delay` (ms) starts that part way through, for the copy that carries on from the one already showing.
+ *  `steps` is how many steps the booking will have (six when the picked service has extras), so the step bar matches the real one.
  *  The other props are no longer used and are kept so older callers still build. */
-export function BookSkeleton({ slide = true, delay = 0 }: { slide?: boolean; delay?: number; picked?: boolean; query?: URLSearchParams }) {
-  const steps = <div style={S('display:flex;gap:6px')}>{[0, 1, 2, 3, 4].map((i) => <span key={i} style={S('flex:1 1 0;height:4px;border-radius:999px;background:' + (i === 0 ? '#0E1116' : '#E6E8EC'))} />)}</div>;
+export function BookSkeleton({ slide = true, delay = 0, steps: count = 5 }: { slide?: boolean; delay?: number; steps?: number; picked?: boolean; query?: URLSearchParams }) {
+  const steps = <div style={S('display:flex;gap:6px')}>{Array.from({ length: count }, (_, i) => i).map((i) => <span key={i} style={S('flex:1 1 0;height:4px;border-radius:999px;background:' + (i === 0 ? '#0E1116' : '#E6E8EC'))} />)}</div>;
   return (
     <div aria-busy="true" aria-label="Loading booking" className={'cal-root' + (slide ? ' bk-push' : '')} style={S('min-height:100dvh;box-sizing:border-box;background:#F4F5F7' + (slide && delay ? ';animation-delay:-' + Math.round(delay) + 'ms' : ''))}>
       {/* Phone: laid out like the step frame, so each placeholder sits where its real part lands. */}
