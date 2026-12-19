@@ -372,4 +372,11 @@ html:has(.find-layer:not(.layer-ghost)){overflow:hidden}
 .tab-in,.card-in{animation:bkRise var(--t-base) var(--ease) both}
 .tab-pill{transition:transform var(--t-base) var(--ease)}
 .svc-pick{transition:background-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease),transform var(--t-fast) var(--ease)}
+/* Closing the booking steps mirrors opening them: the steps slide out to the right and the salon page (or the profile it came from) slides back in from the left. */
+@keyframes bkClose{to{opacity:0;transform:translateX(40px)}}
+@keyframes bkReturn{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+.bk-close{animation:bkClose .17s var(--ease) forwards;pointer-events:none}
+.bk-return{animation:bkReturn var(--t-slow) var(--ease) both}
+.bk-return [data-layer]{animation:none !important}
+@media (prefers-reduced-motion:reduce){.bk-close,.bk-return{animation:none !important}}
 @media (prefers-reduced-motion:reduce){.bk-push,.bk-leave,.bk-fade,.tab-in,.card-in{animation:none !important}.tab-pill,.svc-pick{transition:none}}

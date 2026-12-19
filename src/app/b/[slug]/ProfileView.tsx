@@ -7,7 +7,7 @@ import { WEEKDAYS_FULL } from '@/lib/cal';
 import { firstName } from '@/lib/people';
 import { Avatar, BLACK, CHEV, KV_ROW, OUTLINE } from '@/components/ui';
 import Link from 'next/link';
-import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { S } from '../../(dash)/calendar/pickers';
 import type { BookingRow } from './account/AccountView';
 import { CARD, OpenPill, ReviewCard, ServiceCard, Stars, areaOf, bookHref, type Review, type Svc } from './parts';
@@ -209,6 +209,8 @@ function leaveForBooking(e: MouseEvent<HTMLDivElement>) {
   const a = (e.target as HTMLElement).closest('a[href]');
   if (!a || !/\/book(\?|$)/.test(a.getAttribute('href') ?? '')) return;
   const root = e.currentTarget;
+  // Remember where the booking was opened from, so closing it can step back here (and to the open profile) rather than load the page again.
+  try { sessionStorage.setItem('bk-from', location.pathname); } catch { /* private mode */ }
   root.classList.add('bk-leave');
   // If the move is slow or cancelled, the page comes back rather than staying hidden.
   window.setTimeout(() => root.classList.remove('bk-leave'), 1500);
@@ -225,12 +227,24 @@ export function ProfileView(p: Props) {
     f(); mq.addEventListener('change', f);
     return () => mq.removeEventListener('change', f);
   }, []);
+  // Coming back from the booking steps: slide in from the left, with the profile that was open still open.
+  const [ret, setRet] = useState(false);
+  useLayoutEffect(() => {
+    let back: string | null = null, was: string | null = null;
+    try { back = sessionStorage.getItem('bk-back'); was = sessionStorage.getItem('bk-who'); sessionStorage.removeItem('bk-back'); } catch { /* private mode */ }
+    if (back !== p.slug) return;
+    setRet(true);
+    if (was && p.team.some((t) => t.id === was)) setWho(was);
+    const id = window.setTimeout(() => setRet(false), 700);
+    return () => window.clearTimeout(id);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { try { if (who) sessionStorage.setItem('bk-who', who); else sessionStorage.removeItem('bk-who'); } catch { /* private mode */ } }, [who]);
   const member = p.team.find((t) => t.id === who);
   const sheet = (drawer: boolean) => member && <StaffSheet key={member.id} t={member} slug={p.slug} salon={p.name} services={p.services} bookable={p.bookable} drawer={drawer} onClose={() => setWho(null)} />;
   return (<>
-    {narrow !== false && <div onClickCapture={leaveForBooking} className="only-m m-cal cal-root" style={S("position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}><Body p={p} m={true} today={p.today} openMember={setWho} onDemo={onDemo} />{sheet(false)}</div>}
+    {narrow !== false && <div onClickCapture={leaveForBooking} className={"only-m m-cal cal-root" + (ret ? " bk-return" : "")} style={S("position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}><Body p={p} m={true} today={p.today} openMember={setWho} onDemo={onDemo} />{sheet(false)}</div>}
     {demoNote && <DemoNote name={p.name} onClose={() => setDemoNote(false)} />}
-    {narrow !== true && <div onClickCapture={leaveForBooking} className="only-d d-cal cal-root" style={S("box-sizing:border-box;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4;min-height:100vh")}><Body p={p} m={false} today={p.today} openMember={setWho} onDemo={onDemo} />{!!member && <div className="m-cal cal-root m-drawer">{sheet(true)}</div>}</div>}
+    {narrow !== true && <div onClickCapture={leaveForBooking} className={"only-d d-cal cal-root" + (ret ? " bk-return" : "")} style={S("box-sizing:border-box;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4;min-height:100vh")}><Body p={p} m={false} today={p.today} openMember={setWho} onDemo={onDemo} />{!!member && <div className="m-cal cal-root m-drawer">{sheet(true)}</div>}</div>}
   </>);
 }
 

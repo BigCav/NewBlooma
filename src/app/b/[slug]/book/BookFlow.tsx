@@ -112,8 +112,29 @@ function SummaryBar({ open, count, dur, cents, money }: { open: boolean; count: 
 
 export function BookFlow(p: Props) {
   const router = useRouter();
-  /** Back to the salon's page without reloading the whole site, so it eases in rather than flashing white. */
-  const home = () => router.push('/b/' + p.slug);
+  /** Back to the salon's page without reloading the whole site: the steps slide out to the right and the salon page slides back in from the left.
+   *  Opened from the salon page, this steps back in history (so the phone's back button does not return here, and the page comes straight from cache). */
+  const from = useRef<string | null>(null);
+  useEffect(() => {
+    try { from.current = sessionStorage.getItem('bk-from'); sessionStorage.removeItem('bk-from'); } catch { /* private mode */ }
+    // The phone's back gesture leaves the same way, so the salon page still slides back in.
+    const pop = () => { try { sessionStorage.setItem('bk-back', p.slug); } catch { /* private mode */ } };
+    window.addEventListener('popstate', pop);
+    return () => window.removeEventListener('popstate', pop);
+  }, [p.slug]);
+  const leaving = useRef(false);
+  const home = () => {
+    if (leaving.current) return;
+    leaving.current = true;
+    try { sessionStorage.setItem('bk-back', p.slug); } catch { /* private mode */ }
+    const go = () => { if (from.current === '/b/' + p.slug && window.history.length > 1) router.back(); else router.push('/b/' + p.slug); };
+    const root = document.querySelector('.bk-root');
+    if (!root || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { go(); return; }
+    root.classList.add('bk-close');
+    window.setTimeout(go, 170);
+    // If the move is slow or does not happen, the steps come back rather than staying hidden.
+    window.setTimeout(() => { root.classList.remove('bk-close'); leaving.current = false; }, 2500);
+  };
   const money = useMemo(() => makeMoney(p.currency), [p.currency]);
   const [narrow, setNarrow] = useState<boolean | null>(null);
   useEffect(() => {
@@ -577,13 +598,13 @@ export function BookFlow(p: Props) {
   /* ---------- a phone: one full-screen step at a time ---------- */
   if (!wide) {
     if (done) return (
-      <div className="cal-root" style={S(`min-height:100dvh;box-sizing:border-box;background:#F4F5F7;padding:24px 20px 32px;display:flex;flex-direction:column;gap:16px;${fontCss}`)}>
+      <div className="cal-root bk-root" style={S(`min-height:100dvh;box-sizing:border-box;background:#F4F5F7;padding:24px 20px 32px;display:flex;flex-direction:column;gap:16px;${fontCss}`)}>
         <h1 style={S('margin:0;font-size:30px;line-height:1.15;font-weight:600;letter-spacing:-0.03em')}>{p.autoConfirm ? `You are booked, ${firstName(form.name, 'there')}` : 'Request sent'}</h1>
         {doneBody}
       </div>
     );
     const wlEl = (
-      <div className="cal-root" style={S(`height:100dvh;box-sizing:border-box;background:#F4F5F7;padding:20px 20px 40px;display:flex;flex-direction:column;overflow:hidden;${fontCss}`)}>
+      <div className="cal-root bk-root" style={S(`height:100dvh;box-sizing:border-box;background:#F4F5F7;padding:20px 20px 40px;display:flex;flex-direction:column;overflow:hidden;${fontCss}`)}>
         <StepShell plain step={0} titles={['Join the waitlist']} onBack={() => setWlPage(false)} onClose={() => setWlPage(false)} error={wl.error}
           actions={wl.done ? [{ label: 'Back to times', onClick: () => setWlPage(false) }] : [{ label: 'Join waitlist', onClick: joinWaitlist }]}>
           {wl.done ? note('You are on the waitlist. We will message you if a time opens up.', 'green') : <>
@@ -597,7 +618,7 @@ export function BookFlow(p: Props) {
     );
     const waitBtn = here === 'time' && !wl.done ? <button type="button" onClick={() => { setWl((w) => ({ ...w, error: '' })); setWlPage(true); }} aria-label="Join the waitlist" style={S(RING)}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E1116" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z" /><path d="M10 20a2 2 0 0 0 4 0" /></svg></button> : undefined;
     const authEl = (
-      <div className="cal-root" style={S(`height:100dvh;box-sizing:border-box;background:#F4F5F7;padding:20px 20px 40px;display:flex;flex-direction:column;overflow:hidden;${fontCss}`)}>
+      <div className="cal-root bk-root" style={S(`height:100dvh;box-sizing:border-box;background:#F4F5F7;padding:20px 20px 40px;display:flex;flex-direction:column;overflow:hidden;${fontCss}`)}>
         <StepShell plain step={au.step} titles={AU_TITLES} onBack={() => (au.step ? auStep(0) : auClose())} onClose={auClose} error={au.error}
           actions={[au.step === 0 ? { label: au.busy ? 'Signing in…' : 'Sign in', onClick: signIn, disabled: au.busy } : au.step === 1 ? { label: au.busy ? 'Please wait…' : 'Send reset link', onClick: sendReset, disabled: au.busy } : { label: 'Back to sign in', onClick: () => auStep(0) }]}>
           {au.step === 0 && <p style={S('margin:0;font-size:15px;line-height:1.45;color:#5E6673')}>Use your saved details for this booking. Press back to carry on as a guest.</p>}
@@ -606,7 +627,7 @@ export function BookFlow(p: Props) {
       </div>
     );
     return (<>
-      <div className="cal-root" style={S(`height:100dvh;box-sizing:border-box;background:#F4F5F7;padding:20px 20px 40px;display:flex;flex-direction:column;overflow:hidden;${fontCss}`)}>
+      <div className="cal-root bk-root" style={S(`height:100dvh;box-sizing:border-box;background:#F4F5F7;padding:20px 20px 40px;display:flex;flex-direction:column;overflow:hidden;${fontCss}`)}>
         <StepShell topOnStep step={stepNo} titles={titles} headerExtra={waitBtn} onBack={back} onClose={home} error={error} summary={summaryLine}
           actions={here === 'summary' ? [] : [{ label: primaryLabel, onClick: primary, disabled: noneChosen, grey: noneChosen }]}
           bar={here === 'summary' ? <button type="button" onClick={primary} disabled={busy} style={S(BLACK + ';width:100%;flex:0 0 auto' + dim(busy))}>{primaryLabel}</button> : undefined}>
@@ -623,7 +644,7 @@ export function BookFlow(p: Props) {
   const openNow = !!t && p.nowMin >= toMin(t.from) && p.nowMin < toMin(t.to);
   const area = areaOf(p.address);
   return (
-    <div className="cal-root" style={S(`min-height:100dvh;background:#F4F5F7;${fontCss}`)}>
+    <div className="cal-root bk-root" style={S(`min-height:100dvh;background:#F4F5F7;${fontCss}`)}>
       <div style={S('max-width:1100px;margin:0 auto;box-sizing:border-box;padding:32px 32px 64px;display:flex;flex-direction:column;gap:28px')}>
         <header style={S('display:flex;align-items:center;justify-content:space-between;gap:16px')}>
           <div style={S('display:flex;align-items:center;gap:14px;min-width:0')}>
