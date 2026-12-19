@@ -273,12 +273,27 @@ export function BookFlow(p: Props) {
   // Extras are listed once one of the services they go with is picked.
   const extras = p.addons.filter((a) => a.parents.some((id) => sel.includes(id)));
   // The whole menu is one list under category headings, like the salon's page. A service picked there (or a category opened from it) is scrolled into view.
+  // Only when it is not already in view, so the list never jumps after it appears; and straight away, while the steps are still fading in.
+  const scrolled = useRef(false);
   useEffect(() => {
+    if (narrow === null || scrolled.current) return;
+    scrolled.current = true;
     const id = p.preselect ? 'svc-' + p.preselect : p.openCat && p.openCat !== p.cats[0] ? 'cat-' + p.openCat : '';
     if (!id) return;
-    const t = setTimeout(() => document.getElementById(id)?.scrollIntoView({ block: p.preselect ? 'center' : 'start' }), 80);
-    return () => clearTimeout(t);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    let a = 0, b = 0;
+    // Two frames: the step body resets itself to the top on its first frame, so this runs just after that.
+    a = requestAnimationFrame(() => { b = requestAnimationFrame(() => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const sc = el.closest('.step-body');
+      const box = sc ? sc.getBoundingClientRect() : { top: 0, bottom: window.innerHeight };
+      const r = el.getBoundingClientRect();
+      // The search box and category row sit over the top of the list, about 130px tall.
+      if (r.top >= box.top + 130 && r.bottom <= box.bottom - 8) return;
+      el.scrollIntoView({ block: p.preselect ? 'center' : 'start' });
+    }); });
+    return () => { cancelAnimationFrame(a); cancelAnimationFrame(b); };
+  }, [narrow]); // eslint-disable-line react-hooks/exhaustive-deps
   const whenText = min !== null ? timeRange(clock12(min), clock12(min + totalDur)) : '';
   const whenFull = (m: number) => dayInfo(day).full + ', ' + timeRange(clock12(m), clock12(m + totalDur));
 
@@ -575,7 +590,7 @@ export function BookFlow(p: Props) {
       </div>
     );
     return (<>
-      <div className="cal-root bk-fade" style={S(`height:100dvh;box-sizing:border-box;background:#F4F5F7;padding:20px 20px 40px;display:flex;flex-direction:column;overflow:hidden;${fontCss}`)}>
+      <div className="cal-root" style={S(`height:100dvh;box-sizing:border-box;background:#F4F5F7;padding:20px 20px 40px;display:flex;flex-direction:column;overflow:hidden;${fontCss}`)}>
         <StepShell topOnStep step={stepNo} titles={titles} headerExtra={waitBtn} onBack={back} onClose={home} error={error} summary={summaryLine}
           actions={here === 'summary' ? [] : [{ label: primaryLabel, onClick: primary, disabled: noneChosen, grey: noneChosen }]}
           bar={here === 'summary' ? <button type="button" onClick={primary} disabled={busy} style={S(BLACK + ';width:100%;flex:0 0 auto' + dim(busy))}>{primaryLabel}</button> : undefined}>
@@ -592,7 +607,7 @@ export function BookFlow(p: Props) {
   const openNow = !!t && p.nowMin >= toMin(t.from) && p.nowMin < toMin(t.to);
   const area = areaOf(p.address);
   return (
-    <div className="cal-root bk-fade" style={S(`min-height:100dvh;background:#F4F5F7;${fontCss}`)}>
+    <div className="cal-root" style={S(`min-height:100dvh;background:#F4F5F7;${fontCss}`)}>
       <div style={S('max-width:1100px;margin:0 auto;box-sizing:border-box;padding:32px 32px 64px;display:flex;flex-direction:column;gap:28px')}>
         <header style={S('display:flex;align-items:center;justify-content:space-between;gap:16px')}>
           <div style={S('display:flex;align-items:center;gap:14px;min-width:0')}>

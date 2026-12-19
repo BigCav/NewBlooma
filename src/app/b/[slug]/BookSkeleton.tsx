@@ -1,27 +1,64 @@
-// What shows the moment a client taps a service or Book now, while the booking steps load: the same grey page, step bar, title and
-// service cards in placeholder grey, sliding in from the right like the next screen of an app. The real steps then fade in on top.
+'use client';
+// What shows the moment a client taps a service or Book now, while the booking steps load. On a phone it is built from the very same
+// step frame as the real first step (header, step bar, title, the pinned search and category row, the bottom bar), with grey
+// placeholders where the services go, so when the real step replaces it nothing moves; it only fills in.
+import { BLACK } from '@/components/ui';
 import { S } from '../../(dash)/calendar/s';
+import { StepShell } from '../../(dash)/calendar/wizardUi';
 
-const card = (h: number) => <div className="sk" style={S('height:' + h + 'px;border-radius:18px')} />;
+const TITLES = ['Choose your services', 'Choose a team member', 'Pick a date and time', 'Your details', 'Check and confirm'];
+const FONT = 'font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4;color:#0E1116';
+const noop = () => {};
+/** A service card's height: 16px padding, the name, a line of description, the length and price, 16px padding. */
+const card = (h = 104) => <div className="sk" style={S('flex:0 0 auto;height:' + h + 'px;border-radius:18px')} />;
+const chips = (h: number, ws: number[]) => <div style={S('display:flex;gap:8px')}>{ws.map((w, i) => <div key={i} className="sk" style={S('flex:0 0 auto;width:' + w + 'px;height:' + h + 'px;border-radius:999px')} />)}</div>;
 
 export function BookSkeleton({ slide = true }: { slide?: boolean }) {
-  const steps = <div style={S('display:flex;gap:6px')}>{[0, 1, 2, 3, 4].map((i) => <span key={i} style={S('flex:1 1 0;height:4px;border-radius:999px;background:' + (i === 0 ? '#0E1116' : '#E6E8EC'))} />)}</div>;
+  const steps = <div style={S('display:flex;gap:6px')}>{TITLES.map((t, i) => <span key={t} style={S('flex:1 1 0;height:4px;border-radius:999px;background:' + (i === 0 ? '#0E1116' : '#E6E8EC'))} />)}</div>;
   return (
-    <div aria-busy="true" aria-label="Loading booking" className={'cal-root' + (slide ? ' bk-push' : '')} style={S('min-height:100dvh;box-sizing:border-box;background:#F4F5F7')}>
-      <div className="only-m" style={S('flex-direction:column;gap:14px;padding:20px 20px 40px')}>
-        <div style={S('display:flex;align-items:center;justify-content:space-between;min-height:44px')}><div className="sk" style={S('width:84px;height:14px;border-radius:999px')} /><div style={S('width:44px;height:44px;border-radius:999px;border:1px solid #E6E8EC;background:#FFFFFF')} /></div>
-        {steps}
-        <div className="sk" style={S('width:70%;height:30px;border-radius:12px;margin-top:4px')} />
-        <div className="sk" style={S('height:46px;border-radius:999px')} />
-        <div style={S('display:flex;gap:8px')}>{[64, 84, 70].map((w, i) => <div key={i} className="sk" style={S('width:' + w + 'px;height:38px;border-radius:999px')} />)}</div>
-        {card(104)}{card(104)}{card(104)}{card(104)}
+    <div aria-busy="true" aria-label="Loading booking" className={slide ? 'bk-push' : undefined}>
+      {/* Phone: the real step frame, so the header, title, search, category row and bottom bar sit exactly where the real ones will. */}
+      <div className="only-m cal-root" style={S(`height:100dvh;box-sizing:border-box;background:#F4F5F7;padding:20px 20px 40px;flex-direction:column;overflow:hidden;${FONT}`)}>
+        <StepShell step={0} titles={TITLES} onBack={noop} onClose={noop} actions={[]}
+          bar={<button type="button" disabled tabIndex={-1} style={S(BLACK + ';width:100%;flex:0 0 auto;height:52px;background:#E6E8EC;color:#8A93A0;cursor:default')}>Continue</button>}>
+          <div style={S('display:flex;flex-direction:column;gap:18px;flex:0 0 auto')}>
+            <div style={S('display:flex;flex-direction:column;gap:10px;margin:0 -20px;padding:8px 20px 10px')}>
+              <div className="sk" style={S('height:46px;border-radius:999px')} />
+              {chips(38, [62, 86, 70, 150])}
+            </div>
+            <div style={S('display:flex;flex-direction:column;gap:10px')}>
+              <div className="sk" style={S('width:64px;height:20px;margin:1px 0 3px;border-radius:8px')} />
+              {card()}{card()}{card()}{card()}{card()}
+            </div>
+          </div>
+        </StepShell>
       </div>
-      <div className="only-d" style={S('max-width:1100px;margin:0 auto;box-sizing:border-box;padding:32px 32px 64px;flex-direction:column;gap:28px;display:flex')}>
-        <div style={S('display:flex;align-items:center;gap:14px')}><div style={S('width:44px;height:44px;border-radius:999px;border:1px solid #E6E8EC;background:#FFFFFF')} /><div style={S('display:flex;flex-direction:column;gap:8px')}><div className="sk" style={S('width:180px;height:22px;border-radius:10px')} /><div className="sk" style={S('width:120px;height:14px;border-radius:999px')} /></div></div>
-        {steps}
-        <div style={S('display:flex;gap:24px;align-items:flex-start')}>
-          <div style={S('flex:999 1 400px;display:flex;flex-direction:column;gap:14px')}><div className="sk" style={S('width:50%;height:34px;border-radius:12px')} /><div className="sk" style={S('height:48px;border-radius:999px')} />{card(112)}{card(112)}{card(112)}</div>
-          <div style={S('flex:1 1 320px;max-width:380px;height:240px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px')} />
+      {/* Computer: the same header, step bar, title and "Your booking" card as the real page. */}
+      <div className="only-d cal-root" style={S(`min-height:100dvh;background:#F4F5F7;${FONT}`)}>
+        <div style={S('width:100%;max-width:1100px;margin:0 auto;box-sizing:border-box;padding:32px 32px 64px;display:flex;flex-direction:column;gap:28px')}>
+          <header style={S('display:flex;align-items:center;justify-content:space-between;gap:16px')}>
+            <div style={S('display:flex;align-items:center;gap:14px')}>
+              <div style={S('flex:0 0 44px;width:44px;height:44px;box-sizing:border-box;border-radius:999px;border:1px solid #E6E8EC;background:#FFFFFF')} />
+              <div style={S('display:flex;flex-direction:column;gap:7px')}><div className="sk" style={S('width:180px;height:24px;border-radius:10px')} /><div className="sk" style={S('width:120px;height:16px;border-radius:999px')} /></div>
+            </div>
+            <div className="sk" style={S('width:104px;height:34px;border-radius:999px')} />
+          </header>
+          <nav style={S('display:flex;flex-direction:column;gap:10px')}>{steps}<div style={S('font-size:13px;color:#5E6673')}>Step 1 of 5</div></nav>
+          <div style={S('display:flex;flex-wrap:wrap;align-items:flex-start;gap:24px')}>
+            <div style={S('flex:999 1 400px;min-width:0;display:flex;flex-direction:column;gap:20px')}>
+              <h1 style={S('margin:0;font-size:30px;line-height:1.15;font-weight:600;letter-spacing:-0.03em')}>Choose your services</h1>
+              <div style={S('display:flex;flex-direction:column;gap:22px')}>
+                <div style={S('display:flex;flex-direction:column;gap:10px;padding:8px 0 10px')}><div className="sk" style={S('height:48px;border-radius:999px')} />{chips(38, [62, 86, 70, 150])}</div>
+                <div style={S('display:flex;flex-direction:column;gap:10px')}><div className="sk" style={S('width:70px;height:22px;margin:1px 0 3px;border-radius:8px')} />{card(112)}{card(112)}{card(112)}{card(112)}</div>
+              </div>
+            </div>
+            <div style={S('flex:1 1 320px;max-width:380px;min-width:0;box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:18px')}>
+              <div style={S('font-size:20px;font-weight:600;letter-spacing:-0.02em')}>Your booking</div>
+              <div className="sk" style={S('height:44px;border-radius:12px')} />
+              <div className="sk" style={S('height:30px;border-radius:12px')} />
+              <div style={S(BLACK + ';flex:0 0 auto;width:100%;background:#E6E8EC;color:#8A93A0')}>Continue</div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
