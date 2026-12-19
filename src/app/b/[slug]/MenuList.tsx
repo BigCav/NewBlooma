@@ -95,7 +95,11 @@ export function MenuList<T extends Item>({ items, cats, m, render, after, open =
         return (
           <div key={g.c || 'all'} style={S('display:flex;flex-direction:column;gap:10px')}>
             {!!g.c && <h2 id={headId(g.c)} style={S('margin:0 0 2px;font-size:' + (m ? 16 : 18) + 'px;font-weight:600;letter-spacing:-0.01em;scroll-margin-top:' + (many ? 128 : 72) + 'px')}>{g.c}{query ? '' : <span style={S('margin-left:8px;font-size:13.5px;font-weight:400;color:#8A93A0')}>{all}</span>}</h2>}
-            <ul style={S('margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px')}>{list.map((s) => <li key={s.id} style={S('flex:0 0 auto')}>{render(s)}</li>)}</ul>
+            <ul style={S('margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px')}>{list.map((s, i) => {
+              // Services that "Show all" just revealed ease in one after another.
+              const fresh = !query && shown[g.c] && i >= FIRST;
+              return <li key={s.id} className={fresh ? 'card-in' : undefined} style={{ ...S('flex:0 0 auto'), ...(fresh ? { animationDelay: Math.min(i - FIRST, 8) * 30 + 'ms' } : null) }}>{render(s)}</li>;
+            })}</ul>
             {!full && <button type="button" className="ghost" onClick={() => setShown({ ...shown, [g.c]: true })} style={S('align-self:flex-start;height:40px;padding:0 16px;border:1px solid #E1E4E9;border-radius:999px;background:#FFFFFF;font:inherit;font-size:14px;font-weight:500;color:#0E1116;cursor:pointer')}>Show all {all}</button>}
             {after?.(g.c)}
           </div>

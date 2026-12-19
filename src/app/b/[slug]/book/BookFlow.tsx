@@ -4,6 +4,7 @@
 // Changing the services or the team member from the summary sends the customer back through the time step before the summary, because lengths and availability change.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { DayStrip, TimeGrid } from '@/components/DayTimePicker';
 import { Avatar, BACK, BLACK, FIELD_IN, Field, FieldError, Icon, INPUT, LabelledField, OUTLINE, PasswordInput, RING, SwitchRow, dim } from '@/components/ui';
 import { MONTHS_FULL, addDaysYmd, dayInfo } from '@/lib/cal';
@@ -16,6 +17,7 @@ import { DetailRows, ICONS, StepShell, TICK_ON } from '../../../(dash)/calendar/
 import { AcctChip } from '../SalonHeader';
 import { OpenPill, areaOf } from '../parts';
 import { MenuList } from '../MenuList';
+import { BookSkeleton } from '../BookSkeleton';
 import { useAppEnter } from '@/components/Motion';
 import { requestClientReset } from '../account/actions';
 import { clientSignIn, nextAvailable, publicBook, publicSlots, publicWaitlist, type Account, type Slot } from './actions';
@@ -109,6 +111,9 @@ function SummaryBar({ open, count, dur, cents, money }: { open: boolean; count: 
 }
 
 export function BookFlow(p: Props) {
+  const router = useRouter();
+  /** Back to the salon's page without reloading the whole site, so it eases in rather than flashing white. */
+  const home = () => router.push('/b/' + p.slug);
   const money = useMemo(() => makeMoney(p.currency), [p.currency]);
   const [narrow, setNarrow] = useState<boolean | null>(null);
   useEffect(() => {
@@ -251,9 +256,9 @@ export function BookFlow(p: Props) {
     goto(kinds[Math.min(kinds.length - 1, stepNo + 1)]);
   };
   const back = () => {
-    if (done) { window.location.assign('/b/' + p.slug); return; }
+    if (done) { home(); return; }
     if (ret) { forward(); return; }
-    if (stepNo > 0) goto(kinds[stepNo - 1]); else window.location.assign('/b/' + p.slug);
+    if (stepNo > 0) goto(kinds[stepNo - 1]); else home();
   };
 
   /* ---------- choosing ---------- */
@@ -324,7 +329,7 @@ export function BookFlow(p: Props) {
   /* ---------- the screens ---------- */
   const wide = narrow === false;
   /** A white rounded card, as on the salon's page; picked ones turn solid black like a picked day or time. */
-  const card = (on: boolean) => 'display:flex;align-items:flex-start;gap:12px;width:100%;box-sizing:border-box;padding:' + (wide ? '18px 20px' : '16px') + ';border-radius:18px;font:inherit;text-align:left;cursor:pointer;border:1px solid ' + (on ? '#0E1116' : '#E6E8EC') + ';background:' + (on ? '#0E1116' : '#FFFFFF') + ';color:' + (on ? '#FFFFFF' : '#0E1116');
+  const card = (on: boolean) => 'transition:background-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease),transform var(--t-fast) var(--ease);display:flex;align-items:flex-start;gap:12px;width:100%;box-sizing:border-box;padding:' + (wide ? '18px 20px' : '16px') + ';border-radius:18px;font:inherit;text-align:left;cursor:pointer;border:1px solid ' + (on ? '#0E1116' : '#E6E8EC') + ';background:' + (on ? '#0E1116' : '#FFFFFF') + ';color:' + (on ? '#FFFFFF' : '#0E1116');
   const PLUS = <span aria-hidden="true" style={S('flex:0 0 22px;width:22px;height:22px;border-radius:999px;border:1.5px solid #D5D9E0;box-sizing:border-box;display:flex;align-items:center;justify-content:center')}><Icon name="plus" size={12} color="#0E1116" /></span>;
   const svcRow = (s: Svc, extra: boolean) => {
     const on = sel.includes(s.id);
@@ -337,7 +342,7 @@ export function BookFlow(p: Props) {
               <span style={S('font-size:15px;font-weight:500;line-height:1.35;overflow-wrap:anywhere')}>{s.name}</span>
               {!!s.desc && <span style={S('margin-top:3px;font-size:13.5px;line-height:1.4;overflow-wrap:anywhere;color:' + grey)}>{s.desc}</span>}
             </span>
-            {on ? TICK_ON : PLUS}
+            {on ? <span className="tp-pop" style={S('display:flex;flex:0 0 auto')}>{TICK_ON}</span> : PLUS}
           </span>
           <span style={S('margin-top:8px;display:flex;align-items:baseline;justify-content:space-between;gap:12px')}>
             <span style={S('font-size:13.5px;color:' + grey)}>{s.dur > 0 ? (extra ? '+' : '') + duration(s.dur) : ''}</span>
@@ -387,7 +392,7 @@ export function BookFlow(p: Props) {
                 ? <Avatar name="" size="lg" icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3A2BB5" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="8.5" r="3.5" /><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5" /><path d="M16 5.2a3.4 3.4 0 0 1 0 6.6M18.5 14.8c1.6.8 2.6 2.4 3 5.2" /></svg>} />
                 : <Avatar name={m.name} photo={m.photo} size="lg" />}
               <span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{m.name}</span><span style={S('display:block;margin-top:2px;font-size:13px;color:' + (on ? '#C9CED6' : '#5E6673'))}>{off ? (m.id === 'any' ? 'Nobody can do all of these in one visit' : mains.length > 1 ? 'Does not offer one or more of the selected services' : 'Does not offer this service') : m.role || 'Team member'}</span></span>
-              {on && TICK_ON}
+              {on && <span className="tp-pop" style={S('display:flex;flex:0 0 auto')}>{TICK_ON}</span>}
             </button>
           );
         })}
@@ -535,7 +540,7 @@ export function BookFlow(p: Props) {
     </div>
   </>);
 
-  if (narrow === null) return <div className="cal-root" style={S('min-height:100dvh;background:#F4F5F7')} />;
+  if (narrow === null) return <BookSkeleton slide={false} />;
   const fontCss = "font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4;color:#0E1116";
 
   /* ---------- a phone: one full-screen step at a time ---------- */
@@ -570,8 +575,8 @@ export function BookFlow(p: Props) {
       </div>
     );
     return (<>
-      <div className="cal-root" style={S(`height:100dvh;box-sizing:border-box;background:#F4F5F7;padding:20px 20px 40px;display:flex;flex-direction:column;overflow:hidden;${fontCss}`)}>
-        <StepShell topOnStep step={stepNo} titles={titles} headerExtra={waitBtn} onBack={back} onClose={() => window.location.assign('/b/' + p.slug)} error={error} summary={summaryLine}
+      <div className="cal-root bk-fade" style={S(`height:100dvh;box-sizing:border-box;background:#F4F5F7;padding:20px 20px 40px;display:flex;flex-direction:column;overflow:hidden;${fontCss}`)}>
+        <StepShell topOnStep step={stepNo} titles={titles} headerExtra={waitBtn} onBack={back} onClose={home} error={error} summary={summaryLine}
           actions={here === 'summary' ? [] : [{ label: primaryLabel, onClick: primary, disabled: noneChosen, grey: noneChosen }]}
           bar={here === 'summary' ? <button type="button" onClick={primary} disabled={busy} style={S(BLACK + ';width:100%;flex:0 0 auto' + dim(busy))}>{primaryLabel}</button> : undefined}>
           {body}
@@ -587,7 +592,7 @@ export function BookFlow(p: Props) {
   const openNow = !!t && p.nowMin >= toMin(t.from) && p.nowMin < toMin(t.to);
   const area = areaOf(p.address);
   return (
-    <div className="cal-root" style={S(`min-height:100dvh;background:#F4F5F7;${fontCss}`)}>
+    <div className="cal-root bk-fade" style={S(`min-height:100dvh;background:#F4F5F7;${fontCss}`)}>
       <div style={S('max-width:1100px;margin:0 auto;box-sizing:border-box;padding:32px 32px 64px;display:flex;flex-direction:column;gap:28px')}>
         <header style={S('display:flex;align-items:center;justify-content:space-between;gap:16px')}>
           <div style={S('display:flex;align-items:center;gap:14px;min-width:0')}>

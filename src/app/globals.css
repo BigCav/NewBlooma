@@ -360,3 +360,16 @@ html:has(.find-layer:not(.layer-ghost)){overflow:hidden}
  .subpanel.open{box-shadow:16px 0 48px rgba(14,17,22,.12)}
  .desk-frame{padding:24px 24px 32px 24px !important;gap:24px !important}
 }
+
+/* Public salon page and booking steps: moving into the booking steps slides the next screen in from the right, the real steps fade in
+   over their placeholder, the salon page's tabs and "Show all" ease their content in, and the tab switch's white pill slides. */
+@keyframes bkPush{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+@keyframes bkLeave{to{opacity:0;transform:translateX(-24px)}}
+@keyframes bkRise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.bk-push{animation:bkPush var(--t-slow) var(--ease) both}
+.bk-leave{animation:bkLeave .16s var(--ease) forwards;pointer-events:none}
+.bk-fade{animation:fadeIn .18s var(--ease) both}
+.tab-in,.card-in{animation:bkRise var(--t-base) var(--ease) both}
+.tab-pill{transition:transform var(--t-base) var(--ease)}
+.svc-pick{transition:background-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease),transform var(--t-fast) var(--ease)}
+@media (prefers-reduced-motion:reduce){.bk-push,.bk-leave,.bk-fade,.tab-in,.card-in{animation:none !important}.tab-pill,.svc-pick{transition:none}}

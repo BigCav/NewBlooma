@@ -7,7 +7,7 @@ import { WEEKDAYS_FULL } from '@/lib/cal';
 import { firstName } from '@/lib/people';
 import { Avatar, BLACK, CHEV, KV_ROW, OUTLINE } from '@/components/ui';
 import Link from 'next/link';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { S } from '../../(dash)/calendar/pickers';
 import type { BookingRow } from './account/AccountView';
 import { CARD, OpenPill, ReviewCard, ServiceCard, Stars, areaOf, bookHref, type Review, type Svc } from './parts';
@@ -75,10 +75,12 @@ function Body({ p, m, today, openMember, onDemo }: { p: Props; m: boolean; today
   /** Services, Team and Portfolio, like a phone's segmented switch. Team is left out when the salon lists nobody. */
   const tabKeys = (['services', ...(p.team.length ? ['team' as const] : []), 'portfolio'] as const);
   const tabs = (
-    <div role="tablist" aria-label="Show services, team or portfolio" style={S('display:flex;gap:4px;padding:4px;border-radius:999px;background:#E9EBEF;flex:0 0 auto')}>
+    <div role="tablist" aria-label="Show services, team or portfolio" style={S('position:relative;display:flex;padding:4px;border-radius:999px;background:#E9EBEF;flex:0 0 auto')}>
+      {/* The white pill slides under the chosen tab. */}
+      <span aria-hidden="true" className="tab-pill" style={{ ...S('position:absolute;top:4px;bottom:4px;left:4px;border-radius:999px;background:#FFFFFF;box-shadow:0 1px 3px rgba(14,17,22,0.12)'), width: `calc((100% - 8px) / ${tabKeys.length})`, transform: `translateX(${Math.max(0, tabKeys.indexOf(tab as never)) * 100}%)` }} />
       {tabKeys.map((k) => {
         const on = tab === k;
-        return <button key={k} type="button" role="tab" aria-selected={on} onClick={() => setTab(k)} style={S('flex:1 1 0;height:' + (m ? 40 : 44) + 'px;border:0;border-radius:999px;font:inherit;font-size:14.5px;cursor:pointer;font-weight:' + (on ? 600 : 500) + ';background:' + (on ? '#FFFFFF' : 'transparent') + ';color:' + (on ? '#0E1116' : '#5E6673') + ';box-shadow:' + (on ? '0 1px 3px rgba(14,17,22,0.12)' : 'none'))}>{k === 'services' ? 'Services' : k === 'team' ? 'Team' : 'Portfolio'}</button>;
+        return <button key={k} type="button" role="tab" aria-selected={on} onClick={() => { switched.current = true; setTab(k); }} style={S('position:relative;flex:1 1 0;height:' + (m ? 40 : 44) + 'px;border:0;border-radius:999px;font:inherit;font-size:14.5px;cursor:pointer;background:transparent;transition:color var(--t-base) var(--ease);font-weight:' + (on ? 600 : 500) + ';color:' + (on ? '#0E1116' : '#5E6673'))}>{k === 'services' ? 'Services' : k === 'team' ? 'Team' : 'Portfolio'}</button>;
       })}
     </div>
   );
@@ -105,7 +107,10 @@ function Body({ p, m, today, openMember, onDemo }: { p: Props; m: boolean; today
         : TILES.map(([k, n], i) => <Tile key={k} k={k} label={n} style={i === 0 ? 'grid-column:span 2;aspect-ratio:16/10' : 'aspect-ratio:1'} />)}
     </section>
   );
-  const list = tab === 'team' && p.team.length ? team : tab === 'portfolio' ? portfolio : services;
+  const shownTab = tab === 'team' && p.team.length ? 'team' : tab;
+  // The chosen list eases in each time the tab changes (not on first load, so the page itself does not jump).
+  const switched = useRef(false);
+  const list = <div key={shownTab} className={switched.current ? 'tab-in' : undefined} style={S('display:flex;flex-direction:column;flex:0 0 auto')}>{shownTab === 'team' ? team : shownTab === 'portfolio' ? portfolio : services}</div>;
   const rounded = Math.round(p.rating.avg);
   const reviews = p.rating.count > 0 && (
     <section aria-label="Reviews" style={S(CARD(m ? 20 : 24, 18))}>
@@ -204,6 +209,17 @@ function Body({ p, m, today, openMember, onDemo }: { p: Props; m: boolean; today
   );
 }
 
+/** Tapping into the booking steps slides this page out to the left while the next screen comes in from the right. */
+function leaveForBooking(e: MouseEvent<HTMLDivElement>) {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const a = (e.target as HTMLElement).closest('a[href]');
+  if (!a || !/\/book(\?|$)/.test(a.getAttribute('href') ?? '')) return;
+  const root = e.currentTarget;
+  root.classList.add('bk-leave');
+  // If the move is slow or cancelled, the page comes back rather than staying hidden.
+  window.setTimeout(() => root.classList.remove('bk-leave'), 1500);
+}
+
 export function ProfileView(p: Props) {
   const [narrow, setNarrow] = useState<boolean | null>(null);
   const [who, setWho] = useState<string | null>(null);
@@ -218,9 +234,9 @@ export function ProfileView(p: Props) {
   const member = p.team.find((t) => t.id === who);
   const sheet = (drawer: boolean) => member && <StaffSheet key={member.id} t={member} slug={p.slug} salon={p.name} services={p.services} bookable={p.bookable} drawer={drawer} onClose={() => setWho(null)} />;
   return (<>
-    {narrow !== false && <div className="only-m m-cal cal-root" style={S("position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}><Body p={p} m={true} today={p.today} openMember={setWho} onDemo={onDemo} />{sheet(false)}</div>}
+    {narrow !== false && <div onClickCapture={leaveForBooking} className="only-m m-cal cal-root" style={S("position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}><Body p={p} m={true} today={p.today} openMember={setWho} onDemo={onDemo} />{sheet(false)}</div>}
     {demoNote && <DemoNote name={p.name} onClose={() => setDemoNote(false)} />}
-    {narrow !== true && <div className="only-d d-cal cal-root" style={S("box-sizing:border-box;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4;min-height:100vh")}><Body p={p} m={false} today={p.today} openMember={setWho} onDemo={onDemo} />{!!member && <div className="m-cal cal-root m-drawer">{sheet(true)}</div>}</div>}
+    {narrow !== true && <div onClickCapture={leaveForBooking} className="only-d d-cal cal-root" style={S("box-sizing:border-box;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4;min-height:100vh")}><Body p={p} m={false} today={p.today} openMember={setWho} onDemo={onDemo} />{!!member && <div className="m-cal cal-root m-drawer">{sheet(true)}</div>}</div>}
   </>);
 }
 
