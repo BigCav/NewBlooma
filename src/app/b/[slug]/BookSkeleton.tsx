@@ -19,10 +19,12 @@ const noop = () => {};
 const card = (h = 106) => <div className="sk" style={S('flex:0 0 auto;height:' + h + 'px;border-radius:18px')} />;
 const chips = (h: number, ws: number[]) => <div style={S('display:flex;gap:8px')}>{ws.map((w, i) => <div key={i} className="sk" style={S('flex:0 0 auto;width:' + w + 'px;height:' + h + 'px;border-radius:999px')} />)}</div>;
 
-export function BookSkeleton({ slide = true, picked }: { slide?: boolean; picked?: boolean }) {
+/** `query` stands in for the page's own address when the booking screen is drawn on the salon page as it slides in. */
+export function BookSkeleton({ picked, query }: { slide?: boolean; picked?: boolean; query?: URLSearchParams }) {
   // A service tapped on the salon's page arrives already chosen, so the real step shows its running total above Continue: keep room for it.
   const sp = useParams<{ slug: string }>();
-  const q = useSearchParams();
+  const here = useSearchParams();
+  const q = query ?? here;
   const [pre, setPre] = useState<Pre | null>(null);
   useLayoutEffect(() => { if (sp?.slug) setPre(readPre(String(sp.slug))); }, [sp?.slug]);
   const pickId = q?.get('service') ?? '';
@@ -39,7 +41,7 @@ export function BookSkeleton({ slide = true, picked }: { slide?: boolean; picked
   const total = pick ? <SummaryBar open count={1} dur={pick.dur} cents={1} money={() => pick.price} /> : chosen && <div style={S('display:flex;justify-content:space-between;align-items:center;height:28px')}><div className="sk" style={S('width:118px;height:14px;border-radius:999px')} /><div className="sk" style={S('width:48px;height:22px;border-radius:8px')} /></div>;
   const steps = <div style={S('display:flex;gap:6px')}>{TITLES.map((t, i) => <span key={t} style={S('flex:1 1 0;height:4px;border-radius:999px;background:' + (i === 0 ? '#0E1116' : '#E6E8EC'))} />)}</div>;
   return (
-    <div aria-busy="true" aria-label="Loading booking" className={slide ? 'bk-push' : undefined}>
+    <div aria-busy="true" aria-label="Loading booking">
       {/* Phone: the real step frame, so the header, title, search, category row and bottom bar sit exactly where the real ones will. */}
       <div className="only-m cal-root" style={S(`height:100dvh;box-sizing:border-box;background:#F4F5F7;padding:20px 20px 40px;flex-direction:column;overflow:hidden;${FONT}`)}>
         <StepShell step={0} titles={TITLES} onBack={noop} onClose={noop} actions={[]} summary={total}

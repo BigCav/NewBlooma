@@ -18,6 +18,7 @@ import { AcctChip } from '../SalonHeader';
 import { OpenPill, areaOf } from '../parts';
 import { MenuList } from '../MenuList';
 import { BookSkeleton } from '../BookSkeleton';
+import { reducedMotion, shimmerLeft, slideAway } from '../bookMove';
 import { ExtrasBlock, SummaryBar, SvcPick, extrasFor } from './pick';
 import { useAppEnter } from '@/components/Motion';
 import { requestClientReset } from '../account/actions';
@@ -77,7 +78,24 @@ function Overlay({ open, children }: { open: boolean; children: ReactNode }) {
   return <div className={leaving ? 'bk-page-out' : 'bk-page-in'} style={S('position:fixed;top:0;right:0;bottom:0;left:0;z-index:60;background:#F4F5F7')}>{children}</div>;
 }
 
+/** The booking steps, with their loading shimmer kept on top until it has been on screen long enough to read, then faded off
+ *  so the real step comes in over it in place (the parts already known, like the lit category and the picked service, do not move). */
 export function BookFlow(p: Props) {
+  const [veil, setVeil] = useState<'on' | 'out' | null>('on');
+  useEffect(() => {
+    if (reducedMotion()) { shimmerLeft(); setVeil(null); return; }
+    const wait = shimmerLeft();
+    const a = window.setTimeout(() => setVeil('out'), wait);
+    const b = window.setTimeout(() => setVeil(null), wait + 400);
+    return () => { window.clearTimeout(a); window.clearTimeout(b); };
+  }, []);
+  return (<>
+    <Flow {...p} />
+    {veil && <div className={'bk-veil' + (veil === 'out' ? ' bk-veil-out' : '')} aria-hidden="true" onAnimationEnd={(e) => { if (e.target === e.currentTarget) setVeil(null); }}><BookSkeleton picked={!!p.preselect} /></div>}
+  </>);
+}
+
+function Flow(p: Props) {
   const router = useRouter();
   /** Back to the salon's page without reloading the whole site: the steps slide out to the right and the salon page slides back in from the left.
    *  Opened from the salon page, this steps back in history (so the phone's back button does not return here, and the page comes straight from cache). */
@@ -100,16 +118,12 @@ export function BookFlow(p: Props) {
     leaving.current = true;
     try { sessionStorage.setItem('bk-back', p.slug); } catch { /* private mode */ }
     const back = from.current === '/b/' + p.slug && window.history.length > 1;
-    // Opened straight from a link, the salon page has to load first: the steps stay up until it arrives and then it slides in,
-    // rather than sliding the steps away onto an empty screen.
-    if (!back) { router.push('/b/' + p.slug); window.setTimeout(() => { leaving.current = false; }, 2500); return; }
-    const go = () => router.back();
-    const root = document.querySelector('.bk-root');
-    if (!root || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { go(); return; }
-    root.classList.add('bk-close');
-    window.setTimeout(go, 170);
-    // If the move is slow or does not happen, the steps come back rather than staying hidden.
-    window.setTimeout(() => { root.classList.remove('bk-close'); leaving.current = false; }, 2500);
+    // A still copy of this screen stays on top while the salon page draws underneath (straight from history when it was opened from there,
+    // or loaded when the steps were opened straight from a link), then slides away to the right off the still page.
+    const root = document.querySelector<HTMLElement>('.bk-root');
+    if (root) slideAway(root, () => !!document.querySelector('[data-salon]'));
+    if (back) router.back(); else router.push('/b/' + p.slug);
+    window.setTimeout(() => { leaving.current = false; }, 2500);
   };
   const money = useMemo(() => makeMoney(p.currency), [p.currency]);
   const [narrow, setNarrow] = useState<boolean | null>(null);
@@ -530,7 +544,7 @@ export function BookFlow(p: Props) {
     </div>
   </>);
 
-  if (narrow === null) return <BookSkeleton slide={false} picked={sel.length > 0} />;
+  if (narrow === null) return <BookSkeleton picked={sel.length > 0} />;
   const fontCss = "font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4;color:#0E1116";
 
   /* ---------- a phone: one full-screen step at a time ---------- */

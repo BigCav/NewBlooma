@@ -376,8 +376,19 @@ html:has(.find-layer:not(.layer-ghost)){overflow:hidden}
 @keyframes bkClose{to{opacity:0;transform:translateX(40px)}}
 @keyframes bkReturn{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
 .bk-close{animation:bkClose .17s var(--ease) forwards;pointer-events:none}
-.bk-return{animation:bkReturn var(--t-slow) var(--ease) both}
+/* The salon page stays still on the way back: a copy of the booking screen slides away off it (see bookMove.ts). */
+.bk-return{animation:none}
 .bk-return [data-layer]{animation:none !important}
 .layer-still[data-layer]{animation:none}
+/* Opening booking: the booking screen (its shimmer) slides in from the right over the still salon page. Closing: a still copy of the booking
+   screen slides off to the right. On a computer both fade. The real step fades in over the shimmer once the shimmer has been readable. */
+.bk-open-in{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2000;overflow:hidden;background:#F4F5F7;box-shadow:-12px 0 32px rgba(14,17,22,.10);animation:bkPageIn var(--t-slow) var(--ease) both}
+.bk-ghost{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2000;overflow:hidden;pointer-events:none;background:#F4F5F7;box-shadow:-12px 0 32px rgba(14,17,22,.10)}
+.bk-ghost *{animation:none !important;transition:none !important}
+.bk-ghost-out{animation:bkPageOut .26s var(--ease) forwards}
+.bk-veil{position:fixed;top:0;right:0;bottom:0;left:0;z-index:90;overflow:hidden;pointer-events:none}
+.bk-veil-out{animation:fadeOut .22s var(--ease) forwards}
+@media (min-width:768px){.bk-open-in{box-shadow:none;animation:fadeIn var(--t-base) var(--ease) both}.bk-ghost{box-shadow:none}.bk-ghost-out{animation:fadeOut var(--t-base) var(--ease) forwards}}
+@media (prefers-reduced-motion:reduce){.bk-open-in,.bk-ghost-out,.bk-veil-out{animation:none !important}}
 @media (prefers-reduced-motion:reduce){.bk-close,.bk-return{animation:none !important}}
 @media (prefers-reduced-motion:reduce){.bk-push,.bk-leave,.bk-fade,.tab-in,.card-in{animation:none !important}.tab-pill,.svc-pick{transition:none}}
