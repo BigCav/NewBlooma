@@ -14,7 +14,6 @@ import type { BookingRow } from './account/AccountView';
 import { CARD, OpenPill, ReviewCard, ServiceCard, Stars, areaOf, bookHref, type Review, type Svc } from './parts';
 import { MenuList } from './MenuList';
 import { Tabs } from './Tabs';
-import { ART } from './art';
 import { StaffSheet, type Member } from './StaffSheet';
 import { savePre } from './book/pick';
 
@@ -35,9 +34,11 @@ const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
 const TILES: [string, string][] = [['salon', 'The salon'], ['hair', 'Hair'], ['colour', 'Colour'], ['nails', 'Nails'], ['barber', 'Barber']];
 const LABEL = 'position:absolute;left:12px;bottom:12px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,0.92);color:#0E1116;font-size:13px;font-weight:500';
 
-/** An illustration in the photo frame, used in the portfolio until the salon adds its own pictures. */
-function Tile({ k, label, style }: { k: string; label?: string; style: string }) {
-  return <div role="img" aria-label={(label ?? 'Salon') + ', illustration'} style={S('position:relative;overflow:hidden;border-radius:20px;' + style)}><div style={S('width:100%;height:100%')} dangerouslySetInnerHTML={{ __html: ART[k].replace('<svg ', '<svg width="100%" height="100%" aria-hidden="true" preserveAspectRatio="xMidYMid slice" style="display:block" ') }} />{!!label && <span style={S(LABEL)}>{label}</span>}</div>;
+/** A plain grey stand-in in the photo frame, used in the portfolio until the salon adds its own pictures. Every tile is the same
+ *  grey with a small picture outline, so nothing reads as a real photo. */
+const PIC = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#B5BBC5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M4 18l5-5 4 4 3-3 4 4"/></svg>';
+function Tile({ label, style }: { label?: string; style: string }) {
+  return <div role="img" aria-label={(label ?? 'Salon') + ', no photo yet'} style={S('position:relative;overflow:hidden;border-radius:20px;background:#E9ECF0;display:flex;align-items:center;justify-content:center;' + style)}><span style={S('display:flex')} dangerouslySetInnerHTML={{ __html: PIC }} />{!!label && <span style={S(LABEL)}>{label}</span>}</div>;
 }
 
 /** A picture the salon uploaded, in the same rounded frame as the illustrations. The large first picture loads at once; the rest load as they scroll into view. */
@@ -113,12 +114,12 @@ function Body({ p, m, today, openMember, onDemo }: { p: Props; m: boolean; today
       </ul>
     </section>
   );
-  // The salon's own pictures of its work. Until it adds some, the same illustrations the page used before stand in.
+  // The salon's own pictures of its work. Until it adds some, plain grey stand-ins hold their places.
   const portfolio = (
     <section aria-label="Portfolio" style={S('display:grid;grid-template-columns:repeat(' + (m ? 2 : 3) + ',minmax(0,1fr));gap:' + (m ? 10 : 12) + 'px;flex:0 0 auto')}>
       {p.photos.length
         ? p.photos.map((src, i) => <Photo key={src} src={src} n={i + 1} first={i < 4} style="aspect-ratio:1" />)
-        : TILES.map(([k, n], i) => <Tile key={k} k={k} label={n} style={i === 0 ? 'grid-column:span 2;aspect-ratio:16/10' : 'aspect-ratio:1'} />)}
+        : TILES.map(([k, n], i) => <Tile key={k} label={n} style={i === 0 ? 'grid-column:span 2;aspect-ratio:16/10' : 'aspect-ratio:1'} />)}
     </section>
   );
   const shownTab = tab === 'team' && p.team.length ? 'team' : tab;
