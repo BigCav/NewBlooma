@@ -5,7 +5,8 @@ import { AcctChip } from './SalonHeader';
 import { clockStr, plural, timeRange } from '@/lib/display';
 import { WEEKDAYS_FULL } from '@/lib/cal';
 import { firstName } from '@/lib/people';
-import { Avatar, BLACK, CHEV, KV_ROW, OUTLINE } from '@/components/ui';
+import { Avatar, BAR, BLACK, CHEV, KV_ROW, OUTLINE } from '@/components/ui';
+import { keep, kept, returning } from './returning';
 import Link from 'next/link';
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { S } from '../../(dash)/calendar/pickers';
@@ -48,6 +49,21 @@ function Body({ p, m, today, openMember, onDemo }: { p: Props; m: boolean; today
   /** Which list the switch under the salon's name shows. */
   const [tab, setTab] = useState<'services' | 'team' | 'portfolio'>('services');
   const switched = useRef(false);
+  // On the way back from booking: the same tab, scrolled to the same place.
+  const main = useRef<HTMLElement>(null);
+  const [scrollBack, setScrollBack] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    if (!returning(p.slug)) return;
+    const t = kept('bk-tab');
+    if (t === 'team' || t === 'portfolio' || t === 'services') setTab(t);
+    setScrollBack(Number(kept('bk-scroll')) || 0);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => {
+    if (scrollBack === null) return;
+    if (m) main.current?.scrollTo(0, scrollBack); else window.scrollTo(0, scrollBack);
+    setScrollBack(null);
+  }, [scrollBack, m]);
+  useEffect(() => { keep('bk-tab', tab); }, [tab]);
   const hoursKnown = !demo || p.demo!.hoursKnown;
   /** Book now: a link on a real page, a button that opens the preview note on a preview page. */
   const bookBtn = (style: string, label: ReactNode) => demo ? <button type="button" onClick={onDemo} style={S(style + (style.includes('padding') ? '' : ';width:100%'))}>{label}</button> : <Link href={book()} style={S(style)}>{label}</Link>;
@@ -82,7 +98,7 @@ function Body({ p, m, today, openMember, onDemo }: { p: Props; m: boolean; today
   // The whole menu under category headings, with search, a category jump row and "Show all" so a long menu stays short.
   const services = (
     <section aria-label="Services" style={S('flex:0 0 auto')}>
-      <MenuList items={p.services} cats={p.cats} m={m} gutter={m ? 20 : 0} top={m ? 20 : 0} render={(s) => <ServiceCard s={s} m={m} href={p.bookable ? book(s.id) : undefined} onPick={demo ? onDemo : undefined} />} />
+      <MenuList items={p.services} cats={p.cats} m={m} gutter={m ? 20 : 0} top={m ? 20 : 0} memo={{ slug: p.slug, key: 'salon' }} render={(s) => <ServiceCard s={s} m={m} href={p.bookable ? book(s.id) : undefined} onPick={demo ? onDemo : undefined} />} />
     </section>
   );
   const team = (
@@ -191,10 +207,10 @@ function Body({ p, m, today, openMember, onDemo }: { p: Props; m: boolean; today
   );
 
   if (m) return (<>
-    <main className="flow" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:20px 20px 24px;display:flex;flex-direction:column;gap:20px')}>
+    <main ref={main} className="flow" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:20px 20px 24px;display:flex;flex-direction:column;gap:20px')}>
       {banner}{head}{upNextM}{tabs}{list}{reviews}{about}{info}{manage}
     </main>
-    {p.bookable && <div style={S('flex:0 0 auto;box-sizing:border-box;padding:12px 20px 24px;background:#FFFFFF;border-top:1px solid #E6E8EC')}>{bookBtn(BLACK + ';flex:0 0 auto', 'Book now')}</div>}
+    {p.bookable && <div style={S(BAR)}>{bookBtn(BLACK + ';flex:0 0 auto', 'Book now')}</div>}
   </>);
   return (
     <div className="flow" style={S('max-width:760px;margin:0 auto;box-sizing:border-box;padding:40px 32px 64px;display:flex;flex-direction:column;gap:24px')}>
@@ -210,7 +226,11 @@ function leaveForBooking(e: MouseEvent<HTMLDivElement>) {
   if (!a || !/\/book(\?|$)/.test(a.getAttribute('href') ?? '')) return;
   const root = e.currentTarget;
   // Remember where the booking was opened from, so closing it can step back here (and to the open profile) rather than load the page again.
-  try { sessionStorage.setItem('bk-from', location.pathname); } catch { /* private mode */ }
+  keep('bk-from', location.pathname);
+  // Where the page and any open profile were scrolled to, to put back on the way back.
+  const sc = root.querySelector<HTMLElement>('main.flow');
+  keep('bk-scroll', String(sc && sc.offsetParent !== null ? sc.scrollTop : window.scrollY));
+  keep('bk-sheet-scroll', String(root.querySelector<HTMLElement>('[role=dialog] main')?.scrollTop ?? 0));
   root.classList.add('bk-leave');
   // If the move is slow or cancelled, the page comes back rather than staying hidden.
   window.setTimeout(() => root.classList.remove('bk-leave'), 1500);
@@ -241,7 +261,7 @@ export function ProfileView(p: Props) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { try { if (who) sessionStorage.setItem('bk-who', who); else sessionStorage.removeItem('bk-who'); } catch { /* private mode */ } }, [who]);
   const member = p.team.find((t) => t.id === who);
-  const sheet = (drawer: boolean) => member && <StaffSheet key={member.id} t={member} slug={p.slug} salon={p.name} services={p.services} bookable={p.bookable} drawer={drawer} onClose={() => setWho(null)} />;
+  const sheet = (drawer: boolean) => member && <StaffSheet key={member.id} t={member} slug={p.slug} salon={p.name} services={p.services} bookable={p.bookable} drawer={drawer} restore={ret} onClose={() => setWho(null)} />;
   return (<>
     {narrow !== false && <div onClickCapture={leaveForBooking} className={"only-m m-cal cal-root" + (ret ? " bk-return" : "")} style={S("position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}><Body p={p} m={true} today={p.today} openMember={setWho} onDemo={onDemo} />{sheet(false)}</div>}
     {demoNote && <DemoNote name={p.name} onClose={() => setDemoNote(false)} />}

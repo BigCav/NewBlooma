@@ -1,7 +1,7 @@
 'use client';
 // A team member's profile on the public salon page: the same right-hand drawer on a computer and full-page sheet on a phone as every other detail page in the app.
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { plural } from '@/lib/display';
 import { firstName } from '@/lib/people';
 import { Avatar, BAR, BLACK, KV_ROW, PAGE, ScreenHeader } from '@/components/ui';
@@ -10,10 +10,11 @@ import { nextAvailable } from './book/actions';
 import { CARD, ReviewCard, ServiceCard, Stars, bookHref, type Review, type Svc } from './parts';
 import { MenuList } from './MenuList';
 import { Tabs } from './Tabs';
+import { keep, kept } from './returning';
 
 export type Member = { id: string; name: string; role: string; photo: string | null; bio: string; svc: string[]; rating: { avg: number; count: number }; reviews: Review[] };
 
-export function StaffSheet({ t, slug, salon, services, bookable, drawer, onClose }: { t: Member; slug: string; salon: string; services: Svc[]; bookable: boolean; drawer: boolean; onClose: () => void }) {
+export function StaffSheet({ t, slug, salon, services, bookable, drawer, restore, onClose }: { t: Member; slug: string; salon: string; services: Svc[]; bookable: boolean; drawer: boolean; restore?: boolean; onClose: () => void }) {
   const mine = services.filter((s) => t.svc.includes(s.id));
   const canBook = bookable && mine.length > 0;
   const [next, setNext] = useState<string | null | undefined>(undefined);
@@ -28,11 +29,22 @@ export function StaffSheet({ t, slug, salon, services, bookable, drawer, onClose
   const m = !drawer;
   const [tab, setTab] = useState<'services' | 'reviews' | 'about'>('services');
   const [moved, setMoved] = useState(false);
+  // Reopened on the way back from booking: the same tab, scrolled to the same place.
+  const main = useRef<HTMLElement>(null);
+  const [scrollBack, setScrollBack] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    if (!restore) return;
+    const k = kept('bk-sheet-tab');
+    if (k === 'services' || k === 'reviews' || k === 'about') setTab(k);
+    setScrollBack(Number(kept('bk-sheet-scroll')) || 0);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => { if (scrollBack === null) return; main.current?.scrollTo(0, scrollBack); setScrollBack(null); }, [scrollBack]);
+  useEffect(() => { keep('bk-sheet-tab', tab); }, [tab]);
   // Their services under the salon's own categories, in the salon's order.
   const cats = [...new Set(services.map((s) => s.cat))].filter((c) => mine.some((s) => s.cat === c));
   const first = firstName(t.name);
   const body = tab === 'services' ? (
-    <MenuList items={mine} cats={cats} m={m} gutter={20} top={16} render={(s) => <ServiceCard s={s} m={m} href={bookable ? bookHref(slug, s.id, t.id) : undefined} />} />
+    <MenuList items={mine} cats={cats} m={m} gutter={20} top={16} memo={{ slug, key: 'staff:' + t.id }} render={(s) => <ServiceCard s={s} m={m} href={bookable ? bookHref(slug, s.id, t.id) : undefined} />} />
   ) : tab === 'reviews' ? (
     t.rating.count > 0 ? (
       <div style={S('display:flex;flex-direction:column;gap:12px')}>
@@ -68,7 +80,7 @@ export function StaffSheet({ t, slug, salon, services, bookable, drawer, onClose
   return (
     <div role="dialog" data-layer="right" aria-label={t.name + ', profile'} style={S(PAGE)}>
       <ScreenHeader title={t.name} sub={t.role} onBack={onClose} backLabel="Back" />
-      <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:16px 20px 24px;display:flex;flex-direction:column;gap:12px')}>
+      <main ref={main} className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:16px 20px 24px;display:flex;flex-direction:column;gap:12px')}>
         {/* Who they are, on the grey page like the salon's own name and area, with their rating when they have one. */}
         <section aria-label="About this team member" style={S('display:flex;align-items:center;gap:16px;flex:0 0 auto')}>
           <Avatar name={t.name} photo={t.photo} size="xxl" />

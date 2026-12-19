@@ -121,13 +121,22 @@ export function BookFlow(p: Props) {
   // While the steps are open this marks it, so the salon page knows it is being returned to however the customer leaves (close, back button or the phone's
   // back gesture). The mark is cleared after the next page has drawn, so a later visit to the salon page does not replay the slide.
   useLayoutEffect(() => { try { sessionStorage.setItem('bk-open', p.slug); } catch { /* private mode */ } }, [p.slug]);
-  useEffect(() => () => { try { sessionStorage.removeItem('bk-open'); } catch { /* private mode */ } }, []);
+  useEffect(() => {
+    const clear = () => { try { sessionStorage.removeItem('bk-open'); } catch { /* private mode */ } };
+    // Leaving the site or reloading also clears it, so a later visit to the salon page starts fresh.
+    window.addEventListener('pagehide', clear);
+    return () => { window.removeEventListener('pagehide', clear); clear(); };
+  }, []);
   const leaving = useRef(false);
   const home = () => {
     if (leaving.current) return;
     leaving.current = true;
     try { sessionStorage.setItem('bk-back', p.slug); } catch { /* private mode */ }
-    const go = () => { if (from.current === '/b/' + p.slug && window.history.length > 1) router.back(); else router.push('/b/' + p.slug); };
+    const back = from.current === '/b/' + p.slug && window.history.length > 1;
+    // Opened straight from a link, the salon page has to load first: the steps stay up until it arrives and then it slides in,
+    // rather than sliding the steps away onto an empty screen.
+    if (!back) { router.push('/b/' + p.slug); window.setTimeout(() => { leaving.current = false; }, 2500); return; }
+    const go = () => router.back();
     const root = document.querySelector('.bk-root');
     if (!root || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { go(); return; }
     root.classList.add('bk-close');
