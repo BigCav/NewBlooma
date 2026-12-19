@@ -530,7 +530,8 @@ export function BookFlow(p: Props) {
     </div>
   </>);
 
-  if (narrow === null) return <BookSkeleton slide={false} picked={sel.length > 0} />;
+  // TEMP-SK-CHECK: ?sk=1 holds the loading screen so it can be looked at; removed before going live.
+  if (narrow === null || (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('sk'))) return <BookSkeleton slide={false} picked={sel.length > 0} />;
   const fontCss = "font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4;color:#0E1116";
 
   /* ---------- a phone: one full-screen step at a time ---------- */
