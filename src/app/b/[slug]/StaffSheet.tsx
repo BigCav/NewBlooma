@@ -46,7 +46,7 @@ export function StaffSheet({ t, slug, salon, services, bookable, drawer, restore
   const cats = [...new Set(services.map((s) => s.cat))].filter((c) => mine.some((s) => s.cat === c));
   const first = firstName(t.name);
   const body = tab === 'services' ? (
-    <MenuList items={mine} cats={cats} m={m} gutter={20} top={16} around={12} memo={{ slug, key: 'staff:' + t.id }} render={(s) => <ServiceCard s={s} m={m} href={bookable ? bookHref(slug, s.id, t.id) : undefined} />} />
+    <MenuList items={mine} cats={cats} m={m} gutter={20} top={16} around={m ? 8 : 10} memo={{ slug, key: 'staff:' + t.id }} render={(s) => <ServiceCard s={s} m={m} href={bookable ? bookHref(slug, s.id, t.id) : undefined} />} />
   ) : tab === 'reviews' ? (
     t.rating.count > 0 ? (
       <div style={S('display:flex;flex-direction:column;gap:12px')}>
@@ -84,7 +84,7 @@ export function StaffSheet({ t, slug, salon, services, bookable, drawer, restore
       <ScreenHeader onBack={onClose} backLabel="Back" style={'transition:border-color var(--t-base) var(--ease)' + (stuck ? '' : ';border-bottom-color:transparent')}
         title={<span aria-hidden={!stuck} style={S('display:block;transition:opacity var(--t-base) var(--ease);opacity:' + (stuck ? 1 : 0))}>{t.name}</span>}
         sub={<span aria-hidden={!stuck} style={S('display:block;transition:opacity var(--t-base) var(--ease);opacity:' + (stuck ? 1 : 0))}>{t.role}</span>} />
-      <main ref={main} onScroll={(e) => setStuck(e.currentTarget.scrollTop > 64)} className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:16px 20px 24px;display:flex;flex-direction:column;gap:12px')}>
+      <main ref={main} onScroll={(e) => setStuck(e.currentTarget.scrollTop > 64)} className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:16px 20px 24px;display:flex;flex-direction:column;gap:16px')}>
         {/* Who they are, on the grey page like the salon's own name and area, with their rating when they have one. */}
         <section aria-label="About this team member" style={S('display:flex;align-items:center;gap:16px;flex:0 0 auto')}>
           <Avatar name={t.name} photo={t.photo} size="xxl" />

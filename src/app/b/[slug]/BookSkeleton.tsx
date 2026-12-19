@@ -27,7 +27,7 @@ export function BookSkeleton({ slide = true, picked }: { slide?: boolean; picked
         <StepShell step={0} titles={TITLES} onBack={noop} onClose={noop} actions={[]} summary={total}
           bar={<button type="button" disabled tabIndex={-1} style={S(BLACK + ';width:100%;flex:0 0 auto;height:52px;cursor:default' + (chosen ? '' : ';background:#E6E8EC;color:#8A93A0'))}>Continue</button>}>
           <div style={S('display:flex;flex-direction:column;gap:18px;flex:0 0 auto')}>
-            <div style={S('display:flex;flex-direction:column;gap:10px;margin:-12px -20px -10px;padding:12px 20px')}>
+            <div style={S('display:flex;flex-direction:column;gap:10px;margin:-12px -20px -4px;padding:12px 20px')}>
               {chips(38, [62, 86, 70, 150])}
             </div>
             <div style={S('display:flex;flex-direction:column;gap:10px')}>
@@ -52,7 +52,7 @@ export function BookSkeleton({ slide = true, picked }: { slide?: boolean; picked
             <div style={S('flex:999 1 400px;min-width:0;display:flex;flex-direction:column;gap:20px')}>
               <h1 style={S('margin:0;font-size:30px;line-height:1.15;font-weight:600;letter-spacing:-0.03em')}>Choose your services</h1>
               <div style={S('display:flex;flex-direction:column;gap:22px')}>
-                <div style={S('display:flex;flex-direction:column;gap:10px;margin:-12px 0 -14px;padding:12px 0')}>{chips(38, [62, 86, 70, 150])}</div>
+                <div style={S('display:flex;flex-direction:column;gap:10px;margin:-12px 0 -15px;padding:12px 0')}>{chips(38, [62, 86, 70, 150])}</div>
                 <div style={S('display:flex;flex-direction:column;gap:10px')}><div className="sk" style={S('width:70px;height:22px;margin:1px 0 3px;border-radius:8px')} />{card(112)}{card(112)}{card(112)}{card(112)}</div>
               </div>
             </div>

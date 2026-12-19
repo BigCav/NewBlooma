@@ -76,7 +76,7 @@ function Body({ p, m, today, openMember, onDemo }: { p: Props; m: boolean; today
   const pill = hoursKnown && <OpenPill open={open} title={openText} m={m} />;
   // On a phone the name, tabs and search sit 12px apart and start 20px from the top, so the search box lands exactly where it is in the booking steps.
   const head = (
-    <header style={S('display:flex;flex-direction:column;gap:12px;flex:0 0 auto' + (m ? ';margin-bottom:-8px' : ''))}>
+    <header style={S('display:flex;flex-direction:column;gap:12px;flex:0 0 auto' + (m ? ';margin-bottom:-4px' : ''))}>
       <div style={S('display:flex;align-items:flex-start;justify-content:space-between;gap:12px')}>
         <div style={S('min-width:0')}>
           <h1 style={S('margin:0;font-size:' + (m ? 24 : 30) + 'px;line-height:1.15;font-weight:600;letter-spacing:-0.03em;overflow-wrap:anywhere')}>{p.name}</h1>
@@ -98,7 +98,7 @@ function Body({ p, m, today, openMember, onDemo }: { p: Props; m: boolean; today
   // The whole menu under category headings, with search, a category jump row and "Show all" so a long menu stays short.
   const services = (
     <section aria-label="Services" style={S('flex:0 0 auto')}>
-      <MenuList items={p.services} cats={p.cats} m={m} gutter={m ? 20 : 0} top={m ? 20 : 0} around={m ? 16 : 24} memo={{ slug: p.slug, key: 'salon' }} render={(s) => <ServiceCard s={s} m={m} href={p.bookable ? book(s.id) : undefined} onPick={demo ? onDemo : undefined} />} />
+      <MenuList items={p.services} cats={p.cats} m={m} gutter={m ? 20 : 0} top={m ? 20 : 0} around={m ? 10 : 18} memo={{ slug: p.slug, key: 'salon' }} render={(s) => <ServiceCard s={s} m={m} href={p.bookable ? book(s.id) : undefined} onPick={demo ? onDemo : undefined} />} />
     </section>
   );
   const team = (
