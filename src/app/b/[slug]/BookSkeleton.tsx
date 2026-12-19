@@ -40,7 +40,7 @@ export function BookSkeleton({ slide = true, picked }: { slide?: boolean; picked
       {/* Phone: the real step frame, so the header, title, search, category row and bottom bar sit exactly where the real ones will. */}
       <div className="only-m cal-root" style={S(`height:100dvh;box-sizing:border-box;background:#F4F5F7;padding:20px 20px 40px;flex-direction:column;overflow:hidden;${FONT}`)}>
         <StepShell step={0} titles={TITLES} onBack={noop} onClose={noop} actions={[]} summary={total}
-          bar={<button type="button" disabled tabIndex={-1} style={S(BLACK + ';width:100%;flex:0 0 auto;height:52px;cursor:default' + (chosen ? '' : ';background:#E6E8EC;color:#8A93A0'))}>Continue</button>}>
+          bar={<button type="button" disabled={!chosen} aria-disabled tabIndex={-1} style={S(BLACK + ';width:100%;flex:0 0 auto;height:52px;cursor:default;pointer-events:none' + (chosen ? '' : ';background:#E6E8EC;color:#8A93A0'))}>Continue</button>}>
           {pre ? <div style={S('display:flex;flex-direction:column;gap:22px')}>{menu(false)}</div> : <div style={S('display:flex;flex-direction:column;gap:18px;flex:0 0 auto')}>
             <div style={S('display:flex;flex-direction:column;gap:10px;margin:-12px -20px -4px;padding:12px 20px')}>
               {chips(38, [62, 86, 70, 150])}
