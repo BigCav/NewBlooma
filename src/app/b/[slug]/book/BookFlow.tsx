@@ -403,7 +403,7 @@ function Flow(p: Props) {
     </div>
   ) : here === 'extras' ? (
     <div style={S('display:flex;flex-direction:column;gap:10px')}>
-      <p style={S('margin:0 0 4px;font-size:15px;line-height:1.45;color:#5E6673')}>Optional. Tap any you would like, or Continue to skip.</p>
+      <p style={S('margin:0 0 4px;font-size:15px;line-height:1.45;color:#5E6673')}>Optional. {wide ? 'Pick' : 'Tap'} any you would like, or Continue to skip.</p>
       {extrasOn.map((s) => svcRow(s, true))}
     </div>
   ) : here === 'team' ? (
@@ -428,7 +428,7 @@ function Flow(p: Props) {
   ) : here === 'time' ? (
     <div style={S('display:flex;flex-direction:column;gap:14px')}>
       <div style={S(PANEL)}>
-      <DayStrip days={stripDays} selected={day} width={wide ? 84 : 60} onPick={(d) => { ownDay.current = true; setDay(d); setMin(null); setSlotKey(''); setTimeNote(''); setError(''); }} />
+      <DayStrip days={stripDays} selected={day} width={wide ? 84 : 60} paged={wide} onPick={(d) => { ownDay.current = true; setDay(d); setMin(null); setSlotKey(''); setTimeNote(''); setError(''); }} />
       </div>
       <div style={S(PANEL)}>
       {!findingDay && !hoursToday ? <div style={S('font-size:14px;color:#5E6673')}>We are closed on {dayInfo(day).weekday}s. Pick another day.</div> : <>
@@ -516,7 +516,8 @@ function Flow(p: Props) {
             <span style={S('flex:0 0 auto;font-size:14.5px;font-weight:500')}>{money(v.cents)}</span>
           </div>
         ))}
-        <div style={S('display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-top:10px;border-top:1px solid #EEF0F3')}><span style={S('color:#5E6673')}>Total, pay at the salon</span><span style={S('font-size:20px;font-weight:600;letter-spacing:-0.02em')}>{money(totalCents)}</span></div>
+        {/* On a computer the total sits once, beside Confirm in the Your booking card. */}
+        {!wide && <div style={S('display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-top:10px;border-top:1px solid #EEF0F3')}><span style={S('color:#5E6673')}>Total, pay at the salon</span><span style={S('font-size:20px;font-weight:600;letter-spacing:-0.02em')}>{money(totalCents)}</span></div>}
       </div>
     </div>
   );
@@ -653,7 +654,8 @@ function Flow(p: Props) {
             </div>
             <aside aria-label="Your booking" style={S('flex:1 1 320px;max-width:380px;min-width:0;position:sticky;top:24px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:18px')}>
               <h2 style={S('margin:0;font-size:20px;font-weight:600;letter-spacing:-0.02em')}>Your booking</h2>
-              {list.length === 0 ? <p style={S('margin:0;color:#5E6673;font-size:14px')}>No services yet. Add one from the list.</p> : (
+              {/* On the last step the left side already lists everything, so this card keeps only the total and the button. */}
+              {here === 'summary' ? null : list.length === 0 ? <p style={S('margin:0;color:#5E6673;font-size:14px')}>No services yet. Add one from the list.</p> : (
                 <ul style={S('margin:0;padding:0;list-style:none;display:flex;flex-direction:column')}>
                   {list.map((l) => (
                     <li key={l.id} style={S('display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #EEF0F3')}>
@@ -665,9 +667,9 @@ function Flow(p: Props) {
                 </ul>
               )}
               <dl style={S('margin:0;display:flex;flex-direction:column')}>
-                {!!who && sel.length > 0 && <div style={S('display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #EEF0F3')}><dt style={S('color:#5E6673')}>With</dt><dd style={S('margin:0;font-weight:500;text-align:right;overflow-wrap:anywhere')}>{member ? member.name : 'Any team member'}</dd></div>}
-                {min !== null && <div style={S('display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #EEF0F3')}><dt style={S('color:#5E6673')}>When</dt><dd style={S('margin:0;font-weight:500;text-align:right')}>{whenFull(min)}</dd></div>}
-                <div style={S('display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 0;border-top:1px solid #EEF0F3')}><dt style={S('color:#5E6673')}>Total, {duration(totalDur)}</dt><dd style={S('margin:0;font-size:22px;font-weight:600;letter-spacing:-0.02em')}>{money(totalCents)}</dd></div>
+                {here !== 'summary' && !!who && sel.length > 0 && <div style={S('display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #EEF0F3')}><dt style={S('color:#5E6673')}>With</dt><dd style={S('margin:0;font-weight:500;text-align:right;overflow-wrap:anywhere')}>{member ? member.name : 'Any team member'}</dd></div>}
+                {here !== 'summary' && min !== null && <div style={S('display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #EEF0F3')}><dt style={S('color:#5E6673')}>When</dt><dd style={S('margin:0;font-weight:500;text-align:right')}>{whenFull(min)}</dd></div>}
+                <div style={S('display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 0;border-top:1px solid #EEF0F3')}><dt style={S('color:#5E6673')}>{here === 'summary' ? `Total, ${duration(totalDur)}, pay at the salon` : `Total, ${duration(totalDur)}`}</dt><dd style={S('margin:0;font-size:22px;font-weight:600;letter-spacing:-0.02em')}>{money(totalCents)}</dd></div>
               </dl>
               <button onClick={primary} disabled={busy || noneChosen} style={S(BLACK + ';flex:0 0 auto;width:100%' + (noneChosen ? ';background:#E6E8EC;color:#8A93A0;cursor:default' : dim(busy)))}>{primaryLabel}</button>
             </aside>

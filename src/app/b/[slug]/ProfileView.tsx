@@ -106,9 +106,9 @@ function Body({ p, m, today, openMember, onDemo }: { p: Props; m: boolean; today
   );
   const team = (
     <section aria-label="Team" style={S('flex:0 0 auto')}>
-      <ul style={S('margin:0;padding:0;list-style:none;display:grid;grid-template-columns:' + (m ? '1fr' : 'repeat(auto-fill,minmax(220px,1fr))') + ';gap:10px')}>
+      <ul style={S('margin:0;padding:0;list-style:none;display:grid;grid-template-columns:' + (m ? '1fr' : 'repeat(auto-fill,minmax(260px,1fr))') + ';gap:10px')}>
         {p.team.map((x) => (
-          <li key={x.id}>{demo ? <div style={S('display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:16px;border:1px solid #E6E8EC;border-radius:18px;background:#FFFFFF;color:#0E1116')}><Avatar name={x.name} photo={x.photo} size="lg" /><span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{x.name}</span><span style={S('display:block;font-size:13px;color:#5E6673')}>{x.role}</span></span></div> : <button type="button" onClick={() => openMember(x.id)} aria-haspopup="dialog" aria-label={x.name + ', ' + x.role + '. View profile'} className="s-card" style={S('display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:16px;border:1px solid #E6E8EC;border-radius:18px;background:#FFFFFF;text-align:left;font:inherit;color:#0E1116;cursor:pointer')}><Avatar name={x.name} photo={x.photo} size="lg" /><span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{x.name}</span><span style={S('display:block;font-size:13px;color:#5E6673')}>{x.role}</span></span>{CHEV}</button>}</li>
+          <li key={x.id} style={S('display:flex')}>{demo ? <div style={S('display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:16px;border:1px solid #E6E8EC;border-radius:18px;background:#FFFFFF;color:#0E1116')}><Avatar name={x.name} photo={x.photo} size="lg" /><span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{x.name}</span><span style={S('display:block;font-size:13px;color:#5E6673')}>{x.role}</span></span></div> : <button type="button" onClick={() => openMember(x.id)} aria-haspopup="dialog" aria-label={x.name + ', ' + x.role + '. View profile'} className="s-card" style={S('display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:16px;border:1px solid #E6E8EC;border-radius:18px;background:#FFFFFF;text-align:left;font:inherit;color:#0E1116;cursor:pointer')}><Avatar name={x.name} photo={x.photo} size="lg" /><span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{x.name}</span><span style={S('display:block;font-size:13px;color:#5E6673')}>{x.role}</span></span>{CHEV}</button>}</li>
         ))}
       </ul>
     </section>
@@ -216,8 +216,13 @@ function Body({ p, m, today, openMember, onDemo }: { p: Props; m: boolean; today
     {p.bookable && <div style={S(BAR)}>{bookBtn(BLACK + ';flex:0 0 auto', 'Book now')}</div>}
   </>);
   return (
-    <div className="flow" style={S('max-width:760px;margin:0 auto;box-sizing:border-box;padding:40px 32px 64px;display:flex;flex-direction:column;gap:24px')}>
-      {banner}{head}{visits}{tabs}{list}{reviews}{about}{info}{manage}
+    <div className="flow" style={S('max-width:1100px;margin:0 auto;box-sizing:border-box;padding:32px 32px 64px;display:flex;flex-direction:column;gap:24px')}>
+      {banner}{head}{visits}
+      {/* The same page width and two columns as the booking steps, so moving between them keeps everything in place. */}
+      <div style={S('display:flex;flex-wrap:wrap;align-items:flex-start;gap:24px')}>
+        <div style={S('flex:999 1 400px;min-width:0;display:flex;flex-direction:column;gap:24px')}>{tabs}{list}{reviews}</div>
+        <aside aria-label="About the salon" style={S('flex:1 1 320px;max-width:380px;min-width:0;position:sticky;top:24px;display:flex;flex-direction:column;gap:24px')}>{about}{info}{manage}</aside>
+      </div>
     </div>
   );
 }
@@ -266,7 +271,7 @@ export function ProfileView(p: Props) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { try { if (who) sessionStorage.setItem('bk-who', who); else sessionStorage.removeItem('bk-who'); } catch { /* private mode */ } }, [who]);
   const member = p.team.find((t) => t.id === who);
-  const sheet = (drawer: boolean) => member && <StaffSheet key={member.id} t={member} slug={p.slug} salon={p.name} services={p.services} bookable={p.bookable} drawer={drawer} restore={ret} onClose={() => setWho(null)} />;
+  const sheet = (drawer: boolean) => member && <StaffSheet key={member.id} t={member} slug={p.slug} salon={p.name} services={p.services} order={p.cats} bookable={p.bookable} drawer={drawer} restore={ret} onClose={() => setWho(null)} />;
   return (<>
     {narrow !== false && <div onClickCapture={leaveForBooking} className={"only-m m-cal cal-root" + (ret ? " bk-return" : "")} style={S("position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}><Body p={p} m={true} today={p.today} openMember={setWho} onDemo={onDemo} />{sheet(false)}</div>}
     {demoNote && <DemoNote name={p.name} onClose={() => setDemoNote(false)} />}

@@ -14,7 +14,7 @@ import { keep, kept } from './returning';
 
 export type Member = { id: string; name: string; role: string; photo: string | null; bio: string; svc: string[]; rating: { avg: number; count: number }; reviews: Review[] };
 
-export function StaffSheet({ t, slug, salon, services, bookable, drawer, restore, onClose }: { t: Member; slug: string; salon: string; services: Svc[]; bookable: boolean; drawer: boolean; restore?: boolean; onClose: () => void }) {
+export function StaffSheet({ t, slug, salon, services, order, bookable, drawer, restore, onClose }: { t: Member; slug: string; salon: string; services: Svc[]; order?: string[]; bookable: boolean; drawer: boolean; restore?: boolean; onClose: () => void }) {
   /** Put back open on the way back from booking: it is already there, so it never slides in, not even when the return's own animation ends. */
   const [still] = useState(() => !!restore);
   const mine = services.filter((s) => t.svc.includes(s.id));
@@ -45,7 +45,7 @@ export function StaffSheet({ t, slug, salon, services, bookable, drawer, restore
   useLayoutEffect(() => { if (scrollBack === null) return; main.current?.scrollTo(0, scrollBack); main.current?.dispatchEvent(new Event('scroll')); setScrollBack(null); }, [scrollBack]);
   useEffect(() => { keep('bk-sheet-tab', tab); }, [tab]);
   // Their services under the salon's own categories, in the salon's order.
-  const cats = [...new Set(services.map((s) => s.cat))].filter((c) => mine.some((s) => s.cat === c));
+  const cats = [...new Set([...(order ?? []), ...services.map((s) => s.cat)])].filter((c) => mine.some((s) => s.cat === c));
   const first = firstName(t.name);
   const body = tab === 'services' ? (
     <MenuList items={mine} cats={cats} m={m} gutter={20} top={16} around={m ? 8 : 10} memo={{ slug, key: 'staff:' + t.id }} render={(s) => <ServiceCard s={s} m={m} href={bookable ? bookHref(slug, s.id, t.id) : undefined} />} />
