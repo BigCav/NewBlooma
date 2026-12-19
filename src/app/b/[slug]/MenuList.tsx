@@ -2,7 +2,7 @@
 // A salon's service menu, used on its public page, in the booking steps and on a team member's profile, so a long menu (90 services)
 // stays easy to get through: a row of category chips that stays at the top while you scroll and jumps to a category, and each category
 // showing its first few services with "Show all" for the rest. The same component everywhere, so the chips, cards and spacing match.
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { filterChipCss } from '@/components/ui';
 import { S } from '../../(dash)/calendar/pickers';
 import { keep, kept, returning } from './returning';
@@ -94,12 +94,26 @@ export function MenuList<T extends Item>({ items, cats, m, render, after, open =
   }, [chips, cats.join('|')]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const chipRow = useRef<HTMLDivElement>(null);
+  /** On a phone the chips scroll sideways: bring the lit one fully into view, with room for its neighbour to peek out, so the highlight
+   *  never sits off the edge. It slides there, unless `smooth` is false (the first frames, and the way back from booking, put it straight in place). */
+  const showChip = (smooth: boolean) => {
+    const row = chipRow.current, chip = row?.querySelector<HTMLElement>('[aria-pressed=true]');
+    if (!m || !row || !chip || row.scrollWidth <= row.clientWidth) return;
+    const a = row.getBoundingClientRect(), b = chip.getBoundingClientRect(), room = gutter + 28;
+    if (b.left >= a.left + room && b.right <= a.right - room) return;
+    // Centred, so the chips either side show too; the browser keeps it within the row's ends.
+    const to = row.scrollLeft + (b.left + b.width / 2) - (a.left + a.width / 2);
+    row.scrollTo({ left: to, behavior: smooth ? 'smooth' : ('instant' as ScrollBehavior) });
+  };
+  const born = useRef(0);
+  useEffect(() => { born.current = performance.now(); }, []);
+  // Follows the lit chip as it changes, from scrolling the list or tapping a chip, either way along the row.
+  useEffect(() => { showChip(performance.now() - born.current > 400); }, [active]); // eslint-disable-line react-hooks/exhaustive-deps
   useLayoutEffect(() => {
     const r = root.current;
     if (!start?.cat || !chips || !r || r.getClientRects().length === 0) return;
     // The lit chip in view, without sliding the row.
-    const row = chipRow.current, chip = row?.querySelector<HTMLElement>('[aria-pressed=true]');
-    if (row && chip) { const a = row.getBoundingClientRect(), b = chip.getBoundingClientRect(); if (b.right > a.right - 20) row.scrollLeft += b.right - a.right + 20; }
+    showChip(false);
     if (start.cat === cats[0] && !start.id) return;
     const h = r.querySelector<HTMLElement>('#' + CSS.escape(headId(start.cat)));
     if (!h) return;
