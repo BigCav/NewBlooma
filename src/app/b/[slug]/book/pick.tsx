@@ -48,7 +48,8 @@ export function SummaryBar({ open, count, dur, cents, money }: { open: boolean; 
     const whole = start % 100 === 0 && to % 100 === 0;
     const t0 = performance.now(); let raf = 0;
     const tick = (t: number) => {
-      const k = Math.min(1, (t - t0) / 260), e = 1 - Math.pow(1 - k, 3);
+      // A frame's time can be a little before the moment the count started, so it is held at the start: never below it.
+      const k = Math.max(0, Math.min(1, (t - t0) / 260)), e = 1 - Math.pow(1 - k, 3);
       const v = start + (to - start) * e;
       // Whole-dollar prices count in whole dollars; only a price that really has cents shows them on the way.
       setPrice(whole ? Math.round(v / 100) * 100 : Math.round(v));
