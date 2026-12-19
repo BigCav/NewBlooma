@@ -56,8 +56,9 @@ function Body({ p, m, today, openMember, onDemo }: { p: Props; m: boolean; today
   const book = (svc?: string, c?: string) => bookHref(p.slug, svc, undefined, c);
   const area = areaOf(p.address);
   const pill = hoursKnown && <OpenPill open={open} title={openText} m={m} />;
+  // On a phone the name, tabs and search sit 12px apart and start 20px from the top, so the search box lands exactly where it is in the booking steps.
   const head = (
-    <header style={S('display:flex;flex-direction:column;gap:12px;flex:0 0 auto')}>
+    <header style={S('display:flex;flex-direction:column;gap:12px;flex:0 0 auto' + (m ? ';margin-bottom:-8px' : ''))}>
       <div style={S('display:flex;align-items:flex-start;justify-content:space-between;gap:12px')}>
         <div style={S('min-width:0')}>
           <h1 style={S('margin:0;font-size:' + (m ? 24 : 30) + 'px;line-height:1.15;font-weight:600;letter-spacing:-0.03em;overflow-wrap:anywhere')}>{p.name}</h1>
@@ -75,7 +76,7 @@ function Body({ p, m, today, openMember, onDemo }: { p: Props; m: boolean; today
   /** Services, Team and Portfolio, like a phone's segmented switch. Team is left out when the salon lists nobody. */
   const tabKeys = (['services', ...(p.team.length ? ['team' as const] : []), 'portfolio'] as const);
   const tabs = (
-    <div role="tablist" aria-label="Show services, team or portfolio" style={S('position:relative;display:flex;padding:4px;border-radius:999px;background:#E9EBEF;flex:0 0 auto')}>
+    <div role="tablist" aria-label="Show services, team or portfolio" style={S('position:relative;display:flex;padding:4px;border-radius:999px;background:#E9EBEF;flex:0 0 auto' + (m ? ';margin-bottom:-8px' : ''))}>
       {/* The white pill slides under the chosen tab. */}
       <span aria-hidden="true" className="tab-pill" style={{ ...S('position:absolute;top:4px;bottom:4px;left:4px;border-radius:999px;background:#FFFFFF;box-shadow:0 1px 3px rgba(14,17,22,0.12)'), width: `calc((100% - 8px) / ${tabKeys.length})`, transform: `translateX(${Math.max(0, tabKeys.indexOf(tab as never)) * 100}%)` }} />
       {tabKeys.map((k) => {
@@ -87,7 +88,7 @@ function Body({ p, m, today, openMember, onDemo }: { p: Props; m: boolean; today
   // The whole menu under category headings, with search, a category jump row and "Show all" so a long menu stays short.
   const services = (
     <section aria-label="Services" style={S('flex:0 0 auto')}>
-      <MenuList items={p.services} cats={p.cats} m={m} gutter={m ? 20 : 0} top={m ? 24 : 0} render={(s) => <ServiceCard s={s} m={m} href={p.bookable ? book(s.id) : undefined} onPick={demo ? onDemo : undefined} />} />
+      <MenuList items={p.services} cats={p.cats} m={m} gutter={m ? 20 : 0} top={m ? 20 : 0} render={(s) => <ServiceCard s={s} m={m} href={p.bookable ? book(s.id) : undefined} onPick={demo ? onDemo : undefined} />} />
     </section>
   );
   const team = (
@@ -197,7 +198,7 @@ function Body({ p, m, today, openMember, onDemo }: { p: Props; m: boolean; today
   );
 
   if (m) return (<>
-    <main className="flow" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:24px 20px 24px;display:flex;flex-direction:column;gap:20px')}>
+    <main className="flow" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:20px 20px 24px;display:flex;flex-direction:column;gap:20px')}>
       {banner}{head}{upNextM}{tabs}{list}{reviews}{about}{info}{manage}
     </main>
     {p.bookable && <div style={S('flex:0 0 auto;box-sizing:border-box;padding:12px 20px 24px;background:#FFFFFF;border-top:1px solid #E6E8EC')}>{bookBtn(BLACK + ';flex:0 0 auto', 'Book now')}</div>}
