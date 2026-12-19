@@ -88,10 +88,9 @@ export function MenuList<T extends Item>({ items, cats, m, render, after, open =
     };
     // The person's own scroll (finger, wheel, keys) lets the highlight follow again.
     const free = () => { pinned.current = false; };
-    const on: EventTarget = sc instanceof HTMLElement ? sc : window;
     sc.addEventListener('scroll', onScroll, { passive: true });
-    for (const ev of ['touchstart', 'wheel', 'keydown', 'mousedown'] as const) on.addEventListener(ev, free, { passive: true });
-    return () => { sc.removeEventListener('scroll', onScroll); for (const ev of ['touchstart', 'wheel', 'keydown', 'mousedown'] as const) on.removeEventListener(ev, free); };
+    for (const ev of ['touchstart', 'wheel', 'keydown', 'mousedown'] as const) window.addEventListener(ev, free, { passive: true, capture: true });
+    return () => { sc.removeEventListener('scroll', onScroll); for (const ev of ['touchstart', 'wheel', 'keydown', 'mousedown'] as const) window.removeEventListener(ev, free, { capture: true }); };
   }, [chips, cats.join('|')]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const chipRow = useRef<HTMLDivElement>(null);
