@@ -40,7 +40,9 @@ export async function freeDays(slug: string, serviceIds: string[], staffId: stri
   const { data, error } = await sb.rpc('available_slots', { p_salon: salon.id, p_service_ids: serviceIds, p_staff: staffId && staffId !== 'any' ? staffId : null, p_from: from, p_to: to, p_mode: 'public' });
   if (error) return null;
   const fmt = new Intl.DateTimeFormat('en-CA', { timeZone: salon.timezone });
-  return [...new Set((data ?? []).map((r: { starts_at: string }) => fmt.format(new Date(r.starts_at))))].sort();
+  const out = new Set<string>();
+  for (const r of (data ?? []) as { starts_at: string }[]) out.add(fmt.format(new Date(r.starts_at)));
+  return [...out].sort();
 }
 
 /** Next open online time for the chosen services (or the quickest on the menu), for the banner on the first step. */
