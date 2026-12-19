@@ -18,6 +18,7 @@ import { ART } from './art';
 import { StaffSheet, type Member } from './StaffSheet';
 import { savePre } from './book/pick';
 import { SLIDE_IN, markShimmer, reducedMotion } from './bookMove';
+import { BookSkeleton } from './BookSkeleton';
 import { useRouter } from 'next/navigation';
 
 type Props = {
