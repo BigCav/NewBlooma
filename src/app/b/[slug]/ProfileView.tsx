@@ -10,7 +10,9 @@ import Link from 'next/link';
 import { useEffect, useState, type ReactNode } from 'react';
 import { S } from '../../(dash)/calendar/pickers';
 import type { BookingRow } from './account/AccountView';
-import { CARD, OpenPill, ReviewCard, ServiceRow, Stars, areaOf, bookHref, type Review, type Svc } from './parts';
+import { CARD, OpenPill, ReviewCard, ServiceCard, Stars, areaOf, bookHref, type Review, type Svc } from './parts';
+import { MenuList } from './MenuList';
+import { ART } from './art';
 import { StaffSheet, type Member } from './StaffSheet';
 
 type Props = {
@@ -25,6 +27,13 @@ type Props = {
 };
 const DAYS = [...WEEKDAYS_FULL.slice(1), WEEKDAYS_FULL[0]];
 const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+const TILES: [string, string][] = [['salon', 'The salon'], ['hair', 'Hair'], ['colour', 'Colour'], ['nails', 'Nails'], ['barber', 'Barber']];
+const LABEL = 'position:absolute;left:12px;bottom:12px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,0.92);color:#0E1116;font-size:13px;font-weight:500';
+
+/** An illustration in the photo frame, used in the portfolio until the salon adds its own pictures. */
+function Tile({ k, label, style }: { k: string; label?: string; style: string }) {
+  return <div role="img" aria-label={(label ?? 'Salon') + ', illustration'} style={S('position:relative;overflow:hidden;border-radius:20px;' + style)}><div style={S('width:100%;height:100%')} dangerouslySetInnerHTML={{ __html: ART[k].replace('<svg ', '<svg width="100%" height="100%" aria-hidden="true" preserveAspectRatio="xMidYMid slice" style="display:block" ') }} />{!!label && <span style={S(LABEL)}>{label}</span>}</div>;
+}
 
 /** A picture the salon uploaded, in the same rounded frame as the illustrations. The large first picture loads at once; the rest load as they scroll into view. */
 function Photo({ src, n, style, first }: { src: string; n: number; style: string; first?: boolean }) {
@@ -36,7 +45,7 @@ function Photo({ src, n, style, first }: { src: string; n: number; style: string
 function Body({ p, m, today, openMember, onDemo }: { p: Props; m: boolean; today: number; openMember: (id: string) => void; onDemo: () => void }) {
   const demo = !!p.demo;
   /** Which list the switch under the salon's name shows. */
-  const [tab, setTab] = useState<'services' | 'team'>('services');
+  const [tab, setTab] = useState<'services' | 'team' | 'portfolio'>('services');
   const hoursKnown = !demo || p.demo!.hoursKnown;
   /** Book now: a link on a real page, a button that opens the preview note on a preview page. */
   const bookBtn = (style: string, label: ReactNode) => demo ? <button type="button" onClick={onDemo} style={S(style + (style.includes('padding') ? '' : ';width:100%'))}>{label}</button> : <Link href={book()} style={S(style)}>{label}</Link>;
@@ -63,28 +72,20 @@ function Body({ p, m, today, openMember, onDemo }: { p: Props; m: boolean; today
       {m && !!p.account && <AcctChip slug={p.slug} name={p.account.name || 'Your account'} wide />}
     </header>
   );
-  /** Services or Team, like a phone's segmented switch. Hidden when the salon lists nobody, since Team would be empty. */
-  const tabs = !!p.team.length && (
-    <div role="tablist" aria-label="Show services or team" style={S('display:flex;gap:4px;padding:4px;border-radius:999px;background:#E9EBEF;flex:0 0 auto')}>
-      {(['services', 'team'] as const).map((k) => {
+  /** Services, Team and Portfolio, like a phone's segmented switch. Team is left out when the salon lists nobody. */
+  const tabKeys = (['services', ...(p.team.length ? ['team' as const] : []), 'portfolio'] as const);
+  const tabs = (
+    <div role="tablist" aria-label="Show services, team or portfolio" style={S('display:flex;gap:4px;padding:4px;border-radius:999px;background:#E9EBEF;flex:0 0 auto')}>
+      {tabKeys.map((k) => {
         const on = tab === k;
-        return <button key={k} type="button" role="tab" aria-selected={on} onClick={() => setTab(k)} style={S('flex:1 1 0;height:' + (m ? 40 : 44) + 'px;border:0;border-radius:999px;font:inherit;font-size:14.5px;cursor:pointer;font-weight:' + (on ? 600 : 500) + ';background:' + (on ? '#FFFFFF' : 'transparent') + ';color:' + (on ? '#0E1116' : '#5E6673') + ';box-shadow:' + (on ? '0 1px 3px rgba(14,17,22,0.12)' : 'none'))}>{k === 'services' ? 'Services' : 'Team'}</button>;
+        return <button key={k} type="button" role="tab" aria-selected={on} onClick={() => setTab(k)} style={S('flex:1 1 0;height:' + (m ? 40 : 44) + 'px;border:0;border-radius:999px;font:inherit;font-size:14.5px;cursor:pointer;font-weight:' + (on ? 600 : 500) + ';background:' + (on ? '#FFFFFF' : 'transparent') + ';color:' + (on ? '#0E1116' : '#5E6673') + ';box-shadow:' + (on ? '0 1px 3px rgba(14,17,22,0.12)' : 'none'))}>{k === 'services' ? 'Services' : k === 'team' ? 'Team' : 'Portfolio'}</button>;
       })}
     </div>
   );
-  // Every service, under its category's heading, so the whole menu can be read by scrolling.
-  const groups = (p.cats.length ? p.cats : ['']).map((c) => ({ c, list: p.services.filter((s) => !p.cats.length || s.cat === c) })).filter((g) => g.list.length);
+  // The whole menu under category headings, with search, a category jump row and "Show all" so a long menu stays short.
   const services = (
-    <section aria-label="Services" style={S('display:flex;flex-direction:column;gap:' + (m ? 22 : 28) + 'px;flex:0 0 auto')}>
-      {groups.length === 0 && <span style={S('color:#5E6673;font-size:14px')}>No services are open for online booking yet.</span>}
-      {groups.map((g) => (
-        <div key={g.c || 'all'} style={S('display:flex;flex-direction:column;gap:10px')}>
-          {!!g.c && <h2 style={S('margin:0 0 2px;font-size:' + (m ? 16 : 18) + 'px;font-weight:600;letter-spacing:-0.01em')}>{g.c}</h2>}
-          <ul style={S('margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px')}>
-            {g.list.map((s) => <ServiceRow key={s.id} s={s} m={m} href={p.bookable ? book(s.id) : undefined} onPick={demo ? onDemo : undefined} />)}
-          </ul>
-        </div>
-      ))}
+    <section aria-label="Services" style={S('flex:0 0 auto')}>
+      <MenuList items={p.services} cats={p.cats} m={m} gutter={m ? 20 : 0} render={(s) => <ServiceCard s={s} m={m} href={p.bookable ? book(s.id) : undefined} onPick={demo ? onDemo : undefined} />} />
     </section>
   );
   const team = (
@@ -96,13 +97,15 @@ function Body({ p, m, today, openMember, onDemo }: { p: Props; m: boolean; today
       </ul>
     </section>
   );
-  const list = tab === 'team' && p.team.length ? team : services;
-  // The salon's own pictures, if it has added any, in a strip after the list.
-  const photos = !!p.photos.length && (
-    <section aria-label="Photos of the salon" style={S('display:flex;gap:12px;overflow-x:auto;flex:0 0 auto;padding-bottom:4px' + (m ? ';margin:0 -20px;padding-left:20px;padding-right:20px' : ''))}>
-      {p.photos.map((src, i) => <Photo key={src} src={src} n={i + 1} style={m ? 'flex:0 0 220px;height:260px' : 'flex:0 0 240px;height:280px'} />)}
+  // The salon's own pictures of its work. Until it adds some, the same illustrations the page used before stand in.
+  const portfolio = (
+    <section aria-label="Portfolio" style={S('display:grid;grid-template-columns:repeat(' + (m ? 2 : 3) + ',minmax(0,1fr));gap:' + (m ? 10 : 12) + 'px;flex:0 0 auto')}>
+      {p.photos.length
+        ? p.photos.map((src, i) => <Photo key={src} src={src} n={i + 1} first={i < 4} style="aspect-ratio:1" />)
+        : TILES.map(([k, n], i) => <Tile key={k} k={k} label={n} style={'aspect-ratio:4/5' + (i === 0 ? ';grid-column:span 2;aspect-ratio:auto;min-height:' + (m ? 220 : 300) + 'px' : '')} />)}
     </section>
   );
+  const list = tab === 'team' && p.team.length ? team : tab === 'portfolio' ? portfolio : services;
   const rounded = Math.round(p.rating.avg);
   const reviews = p.rating.count > 0 && (
     <section aria-label="Reviews" style={S(CARD(m ? 20 : 24, 18))}>
@@ -190,13 +193,13 @@ function Body({ p, m, today, openMember, onDemo }: { p: Props; m: boolean; today
 
   if (m) return (<>
     <main className="flow" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:24px 20px 24px;display:flex;flex-direction:column;gap:20px')}>
-      {banner}{head}{upNextM}{tabs}{list}{photos}{reviews}{about}{info}{manage}
+      {banner}{head}{upNextM}{tabs}{list}{reviews}{about}{info}{manage}
     </main>
     {p.bookable && <div style={S('flex:0 0 auto;box-sizing:border-box;padding:12px 20px 24px;background:#FFFFFF;border-top:1px solid #E6E8EC')}>{bookBtn(BLACK + ';flex:0 0 auto', 'Book now')}</div>}
   </>);
   return (
     <div className="flow" style={S('max-width:760px;margin:0 auto;box-sizing:border-box;padding:40px 32px 64px;display:flex;flex-direction:column;gap:24px')}>
-      {banner}{head}{visits}{tabs}{list}{photos}{reviews}{about}{info}{manage}
+      {banner}{head}{visits}{tabs}{list}{reviews}{about}{info}{manage}
     </div>
   );
 }

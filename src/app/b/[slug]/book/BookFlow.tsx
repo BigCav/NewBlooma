@@ -15,6 +15,7 @@ import { S } from '../../../(dash)/calendar/pickers';
 import { DetailRows, ICONS, StepShell, TICK_ON } from '../../../(dash)/calendar/wizardUi';
 import { AcctChip } from '../SalonHeader';
 import { OpenPill, areaOf } from '../parts';
+import { MenuList } from '../MenuList';
 import { useAppEnter } from '@/components/Motion';
 import { requestClientReset } from '../account/actions';
 import { clientSignIn, nextAvailable, publicBook, publicSlots, publicWaitlist, type Account, type Slot } from './actions';
@@ -366,17 +367,12 @@ export function BookFlow(p: Props) {
 
   const body: ReactNode = here === 'services' ? (
     <div style={S('display:flex;flex-direction:column;gap:' + (wide ? 28 : 22) + 'px')}>
-      {groups.map((g, gi) => {
+      <MenuList items={p.services} cats={p.cats} m={!wide} gutter={wide ? 0 : 20} open={sel} render={(s) => svcRow(s, false)} after={(c) => {
         // An extra shows under the first category that holds a picked service it goes with, so it sits next to that service.
+        const gi = groups.findIndex((x) => x.c === c);
         const mine = extras.filter((a) => groups.findIndex((x) => x.list.some((v) => sel.includes(v.id) && a.parents.includes(v.id))) === gi);
-        return (
-          <div key={g.c || 'all'} style={S('display:flex;flex-direction:column;gap:10px')}>
-            <div role="group" aria-label={g.c || 'Services'} style={S('display:flex;flex-direction:column;gap:10px')}>{!!g.c && groupHead(g.c, 'cat-' + g.c)}{g.list.map((s) => svcRow(s, false))}</div>
-            {mine.length > 0 && <div role="group" aria-label="Extras" style={S('display:flex;flex-direction:column;gap:10px;margin-top:8px')}>{groupHead('Add an extra')}{mine.map((s) => svcRow(s, true))}</div>}
-          </div>
-        );
-      })}
-      {!p.services.length && <div style={S('font-size:14px;color:#5E6673')}>No services are open for online booking yet.</div>}
+        return mine.length > 0 && <div role="group" aria-label="Extras" style={S('display:flex;flex-direction:column;gap:10px;margin-top:8px')}>{groupHead('Add an extra')}{mine.map((s) => svcRow(s, true))}</div>;
+      }} />
     </div>
   ) : here === 'team' ? (
     <div style={S('display:flex;flex-direction:column;gap:14px')}>

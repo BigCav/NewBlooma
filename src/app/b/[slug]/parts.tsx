@@ -41,7 +41,7 @@ export function ReviewCard({ r, from }: { r: Review; from: string }) {
  *  far right. The whole card is the tap target (no Book button), so a long menu reads at a glance.
  *  `href` is missing when online booking is off. `onPick` (preview pages only) makes the card a button instead of a link.
  *  A length of 0 means it isn't known, so it isn't shown and the price still sits on the right. */
-export function ServiceRow({ s, href, onPick, m }: { s: Svc; href?: string; onPick?: () => void; m: boolean }) {
+export function ServiceCard({ s, href, onPick, m }: { s: Svc; href?: string; onPick?: () => void; m: boolean }) {
   const card = 'display:flex;flex-direction:column;width:100%;box-sizing:border-box;padding:' + (m ? '16px' : '18px 20px') + ';border:1px solid #E6E8EC;border-radius:18px;background:#FFFFFF;text-decoration:none;color:#0E1116;text-align:left;font:inherit';
   const inner = (<>
     <span style={S('font-size:15px;font-weight:500;line-height:1.35;overflow-wrap:anywhere')}>{s.name}</span>
@@ -52,8 +52,13 @@ export function ServiceRow({ s, href, onPick, m }: { s: Svc; href?: string; onPi
     </span>
   </>);
   const label = s.name + (s.dur > 0 ? ', ' + duration(s.dur) : '') + ', ' + s.price + '. Book';
-  if (onPick) return <li style={S('flex:0 0 auto')}><button type="button" onClick={onPick} aria-label={label} className="s-card" style={S(card + ';cursor:pointer')}>{inner}</button></li>;
-  return <li style={S('flex:0 0 auto')}>{href ? <Link href={href} aria-label={label} className="s-card" style={S(card)}>{inner}</Link> : <div style={S(card)}>{inner}</div>}</li>;
+  if (onPick) return <button type="button" onClick={onPick} aria-label={label} className="s-card" style={S(card + ';cursor:pointer')}>{inner}</button>;
+  return href ? <Link href={href} aria-label={label} className="s-card" style={S(card)}>{inner}</Link> : <div style={S(card)}>{inner}</div>;
+}
+
+/** The same card as a list item. */
+export function ServiceRow(p: { s: Svc; href?: string; onPick?: () => void; m: boolean }) {
+  return <li style={S('flex:0 0 auto')}><ServiceCard {...p} /></li>;
 }
 
 /** The suburb or town from an address ("12 Victoria Street, Hamilton Central" gives "Hamilton Central"), shown under the salon's name. */
