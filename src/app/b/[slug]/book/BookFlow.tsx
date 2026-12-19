@@ -119,8 +119,9 @@ export function BookFlow(p: Props) {
     try { from.current = sessionStorage.getItem('bk-from'); sessionStorage.removeItem('bk-from'); } catch { /* private mode */ }
     // The phone's back gesture leaves the same way, so the salon page still slides back in.
     const pop = () => { try { sessionStorage.setItem('bk-back', p.slug); } catch { /* private mode */ } };
-    window.addEventListener('popstate', pop);
-    return () => window.removeEventListener('popstate', pop);
+    // Capture, so this runs before the router's own listener, which can draw the salon page straight away.
+    window.addEventListener('popstate', pop, true);
+    return () => window.removeEventListener('popstate', pop, true);
   }, [p.slug]);
   const leaving = useRef(false);
   const home = () => {
