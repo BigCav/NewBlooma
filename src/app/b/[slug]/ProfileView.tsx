@@ -85,7 +85,7 @@ function Body({ p, m, today, openMember, onDemo }: { p: Props; m: boolean; today
   // The whole menu under category headings, with search, a category jump row and "Show all" so a long menu stays short.
   const services = (
     <section aria-label="Services" style={S('flex:0 0 auto')}>
-      <MenuList items={p.services} cats={p.cats} m={m} gutter={m ? 20 : 0} render={(s) => <ServiceCard s={s} m={m} href={p.bookable ? book(s.id) : undefined} onPick={demo ? onDemo : undefined} />} />
+      <MenuList items={p.services} cats={p.cats} m={m} gutter={m ? 20 : 0} top={m ? 24 : 0} render={(s) => <ServiceCard s={s} m={m} href={p.bookable ? book(s.id) : undefined} onPick={demo ? onDemo : undefined} />} />
     </section>
   );
   const team = (

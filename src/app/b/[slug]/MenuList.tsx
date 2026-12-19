@@ -20,7 +20,7 @@ function scrollerOf(el: HTMLElement | null): HTMLElement | Window {
   return window;
 }
 
-export function MenuList<T extends Item>({ items, cats, m, render, after, open = [], gutter = 20 }: {
+export function MenuList<T extends Item>({ items, cats, m, render, after, open = [], gutter = 20, top = 0 }: {
   items: T[]; cats: string[]; m: boolean;
   /** One service's card. */
   render: (s: T) => ReactNode;
@@ -30,6 +30,8 @@ export function MenuList<T extends Item>({ items, cats, m, render, after, open =
   open?: string[];
   /** The page's side padding, so the sticky chip row can reach the edges. */
   gutter?: number;
+  /** The scrolling box's top padding: the row sticks that far up, so it sits flush with the top edge. */
+  top?: number;
 }) {
   const [q, setQ] = useState('');
   const [shown, setShown] = useState<Record<string, boolean>>({});
@@ -66,7 +68,7 @@ export function MenuList<T extends Item>({ items, cats, m, render, after, open =
   return (
     <div ref={root} style={S('display:flex;flex-direction:column;gap:' + (m ? 18 : 22) + 'px;flex:0 0 auto')}>
       {(many || chips) && (
-        <div ref={bar} style={S('position:sticky;top:0;z-index:3;display:flex;flex-direction:column;gap:10px;background:#F4F5F7;margin:0 -' + gutter + 'px;padding:8px ' + gutter + 'px 10px')}>
+        <div ref={bar} style={S('position:sticky;top:-' + top + 'px;z-index:3;display:flex;flex-direction:column;gap:10px;background:#F4F5F7;margin:0 -' + gutter + 'px;padding:8px ' + gutter + 'px 10px')}>
           {many && (
             <label style={S('display:flex;align-items:center;gap:10px;height:' + (m ? 46 : 48) + 'px;box-sizing:border-box;padding:0 16px;border:1px solid #E6E8EC;border-radius:999px;background:#FFFFFF')}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A93A0" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: '0 0 auto' }}><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4-4" /></svg>
