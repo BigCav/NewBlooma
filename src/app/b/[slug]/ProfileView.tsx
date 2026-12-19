@@ -1,21 +1,21 @@
 'use client';
 // 1:1 conversion of the prototype's SalonProfile.dc.html and MobileSalonProfile.dc.html (the public salon page).
 // Markup and style strings are kept as written; the {{ }} holes are the salon's real data.
-import { SalonHeader } from './SalonHeader';
+import { AcctChip } from './SalonHeader';
+import { TONE } from '@/lib/tones';
 import { clockStr, plural, timeRange } from '@/lib/display';
 import { WEEKDAYS_FULL } from '@/lib/cal';
 import { firstName } from '@/lib/people';
-import { Avatar, BLACK, CHEV, KV_ROW, Note, OUTLINE, filterChipCss } from '@/components/ui';
+import { Avatar, BLACK, CHEV, KV_ROW, OUTLINE } from '@/components/ui';
 import Link from 'next/link';
 import { useEffect, useState, type ReactNode } from 'react';
 import { S } from '../../(dash)/calendar/pickers';
-import { ART } from './art';
 import type { BookingRow } from './account/AccountView';
-import { CARD, H2, ReviewCard, ServiceRow, Stars, bookHref, type Review, type Svc } from './parts';
+import { CARD, ReviewCard, ServiceRow, Stars, bookHref, type Review, type Svc } from './parts';
 import { StaffSheet, type Member } from './StaffSheet';
 
 type Props = {
-  /** The salon's own pictures, first one large. Any gaps are filled with the illustrations. */
+  /** The salon's own pictures, shown in a strip after the list when it has added any. */
   photos: string[];
   reviews: Review[]; rating: { avg: number; count: number; dist: number[] };
   slug: string; name: string; headline: string; intro: string; about: string; address: string; phone: string; email: string;
@@ -26,8 +26,6 @@ type Props = {
 };
 const DAYS = [...WEEKDAYS_FULL.slice(1), WEEKDAYS_FULL[0]];
 const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
-const TILES: [string, string][] = [['hair', 'Hair'], ['colour', 'Colour'], ['nails', 'Nails'], ['barber', 'Barber']];
-const LABEL = 'position:absolute;left:14px;bottom:14px;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,0.92);color:#0E1116;font-size:13px;font-weight:500';
 
 /** A picture the salon uploaded, in the same rounded frame as the illustrations. The large first picture loads at once; the rest load as they scroll into view. */
 function Photo({ src, n, style, first }: { src: string; n: number; style: string; first?: boolean }) {
@@ -35,15 +33,11 @@ function Photo({ src, n, style, first }: { src: string; n: number; style: string
   return <div style={S('position:relative;overflow:hidden;border-radius:24px;background:#EEF0F3;' + style)}><img src={src} alt={`Photo ${n} of the salon`} loading={first ? 'eager' : 'lazy'} decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} /></div>;
 }
 
-function Tile({ k, label, style }: { k: string; label?: string; style: string }) {
-  return <div role="img" aria-label={(label ?? 'Salon') + ', illustration'} style={S('position:relative;overflow:hidden;border-radius:24px;' + style)}><div style={S('width:100%;height:100%')} dangerouslySetInnerHTML={{ __html: ART[k].replace('<svg ', '<svg width="100%" height="100%" aria-hidden="true" preserveAspectRatio="xMidYMid slice" style="display:block" ') }} />{!!label && <span style={S(LABEL)}>{label}</span>}</div>;
-}
 
-/** How many services of a category the page lists before "Show more". */
-const FIRST = 6;
-
-function Body({ p, m, cat, setCat, today, openMember, onDemo }: { p: Props; m: boolean; cat: string; setCat: (c: string) => void; today: number; openMember: (id: string) => void; onDemo: () => void }) {
+function Body({ p, m, today, openMember, onDemo }: { p: Props; m: boolean; today: number; openMember: (id: string) => void; onDemo: () => void }) {
   const demo = !!p.demo;
+  /** Which list the switch under the salon's name shows. */
+  const [tab, setTab] = useState<'services' | 'team'>('services');
   const hoursKnown = !demo || p.demo!.hoursKnown;
   /** Book now: a link on a real page, a button that opens the preview note on a preview page. */
   const bookBtn = (style: string, label: ReactNode) => demo ? <button type="button" onClick={onDemo} style={S(style + (style.includes('padding') ? '' : ';width:100%'))}>{label}</button> : <Link href={book()} style={S(style)}>{label}</Link>;
@@ -52,41 +46,65 @@ function Body({ p, m, cat, setCat, today, openMember, onDemo }: { p: Props; m: b
   const open = !!t && p.nowMin >= toMin(t.from) && p.nowMin < toMin(t.to);
   const openText = open ? 'Open now, until ' + clockStr(t!.to) : 'Closed now';
   const book = (svc?: string, c?: string) => bookHref(p.slug, svc, undefined, c);
-  const matched = TILES.filter(([, n]) => p.cats.some((c) => c.toLowerCase() === n.toLowerCase())).map(([k, n]) => [k, n] as [string, string | undefined]);
-  // The design always shows four tiles next to the salon picture; a salon with fewer categories gets unlabelled illustrations in the gaps.
-  const tiles = matched.concat(TILES.filter(([k]) => !matched.some(([x]) => x === k)).map(([k]) => [k, undefined] as [string, string | undefined])).slice(0, 4);
-  const chips = p.cats.map((c) => ({ c, label: c, on: cat === c }));
-  const inCat = p.services.filter((s) => !p.cats.length || s.cat === cat);
-  const shown = inCat.slice(0, FIRST);
-  const photos = (
-    <section aria-label="Photos of the salon and our work" style={S(m ? 'display:flex;gap:12px;overflow-x:auto;flex:0 0 auto;margin:0 -20px;padding:0 20px 4px' : 'display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:repeat(2,minmax(0,1fr));gap:12px;height:440px')}>
-      {p.photos[0] ? <Photo src={p.photos[0]} n={1} first style={m ? 'flex:0 0 260px;height:320px' : 'grid-row:span 2'} /> : <Tile k="salon" label="The salon" style={m ? 'flex:0 0 260px;height:320px' : 'grid-row:span 2'} />}
-      {tiles.map(([k, n], i) => p.photos[i + 1] ? <Photo key={k} src={p.photos[i + 1]} n={i + 2} style={m ? 'flex:0 0 260px;height:320px' : ''} /> : <Tile key={k} k={k} label={n} style={m ? 'flex:0 0 260px;height:320px' : ''} />)}
-    </section>
+  // The suburb or town from the address ("12 Victoria Street, Hamilton Central" shows "Hamilton Central"), as the line under the name.
+  const parts = p.address.split(',').map((x) => x.trim()).filter(Boolean);
+  const area = parts.length > 1 ? parts[parts.length - 1] : parts[0] ?? '';
+  const tone = TONE[open ? 'green' : 'grey'];
+  const pill = hoursKnown && <span style={S('flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;height:' + (m ? 30 : 34) + 'px;box-sizing:border-box;padding:0 12px;border-radius:999px;font-size:13px;font-weight:500;white-space:nowrap;background:' + tone.bg + ';color:' + tone.fg)} title={openText}><span aria-hidden="true" style={S('width:7px;height:7px;border-radius:999px;background:currentColor')} />{open ? 'Open now' : 'Closed now'}</span>;
+  const head = (
+    <header style={S('display:flex;flex-direction:column;gap:12px;flex:0 0 auto')}>
+      <div style={S('display:flex;align-items:flex-start;justify-content:space-between;gap:12px')}>
+        <div style={S('min-width:0')}>
+          <h1 style={S('margin:0;font-size:' + (m ? 24 : 30) + 'px;line-height:1.15;font-weight:600;letter-spacing:-0.03em;overflow-wrap:anywhere')}>{p.name}</h1>
+          {!!area && <div style={S('margin-top:4px;font-size:' + (m ? 14 : 15) + 'px;color:#5E6673;overflow-wrap:anywhere')}>{area}</div>}
+        </div>
+        <div style={S('flex:0 0 auto;display:flex;align-items:center;gap:10px;margin-top:' + (m ? 2 : 0) + 'px')}>
+          {pill}
+          {!m && !!p.account && <AcctChip slug={p.slug} name={p.account.name || 'Your account'} />}
+          {!m && p.bookable && bookBtn(BLACK + ';flex:0 0 auto;height:44px;padding:0 22px', 'Book now')}
+        </div>
+      </div>
+      {m && !!p.account && <AcctChip slug={p.slug} name={p.account.name || 'Your account'} wide />}
+    </header>
   );
+  /** Services or Team, like a phone's segmented switch. Hidden when the salon lists nobody, since Team would be empty. */
+  const tabs = !!p.team.length && (
+    <div role="tablist" aria-label="Show services or team" style={S('display:flex;gap:4px;padding:4px;border-radius:999px;background:#E9EBEF;flex:0 0 auto')}>
+      {(['services', 'team'] as const).map((k) => {
+        const on = tab === k;
+        return <button key={k} type="button" role="tab" aria-selected={on} onClick={() => setTab(k)} style={S('flex:1 1 0;height:' + (m ? 40 : 44) + 'px;border:0;border-radius:999px;font:inherit;font-size:14.5px;cursor:pointer;font-weight:' + (on ? 600 : 500) + ';background:' + (on ? '#FFFFFF' : 'transparent') + ';color:' + (on ? '#0E1116' : '#5E6673') + ';box-shadow:' + (on ? '0 1px 3px rgba(14,17,22,0.12)' : 'none'))}>{k === 'services' ? 'Services' : 'Team'}</button>;
+      })}
+    </div>
+  );
+  // Every service, under its category's heading, so the whole menu can be read by scrolling.
+  const groups = (p.cats.length ? p.cats : ['']).map((c) => ({ c, list: p.services.filter((s) => !p.cats.length || s.cat === c) })).filter((g) => g.list.length);
   const services = (
-    <section aria-label="Services" style={S(CARD(m ? 20 : 24, 16) + ';flex:0 0 auto')}>
-      <h2 style={S('margin:0;font-size:20px;font-weight:600;letter-spacing:-0.02em')}>Services</h2>
-      {chips.length > 1 && <div role="group" className="hscroll" aria-label="Filter services" style={S('display:flex;gap:8px;overflow-x:auto;flex:0 0 auto;padding-bottom:2px')}>
-        {chips.map((x) => <button key={x.c} onClick={() => setCat(x.c)} aria-pressed={x.on} style={S(filterChipCss(x.on, m))}>{x.label}</button>)}
-      </div>}
-      {shown.length === 0 && <span style={S('color:#5E6673;font-size:14px')}>No services are open for online booking yet.</span>}
-      <ul style={S('flex:0 0 auto;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px')}>
-        {shown.map((s) => <ServiceRow key={s.id} s={s} m={m} href={p.bookable ? book(s.id) : undefined} onPick={demo ? onDemo : undefined} />)}
-      </ul>
-      {inCat.length > FIRST && (demo
-        ? <button type="button" onClick={onDemo} style={S(BLACK + ';flex:0 0 auto;width:100%')}>Show more</button>
-        : <Link href={book(undefined, cat)} style={S(BLACK + ';flex:0 0 auto;width:100%')}>Show more</Link>)}
+    <section aria-label="Services" style={S('display:flex;flex-direction:column;gap:' + (m ? 22 : 28) + 'px;flex:0 0 auto')}>
+      {groups.length === 0 && <span style={S('color:#5E6673;font-size:14px')}>No services are open for online booking yet.</span>}
+      {groups.map((g) => (
+        <div key={g.c || 'all'} style={S('display:flex;flex-direction:column;gap:10px')}>
+          {!!g.c && <h2 style={S('margin:0 0 2px;font-size:' + (m ? 16 : 18) + 'px;font-weight:600;letter-spacing:-0.01em')}>{g.c}</h2>}
+          <ul style={S('margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px')}>
+            {g.list.map((s) => <ServiceRow key={s.id} s={s} m={m} href={p.bookable ? book(s.id) : undefined} onPick={demo ? onDemo : undefined} />)}
+          </ul>
+        </div>
+      ))}
     </section>
   );
-  const team = !!p.team.length && (
-    <section aria-label="Team" style={S(CARD(m ? 20 : 24, 16))}>
-      <h2 style={S(H2)}>Team</h2>
-      <ul style={S('margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px')}>
+  const team = (
+    <section aria-label="Team" style={S('flex:0 0 auto')}>
+      <ul style={S('margin:0;padding:0;list-style:none;display:grid;grid-template-columns:' + (m ? '1fr' : 'repeat(auto-fill,minmax(220px,1fr))') + ';gap:10px')}>
         {p.team.map((x) => (
           <li key={x.id}>{demo ? <div style={S('display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:14px;border:1px solid #E6E8EC;border-radius:18px;background:#FFFFFF;color:#0E1116')}><Avatar name={x.name} photo={x.photo} size="lg" /><span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{x.name}</span><span style={S('display:block;font-size:13px;color:#5E6673')}>{x.role}</span></span></div> : <button type="button" onClick={() => openMember(x.id)} aria-haspopup="dialog" aria-label={x.name + ', ' + x.role + '. View profile'} className="s-card" style={S('display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:14px;border:1px solid #E6E8EC;border-radius:18px;background:#FFFFFF;text-align:left;font:inherit;color:#0E1116;cursor:pointer')}><Avatar name={x.name} photo={x.photo} size="lg" /><span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{x.name}</span><span style={S('display:block;font-size:13px;color:#5E6673')}>{x.role}</span></span>{CHEV}</button>}</li>
         ))}
       </ul>
+    </section>
+  );
+  const list = tab === 'team' && p.team.length ? team : services;
+  // The salon's own pictures, if it has added any, in a strip after the list.
+  const photos = !!p.photos.length && (
+    <section aria-label="Photos of the salon" style={S('display:flex;gap:12px;overflow-x:auto;flex:0 0 auto;padding-bottom:4px' + (m ? ';margin:0 -20px;padding-left:20px;padding-right:20px' : ''))}>
+      {p.photos.map((src, i) => <Photo key={src} src={src} n={i + 1} style={m ? 'flex:0 0 220px;height:260px' : 'flex:0 0 240px;height:280px'} />)}
     </section>
   );
   const rounded = Math.round(p.rating.avg);
@@ -176,43 +194,19 @@ function Body({ p, m, cat, setCat, today, openMember, onDemo }: { p: Props; m: b
 
   if (m) return (<>
     <main className="flow" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:24px 20px 24px;display:flex;flex-direction:column;gap:20px')}>
-      {banner}
-      <SalonHeader m slug={p.slug} home={p.demo?.home} name={p.name} status={hoursKnown ? { open, text: openText } : undefined} account={p.account ? { name: p.account.name || 'Your account' } : null} />
-      {upNextM}{photos}{services}{team}{reviews}{about}{info}{manage}
+      {banner}{head}{upNextM}{tabs}{list}{photos}{reviews}{about}{info}{manage}
     </main>
     {p.bookable && <div style={S('flex:0 0 auto;box-sizing:border-box;padding:12px 20px 24px;background:#FFFFFF;border-top:1px solid #E6E8EC')}>{bookBtn(BLACK + ';flex:0 0 auto', 'Book now')}</div>}
   </>);
   return (
-    <div className="flow" style={S('max-width:1180px;margin:0 auto;box-sizing:border-box;padding:24px 32px 56px;display:flex;flex-direction:column;gap:32px')}>
-      {banner}
-      <SalonHeader slug={p.slug} home={p.demo?.home} name={p.name} status={hoursKnown ? { open, text: openText } : undefined} account={p.account ? { name: p.account.name || 'Your account' } : null}
-        action={p.bookable ? bookBtn(BLACK + ';flex:0 0 auto;height:44px;padding:0 22px', 'Book now') : undefined} />
-      {photos}
-      {visits}
-      <div style={S('display:flex;flex-wrap:wrap;align-items:flex-start;gap:24px')}>
-        <div className="flow" style={S('flex:999 1 400px;min-width:0;display:flex;flex-direction:column;gap:24px')}>{services}{team}{reviews}{about}</div>
-        <aside className="flow" style={S('flex:1 1 320px;max-width:380px;min-width:0;position:sticky;top:24px;display:flex;flex-direction:column;gap:16px')}>
-          <div style={S(CARD(24, 12))}>
-            <h2 style={S('margin:0;font-size:20px;font-weight:600;letter-spacing:-0.02em')}>Book an appointment</h2>
-            <Note>{demo ? 'This is a preview, so booking is switched off here.' : p.bookable ? `Free cancellation up to ${p.cancel} before. You pay at the salon.` : 'Online booking is not available right now. Please contact the salon.'}</Note>
-            {!!p.account && <dl style={S('margin:0;display:flex;flex-direction:column')}>
-              <div style={S(KV_ROW)}><dt style={S('color:#5E6673')}>Booking as</dt><dd style={S('margin:0;text-align:right;font-weight:500;overflow-wrap:anywhere')}>{p.account.name}</dd></div>
-              <div style={S(KV_ROW)}><dt style={S('color:#5E6673')}>Email</dt><dd style={S('margin:0;text-align:right;font-weight:500;overflow-wrap:anywhere')}>{p.account.email}</dd></div>
-              <div style={S(KV_ROW + ';border-bottom:1px solid #EEF0F3')}><dt style={S('color:#5E6673')}>Phone</dt><dd style={S('margin:0;text-align:right;font-weight:500')}>{p.account.phone || 'Not added'}</dd></div>
-            </dl>}
-            {p.bookable && bookBtn(BLACK + ';flex:0 0 auto', 'Book now')}
-          </div>
-          {info}
-        </aside>
-      </div>
-      {manage}
+    <div className="flow" style={S('max-width:760px;margin:0 auto;box-sizing:border-box;padding:40px 32px 64px;display:flex;flex-direction:column;gap:24px')}>
+      {banner}{head}{visits}{tabs}{list}{photos}{reviews}{about}{info}{manage}
     </div>
   );
 }
 
 export function ProfileView(p: Props) {
   const [narrow, setNarrow] = useState<boolean | null>(null);
-  const [cat, setCat] = useState(p.cats[0] ?? '');
   const [who, setWho] = useState<string | null>(null);
   const [demoNote, setDemoNote] = useState(false);
   const onDemo = () => setDemoNote(true);
@@ -225,9 +219,9 @@ export function ProfileView(p: Props) {
   const member = p.team.find((t) => t.id === who);
   const sheet = (drawer: boolean) => member && <StaffSheet key={member.id} t={member} slug={p.slug} salon={p.name} services={p.services} bookable={p.bookable} drawer={drawer} onClose={() => setWho(null)} />;
   return (<>
-    {narrow !== false && <div className="only-m m-cal cal-root" style={S("position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}><Body p={p} m={true} cat={cat} setCat={setCat} today={p.today} openMember={setWho} onDemo={onDemo} />{sheet(false)}</div>}
+    {narrow !== false && <div className="only-m m-cal cal-root" style={S("position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}><Body p={p} m={true} today={p.today} openMember={setWho} onDemo={onDemo} />{sheet(false)}</div>}
     {demoNote && <DemoNote name={p.name} onClose={() => setDemoNote(false)} />}
-    {narrow !== true && <div className="only-d d-cal cal-root" style={S("box-sizing:border-box;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4;min-height:100vh")}><Body p={p} m={false} cat={cat} setCat={setCat} today={p.today} openMember={setWho} onDemo={onDemo} />{!!member && <div className="m-cal cal-root m-drawer">{sheet(true)}</div>}</div>}
+    {narrow !== true && <div className="only-d d-cal cal-root" style={S("box-sizing:border-box;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4;min-height:100vh")}><Body p={p} m={false} today={p.today} openMember={setWho} onDemo={onDemo} />{!!member && <div className="m-cal cal-root m-drawer">{sheet(true)}</div>}</div>}
   </>);
 }
 
