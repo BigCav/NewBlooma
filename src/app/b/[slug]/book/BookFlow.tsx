@@ -17,7 +17,7 @@ import { DetailRows, ICONS, StepShell, TICK_ON } from '../../../(dash)/calendar/
 import { AcctChip } from '../SalonHeader';
 import { OpenPill, areaOf } from '../parts';
 import { MenuList } from '../MenuList';
-import { BookSkeleton } from '../BookSkeleton';
+import { BookSkeleton, panelFor } from '../BookSkeleton';
 import { reducedMotion, shimmerLead, shimmerLeft } from '../bookMove';
 import { SummaryBar, SvcPick } from './pick';
 import { useAppEnter } from '@/components/Motion';
@@ -102,7 +102,7 @@ export function BookFlow(p: Props) {
   return (<>
     <Flow {...p} />
     {veil && <div className={'bk-veil' + (veil === 'out' ? ' bk-veil-out' : '')} aria-hidden="true" onAnimationEnd={(e) => { if (e.target === e.currentTarget) setVeil(null); }}>
-      <BookSkeleton slide={lead > 0} delay={lead} steps={firstSteps(p)} />
+      <BookSkeleton slide={lead > 0} delay={lead} steps={firstSteps(p)} panel={panelFor(!!p.preselect, !!p.preStaff)} />
     </div>}
   </>);
 }
@@ -569,7 +569,7 @@ function Flow(p: Props) {
     </div>
   </>);
 
-  if (narrow === null) return <BookSkeleton slide={false} picked={sel.length > 0} steps={kinds.length} />;
+  if (narrow === null) return <BookSkeleton slide={false} picked={sel.length > 0} steps={kinds.length} panel={panelFor(!!p.preselect, !!p.preStaff)} />;
   const fontCss = "font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4;color:#0E1116";
 
   /* ---------- a phone: one full-screen step at a time ---------- */

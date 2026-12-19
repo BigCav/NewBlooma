@@ -9,8 +9,9 @@ const ring = <div style={S('flex:0 0 44px;width:44px;height:44px;box-sizing:bord
 
 /** `slide` eases it in from the right; `delay` (ms) starts that part way through, for the copy that carries on from the one already showing.
  *  `steps` is how many steps the booking will have (six when the picked service has extras), so the step bar matches the real one.
+ *  `panel` is the height of the computer's Your booking card for how the booking opens (see `panelFor`), so it doesn't jump.
  *  The other props are no longer used and are kept so older callers still build. */
-export function BookSkeleton({ slide = true, delay = 0, steps: count = 5 }: { slide?: boolean; delay?: number; steps?: number; picked?: boolean; query?: URLSearchParams }) {
+export function BookSkeleton({ slide = true, delay = 0, steps: count = 5, panel = 262 }: { slide?: boolean; delay?: number; steps?: number; panel?: number; picked?: boolean; query?: URLSearchParams }) {
   const steps = <div style={S('display:flex;gap:6px')}>{Array.from({ length: count }, (_, i) => i).map((i) => <span key={i} style={S('flex:1 1 0;height:4px;border-radius:999px;background:' + (i === 0 ? '#0E1116' : '#E6E8EC'))} />)}</div>;
   return (
     <div aria-busy="true" aria-label="Loading booking" className={'cal-root' + (slide ? ' bk-push' : '')} style={S('min-height:100dvh;box-sizing:border-box;background:#F4F5F7' + (slide && delay ? ';animation-delay:-' + Math.round(delay) + 'ms' : ''))}>
@@ -39,9 +40,13 @@ export function BookSkeleton({ slide = true, delay = 0, steps: count = 5 }: { sl
               <div style={S('margin-top:11px;display:flex;flex-direction:column;gap:11px')}>{card(108)}{card(108)}{card(108)}{card(108)}{card(108)}</div>
             </div>
           </div>
-          <div style={S('flex:1 1 320px;max-width:380px;height:356px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px')} />
+          <div style={S('flex:1 1 320px;max-width:380px;height:' + panel + 'px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px')} />
         </div>
       </div>
     </div>
   );
 }
+
+/** Height of the computer's Your booking card as a booking opens: the empty card, one more row when a service was picked
+ *  and one more when the team member was. */
+export const panelFor = (service: boolean, staff: boolean) => (service ? 292 : 262) + (staff ? 40 : 0);

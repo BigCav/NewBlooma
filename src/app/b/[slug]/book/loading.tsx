@@ -1,7 +1,7 @@
 'use client';
 import { useContext, useLayoutEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { BookSkeleton } from '../BookSkeleton';
+import { BookSkeleton, panelFor } from '../BookSkeleton';
 import { markShimmer } from '../bookMove';
 import { StepsHint } from './hint';
 
@@ -14,5 +14,5 @@ export default function Loading() {
   const id = q?.get('service') ?? '';
   const steps = (id && hint?.[id]) || 5;
   useLayoutEffect(() => { markShimmer(performance.now()); }, []);
-  return <BookSkeleton steps={steps} />;
+  return <BookSkeleton steps={steps} panel={panelFor(!!id, !!q?.get('staff'))} />;
 }
