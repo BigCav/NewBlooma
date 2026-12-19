@@ -17,9 +17,6 @@ import { Tabs } from './Tabs';
 import { ART } from './art';
 import { StaffSheet, type Member } from './StaffSheet';
 import { savePre } from './book/pick';
-import { slideIn, markShimmer, reducedMotion } from './bookMove';
-import { BookSkeleton } from './BookSkeleton';
-import { useRouter } from 'next/navigation';
 
 type Props = {
   /** The salon's own pictures, shown in a strip after the list when it has added any. */
@@ -225,12 +222,11 @@ function Body({ p, m, today, openMember, onDemo }: { p: Props; m: boolean; today
   );
 }
 
-/** A tap on a link into the booking steps: remembers the way back and returns the link, or null for any other tap. */
-function bookingTap(e: MouseEvent<HTMLDivElement>): string | null {
-  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return null;
+/** Tapping into the booking steps slides this page out to the left while the next screen comes in from the right. */
+function leaveForBooking(e: MouseEvent<HTMLDivElement>) {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   const a = (e.target as HTMLElement).closest('a[href]');
-  const href = a?.getAttribute('href') ?? '';
-  if (!a || !/\/book(\?|$)/.test(href)) return null;
+  if (!a || !/\/book(\?|$)/.test(a.getAttribute('href') ?? '')) return;
   const root = e.currentTarget;
   // Remember where the booking was opened from, so closing it can step back here (and to the open profile) rather than load the page again.
   keep('bk-from', location.pathname);
@@ -238,30 +234,13 @@ function bookingTap(e: MouseEvent<HTMLDivElement>): string | null {
   const sc = root.querySelector<HTMLElement>('main.flow');
   keep('bk-scroll', String(sc && sc.offsetParent !== null ? sc.scrollTop : window.scrollY));
   keep('bk-sheet-scroll', String(root.querySelector<HTMLElement>('[role=dialog] main')?.scrollTop ?? 0));
-  return href;
+  root.classList.add('bk-leave');
+  // If the move is slow or cancelled, the page comes back rather than staying hidden.
+  window.setTimeout(() => root.classList.remove('bk-leave'), 1500);
 }
 
 export function ProfileView(p: Props) {
-  const router = useRouter();
   const [narrow, setNarrow] = useState<boolean | null>(null);
-  // Opening the booking steps: their loading screen slides in over this page (which stays still), and only once it has
-  // covered the page does the move to the booking steps start, so the shimmer is there from the first frame to the real step.
-  const [going, setGoing] = useState<string | null>(null);
-  const goTimer = useRef<number[]>([]);
-  useEffect(() => () => goTimer.current.forEach((t) => window.clearTimeout(t)), []);
-  const leaveForBooking = (e: MouseEvent<HTMLDivElement>) => {
-    const href = bookingTap(e);
-    if (!href) return;
-    e.preventDefault();
-    if (going) return;
-    if (reducedMotion()) { markShimmer(performance.now(), true); router.push(href); return; }
-    const dur = slideIn();
-    markShimmer(performance.now() + dur, true);
-    setGoing(href);
-    goTimer.current.push(window.setTimeout(() => router.push(href), dur));
-    // If the move does not happen, the salon page comes back rather than staying covered.
-    goTimer.current.push(window.setTimeout(() => setGoing(null), 6000));
-  };
   const [who, setWho] = useState<string | null>(null);
   const [demoNote, setDemoNote] = useState(false);
   const onDemo = () => setDemoNote(true);
@@ -273,7 +252,7 @@ export function ProfileView(p: Props) {
   }, []);
   // The menu, for the booking steps' loading screen to draw straight away.
   useEffect(() => { savePre({ slug: p.slug, cats: p.cats, services: p.services.map((s) => ({ id: s.id, name: s.name, desc: s.desc, cat: s.cat, dur: s.dur, price: s.price })), addons: (p.addons ?? []).map((s) => ({ id: s.id, name: s.name, desc: s.desc, cat: s.cat, dur: s.dur, price: s.price, parents: s.parents })) }); }, [p.slug]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Coming back from the booking steps: drawn still, with the profile that was open still open, while the booking screen slides away off it.
+  // Coming back from the booking steps: slide in from the left, with the profile that was open still open.
   const [ret, setRet] = useState(false);
   useLayoutEffect(() => {
     let back: string | null = null, was: string | null = null;
@@ -289,10 +268,9 @@ export function ProfileView(p: Props) {
   const member = p.team.find((t) => t.id === who);
   const sheet = (drawer: boolean) => member && <StaffSheet key={member.id} t={member} slug={p.slug} salon={p.name} services={p.services} bookable={p.bookable} drawer={drawer} restore={ret} onClose={() => setWho(null)} />;
   return (<>
-    {narrow !== false && <div data-salon onClickCapture={leaveForBooking} className={"only-m m-cal cal-root" + (ret ? " bk-return" : "")} style={S("position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}><Body p={p} m={true} today={p.today} openMember={setWho} onDemo={onDemo} />{sheet(false)}</div>}
-    {going && <div className="bk-open-in" aria-hidden="true"><BookSkeleton query={new URLSearchParams(going.split('?')[1] ?? '')} /></div>}
+    {narrow !== false && <div onClickCapture={leaveForBooking} className={"only-m m-cal cal-root" + (ret ? " bk-return" : "")} style={S("position:relative;width:100%;height:100dvh;box-sizing:border-box;flex-direction:column;overflow:hidden;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4")}><Body p={p} m={true} today={p.today} openMember={setWho} onDemo={onDemo} />{sheet(false)}</div>}
     {demoNote && <DemoNote name={p.name} onClose={() => setDemoNote(false)} />}
-    {narrow !== true && <div data-salon onClickCapture={leaveForBooking} className={"only-d d-cal cal-root" + (ret ? " bk-return" : "")} style={S("box-sizing:border-box;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4;min-height:100vh")}><Body p={p} m={false} today={p.today} openMember={setWho} onDemo={onDemo} />{!!member && <div className="m-cal cal-root m-drawer">{sheet(true)}</div>}</div>}
+    {narrow !== true && <div onClickCapture={leaveForBooking} className={"only-d d-cal cal-root" + (ret ? " bk-return" : "")} style={S("box-sizing:border-box;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4;min-height:100vh")}><Body p={p} m={false} today={p.today} openMember={setWho} onDemo={onDemo} />{!!member && <div className="m-cal cal-root m-drawer">{sheet(true)}</div>}</div>}
   </>);
 }
 
