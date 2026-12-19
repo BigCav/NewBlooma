@@ -25,13 +25,21 @@ export function BookSkeleton({ slide = true, delay = 0, steps: count = 5 }: { sl
           <div style={S('display:flex;flex-direction:column;gap:10px')}>{card(106)}{card(106)}{card(106)}{card(106)}{card(106)}</div>
         </div>
       </div>
-      {/* Computer: the header, step bar, title, cards and the "Your booking" panel. */}
+      {/* Computer: sized to the real step (measured from it): a 50px header, the step bar and its label, the title, chips, a category
+          heading and cards on the left, and the "Your booking" card on the right, so nothing moves when the real step fades in. */}
       <div className="only-d" style={S('max-width:1100px;margin:0 auto;box-sizing:border-box;padding:32px 32px 64px;display:flex;flex-direction:column;gap:28px')}>
-        <div style={S('display:flex;align-items:center;gap:14px')}>{ring}<div style={S('display:flex;flex-direction:column;gap:8px')}><div className="sk" style={S('width:180px;height:22px;border-radius:10px')} /><div className="sk" style={S('width:120px;height:14px;border-radius:999px')} /></div></div>
-        {steps}
+        <div style={S('display:flex;align-items:center;gap:14px;min-height:50px')}>{ring}<div style={S('display:flex;flex-direction:column;gap:8px')}><div className="sk" style={S('width:130px;height:22px;border-radius:10px')} /><div className="sk" style={S('width:100px;height:14px;border-radius:999px')} /></div></div>
+        <div style={S('display:flex;flex-direction:column;gap:10px')}>{steps}<div style={S('height:18px;display:flex;align-items:center')}><div className="sk" style={S('width:70px;height:13px;border-radius:999px')} /></div></div>
         <div style={S('display:flex;gap:24px;align-items:flex-start')}>
-          <div style={S('flex:999 1 400px;display:flex;flex-direction:column;gap:16px')}><div className="sk" style={S('width:50%;height:34px;border-radius:12px')} />{chips([62, 86, 70, 150])}{card(112)}{card(112)}{card(112)}</div>
-          <div style={S('flex:1 1 320px;max-width:380px;height:240px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px')} />
+          <div style={S('flex:999 1 400px;display:flex;flex-direction:column;gap:20px')}>
+            <div className="sk" style={S('width:46%;height:34px;border-radius:12px')} />
+            <div style={S('display:flex;flex-direction:column')}>
+              {chips([60, 75, 66, 149])}
+              <div style={S('margin-top:18px;height:28px;display:flex;align-items:center')}><div className="sk" style={S('width:64px;height:20px;border-radius:8px')} /></div>
+              <div style={S('margin-top:11px;display:flex;flex-direction:column;gap:11px')}>{card(108)}{card(108)}{card(108)}{card(108)}{card(108)}</div>
+            </div>
+          </div>
+          <div style={S('flex:1 1 320px;max-width:380px;height:356px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px')} />
         </div>
       </div>
     </div>

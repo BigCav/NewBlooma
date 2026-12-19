@@ -666,7 +666,8 @@ function Flow(p: Props) {
                   ))}
                 </ul>
               )}
-              <dl style={S('margin:0;display:flex;flex-direction:column')}>
+              {/* Straight under the list, so the line above With is spaced like the lines between services. */}
+              <dl style={S('margin:' + (here !== 'summary' && list.length ? '-18px' : '0') + ' 0 0;display:flex;flex-direction:column')}>
                 {here !== 'summary' && !!who && sel.length > 0 && <div style={S('display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #EEF0F3')}><dt style={S('color:#5E6673')}>With</dt><dd style={S('margin:0;font-weight:500;text-align:right;overflow-wrap:anywhere')}>{member ? member.name : 'Any team member'}</dd></div>}
                 {here !== 'summary' && min !== null && <div style={S('display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #EEF0F3')}><dt style={S('color:#5E6673')}>When</dt><dd style={S('margin:0;font-weight:500;text-align:right')}>{whenFull(min)}</dd></div>}
                 <div style={S('display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 0;border-top:1px solid #EEF0F3')}><dt style={S('color:#5E6673')}>{here === 'summary' ? `Total, ${duration(totalDur)}, pay at the salon` : `Total, ${duration(totalDur)}`}</dt><dd style={S('margin:0;font-size:22px;font-weight:600;letter-spacing:-0.02em')}>{money(totalCents)}</dd></div>
