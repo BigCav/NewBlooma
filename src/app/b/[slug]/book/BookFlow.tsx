@@ -392,8 +392,8 @@ function Flow(p: Props) {
     {au.step === 1 && <p style={S('margin:0;font-size:15px;line-height:1.45;color:#5E6673')}>We will email you a link to choose a new one. Your booking stays as it is.</p>}
     <Field label="Email" htmlFor="ac-email"><input id="ac-email" type="email" inputMode="email" autoComplete="email" value={au.email} onChange={(e) => setAu({ ...au, email: e.target.value, error: '' })} onKeyDown={(e) => { if (e.key === 'Enter' && au.step === 1) void sendReset(); }} style={FIELD_IN} /></Field>
     {au.step === 0 && <div style={S('display:flex;flex-direction:column')}>
-      <LabelledField id="ac-pw" label="Password"><PasswordInput id="ac-pw" value={au.pw} onChange={(v) => setAu({ ...au, pw: v, error: '' })} show={au.show} onToggle={() => setAu({ ...au, show: !au.show })} placeholder="Your password" autoComplete="current-password" onEnter={signIn} /></LabelledField>
-      <button type="button" onClick={() => auStep(1)} style={S('align-self:flex-end;margin-bottom:-8px;border:0;background:transparent;padding:0;min-height:44px;color:#5B3DF5;font:inherit;font-size:14px;font-weight:600')}>Forgot password?</button>
+      <LabelledField id="ac-pw" label="Password"><PasswordInput id="ac-pw" value={au.pw} onChange={(v) => setAu({ ...au, pw: v, error: '' })} show={au.show} onToggle={() => setAu({ ...au, show: !au.show })} placeholder="Your password" autoComplete="current-password" onEnter={signIn} ink /></LabelledField>
+      <button type="button" onClick={() => auStep(1)} style={S('align-self:flex-end;margin-bottom:-8px;border:0;background:transparent;padding:0;min-height:44px;color:#0E1116;font:inherit;font-size:14px;font-weight:500;text-decoration:underline;text-underline-offset:3px;cursor:pointer')}>Forgot password?</button>
     </div>}
   </>);
 
@@ -491,7 +491,7 @@ function Flow(p: Props) {
       </div>}
       {!acct && !(au.open && wide) && <div style={S('display:flex;flex-direction:column;border:1px solid #E6E8EC;border-radius:16px;padding:0 16px;background:#FFFFFF')}>
         <SwitchRow id="bk-save" title="Save my details for next time" sub="Create an account so you can skip this step on your next booking." on={save} green toggle={() => { setSave(!save); setError(''); }} last />
-        <Collapse open={save}><div ref={pwRef} style={S('padding:14px 0 16px;border-top:1px solid #EEF0F3')}><LabelledField id="bk-pw" label="Choose a password"><PasswordInput id="bk-pw" value={savePw} onChange={(v) => { setSavePw(v); setError(''); }} show={showPw} onToggle={() => setShowPw(!showPw)} placeholder="At least 8 characters" autoComplete="new-password" /></LabelledField></div></Collapse>
+        <Collapse open={save}><div ref={pwRef} style={S('padding:14px 0 16px;border-top:1px solid #EEF0F3')}><LabelledField id="bk-pw" label="Choose a password"><PasswordInput id="bk-pw" value={savePw} onChange={(v) => { setSavePw(v); setError(''); }} show={showPw} onToggle={() => setShowPw(!showPw)} placeholder="At least 8 characters" autoComplete="new-password" ink /></LabelledField></div></Collapse>
       </div>}
       {!p.autoConfirm && <p style={S('margin:0;font-size:13px;color:#5E6673')}>{p.emailOn ? 'The salon will confirm your request by email.' : 'The salon will confirm your request.'}</p>}
     </div>

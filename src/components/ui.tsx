@@ -47,13 +47,21 @@ export function LabelledField({ id, label, children }: { id: string; label: stri
   return <div style={S('display:flex;flex-direction:column;gap:6px')}><label htmlFor={id} style={S('font-size:14px;font-weight:600')}>{label}</label>{children}</div>;
 }
 /** A password box with its Show / Hide button. The page keeps whether it is shown. */
-export function PasswordInput({ id, value, onChange, show, onToggle, placeholder, autoComplete, onEnter }: {
+export function PasswordInput({ id, value, onChange, show, onToggle, placeholder, autoComplete, onEnter, ink, bare }: {
   id: string; value: string; onChange: (v: string) => void; show: boolean; onToggle: () => void; placeholder: string; autoComplete: 'current-password' | 'new-password'; onEnter?: () => void;
+  /** Show / Hide in the dark ink of the client pages instead of the app's purple. */ ink?: boolean;
+  /** Inside a labelled box (Field), so the box draws the border and the text sits under the label. */ bare?: boolean;
 }) {
+  if (bare) return (
+    <span style={S('display:flex;align-items:center;gap:8px')}>
+      <input id={id} type={show ? 'text' : 'password'} value={value} onChange={(e) => onChange(e.target.value)} onKeyDown={onEnter ? (e) => { if (e.key === 'Enter') onEnter(); } : undefined} placeholder={placeholder} autoComplete={autoComplete} style={{ ...FIELD_IN, flex: '1 1 auto', minWidth: 0 }} />
+      <button type="button" onClick={(e) => { e.preventDefault(); onToggle(); }} aria-label={show ? 'Hide password' : 'Show password'} style={S('flex:0 0 auto;margin:-12px -8px -12px 0;height:44px;padding:0 8px;border:0;border-radius:999px;background:transparent;color:' + (ink ? '#0E1116' : '#5B3DF5') + ';font:inherit;font-size:13px;font-weight:600;cursor:pointer')}>{show ? 'Hide' : 'Show'}</button>
+    </span>
+  );
   return (
     <div style={S('position:relative')}>
       <input id={id} className="bkf" type={show ? 'text' : 'password'} value={value} onChange={(e) => onChange(e.target.value)} onKeyDown={onEnter ? (e) => { if (e.key === 'Enter') onEnter(); } : undefined} placeholder={placeholder} autoComplete={autoComplete} style={S(INPUT + ';padding-right:76px')} />
-      <button type="button" onClick={onToggle} style={S('position:absolute;right:6px;top:4px;height:40px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:#5B3DF5;font-size:13px;font-weight:600')}>{show ? 'Hide' : 'Show'}</button>
+      <button type="button" onClick={onToggle} style={S('position:absolute;right:6px;top:4px;height:40px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:' + (ink ? '#0E1116' : '#5B3DF5') + ';font-size:13px;font-weight:600')}>{show ? 'Hide' : 'Show'}</button>
     </div>
   );
 }
@@ -221,8 +229,8 @@ export function ScreenHeader({ title, sub, onBack, backHref, backLabel = 'Back',
   );
 }
 /** A labelled box on a form: the caption on top, the input (FIELD_IN) inside. */
-export function Field({ label, children, htmlFor }: { label: string; children: ReactNode; htmlFor?: string }) {
-  return <label htmlFor={htmlFor} style={S('display:block;box-sizing:border-box;padding:10px 16px 12px;border:1px solid #E6E8EC;border-radius:16px;background:#FFFFFF')}><span style={S('display:block;font-size:13px;color:#5E6673')}>{label}</span>{children}</label>;
+export function Field({ label, children, htmlFor, bad }: { label: string; children: ReactNode; htmlFor?: string; /** Its answer is wrong: a red border. */ bad?: boolean }) {
+  return <label htmlFor={htmlFor} style={S('display:block;box-sizing:border-box;padding:10px 16px 12px;border:1px solid ' + (bad ? '#B42318' : '#E6E8EC') + ';border-radius:16px;background:#FFFFFF')}><span style={S('display:block;font-size:13px;color:#5E6673')}>{label}</span>{children}</label>;
 }
 /** The same box showing an answer instead of asking for one. */
 export function AnswerBox({ label, children, muted }: { label: string; children: ReactNode; muted?: boolean }) {

@@ -230,11 +230,11 @@ function Body({ p, m, today, openMember, onDemo }: { p: Props; m: boolean; today
   );
 }
 
-/** Tapping into the booking steps slides this page out to the left while the next screen comes in from the right. */
+/** Tapping into the booking steps or the account slides this page out to the left while the next screen comes in from the right. */
 function leaveForBooking(e: MouseEvent<HTMLDivElement>) {
   if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   const a = (e.target as HTMLElement).closest('a[href]');
-  if (!a || !/\/book(\?|$)/.test(a.getAttribute('href') ?? '')) return;
+  if (!a || !/\/(book|account)(\?|$)/.test(a.getAttribute('href') ?? '')) return;
   const root = e.currentTarget;
   // Remember where the booking was opened from, so closing it can step back here (and to the open profile) rather than load the page again.
   keep('bk-from', location.pathname);
@@ -272,6 +272,8 @@ export function ProfileView(p: Props) {
     const id = window.setTimeout(() => setRet(false), 700);
     return () => window.clearTimeout(id);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Whether the account's loading placeholder should draw the signed-in page or the sign-in form.
+  useEffect(() => { keep('acct-in', p.account ? '1' : '0'); }, [p.account]);
   useEffect(() => { try { if (who) sessionStorage.setItem('bk-who', who); else sessionStorage.removeItem('bk-who'); } catch { /* private mode */ } }, [who]);
   const member = p.team.find((t) => t.id === who);
   const sheet = (drawer: boolean) => member && <StaffSheet key={member.id} t={member} slug={p.slug} salon={p.name} services={p.services} order={p.cats} bookable={p.bookable} drawer={drawer} restore={ret} onClose={() => setWho(null)} />;

@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { currentClient } from '@/lib/client-auth';
 import { loadClientVisits } from '@/lib/client-visits';
 import { getPublicSalon } from '@/lib/public';
+import { areaOf } from '../parts';
 import { AccountView } from './AccountView';
 
 export const dynamic = 'force-dynamic';
@@ -12,8 +13,9 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const d = await getPublicSalon(slug);
   if (!d) notFound();
   const { salon } = d;
+  const area = areaOf(salon.address ?? '');
   const account = await currentClient(salon.id);
-  if (!account) return <AccountView slug={slug} salon={salon.name} account={null} upcoming={[]} past={[]} />;
+  if (!account) return <AccountView slug={slug} salon={salon.name} area={area} account={null} upcoming={[]} past={[]} />;
   const { upcoming, past } = await loadClientVisits(salon, account.email);
-  return <AccountView slug={slug} salon={salon.name} account={{ name: account.name, email: account.email, phone: account.phone }} upcoming={upcoming} past={past} />;
+  return <AccountView slug={slug} salon={salon.name} area={area} account={{ name: account.name, email: account.email, phone: account.phone }} upcoming={upcoming} past={past} />;
 }

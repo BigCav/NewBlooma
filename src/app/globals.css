@@ -97,8 +97,15 @@ html[data-drag=move] *{cursor:grabbing !important}html[data-drag=size] *{cursor:
 /* Customer account page: same width, padding and gap as the salon page */
 /* The customer sign-in card: as tall as its first step, so the page does not shift when a shorter step slides in. */
 .cs-card{min-height:486px}@media (max-width:767px){.cs-card{min-height:525px}}
-.acct-wrap{max-width:1180px;margin:0 auto;box-sizing:border-box;padding:24px 32px 56px;display:flex;flex-direction:column;gap:32px}
-@media (max-width:767px){.acct-wrap{padding:24px 20px 24px;gap:20px}}
+/* The client's account pages, on the frame of the salon page and the booking steps: 1100px wide, a main column and a side column. */
+.acct-wrap{max-width:1100px;margin:0 auto;box-sizing:border-box;padding:32px 32px 64px;display:flex;flex-direction:column;gap:28px}
+.acct-name{font-size:24px}.acct-area{font-size:14px}.acct-title{font-size:34px}
+.acct-cols{display:flex;flex-wrap:wrap;align-items:flex-start;gap:24px}
+.acct-main{flex:999 1 400px;min-width:0;display:flex;flex-direction:column;gap:24px}
+.acct-aside{flex:1 1 320px;max-width:380px;min-width:0;display:flex;flex-direction:column;gap:24px}
+.acct-card{padding:24px}.acct-bleed{margin-left:-24px;margin-right:-24px;padding-left:24px;padding-right:24px;scroll-padding-left:24px}
+@media (max-width:767px){.acct-wrap{padding:20px 20px 40px;gap:20px}.acct-name{font-size:20px}.acct-area{font-size:13px}.acct-title{font-size:28px}
+ .acct-cols,.acct-main,.acct-aside{gap:20px}.acct-aside{max-width:none;flex-basis:100%}.acct-card{padding:20px}.acct-bleed{margin-left:-20px;margin-right:-20px;padding-left:20px;padding-right:20px;scroll-padding-left:20px}}
 
 /* No blue tap flash or accidental text selection when tapping or long-pressing links and buttons */
 *{-webkit-tap-highlight-color:transparent}
