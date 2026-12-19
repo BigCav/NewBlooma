@@ -72,7 +72,7 @@ export function MenuList<T extends Item>({ items, cats, m, render, after, open =
           {many && (
             <label style={S('display:flex;align-items:center;gap:10px;height:' + (m ? 46 : 48) + 'px;box-sizing:border-box;padding:0 16px;border:1px solid #E6E8EC;border-radius:999px;background:#FFFFFF')}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A93A0" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: '0 0 auto' }}><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4-4" /></svg>
-              <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search services" aria-label="Search services" style={S('flex:1 1 auto;min-width:0;height:100%;border:0;outline:none;background:transparent;font:inherit;font-size:16px;color:#0E1116;padding:0')} />
+              <input type="text" inputMode="search" enterKeyHint="search" autoComplete="off" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search services" aria-label="Search services" style={S('flex:1 1 auto;min-width:0;height:100%;border:0;outline:none;background:transparent;font:inherit;font-size:16px;color:#0E1116;padding:0')} />
               {!!q && <button type="button" onClick={() => setQ('')} aria-label="Clear search" style={S('flex:0 0 32px;width:32px;height:32px;margin-right:-8px;border:0;border-radius:999px;background:#F4F5F7;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0')}><Icon name="close" size={14} color="#5E6673" /></button>}
             </label>
           )}
