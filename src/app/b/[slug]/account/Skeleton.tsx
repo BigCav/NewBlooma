@@ -22,6 +22,8 @@ export function skelLeft(): { left: number; lead: number; signedIn: boolean } | 
 }
 
 const bar = (w: string | number, h: number, r = 999) => <div className="sk" style={S(`flex:0 0 auto;width:${typeof w === 'number' ? w + 'px' : w};height:${h}px;border-radius:${r}px`)} />;
+/** One line of 15px text (22px tall), as a grey bar. */
+const line = (w: string | number) => <div style={S('height:22px;display:flex;align-items:center')}>{bar(w, 14)}</div>;
 const box = (h: number, r = 16) => <div className="sk" style={S(`flex:0 0 auto;height:${h}px;border-radius:${r}px`)} />;
 const CARD = 'box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px;display:flex;flex-direction:column;gap:16px';
 
@@ -37,21 +39,44 @@ export function AcctSkeleton({ signedIn, slide = true, delay = 0 }: { signedIn: 
           </div>
           {signedIn && bar(112, 44)}
         </div>
-        <div style={S('display:flex;flex-direction:column;gap:10px')}>{bar(signedIn ? 230 : 120, 32, 12)}{bar(signedIn ? 260 : 300, 15)}</div>
+        <div>
+          <div className="acct-title sk" style={S('height:1.1em;width:' + (signedIn ? 230 : 120) + 'px;border-radius:12px')} />
+          <div style={S('margin-top:6px')}>
+            {line(signedIn ? 'min(260px,100%)' : 'min(470px,100%)')}
+            {!signedIn && <div className="only-m">{line(70)}</div>}
+          </div>
+        </div>
         <div className="acct-cols">
           <div className="acct-main">
             {signedIn ? <>
-              <div className="acct-card" style={S(CARD)}>{bar(220, 20, 8)}{box(150, 20)}</div>
-              <div className="acct-card" style={S(CARD)}>{bar(110, 20, 8)}{box(46, 12)}{box(46, 12)}</div>
+              <div className="acct-card" style={S(CARD)}>{bar(220, 23, 8)}{box(158, 20)}</div>
+              <div className="acct-card" style={S(CARD + ';gap:12px')}>{bar(110, 23, 8)}{box(62, 12)}{box(62, 12)}</div>
             </> : (
-              <div className="acct-card" style={S(CARD)}>{box(66)}{box(66)}<div style={S('display:flex;justify-content:flex-end')}>{bar(120, 14)}</div>{box(52, 999)}{box(68)}</div>
+              <div className="acct-card" style={S(CARD + ';gap:12px')}>
+                {box(65)}{box(65)}
+                <div style={S('height:34px;display:flex;align-items:center;justify-content:flex-end')}>{bar(118, 14)}</div>
+                {box(52, 999)}
+                <div style={S('margin-top:4px')}>{box(67)}</div>
+              </div>
             )}
           </div>
           <div className={'acct-aside' + (signedIn ? '' : ' only-d')}>
             {signedIn ? <>
-              <div className="acct-card" style={S(CARD)}>{bar(120, 20, 8)}{box(66)}{box(66)}{box(66)}{box(44, 999)}</div>
-              <div className="acct-card" style={S(CARD)}>{bar(100, 20, 8)}{box(44, 999)}</div>
-            </> : <div className="acct-card" style={S(CARD)}>{bar(180, 20, 8)}{box(40, 10)}{box(40, 10)}{box(40, 10)}{box(40, 10)}</div>}
+              <div className="acct-card" style={S(CARD + ';gap:12px')}>
+                <div style={S('margin-bottom:4px;display:flex;flex-direction:column;gap:8px')}>{bar(120, 20, 8)}{bar(190, 14)}</div>
+                {box(65)}{box(65)}{box(65)}
+                <div style={S('margin-top:4px')}>{box(52, 999)}</div>
+              </div>
+              <div className="acct-card" style={S(CARD + ';flex-direction:row;align-items:center;justify-content:space-between')}>
+                <div style={S('display:flex;flex-direction:column;gap:8px')}>{bar(100, 20, 8)}{bar(170, 14)}</div>{bar(96, 44)}
+              </div>
+              {box(52, 999)}
+            </> : (
+              <div className="acct-card" style={S(CARD + ';gap:0')}>
+                <div style={S('margin-bottom:12px')}>{bar(180, 23, 8)}</div>
+                {[150, 180, 210, 190].map((w, i) => <div key={i} style={S('height:49px;box-sizing:border-box;border-top:1px solid #EEF0F3;display:flex;align-items:center;gap:12px')}>{bar(24, 24)}{bar(w, 14)}</div>)}
+              </div>
+            )}
           </div>
         </div>
       </div>

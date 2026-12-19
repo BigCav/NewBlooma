@@ -213,7 +213,7 @@ button.sheet-out,.sheet-out>button[aria-label^="Close"],.sheet-out>button[data-c
 .shell:has(.subpanel.open) .sk-desk{padding-left:8px !important}
 }
 /* A labelled box (a label around a borderless input) shows the focus ring on the box, so every field in the app shows where you are typing. */
-label:has(> input:focus-visible),label:has(> textarea:focus-visible),label:has(> select:focus-visible){outline:2px solid #5B3DF5;outline-offset:2px}
+label:has(> input:focus-visible),label:has(> span > input:focus-visible),label:has(> textarea:focus-visible),label:has(> select:focus-visible){outline:2px solid #5B3DF5;outline-offset:2px}
 /* Landing and pricing questions: a hand cursor and a soft tint on hover, and the answer slides open (height and fade) and shuts the same way back. The plus turns into a minus. */
 .faq-btn{cursor:pointer;transition:background-color var(--t-fast) var(--ease)}
 @media (hover:hover){.faq-btn:hover{background:#F7F8FA !important}}
