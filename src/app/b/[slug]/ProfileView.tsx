@@ -76,7 +76,7 @@ function Body({ p, m, today, openMember, onDemo }: { p: Props; m: boolean; today
   const pill = hoursKnown && <OpenPill open={open} title={openText} m={m} />;
   // On a phone the name, tabs and search sit 12px apart and start 20px from the top, so the search box lands exactly where it is in the booking steps.
   const head = (
-    <header style={S('display:flex;flex-direction:column;gap:12px;flex:0 0 auto' + (m ? ';margin-bottom:-4px' : ''))}>
+    <header style={S('display:flex;flex-direction:column;gap:12px;flex:0 0 auto' + (m ? ';margin-bottom:-8px' : ''))}>
       <div style={S('display:flex;align-items:flex-start;justify-content:space-between;gap:12px')}>
         <div style={S('min-width:0')}>
           <h1 style={S('margin:0;font-size:' + (m ? 24 : 30) + 'px;line-height:1.15;font-weight:600;letter-spacing:-0.03em;overflow-wrap:anywhere')}>{p.name}</h1>
@@ -93,7 +93,7 @@ function Body({ p, m, today, openMember, onDemo }: { p: Props; m: boolean; today
   );
   /** Services, Team and Portfolio, like a phone's segmented switch. Team is left out when the salon lists nobody. */
   const tabKeys = (['services', ...(p.team.length ? ['team' as const] : []), 'portfolio'] as const);
-  const tabs = <Tabs m={m} label="Show services, team or portfolio" value={tabKeys.includes(tab as never) ? tab : 'services'} onChange={(k) => { switched.current = true; setTab(k); }} style={m ? ';margin-bottom:-8px' : ''}
+  const tabs = <Tabs m={m} label="Show services, team or portfolio" value={tabKeys.includes(tab as never) ? tab : 'services'} onChange={(k) => { switched.current = true; setTab(k); }} style={m ? ';margin-bottom:-4px' : ''}
     tabs={tabKeys.map((k) => [k, k === 'services' ? 'Services' : k === 'team' ? 'Team' : 'Portfolio'] as const)} />;
   // The whole menu under category headings, with search, a category jump row and "Show all" so a long menu stays short.
   const services = (
