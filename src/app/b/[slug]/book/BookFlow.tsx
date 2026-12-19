@@ -522,10 +522,10 @@ export function BookFlow(p: Props) {
       </>)}
       {!(acct && acct.phone) && !(au.open && wide) && <Field label="Phone" htmlFor="bk-phone"><input id="bk-phone" type="tel" inputMode="tel" autoComplete="tel" value={form.phone} onChange={(e) => { setForm({ ...form, phone: phoneInput(e.target.value) }); setError(''); }} placeholder="Required" style={FIELD_IN} /></Field>}
       <Field label="Notes for the salon" htmlFor="bk-notes"><textarea id="bk-notes" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder="Optional" rows={3} style={{ ...FIELD_IN, resize: 'none' }} /></Field>
-      {!(au.open && wide) && <div style={S('display:flex;flex-direction:column;border:1px solid #E6E8EC;border-radius:24px;padding:0 16px;background:#FFFFFF')}>
+      {!(au.open && wide) && <div style={S('display:flex;flex-direction:column;border:1px solid #E6E8EC;border-radius:16px;padding:0 16px;background:#FFFFFF')}>
         <SwitchRow id="bk-mk" title="Send me offers and news" sub={`An occasional email from ${p.name}. You can unsubscribe at any time.`} on={mk} green toggle={() => { setMk(!mk); setError(''); }} last={!mk} />
       </div>}
-      {!acct && !(au.open && wide) && <div style={S('display:flex;flex-direction:column;border:1px solid #E6E8EC;border-radius:24px;padding:0 16px;background:#FFFFFF')}>
+      {!acct && !(au.open && wide) && <div style={S('display:flex;flex-direction:column;border:1px solid #E6E8EC;border-radius:16px;padding:0 16px;background:#FFFFFF')}>
         <SwitchRow id="bk-save" title="Save my details for next time" sub="Create an account so you can skip this step on your next booking." on={save} green toggle={() => { setSave(!save); setError(''); }} last />
         <Collapse open={save}><div ref={pwRef} style={S('padding:14px 0 16px;border-top:1px solid #EEF0F3')}><LabelledField id="bk-pw" label="Choose a password"><PasswordInput id="bk-pw" value={savePw} onChange={(v) => { setSavePw(v); setError(''); }} show={showPw} onToggle={() => setShowPw(!showPw)} placeholder="At least 8 characters" autoComplete="new-password" /></LabelledField></div></Collapse>
       </div>}
@@ -557,7 +557,8 @@ export function BookFlow(p: Props) {
     </div>
   );
 
-  const noneChosen = here === 'services' && sel.length === 0;
+  // Continue stays grey until this step's choice is made, the same on every step that needs one.
+  const noneChosen = (here === 'services' && sel.length === 0) || (here === 'team' && (!who || noOne)) || (here === 'time' && !slotKey);
   const primaryLabel = here === 'summary' ? (busy ? (p.autoConfirm ? 'Booking…' : 'Sending…') : p.autoConfirm ? 'Confirm booking' : 'Request booking') : 'Continue';
   const primary = () => (here === 'summary' ? confirm() : forward());
   const barOpen = sel.length > 0 && here !== 'summary';

@@ -82,8 +82,8 @@ export function MenuList<T extends Item>({ items, cats, m, render, after, open =
   return (
     <div ref={root} style={S('display:flex;flex-direction:column;gap:' + (m ? 18 : 22) + 'px;flex:0 0 auto')}>
       {chips && (
-        <div ref={bar} style={S('position:sticky;top:-' + top + 'px;z-index:3;display:flex;flex-direction:column;gap:10px;background:#F4F5F7;margin:-4px -' + gutter + 'px -2px;padding:12px ' + gutter + 'px')}>
-            <div role="group" className="hscroll" aria-label="Jump to a category" style={S('display:flex;gap:8px;overflow-x:auto;margin:0 -' + gutter + 'px;padding:0 ' + gutter + 'px')}>
+        <div ref={bar} style={S('position:sticky;top:-' + top + 'px;z-index:3;display:flex;flex-direction:column;gap:10px;background:#F4F5F7;margin:-12px -' + gutter + 'px -2px;padding:12px ' + gutter + 'px')}>
+            <div role="group" className={m ? 'hscroll' : undefined} aria-label="Jump to a category" style={S(m ? 'display:flex;gap:8px;overflow-x:auto;margin:0 -' + gutter + 'px;padding:0 ' + gutter + 'px' : 'display:flex;flex-wrap:wrap;gap:8px')}>
               {cats.map((c) => <button key={c} type="button" onClick={() => jump(c)} aria-pressed={active === c} style={S(filterChipCss(active === c, m) + ';height:38px')}>{c}</button>)}
             </div>
         </div>
