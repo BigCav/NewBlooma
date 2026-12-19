@@ -119,7 +119,8 @@ function Body({ p, m, today, openMember, onDemo }: { p: Props; m: boolean; today
     <section aria-label="Portfolio" style={S('display:grid;grid-template-columns:repeat(' + (m ? 2 : 3) + ',minmax(0,1fr));gap:' + (m ? 10 : 12) + 'px;flex:0 0 auto')}>
       {p.photos.length
         ? p.photos.map((src, i) => <Photo key={src} src={src} n={i + 1} first={i < 4} style="aspect-ratio:1" />)
-        : TILES.map(([k, n], i) => <Tile key={k} label={n} style={i === 0 ? 'grid-column:span 2;aspect-ratio:16/10' : 'aspect-ratio:1'} />)}
+        // On a computer the wide first tile takes the height of the square beside it, so the two rows meet with no gap.
+        : TILES.map(([k, n], i) => <Tile key={k} label={n} style={i === 0 ? 'grid-column:span 2' + (m ? ';aspect-ratio:16/10' : '') : 'aspect-ratio:1'} />)}
     </section>
   );
   const shownTab = tab === 'team' && p.team.length ? 'team' : tab;
