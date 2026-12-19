@@ -8,7 +8,7 @@ import { useRouter } from 'next/navigation';
 import { DayStrip, TimeGrid } from '@/components/DayTimePicker';
 import { Avatar, BACK, BLACK, FIELD_IN, Field, FieldError, Icon, INPUT, LabelledField, OUTLINE, PasswordInput, RING, SwitchRow, dim } from '@/components/ui';
 import { MONTHS_FULL, addDaysYmd, dayInfo } from '@/lib/cal';
-import { clockStr, clock12, duration, makeMoney, plural, timeRange } from '@/lib/display';
+import { clockStr, clock12, duration, makeMoney, timeRange } from '@/lib/display';
 import { firstName } from '@/lib/people';
 import { checkPhone, phoneInput } from '@/lib/phone';
 import { TONE } from '@/lib/tones';
@@ -18,6 +18,7 @@ import { AcctChip } from '../SalonHeader';
 import { OpenPill, areaOf } from '../parts';
 import { MenuList } from '../MenuList';
 import { BookSkeleton } from '../BookSkeleton';
+import { SummaryBar, SvcPick } from './pick';
 import { useAppEnter } from '@/components/Motion';
 import { requestClientReset } from '../account/actions';
 import { clientSignIn, firstFreeDay, nextAvailable, publicBook, publicSlots, publicWaitlist, type Account, type Slot } from './actions';
@@ -74,40 +75,6 @@ function Overlay({ open, children }: { open: boolean; children: ReactNode }) {
   const { mounted, leaving } = usePresence(open, 240);
   if (!mounted) return null;
   return <div className={leaving ? 'bk-page-out' : 'bk-page-in'} style={S('position:fixed;top:0;right:0;bottom:0;left:0;z-index:60;background:#F4F5F7')}>{children}</div>;
-}
-
-/** The running total above Continue: slides open when a first service is picked, and the price counts to its new value. */
-function SummaryBar({ open, count, dur, cents, money }: { open: boolean; count: number; dur: number; cents: number; money: (c: number) => string }) {
-  const last = useRef({ count, dur, cents });
-  if (open) last.current = { count, dur, cents };
-  const shown = last.current;
-  const [price, setPrice] = useState(shown.cents);
-  const from = useRef(shown.cents);
-  useEffect(() => {
-    const to = shown.cents, start = from.current;
-    if (start === to || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { from.current = to; setPrice(to); return; }
-    const whole = start % 100 === 0 && to % 100 === 0;
-    const t0 = performance.now(); let raf = 0;
-    const tick = (t: number) => {
-      const k = Math.min(1, (t - t0) / 260), e = 1 - Math.pow(1 - k, 3);
-      const v = start + (to - start) * e;
-      // Whole-dollar prices count in whole dollars; only a price that really has cents shows them on the way.
-      setPrice(whole ? Math.round(v / 100) * 100 : Math.round(v));
-      if (k < 1) raf = requestAnimationFrame(tick); else from.current = to;
-    };
-    raf = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(raf); from.current = to; };
-  }, [shown.cents]);
-  return (
-    <div aria-hidden={!open} style={S('display:grid;transition:grid-template-rows var(--t-base) var(--ease),opacity var(--t-base) var(--ease),margin var(--t-base) var(--ease);grid-template-rows:' + (open ? '1fr' : '0fr') + ';opacity:' + (open ? 1 : 0) + ';margin-bottom:' + (open ? '0' : '-12px'))}>
-      <div style={S('overflow:hidden;min-height:0')}>
-        <div style={S('display:flex;justify-content:space-between;align-items:baseline;gap:12px')}>
-          <span style={S('color:#5E6673;font-size:14px')}>{plural(shown.count, 'service') + ', ' + duration(shown.dur)}</span>
-          <span style={S('font-size:20px;font-weight:600;letter-spacing:-0.02em;font-variant-numeric:tabular-nums')}>{money(price)}</span>
-        </div>
-      </div>
-    </div>
-  );
 }
 
 export function BookFlow(p: Props) {
@@ -272,7 +239,9 @@ export function BookFlow(p: Props) {
   const [queue, setQueue] = useState<Kind[]>([]);
   const entry = useRef<{ sel: string[]; who: string }>({ sel: [], who: '' });
   const goto = (k: Kind) => { setError(''); setKind(k); };
-  useEffect(() => { window.scrollTo(0, 0); document.querySelectorAll('.bk-scroll, .step-body').forEach((el) => { el.scrollTop = 0; }); }, [here, done]);
+  // Each new step opens at the top. Not the first one: it opens where the list put it, which is where the loading screen showed it.
+  const opened = useRef(false);
+  useEffect(() => { if (!opened.current) { opened.current = true; return; } window.scrollTo(0, 0); document.querySelectorAll('.bk-scroll, .step-body').forEach((el) => { el.scrollTop = 0; }); }, [here, done]);
   const jump = (k: Kind) => { entry.current = { sel: [...sel], who }; setRet(true); setQueue([]); goto(k); };
 
   const detailsError = () => {
@@ -318,28 +287,9 @@ export function BookFlow(p: Props) {
   };
   // Extras are listed once one of the services they go with is picked.
   const extras = p.addons.filter((a) => a.parents.some((id) => sel.includes(id)));
-  // The whole menu is one list under category headings, like the salon's page. A service picked there (or a category opened from it) is scrolled into view.
-  // Only when it is not already in view, so the list never jumps after it appears; and straight away, while the steps are still fading in.
-  const scrolled = useRef(false);
-  useEffect(() => {
-    if (narrow === null || scrolled.current) return;
-    scrolled.current = true;
-    const id = p.preselect ? 'svc-' + p.preselect : p.openCat && p.openCat !== p.cats[0] ? 'cat-' + p.openCat : '';
-    if (!id) return;
-    let a = 0, b = 0;
-    // Two frames: the step body resets itself to the top on its first frame, so this runs just after that.
-    a = requestAnimationFrame(() => { b = requestAnimationFrame(() => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      const sc = el.closest('.step-body');
-      const box = sc ? sc.getBoundingClientRect() : { top: 0, bottom: window.innerHeight };
-      const r = el.getBoundingClientRect();
-      // The category row sits over the top of the list, about 60px tall.
-      if (r.top >= box.top + 70 && r.bottom <= box.bottom - 8) return;
-      el.scrollIntoView({ block: p.preselect ? 'center' : 'start' });
-    }); });
-    return () => { cancelAnimationFrame(a); cancelAnimationFrame(b); };
-  }, [narrow]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The whole menu is one list under category headings, like the salon's page. A service picked there (or a category opened from it) opens in view,
+  // set before the first paint by the list itself, exactly where the loading screen showed it.
+  const startCat = (p.preselect && p.services.find((x) => x.id === p.preselect)?.cat) || p.openCat || '';
   const whenText = min !== null ? timeRange(clock12(min), clock12(min + totalDur)) : '';
   const whenFull = (m: number) => dayInfo(day).full + ', ' + timeRange(clock12(m), clock12(m + totalDur));
 
@@ -391,28 +341,9 @@ export function BookFlow(p: Props) {
   const wide = narrow === false;
   /** A white rounded card, as on the salon's page; picked ones turn solid black like a picked day or time. */
   const card = (on: boolean) => 'transition:background-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease),transform var(--t-fast) var(--ease);display:flex;align-items:flex-start;gap:12px;width:100%;box-sizing:border-box;padding:' + (wide ? '18px 20px' : '16px') + ';border-radius:18px;font:inherit;text-align:left;cursor:pointer;border:1px solid ' + (on ? '#0E1116' : '#E6E8EC') + ';background:' + (on ? '#0E1116' : '#FFFFFF') + ';color:' + (on ? '#FFFFFF' : '#0E1116');
-  const PLUS = <span aria-hidden="true" style={S('flex:0 0 22px;width:22px;height:22px;border-radius:999px;border:1.5px solid #D5D9E0;box-sizing:border-box;display:flex;align-items:center;justify-content:center')}><Icon name="plus" size={12} color="#0E1116" /></span>;
-  const svcRow = (s: Svc, extra: boolean) => {
-    const on = sel.includes(s.id);
-    const grey = on ? '#C9CED6' : '#5E6673';
-    return (
-      <button key={s.id} id={'svc-' + s.id} type="button" onClick={() => toggle(s.id)} aria-pressed={on} aria-label={`${s.name}, ${extra ? 'add ' : ''}${duration(s.dur)}, ${money(s.cents)}`} className="s-card" style={S(card(on))}>
-        <span style={S('flex:1 1 auto;min-width:0;display:flex;flex-direction:column')}>
-          <span style={S('display:flex;align-items:flex-start;gap:12px')}>
-            <span style={S('flex:1 1 auto;min-width:0;display:flex;flex-direction:column')}>
-              <span style={S('font-size:15px;font-weight:500;line-height:1.35;overflow-wrap:anywhere')}>{s.name}</span>
-              {!!s.desc && <span style={S('margin-top:3px;font-size:13.5px;line-height:1.4;overflow-wrap:anywhere;color:' + grey)}>{s.desc}</span>}
-            </span>
-            {on ? <span className="tp-pop" style={S('display:flex;flex:0 0 auto')}>{TICK_ON}</span> : PLUS}
-          </span>
-          <span style={S('margin-top:8px;display:flex;align-items:baseline;justify-content:space-between;gap:12px')}>
-            <span style={S('font-size:13.5px;color:' + grey)}>{s.dur > 0 ? (extra ? '+' : '') + duration(s.dur) : ''}</span>
-            <span style={S('flex:0 0 auto;font-size:15px;font-weight:600')}>{(extra ? '+' : '') + money(s.cents)}</span>
-          </span>
-        </span>
-      </button>
-    );
-  };
+  /** Taps so far: a service picked before this page opened shows its tick at once; one the customer taps pops its tick in. */
+  const tapped = useRef(false);
+  const svcRow = (s: Svc, extra: boolean) => <SvcPick key={s.id} s={s} price={money(s.cents)} on={sel.includes(s.id)} extra={extra} wide={wide} pop={tapped.current} onToggle={() => { tapped.current = true; toggle(s.id); }} />;
   const groupHead = (text: string, id?: string) => <h3 id={id} style={S('margin:0 0 2px;font-size:' + (wide ? 18 : 16) + 'px;font-weight:600;letter-spacing:-0.01em;scroll-margin-top:8px')}>{text}</h3>;
   const groups = (p.cats.length ? p.cats : ['']).map((c) => ({ c, list: p.services.filter((s) => !p.cats.length || s.cat === c) })).filter((g) => g.list.length);
   /** White panel for pickers whose own tiles are grey (closed days, taken times), so they still show on the grey page. */
@@ -435,7 +366,7 @@ export function BookFlow(p: Props) {
 
   const body: ReactNode = here === 'services' ? (
     <div style={S('display:flex;flex-direction:column;gap:' + (wide ? 28 : 22) + 'px')}>
-      <MenuList items={p.services} cats={p.cats} m={!wide} gutter={wide ? 0 : 20} top={wide ? 0 : 4} around={wide ? 19 : 26} open={sel} render={(s) => svcRow(s, false)} after={(c) => {
+      <MenuList items={p.services} cats={p.cats} m={!wide} gutter={wide ? 0 : 20} top={wide ? 0 : 4} around={wide ? 19 : 26} open={sel} start={startCat ? { cat: startCat, id: p.preselect || undefined } : undefined} render={(s) => svcRow(s, false)} after={(c) => {
         // An extra shows under the first category that holds a picked service it goes with, so it sits next to that service.
         const gi = groups.findIndex((x) => x.c === c);
         const mine = extras.filter((a) => groups.findIndex((x) => x.list.some((v) => sel.includes(v.id) && a.parents.includes(v.id))) === gi);
@@ -640,7 +571,7 @@ export function BookFlow(p: Props) {
     );
     return (<>
       <div className="cal-root bk-root" style={S(`height:100dvh;box-sizing:border-box;background:#F4F5F7;padding:20px 20px 40px;display:flex;flex-direction:column;overflow:hidden;${fontCss}`)}>
-        <StepShell topOnStep step={stepNo} titles={titles} headerExtra={waitBtn} onBack={back} onClose={home} error={error} summary={summaryLine}
+        <StepShell topOnStep keepFirst step={stepNo} titles={titles} headerExtra={waitBtn} onBack={back} onClose={home} error={error} summary={summaryLine}
           actions={here === 'summary' ? [] : [{ label: primaryLabel, onClick: primary, disabled: noneChosen, grey: noneChosen }]}
           bar={here === 'summary' ? <button type="button" onClick={primary} disabled={busy} style={S(BLACK + ';width:100%;flex:0 0 auto' + dim(busy))}>{primaryLabel}</button> : undefined}>
           {body}

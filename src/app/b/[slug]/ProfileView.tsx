@@ -16,6 +16,7 @@ import { MenuList } from './MenuList';
 import { Tabs } from './Tabs';
 import { ART } from './art';
 import { StaffSheet, type Member } from './StaffSheet';
+import { savePre } from './book/pick';
 
 type Props = {
   /** The salon's own pictures, shown in a strip after the list when it has added any. */
@@ -247,6 +248,8 @@ export function ProfileView(p: Props) {
     f(); mq.addEventListener('change', f);
     return () => mq.removeEventListener('change', f);
   }, []);
+  // The menu, for the booking steps' loading screen to draw straight away.
+  useEffect(() => { savePre({ slug: p.slug, cats: p.cats, services: p.services.map((s) => ({ id: s.id, name: s.name, desc: s.desc, cat: s.cat, dur: s.dur, price: s.price })) }); }, [p.slug]); // eslint-disable-line react-hooks/exhaustive-deps
   // Coming back from the booking steps: slide in from the left, with the profile that was open still open.
   const [ret, setRet] = useState(false);
   useLayoutEffect(() => {

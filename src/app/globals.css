@@ -378,5 +378,6 @@ html:has(.find-layer:not(.layer-ghost)){overflow:hidden}
 .bk-close{animation:bkClose .17s var(--ease) forwards;pointer-events:none}
 .bk-return{animation:bkReturn var(--t-slow) var(--ease) both}
 .bk-return [data-layer]{animation:none !important}
+.layer-still[data-layer]{animation:none}
 @media (prefers-reduced-motion:reduce){.bk-close,.bk-return{animation:none !important}}
 @media (prefers-reduced-motion:reduce){.bk-push,.bk-leave,.bk-fade,.tab-in,.card-in{animation:none !important}.tab-pill,.svc-pick{transition:none}}

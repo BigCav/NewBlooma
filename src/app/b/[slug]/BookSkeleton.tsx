@@ -2,7 +2,12 @@
 // What shows the moment a client taps a service or Book now, while the booking steps load. On a phone it is built from the very same
 // step frame as the real first step (header, step bar, title, the pinned category row, the bottom bar), with grey
 // placeholders where the services go, so when the real step replaces it nothing moves; it only fills in.
-import { useSearchParams } from 'next/navigation';
+// Opened from the salon's page it already knows the menu, so it draws the real category row and service cards, with the picked one ticked
+// and in view, through the same list and card the step uses: the step then lands on exactly the same picture.
+import { useLayoutEffect, useState } from 'react';
+import { useParams, useSearchParams } from 'next/navigation';
+import { MenuList } from './MenuList';
+import { SummaryBar, SvcPick, readPre, type Pre } from './book/pick';
 import { BLACK } from '@/components/ui';
 import { S } from '../../(dash)/calendar/s';
 import { StepShell } from '../../(dash)/calendar/wizardUi';
@@ -16,9 +21,18 @@ const chips = (h: number, ws: number[]) => <div style={S('display:flex;gap:8px')
 
 export function BookSkeleton({ slide = true, picked }: { slide?: boolean; picked?: boolean }) {
   // A service tapped on the salon's page arrives already chosen, so the real step shows its running total above Continue: keep room for it.
-  const sp = useSearchParams();
-  const chosen = picked ?? !!sp?.get('service');
-  const total = chosen && <div style={S('display:flex;justify-content:space-between;align-items:center;height:28px')}><div className="sk" style={S('width:118px;height:14px;border-radius:999px')} /><div className="sk" style={S('width:48px;height:22px;border-radius:8px')} /></div>;
+  const sp = useParams<{ slug: string }>();
+  const q = useSearchParams();
+  const [pre, setPre] = useState<Pre | null>(null);
+  useLayoutEffect(() => { if (sp?.slug) setPre(readPre(String(sp.slug))); }, [sp?.slug]);
+  const pickId = q?.get('service') ?? '';
+  const pick = pre?.services.find((s) => s.id === pickId);
+  const chosen = picked ?? !!q?.get('service');
+  const openCat = q?.get('cat') ?? '';
+  const startCat = pick?.cat || (pre?.cats.includes(openCat) ? openCat : '');
+  const menu = (wide: boolean) => pre && <MenuList items={pre.services} cats={pre.cats} m={!wide} gutter={wide ? 0 : 20} top={wide ? 0 : 4} around={wide ? 19 : 26} open={pick ? [pick.id] : []}
+    start={startCat ? { cat: startCat, id: pick?.id } : undefined} render={(s) => <SvcPick s={s} price={s.price} on={s.id === pick?.id} wide={wide} pop={false} />} />;
+  const total = pick ? <SummaryBar open count={1} dur={pick.dur} cents={1} money={() => pick.price} /> : chosen && <div style={S('display:flex;justify-content:space-between;align-items:center;height:28px')}><div className="sk" style={S('width:118px;height:14px;border-radius:999px')} /><div className="sk" style={S('width:48px;height:22px;border-radius:8px')} /></div>;
   const steps = <div style={S('display:flex;gap:6px')}>{TITLES.map((t, i) => <span key={t} style={S('flex:1 1 0;height:4px;border-radius:999px;background:' + (i === 0 ? '#0E1116' : '#E6E8EC'))} />)}</div>;
   return (
     <div aria-busy="true" aria-label="Loading booking" className={slide ? 'bk-push' : undefined}>
@@ -26,7 +40,7 @@ export function BookSkeleton({ slide = true, picked }: { slide?: boolean; picked
       <div className="only-m cal-root" style={S(`height:100dvh;box-sizing:border-box;background:#F4F5F7;padding:20px 20px 40px;flex-direction:column;overflow:hidden;${FONT}`)}>
         <StepShell step={0} titles={TITLES} onBack={noop} onClose={noop} actions={[]} summary={total}
           bar={<button type="button" disabled tabIndex={-1} style={S(BLACK + ';width:100%;flex:0 0 auto;height:52px;cursor:default' + (chosen ? '' : ';background:#E6E8EC;color:#8A93A0'))}>Continue</button>}>
-          <div style={S('display:flex;flex-direction:column;gap:18px;flex:0 0 auto')}>
+          {pre ? <div style={S('display:flex;flex-direction:column;gap:22px')}>{menu(false)}</div> : <div style={S('display:flex;flex-direction:column;gap:18px;flex:0 0 auto')}>
             <div style={S('display:flex;flex-direction:column;gap:10px;margin:-12px -20px -4px;padding:12px 20px')}>
               {chips(38, [62, 86, 70, 150])}
             </div>
@@ -34,7 +48,7 @@ export function BookSkeleton({ slide = true, picked }: { slide?: boolean; picked
               <div className="sk" style={S('width:64px;height:20px;margin:1px 0 3px;border-radius:8px')} />
               {card()}{card()}{card()}{card()}{card()}
             </div>
-          </div>
+          </div>}
         </StepShell>
       </div>
       {/* Computer: the same header, step bar, title and "Your booking" card as the real page. */}
@@ -51,10 +65,10 @@ export function BookSkeleton({ slide = true, picked }: { slide?: boolean; picked
           <div style={S('display:flex;flex-wrap:wrap;align-items:flex-start;gap:24px')}>
             <div style={S('flex:999 1 400px;min-width:0;display:flex;flex-direction:column;gap:20px')}>
               <h1 style={S('margin:0;font-size:30px;line-height:1.15;font-weight:600;letter-spacing:-0.03em')}>Choose your services</h1>
-              <div style={S('display:flex;flex-direction:column;gap:22px')}>
+              {pre ? <div style={S('display:flex;flex-direction:column;gap:28px')}>{menu(true)}</div> : <div style={S('display:flex;flex-direction:column;gap:22px')}>
                 <div style={S('display:flex;flex-direction:column;gap:10px;margin:-12px 0 -15px;padding:12px 0')}>{chips(38, [62, 86, 70, 150])}</div>
                 <div style={S('display:flex;flex-direction:column;gap:10px')}><div className="sk" style={S('width:70px;height:22px;margin:1px 0 3px;border-radius:8px')} />{card(112)}{card(112)}{card(112)}{card(112)}</div>
-              </div>
+              </div>}
             </div>
             <div style={S('flex:1 1 320px;max-width:380px;min-width:0;box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:18px')}>
               <div style={S('font-size:20px;font-weight:600;letter-spacing:-0.02em')}>Your booking</div>

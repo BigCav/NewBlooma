@@ -42,7 +42,9 @@ export const ICONS = {
 export type StepAction = { label: string; onClick: () => void; secondary?: boolean; disabled?: boolean; grey?: boolean };
 
 /** Header with back, close and progress; a scrolling body; and a bottom bar pinned to the foot of the page. */
-export function StepShell({ step, titles, onBack, onClose, error, summary, actions, children, plain, bar, headerExtra, topOnStep }: {
+export function StepShell({ step, titles, onBack, onClose, error, summary, actions, children, plain, bar, headerExtra, topOnStep, keepFirst }: {
+  /** The first step keeps the scroll its content set before the first paint (a list opening on a chosen item). */
+  keepFirst?: boolean;
   topOnStep?: boolean; headerExtra?: React.ReactNode; bar?: React.ReactNode; plain?: boolean; step: number; titles: string[]; onBack: () => void; onClose: () => void; error?: string; summary?: React.ReactNode; actions: StepAction[]; children: React.ReactNode;
 }) {
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -52,8 +54,11 @@ export function StepShell({ step, titles, onBack, onClose, error, summary, actio
   if (trip.current.step !== step) trip.current = { step, dir: step < trip.current.step ? 'bk-slide-b' : 'bk-slide-f' };
   const dir = trip.current.dir;
   // Each new step opens at the top of its body: set before the first paint, and again on the next frame in case the new content settles late.
+  const firstRun = useRef(true);
   useLayoutEffect(() => {
-    if (!topOnStep) return;
+    const skip = firstRun.current && keepFirst;
+    firstRun.current = false;
+    if (!topOnStep || skip) return;
     const el = bodyRef.current; if (el) el.scrollTop = 0;
     const id = requestAnimationFrame(() => { if (bodyRef.current) bodyRef.current.scrollTop = 0; });
     return () => cancelAnimationFrame(id);

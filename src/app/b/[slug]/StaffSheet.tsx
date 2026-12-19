@@ -15,6 +15,8 @@ import { keep, kept } from './returning';
 export type Member = { id: string; name: string; role: string; photo: string | null; bio: string; svc: string[]; rating: { avg: number; count: number }; reviews: Review[] };
 
 export function StaffSheet({ t, slug, salon, services, bookable, drawer, restore, onClose }: { t: Member; slug: string; salon: string; services: Svc[]; bookable: boolean; drawer: boolean; restore?: boolean; onClose: () => void }) {
+  /** Put back open on the way back from booking: it is already there, so it never slides in, not even when the return's own animation ends. */
+  const [still] = useState(() => !!restore);
   const mine = services.filter((s) => t.svc.includes(s.id));
   const canBook = bookable && mine.length > 0;
   const [next, setNext] = useState<string | null | undefined>(undefined);
@@ -80,7 +82,7 @@ export function StaffSheet({ t, slug, salon, services, bookable, drawer, restore
     </div>
   );
   return (
-    <div role="dialog" data-layer="right" aria-label={t.name + ', profile'} style={S(PAGE)}>
+    <div role="dialog" data-layer="right" className={still ? 'layer-still' : undefined} aria-label={t.name + ', profile'} style={S(PAGE)}>
       <ScreenHeader onBack={onClose} backLabel="Back" style={'transition:border-color var(--t-base) var(--ease)' + (stuck ? '' : ';border-bottom-color:transparent')}
         title={<span aria-hidden={!stuck} style={S('display:block;transition:opacity var(--t-base) var(--ease);opacity:' + (stuck ? 1 : 0))}>{t.name}</span>}
         sub={<span aria-hidden={!stuck} style={S('display:block;transition:opacity var(--t-base) var(--ease);opacity:' + (stuck ? 1 : 0))}>{t.role}</span>} />

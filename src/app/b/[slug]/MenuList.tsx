@@ -24,7 +24,7 @@ function scrollerOf(el: HTMLElement | null): HTMLElement | Window {
   return window;
 }
 
-export function MenuList<T extends Item>({ items, cats, m, render, after, open = [], gutter = 20, top = 0, memo, around = 16 }: {
+export function MenuList<T extends Item>({ items, cats, m, render, after, open = [], gutter = 20, top = 0, memo, around = 16, start }: {
   items: T[]; cats: string[]; m: boolean;
   /** One service's card. */
   render: (s: T) => ReactNode;
@@ -40,6 +40,9 @@ export function MenuList<T extends Item>({ items, cats, m, render, after, open =
   memo?: { slug: string; key: string };
   /** The space above the category row on this page; the same space is left below it, so the row sits evenly between what comes before and after. */
   around?: number;
+  /** Where the list opens: this category's chip lit and its heading just under the chips, with this service (if any) in view.
+   *  Set before the first paint, so the list never shows somewhere else first and then jumps. */
+  start?: { cat: string; id?: string };
 }) {
   const [shown, setShown] = useState<Record<string, boolean>>({});
   const memoKey = memo ? 'bk-shown:' + memo.key : '';
@@ -50,7 +53,7 @@ export function MenuList<T extends Item>({ items, cats, m, render, after, open =
     try { const v = JSON.parse(kept(memoKey) ?? '{}'); if (v && typeof v === 'object') { still.current = true; setShown(v); } } catch { /* nothing kept */ }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const setOpen = (c: string, on: boolean) => { still.current = false; const next = { ...shown, [c]: on }; setShown(next); if (memoKey) keep(memoKey, JSON.stringify(next)); };
-  const [active, setActive] = useState(cats[0] ?? '');
+  const [active, setActive] = useState(start?.cat && cats.includes(start.cat) ? start.cat : cats[0] ?? '');
   const root = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   /** While a chip's jump is scrolling, the scroll does not move the highlight. */
@@ -74,6 +77,31 @@ export function MenuList<T extends Item>({ items, cats, m, render, after, open =
     return () => sc.removeEventListener('scroll', onScroll);
   }, [chips, cats.join('|')]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const chipRow = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const r = root.current;
+    if (!start?.cat || !chips || !r || r.getClientRects().length === 0) return;
+    // The lit chip in view, without sliding the row.
+    const row = chipRow.current, chip = row?.querySelector<HTMLElement>('[aria-pressed=true]');
+    if (row && chip) { const a = row.getBoundingClientRect(), b = chip.getBoundingClientRect(); if (b.right > a.right - 20) row.scrollLeft += b.right - a.right + 20; }
+    if (start.cat === cats[0] && !start.id) return;
+    const h = r.querySelector<HTMLElement>('#' + CSS.escape(headId(start.cat)));
+    if (!h) return;
+    const found = scrollerOf(r);
+    const sc = found instanceof HTMLElement ? found : null;
+    const win = !sc;
+    const by = (d: number) => { if (!d) return; if (win) window.scrollTo({ top: window.scrollY + d, behavior: 'instant' as ScrollBehavior }); else if (sc) sc.scrollTop += d; };
+    const viewTop = sc ? sc.getBoundingClientRect().top : 0;
+    // The heading where tapping its chip puts it (its scroll-margin-top).
+    if (start.cat !== cats[0]) by(h.getBoundingClientRect().top - (viewTop + 72));
+    const card = start.id ? r.querySelector<HTMLElement>('#' + CSS.escape('svc-' + start.id)) : null;
+    if (!card) return;
+    // A service further down its category: scroll on just enough to show it whole, keeping it below the chips.
+    const viewBottom = (sc ? sc.getBoundingClientRect().bottom : window.innerHeight) - 16;
+    const c = card.getBoundingClientRect(), barBottom = bar.current?.getBoundingClientRect().bottom ?? viewTop;
+    if (c.bottom > viewBottom) by(Math.min(c.bottom - viewBottom, c.top - (barBottom + 8)));
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   const jump = (c: string) => {
     setActive(c);
     hold.current = Date.now() + 900;
@@ -85,7 +113,7 @@ export function MenuList<T extends Item>({ items, cats, m, render, after, open =
     <div ref={root} style={S('display:flex;flex-direction:column;gap:' + (m ? 18 : 22) + 'px;flex:0 0 auto')}>
       {chips && (
         <div ref={bar} style={S('position:sticky;top:-' + top + 'px;z-index:3;display:flex;flex-direction:column;gap:10px;background:#F4F5F7;margin:-12px -' + gutter + 'px ' + (around - 12 - (m ? 18 : 22)) + 'px;padding:12px ' + gutter + 'px')}>
-            <div role="group" className={m ? 'hscroll' : undefined} aria-label="Jump to a category" style={S(m ? 'display:flex;gap:8px;overflow-x:auto;margin:0 -' + gutter + 'px;padding:0 ' + gutter + 'px' : 'display:flex;flex-wrap:wrap;gap:8px')}>
+            <div ref={chipRow} role="group" className={m ? 'hscroll' : undefined} aria-label="Jump to a category" style={S(m ? 'display:flex;gap:8px;overflow-x:auto;margin:0 -' + gutter + 'px;padding:0 ' + gutter + 'px' : 'display:flex;flex-wrap:wrap;gap:8px')}>
               {cats.map((c) => <button key={c} type="button" onClick={() => jump(c)} aria-pressed={active === c} style={S(filterChipCss(active === c, m) + ';height:38px')}>{c}</button>)}
             </div>
         </div>
