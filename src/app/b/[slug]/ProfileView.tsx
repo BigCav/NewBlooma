@@ -231,8 +231,9 @@ export function ProfileView(p: Props) {
   const [ret, setRet] = useState(false);
   useLayoutEffect(() => {
     let back: string | null = null, was: string | null = null;
-    try { back = sessionStorage.getItem('bk-back'); was = sessionStorage.getItem('bk-who'); sessionStorage.removeItem('bk-back'); } catch { /* private mode */ }
-    if (back !== p.slug) return;
+    let open: string | null = null;
+    try { back = sessionStorage.getItem('bk-back'); open = sessionStorage.getItem('bk-open'); was = sessionStorage.getItem('bk-who'); sessionStorage.removeItem('bk-back'); sessionStorage.removeItem('bk-open'); } catch { /* private mode */ }
+    if (back !== p.slug && open !== p.slug) return;
     setRet(true);
     if (was && p.team.some((t) => t.id === was)) setWho(was);
     const id = window.setTimeout(() => setRet(false), 700);

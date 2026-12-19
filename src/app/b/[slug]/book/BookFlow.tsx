@@ -2,7 +2,7 @@
 // The customer checkout: services, team member, time, details, summary. The step screens are the same ones the salon uses in its own "new appointment" sheet.
 // On a computer it is a page (steps on the left, "Your booking" on the right); on a phone it is a full-screen step flow with the button pinned at the bottom.
 // Changing the services or the team member from the summary sends the customer back through the time step before the summary, because lengths and availability change.
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { DayStrip, TimeGrid } from '@/components/DayTimePicker';
@@ -117,12 +117,11 @@ export function BookFlow(p: Props) {
   const from = useRef<string | null>(null);
   useEffect(() => {
     try { from.current = sessionStorage.getItem('bk-from'); sessionStorage.removeItem('bk-from'); } catch { /* private mode */ }
-    // The phone's back gesture leaves the same way, so the salon page still slides back in.
-    const pop = () => { try { sessionStorage.setItem('bk-back', p.slug); } catch { /* private mode */ } };
-    // Capture, so this runs before the router's own listener, which can draw the salon page straight away.
-    window.addEventListener('popstate', pop, true);
-    return () => window.removeEventListener('popstate', pop, true);
   }, [p.slug]);
+  // While the steps are open this marks it, so the salon page knows it is being returned to however the customer leaves (close, back button or the phone's
+  // back gesture). The mark is cleared after the next page has drawn, so a later visit to the salon page does not replay the slide.
+  useLayoutEffect(() => { try { sessionStorage.setItem('bk-open', p.slug); } catch { /* private mode */ } }, [p.slug]);
+  useEffect(() => () => { try { sessionStorage.removeItem('bk-open'); } catch { /* private mode */ } }, []);
   const leaving = useRef(false);
   const home = () => {
     if (leaving.current) return;
