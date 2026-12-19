@@ -1,6 +1,6 @@
 'use client';
 // What shows the moment a client taps a service or Book now, while the booking steps load. On a phone it is built from the very same
-// step frame as the real first step (header, step bar, title, the pinned search and category row, the bottom bar), with grey
+// step frame as the real first step (header, step bar, title, the pinned category row, the bottom bar), with grey
 // placeholders where the services go, so when the real step replaces it nothing moves; it only fills in.
 import { useSearchParams } from 'next/navigation';
 import { BLACK } from '@/components/ui';
@@ -28,7 +28,6 @@ export function BookSkeleton({ slide = true, picked }: { slide?: boolean; picked
           bar={<button type="button" disabled tabIndex={-1} style={S(BLACK + ';width:100%;flex:0 0 auto;height:52px;cursor:default' + (chosen ? '' : ';background:#E6E8EC;color:#8A93A0'))}>Continue</button>}>
           <div style={S('display:flex;flex-direction:column;gap:18px;flex:0 0 auto')}>
             <div style={S('display:flex;flex-direction:column;gap:10px;margin:0 -20px;padding:8px 20px 10px')}>
-              <div className="sk" style={S('height:46px;border-radius:999px')} />
               {chips(38, [62, 86, 70, 150])}
             </div>
             <div style={S('display:flex;flex-direction:column;gap:10px')}>
@@ -53,7 +52,7 @@ export function BookSkeleton({ slide = true, picked }: { slide?: boolean; picked
             <div style={S('flex:999 1 400px;min-width:0;display:flex;flex-direction:column;gap:20px')}>
               <h1 style={S('margin:0;font-size:30px;line-height:1.15;font-weight:600;letter-spacing:-0.03em')}>Choose your services</h1>
               <div style={S('display:flex;flex-direction:column;gap:22px')}>
-                <div style={S('display:flex;flex-direction:column;gap:10px;padding:8px 0 10px')}><div className="sk" style={S('height:48px;border-radius:999px')} />{chips(38, [62, 86, 70, 150])}</div>
+                <div style={S('display:flex;flex-direction:column;gap:10px;padding:8px 0 10px')}>{chips(38, [62, 86, 70, 150])}</div>
                 <div style={S('display:flex;flex-direction:column;gap:10px')}><div className="sk" style={S('width:70px;height:22px;margin:1px 0 3px;border-radius:8px')} />{card(112)}{card(112)}{card(112)}{card(112)}</div>
               </div>
             </div>

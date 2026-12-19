@@ -12,6 +12,7 @@ import { S } from '../../(dash)/calendar/pickers';
 import type { BookingRow } from './account/AccountView';
 import { CARD, OpenPill, ReviewCard, ServiceCard, Stars, areaOf, bookHref, type Review, type Svc } from './parts';
 import { MenuList } from './MenuList';
+import { Tabs } from './Tabs';
 import { ART } from './art';
 import { StaffSheet, type Member } from './StaffSheet';
 
@@ -46,6 +47,7 @@ function Body({ p, m, today, openMember, onDemo }: { p: Props; m: boolean; today
   const demo = !!p.demo;
   /** Which list the switch under the salon's name shows. */
   const [tab, setTab] = useState<'services' | 'team' | 'portfolio'>('services');
+  const switched = useRef(false);
   const hoursKnown = !demo || p.demo!.hoursKnown;
   /** Book now: a link on a real page, a button that opens the preview note on a preview page. */
   const bookBtn = (style: string, label: ReactNode) => demo ? <button type="button" onClick={onDemo} style={S(style + (style.includes('padding') ? '' : ';width:100%'))}>{label}</button> : <Link href={book()} style={S(style)}>{label}</Link>;
@@ -75,16 +77,8 @@ function Body({ p, m, today, openMember, onDemo }: { p: Props; m: boolean; today
   );
   /** Services, Team and Portfolio, like a phone's segmented switch. Team is left out when the salon lists nobody. */
   const tabKeys = (['services', ...(p.team.length ? ['team' as const] : []), 'portfolio'] as const);
-  const tabs = (
-    <div role="tablist" aria-label="Show services, team or portfolio" style={S('position:relative;display:flex;padding:4px;border-radius:999px;background:#E9EBEF;flex:0 0 auto' + (m ? ';margin-bottom:-8px' : ''))}>
-      {/* The white pill slides under the chosen tab. */}
-      <span aria-hidden="true" className="tab-pill" style={{ ...S('position:absolute;top:4px;bottom:4px;left:4px;border-radius:999px;background:#FFFFFF;box-shadow:0 1px 3px rgba(14,17,22,0.12)'), width: `calc((100% - 8px) / ${tabKeys.length})`, transform: `translateX(${Math.max(0, tabKeys.indexOf(tab as never)) * 100}%)` }} />
-      {tabKeys.map((k) => {
-        const on = tab === k;
-        return <button key={k} type="button" role="tab" aria-selected={on} onClick={() => { switched.current = true; setTab(k); }} style={S('position:relative;flex:1 1 0;height:' + (m ? 40 : 44) + 'px;border:0;border-radius:999px;font:inherit;font-size:14.5px;cursor:pointer;background:transparent;transition:color var(--t-base) var(--ease);font-weight:' + (on ? 600 : 500) + ';color:' + (on ? '#0E1116' : '#5E6673'))}>{k === 'services' ? 'Services' : k === 'team' ? 'Team' : 'Portfolio'}</button>;
-      })}
-    </div>
-  );
+  const tabs = <Tabs m={m} label="Show services, team or portfolio" value={tabKeys.includes(tab as never) ? tab : 'services'} onChange={(k) => { switched.current = true; setTab(k); }} style={m ? ';margin-bottom:-8px' : ''}
+    tabs={tabKeys.map((k) => [k, k === 'services' ? 'Services' : k === 'team' ? 'Team' : 'Portfolio'] as const)} />;
   // The whole menu under category headings, with search, a category jump row and "Show all" so a long menu stays short.
   const services = (
     <section aria-label="Services" style={S('flex:0 0 auto')}>
@@ -110,7 +104,6 @@ function Body({ p, m, today, openMember, onDemo }: { p: Props; m: boolean; today
   );
   const shownTab = tab === 'team' && p.team.length ? 'team' : tab;
   // The chosen list eases in each time the tab changes (not on first load, so the page itself does not jump).
-  const switched = useRef(false);
   const list = <div key={shownTab} className={switched.current ? 'tab-in' : undefined} style={S('display:flex;flex-direction:column;flex:0 0 auto')}>{shownTab === 'team' ? team : shownTab === 'portfolio' ? portfolio : services}</div>;
   const rounded = Math.round(p.rating.avg);
   const reviews = p.rating.count > 0 && (

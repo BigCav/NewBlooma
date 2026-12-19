@@ -288,8 +288,8 @@ export function BookFlow(p: Props) {
       const sc = el.closest('.step-body');
       const box = sc ? sc.getBoundingClientRect() : { top: 0, bottom: window.innerHeight };
       const r = el.getBoundingClientRect();
-      // The search box and category row sit over the top of the list, about 130px tall.
-      if (r.top >= box.top + 130 && r.bottom <= box.bottom - 8) return;
+      // The category row sits over the top of the list, about 60px tall.
+      if (r.top >= box.top + 70 && r.bottom <= box.bottom - 8) return;
       el.scrollIntoView({ block: p.preselect ? 'center' : 'start' });
     }); });
     return () => { cancelAnimationFrame(a); cancelAnimationFrame(b); };
