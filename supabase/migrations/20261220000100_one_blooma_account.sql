@@ -1,7 +1,7 @@
 -- One client account for all of Blooma, not one per salon.
 -- The per-salon functions (client_register, client_login, client_session, ...) stay as they are while the live site still calls them.
 -- These versions ignore which salon the client is on. Once the new code is live, accounts that share an email are merged and email
--- becomes unique across Blooma (20261220000200_one_blooma_account_go_live.sql).
+-- becomes unique across Blooma (20261220000300_one_blooma_account_go_live.sql).
 
 -- Is there a Blooma account for this email? The booking steps ask so an existing client signs in instead of registering again.
 create or replace function client_account_exists(p_email text) returns boolean
