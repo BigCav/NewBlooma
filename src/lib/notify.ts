@@ -2,14 +2,12 @@ import 'server-only';
 import { after } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { time12 } from '@/lib/format';
-import { bookingRef } from '@/lib/display';
+import { bookingRef, makeMoney } from '@/lib/display';
 import { firstName } from '@/lib/people';
 import { dateShort } from '@/lib/public';
 import { outstandingForBooking } from '@/lib/forms';
-import { esc, mailShell, mailP, mailNote, mailButton, mailButtonPair, mailDetails, mailLinks, textDetails } from '@/lib/email-layout';
+import { esc, mailShell, mailP, mailNote, mailButton, mailButtonPair, mailDetails, textDetails } from '@/lib/email-layout';
 import { MARKETING_TEMPLATES, composeMarketing } from '@/lib/marketing';
-import { calEventFor, icsUrl } from '@/lib/booking-cal';
-import { googleCalUrl } from '@/lib/ics';
 
 const base = () => process.env.NEXT_PUBLIC_APP_URL ?? '';
 
@@ -29,13 +27,13 @@ type Mail = { subject: string; text: string; html: string; from: string; replyTo
 
 async function compose(r: Row): Promise<Mail | null> {
   const sb = supabaseAdmin();
-  const { data: salon } = await sb.from('salons').select('name,phone,timezone,slug,email').eq('id', r.salon_id).single();
+  const { data: salon } = await sb.from('salons').select('name,phone,timezone,slug,email,currency').eq('id', r.salon_id).single();
   if (!salon) return null;
   if (MARKETING_TEMPLATES.has(r.template)) { const m = await composeMarketing(r, salon); return m && { ...m, from: fromFor(salon.name), replyTo: salon.email || undefined }; }
   let service = '', staffName = '', date = '', time = '', bref = '', clientName = '';
-  let manage = '', token = '', others: string[] = [];
+  let manage = '', others: string[] = [], total = '';
   if (r.booking_id) {
-    const { data: b } = await sb.from('bookings').select('ref_no,starts_at,status,series_id,staff(name),clients(name,reminders),booking_services(services(name))').eq('id', r.booking_id).single();
+    const { data: b } = await sb.from('bookings').select('ref_no,starts_at,status,series_id,staff(name),clients(name,reminders),booking_services(price_cents,services(name))').eq('id', r.booking_id).single();
     if (!b) return null;
     const cancelledTpl = r.template === 'booking_cancelled' || r.template === 'owner_booking_cancelled';
     if (!cancelledTpl && ['cancelled', 'no_show'].includes(b.status)) return null; // nothing to tell them
@@ -47,6 +45,8 @@ async function compose(r: Row): Promise<Mail | null> {
     date = dateShort(b.starts_at, salon.timezone); time = time12(b.starts_at, salon.timezone);
     service = (b as any).booking_services.map((x: any) => x.services.name).join(', ');
     staffName = (b as any).staff?.name ?? '';
+    const cents = ((b as any).booking_services as { price_cents: number | null }[]).reduce((a, x) => a + (x.price_cents ?? 0), 0);
+    if (cents > 0) total = makeMoney(String(salon.currency || 'NZD').trim())(cents);
     const { data: t } = await sb.from('booking_tokens').select('token').eq('booking_id', r.booking_id).eq('purpose', 'manage_booking').maybeSingle();
     // A repeat books or cancels several dates at once, and one email covers all of them.
     const when = (x: string) => `${dateShort(x, salon.timezone)}, ${time12(x, salon.timezone)}`;
@@ -55,14 +55,14 @@ async function compose(r: Row): Promise<Mail | null> {
       const { data: more } = await sb.from('bookings').select('starts_at').eq('series_id', (b as any).series_id).neq('id', r.booking_id).eq('status', 'confirmed').gt('starts_at', new Date().toISOString()).order('starts_at');
       others = ((more ?? []) as { starts_at: string }[]).map((x) => when(x.starts_at));
     }
-    if (t) { manage = `${base()}/manage/${t.token}`; token = t.token; }
+    if (t) manage = `${base()}/manage/${t.token}`;
   }
   const first = firstName(clientName);
-  const visit: [string, string][] = [['Service', service], ['With', staffName], ['Date', date], ['Time', time], ['Booking', bref]];
-  let subject = '', heading = '', intro = '', details: [string, string | null | undefined][] = visit, outro = '', link = manage, cta = 'View or change your appointment';
+  const visit: [string, string][] = [['Service', service], ['With', staffName], ['Date', date], ['Time', time], ['Total', total], ['Booking', bref]];
+  let subject = '', heading = '', intro = '', details: [string, string | null | undefined][] = visit, outro = '', link = manage, cta = 'Manage';
   switch (r.template) {
     case 'booking_confirmation': subject = `Booking confirmed at ${salon.name}`; heading = 'You are booked in'; intro = `Hi ${first}, your appointment is confirmed. Here are the details.`; if (others.length) outro = `This appointment repeats. You are also booked for:\n${others.join('\n')}`; break;
-    case 'booking_cancelled': subject = `Your booking at ${salon.name} was cancelled`; heading = 'Appointment cancelled'; intro = `Hi ${first}, your appointment has been cancelled.`; outro = 'If this was a mistake, or you would like another time, you can book again online.'; link = `${base()}/b/${salon.slug}`; cta = 'Book again';
+    case 'booking_cancelled': details = visit.filter(([l]) => l !== 'Total'); subject = `Your booking at ${salon.name} was cancelled`; heading = 'Appointment cancelled'; intro = `Hi ${first}, your appointment has been cancelled.`; outro = 'If this was a mistake, or you would like another time, you can book again online.'; link = `${base()}/b/${salon.slug}`; cta = 'Book again';
       if (others.length) { subject = `Your bookings at ${salon.name} were cancelled`; heading = 'Appointments cancelled'; intro = `Hi ${first}, your appointments have been cancelled.`; outro = `These were cancelled too:\n${others.join('\n')}\n\nIf this was a mistake, or you would like another time, you can book again online.`; }
       break;
     case 'owner_new_booking': subject = `New booking: ${clientName || 'a client'}`; heading = 'New online booking'; intro = `${clientName || 'A client'} booked online.`; details = [['Client', clientName], ...visit]; link = `${base()}/inbox`; cta = 'Open your inbox'; break;
@@ -80,14 +80,11 @@ async function compose(r: Row): Promise<Mail | null> {
   }
   // Forms the client still owes for this visit go in the same email, with their own link.
   const forms = r.booking_id && (r.template === 'booking_confirmation' || r.template === 'reminder_24h') ? await outstandingForBooking(r.booking_id).catch(() => null) : null;
-  // Confirmations and reminders carry an "add to calendar" link: a file for Apple and Outlook, and a Google Calendar link.
-  const cal = token && ['booking_confirmation', 'reminder_24h', 'reminder_2h'].includes(r.template) ? await calEventFor(r.booking_id!, token).catch(() => null) : null;
-  const calLinks = cal ? [{ label: 'Apple or Outlook', url: icsUrl(token) }, { label: 'Google', url: googleCalUrl(cal) }] : [];
   const formLine = forms ? `Before your visit, please complete: ${forms.names.join(', ')}. It takes about two minutes.` : '';
-  const text = [heading, '', intro, textDetails(details), outro, formLine, '', link ? `${cta}: ${link}` : '', forms ? `Complete your form: ${forms.url}` : '', ...(cal ? ['', `Add to calendar (Apple, Outlook): ${calLinks[0].url}`, `Add to Google Calendar: ${calLinks[1].url}`] : []), '', bref ? `${salon.name} · ${bref}` : footerFor(salon)]
+  const text = [heading, '', intro, textDetails(details), outro, formLine, '', link ? `${cta}: ${link}` : '', forms ? `Complete your form: ${forms.url}` : '', '', bref ? `${salon.name} · ${bref}` : footerFor(salon)]
     .filter((x, i, a) => x !== '' || (i > 0 && a[i - 1] !== '')).join('\n').replace(/\n{3,}/g, '\n\n').trim();
   const body = mailP(intro) + mailDetails(details) + (outro ? `<div style="height:8px"></div>${mailP(outro)}` : '') + (formLine ? `<div style="height:8px"></div>${mailP(formLine)}` : '')
-    + (link && forms ? mailButtonPair({ label: 'Manage booking', url: link }, { label: 'Complete form', url: forms.url }) : link ? mailButton(cta, link) : '') + (calLinks.length ? mailLinks('Add to calendar', calLinks) : '');
+    + (link && forms ? mailButtonPair({ label: 'Manage', url: link }, { label: 'Complete form', url: forms.url }) : link ? mailButton(cta, link) : '');
   return { subject, text, html: mailShell({ brand: salon.name, heading, body, footer: bref ? `${salon.name} · ${bref}` : footerFor(salon), preheader: intro }), from: fromFor(salon.name), replyTo: salon.email || undefined };
 }
 

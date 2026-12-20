@@ -371,14 +371,6 @@ function Flow(p: Props) {
     } catch { setError('Something went wrong. Please try again.'); } finally { setBusy(false); }
   };
   const reset = () => { ownDay.current = false; setDone(null); setSel([]); setStaff(''); setDay(firstOpen); setSlotKey(''); setMin(null); setKind('services'); setRet(false); setQueue([]); setError(''); setSave(false); setSavePw(''); setMk(false); setForm((f) => ({ ...f, notes: '' })); setWl({ open: false, done: false, name: '', phone: '', error: '' }); };
-  // TEMPORARY, test links only: ?preview-done shows the finished screen with sample details, so it can be checked without booking.
-  useEffect(() => {
-    if (!location.hostname.endsWith('.vercel.app') || !new URLSearchParams(location.search).has('preview-done')) return;
-    const pick = p.services.slice(0, 2);
-    const dur = pick.reduce((a, x) => a + x.dur, 0), cents = pick.reduce((a, x) => a + x.cents, 0);
-    setSel(pick.map((x) => x.id)); setMin(540); setDay(firstOpen);
-    setDone({ staffName: p.team[0]?.name ?? 'The team', email: 'you@example.com', note: '', when: timeRange(clock12(540), clock12(540 + dur)), day: dayInfo(firstOpen).full, services: pick.map((x) => x.name).join(' + '), total: money(cents), items: pick.map((x) => ({ id: x.id, name: x.name, dur: x.dur, cents: x.cents })), dur });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* ---------- the screens ---------- */
   const wide = narrow === false;
