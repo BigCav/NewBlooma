@@ -6,6 +6,7 @@ import { fmtMin } from '@/lib/cal';
 import { findClients, recentClients, type ClientHit } from './actions';
 import { S } from './s';
 import { Avatar, BACK, BLACK, CLOSE, FieldError, INPUT, Icon, OUTLINE, RING, avatarCss, dim } from '@/components/ui';
+import type { ReactNode } from 'react';
 import { DayStrip, TimeGrid } from '@/components/DayTimePicker';
 
 /* Pieces shared by the phone step-by-step flows (new appointment, walk-in, running late, block time, checkout). */
@@ -41,10 +42,15 @@ export const ICONS = {
 
 export type StepAction = { label: string; onClick: () => void; secondary?: boolean; disabled?: boolean; grey?: boolean };
 
+export { PageFlow, usePage, CardRow, CardItem, CardList, CardRows } from '@/components/PageFlow';
+import { usePage } from '@/components/PageFlow';
+
 /** Header with back, close and progress; a scrolling body; and a bottom bar pinned to the foot of the page. */
-export function StepShell({ step, titles, onBack, onClose, error, summary, actions, children, plain, bar, headerExtra, topOnStep, keepFirst }: {
+export function StepShell({ step, titles, onBack, onClose, error, summary, actions, children, plain, bar, headerExtra, topOnStep, keepFirst, card }: {
   /** The first step keeps the scroll its content set before the first paint (a list opening on a chosen item). */
   keepFirst?: boolean;
+  /** On a computer page: what is chosen so far, shown in the side card above the button. Without it the card shows `summary`. */
+  card?: ReactNode;
   topOnStep?: boolean; headerExtra?: React.ReactNode; bar?: React.ReactNode; plain?: boolean; step: number; titles: string[]; onBack: () => void; onClose: () => void; error?: string; summary?: React.ReactNode; actions: StepAction[]; children: React.ReactNode;
 }) {
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -63,6 +69,42 @@ export function StepShell({ step, titles, onBack, onClose, error, summary, actio
     const id = requestAnimationFrame(() => { if (bodyRef.current) bodyRef.current.scrollTop = 0; });
     return () => cancelAnimationFrame(id);
   }, [step, topOnStep]);
+  const pg = usePage();
+  if (pg) {
+    const buttons = bar ?? actions.map((a) => <button key={a.label} onClick={a.onClick} disabled={a.disabled} style={S((a.secondary ? OUTLINE : BLACK) + ';flex:0 0 auto;width:100%' + (a.grey ? ';background:#E6E8EC;color:#8A93A0;cursor:default' : dim(!!a.disabled)))}>{a.label}</button>);
+    return (
+      <div className="ss-page" style={S('width:100%;max-width:1100px;margin:0 auto;box-sizing:border-box;padding:32px 32px 64px;display:flex;flex-direction:column;gap:28px')}>
+        <header style={S('display:flex;align-items:center;justify-content:space-between;gap:16px')}>
+          <div style={S('display:flex;align-items:center;gap:14px;min-width:0')}>
+            <button type="button" className="ghost" onClick={step > 0 || plain ? onBack : onClose} aria-label={step > 0 || plain ? 'Back' : 'Close ' + pg.name.toLowerCase()} style={S(RING)}>{BACK}</button>
+            <div style={S('min-width:0')}>
+              <div style={S('font-size:24px;line-height:1.15;font-weight:600;letter-spacing:-0.03em;overflow-wrap:anywhere')}>{pg.name}</div>
+              {pg.sub != null && pg.sub !== '' && <div style={S('margin-top:3px;font-size:14px;color:#5E6673;overflow-wrap:anywhere')}>{pg.sub}</div>}
+            </div>
+          </div>
+          <div style={S('flex:0 0 auto;display:flex;align-items:center;gap:10px')}>{headerExtra}<button type="button" className="ghost" onClick={onClose} aria-label="Close" style={S(RING)}>{CLOSE}</button></div>
+        </header>
+        {!plain && (
+          <nav aria-label="Steps" style={S('display:flex;flex-direction:column;gap:10px')}>
+            <div aria-hidden="true" style={S('display:flex;gap:6px')}>{titles.map((t, i) => <span key={t} style={S('flex:1 1 0;height:4px;border-radius:999px;transition:background-color var(--t-base) var(--ease);background:' + (i <= step ? '#0E1116' : '#E6E8EC'))} />)}</div>
+            <div style={S('font-size:13px;color:#5E6673')}>Step {step + 1} of {titles.length}</div>
+          </nav>
+        )}
+        <div style={S('display:flex;flex-wrap:wrap;align-items:flex-start;gap:24px')}>
+          <div key={step} className={'step-body ' + dir} style={S('flex:999 1 400px;min-width:0;display:flex;flex-direction:column;gap:20px')}>
+            <h1 style={S('margin:0;font-size:30px;line-height:1.15;font-weight:600;letter-spacing:-0.03em')}>{titles[step]}</h1>
+            <div style={S('display:flex;flex-direction:column;gap:14px')}>{children}</div>
+            {error ? <FieldError>{error}</FieldError> : null}
+          </div>
+          <aside aria-label={pg.card} style={S('flex:1 1 320px;max-width:380px;min-width:0;position:sticky;top:24px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:18px')}>
+            <h2 style={S('margin:0;font-size:20px;font-weight:600;letter-spacing:-0.02em')}>{pg.card}</h2>
+            {card ?? summary}
+            <div style={S('display:flex;flex-direction:column;gap:10px')}>{buttons}</div>
+          </aside>
+        </div>
+      </div>
+    );
+  }
   return (
     <div style={S('display:flex;flex-direction:column;flex:1 1 auto;min-height:0;margin:0 -20px -40px')}>
       <div style={S('flex:0 0 auto;padding:0 20px 14px')}>

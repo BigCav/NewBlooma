@@ -3,7 +3,7 @@ import { BLACK, FIELD_IN, Field, dim } from '@/components/ui';
 import { dollars } from '@/lib/format';
 import { decimalInput } from '@/lib/numeric';
 import { S } from '../calendar/pickers';
-import { ClientCard, ClientStep, DetailRows, ICONS, ROW, StepShell, TICK, Tiles, useSteps } from '../calendar/wizardUi';
+import { CardItem, CardList, CardRow, CardRows, ClientCard, ClientStep, DetailRows, ICONS, PageFlow, ROW, StepShell, TICK, Tiles, useSteps } from '../calendar/wizardUi';
 import { DISC_PCTS, NO_DISC, TIP_OPTS, discountCents } from './shared';
 import type { SalesCtl } from './SalesView';
 
@@ -29,8 +29,20 @@ export function NewSaleFlow({ c }: { c: SalesCtl }) {
   const dv = nw.disc.kind === 'none' ? 'none' : nw.disc.kind === 'amount' ? 'amount' : nw.disc.value;
   const discText = nw.disc.kind === 'none' || !disc ? 'No discount' : (nw.disc.kind === 'percent' ? nw.disc.value + '% off' : dollars(disc) + ' off') + (nw.disc.note ? ' (' + nw.disc.note + ')' : '');
 
+  // The side card on a computer: the client, the service and how it is paid, then the total. The summary lists it all, so there only the total stays.
+  const card = (<>
+    {kind !== 'summary' && (svc ? <CardList><CardItem name={svc.name} price={dollars(svc.priceCents)} /></CardList> : <p style={S('margin:0;color:#5E6673;font-size:14px')}>No service yet.</p>)}
+    <CardRows>
+      {kind !== 'summary' && !!nw.client.trim() && <CardRow label="Client">{nw.client.trim()}</CardRow>}
+      {kind !== 'summary' && at('payment') < step && !!methodLabel && <CardRow label="Paid by">{methodLabel}</CardRow>}
+      {kind !== 'summary' && disc > 0 && <CardRow label="Discount">{'-' + dollars(disc)}</CardRow>}
+      {kind !== 'summary' && tipAmt > 0 && <CardRow label="Tip">{dollars(tipAmt)}</CardRow>}
+      <CardRow label="Total" big>{dollars(total)}</CardRow>
+    </CardRows>
+  </>);
   return (
-    <StepShell step={step} titles={kinds.map((k) => titles[k])} onBack={back} onClose={c.cancel} error={c.error}
+    <PageFlow name="New sale" card="This sale">
+    <StepShell card={card} step={step} titles={kinds.map((k) => titles[k])} onBack={back} onClose={c.cancel} error={c.error}
       actions={kind === 'summary' ? [] : [{ label: 'Continue', onClick: next }]}
       bar={kind === 'summary' ? <button type="button" onClick={c.createSale} disabled={c.busy} style={S(BLACK + ';flex:0 0 auto;width:100%' + dim(c.busy))}>{c.busy ? 'Saving…' : 'Record sale'}</button> : undefined}>
       {kind === 'client' && <ClientStep name={nw.client} clientId={nw.clientId} recent={[]} onChange={(name, id) => { c.setNw({ ...nw, client: name, clientId: id }); c.setError(''); }} />}
@@ -72,5 +84,6 @@ export function NewSaleFlow({ c }: { c: SalesCtl }) {
         <div style={S('display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:4px 4px 0')}><span style={S('font-size:15px;font-weight:600')}>Total</span><span style={S('font-size:26px;font-weight:600;letter-spacing:-0.02em')}>{dollars(total)}</span></div>
       </>)}
     </StepShell>
+    </PageFlow>
   );
 }

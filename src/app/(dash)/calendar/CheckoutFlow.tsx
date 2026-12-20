@@ -12,7 +12,7 @@ import { Note, Field, INPUT, dim } from '@/components/ui';
 import { FIELD_IN } from '@/components/ui';
 import { DISC_PCTS, NO_DISC, discountCents, type CoPackage, type CoProduct, type DiscPick } from '../sales/shared';
 import { TerminalStatus, type TermView } from './TerminalStatus';
-import { StepShell, useSteps, Tiles, DetailRows, ICONS, ROW, TICK } from './wizardUi';
+import { StepShell, useSteps, Tiles, DetailRows, ICONS, ROW, TICK, PageFlow, usePage, CardItem, CardList, CardRow, CardRows } from './wizardUi';
 
 export type CoState = { method: string; tip: number; code: string; disc: DiscPick };
 export type CoPacks = { list: CoPackage[]; chosen: string[]; onToggle: (id: string) => void };
@@ -25,7 +25,7 @@ export type CoCfg = { canDiscount: boolean; askTip: boolean; taxInclusive: boole
  * Checkout as steps, shared by the calendar and the Sales page: payment method, discount and tip when switched on,
  * a summary, and for cash one more step to confirm what was handed over. The caller decides what charging does.
  */
-export function CheckoutFlow({ who, methods, co, setCo, cfg, lines, gross, onCharge, busy, error, setError, term, onClose, edit, retail, packs, tipBase }: {
+export type CheckoutProps = {
   who: string; methods: readonly (readonly [string, string])[]; co: CoState; setCo: (s: CoState) => void; cfg: CoCfg; lines: CoLine[]; gross: number;
   onCharge: () => void; busy: boolean; error: string; setError: (e: string) => void; term?: TermView; onClose: () => void;
   edit?: { services: CalService[]; selected: string[]; lock: (x: CalService) => string; initialCat?: string; onPick: (id: string) => void };
@@ -35,7 +35,14 @@ export function CheckoutFlow({ who, methods, co, setCo, cfg, lines, gross, onCha
   packs?: CoPacks;
   /** What the tip is worked out on (the services only). Defaults to the whole amount. */
   tipBase?: number;
-}) {
+};
+
+/** On a computer checkout fills the window like the client's own checkout: the steps on the left and the sale in a card on the right. */
+export function CheckoutFlow(p: CheckoutProps) {
+  return <PageFlow name="Checkout" card="This sale" sub={p.who}><CheckoutSteps {...p} /></PageFlow>;
+}
+
+function CheckoutSteps({ who, methods, co, setCo, cfg, lines, gross, onCharge, busy, error, setError, term, onClose, edit, retail, packs, tipBase }: CheckoutProps) {
   const prodLines = retail ? retail.products.filter((p) => (retail.qty[p.id] ?? 0) > 0).map((p) => ({ p, n: retail.qty[p.id], cents: p.priceCents * retail.qty[p.id] })) : [];
   const prodTotal = prodLines.reduce((a, l) => a + l.cents, 0);
   const packLines = packs ? packs.list.filter((x) => packs.chosen.includes(x.id)).map((x) => lines.find((l) => l.key === x.serviceId)).filter((l): l is CoLine => !!l) : [];
@@ -58,6 +65,7 @@ export function CheckoutFlow({ who, methods, co, setCo, cfg, lines, gross, onCha
   const [got, setGot] = useState('');
   const [cashHow, setCashHow] = useState<'partial' | 'exact' | null>(null);
   const kind = kinds[step];
+  const pg = usePage();
 
 
   const methodLabel = methods.find((m) => m[0] === co.method)?.[1] ?? '';
@@ -125,14 +133,29 @@ export function CheckoutFlow({ who, methods, co, setCo, cfg, lines, gross, onCha
     );
   }
 
+  // The side card on a computer: the services and products, then what changes the amount, then the total. The summary step lists it all
+  // on the left, so there the card keeps only the total.
+  const card = (<>
+    {kind !== 'summary' && (
+      <CardList>
+        {lines.map((v) => <CardItem key={v.key} name={v.name} sub={v.sub} price={packLines.includes(v) ? 'Package' : dollars(v.cents)} />)}
+        {prodLines.map((l) => <CardItem key={l.p.id} name={l.p.name} sub={l.n > 1 ? l.n + ' x ' + dollars(l.p.priceCents) : (l.p.brand || 'Retail')} price={dollars(l.cents)} />)}
+      </CardList>
+    )}
+    <CardRows>
+      {kind !== 'summary' && disc > 0 && <CardRow label="Discount">{'-' + dollars(disc)}</CardRow>}
+      {kind !== 'summary' && tip > 0 && <CardRow label="Tip">{dollars(tip)}</CardRow>}
+      <CardRow label="Total" big>{dollars(total)}</CardRow>
+    </CardRows>
+  </>);
   return (
-    <StepShell step={step} titles={kinds.map((k) => titles[k])} onBack={back} onClose={onClose} error={error}
+    <StepShell card={card} step={step} titles={kinds.map((k) => titles[k])} onBack={back} onClose={onClose} error={error}
       actions={[
         kind === 'summary' ? { label: busy ? 'Charging…' : total === 0 ? 'Complete visit' : 'Charge ' + dollars(total), onClick: cash ? forward : onCharge, disabled: busy }
         : kind === 'cash' ? { label: busy ? 'Saving…' : 'Confirm sale', onClick: onCharge, disabled: busy || !cashReady }
         : { label: 'Continue', onClick: () => { if (!canNext) { setError('Enter the gift card code.'); return; } forward(); }, disabled: !canNext },
       ]}>
-      <p style={S('margin:0;color:#5E6673;font-size:14px;overflow-wrap:anywhere')}>{who}</p>
+      {!pg && <p style={S('margin:0;color:#5E6673;font-size:14px;overflow-wrap:anywhere')}>{who}</p>}
       {kind === 'method' && (<>
         <Tiles label="Payment method" options={methods} value={co.method} onPick={(m) => setCo({ ...co, method: m })} />
         {co.method === 'gift_card' && <Field label="Gift card code" htmlFor="co-code"><input id="co-code" type="text" value={co.code} onChange={(e) => setCo({ ...co, code: e.target.value })} placeholder="Code" style={FIELD_IN} /></Field>}

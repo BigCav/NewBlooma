@@ -3,6 +3,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type ComponentType } from 'react';
 import { BottomSheet } from '@/components/BottomSheet';
 import { CLOSE, RING } from '@/components/ui';
+import { PageFlow, usePage } from '@/components/PageFlow';
 import { S } from '@/app/(dash)/calendar/pickers';
 import { loadNewAppt } from '@/app/(dash)/calendar/actions';
 import type { NewApptData } from '@/app/(dash)/calendar/NewApptSheet';
@@ -59,14 +60,41 @@ export function NewApptHost() {
   if (!data || !Sheet) return (
     <div className="m-cal cal-root m-drawer" data-instant="" style={S("font-family:var(--font-geist-sans),system-ui,sans-serif;color:#0E1116;font-size:14px;line-height:1.4")}>
       <BottomSheet label="New appointment" onClose={() => setShow(false)} backdropLabel="Cancel" z={60} fixed>
-        <div role="status" aria-label="Loading" style={S('display:flex;flex-direction:column;gap:14px')}>
-          <div style={S('display:flex;align-items:center;justify-content:space-between;min-height:44px')}><span className="sk" style={S('width:90px;height:14px')} /><button onClick={() => setShow(false)} aria-label="Close" style={S(RING)}>{CLOSE}</button></div>
-          <div className="sk" style={S('height:4px;border-radius:999px')} />
-          <div className="sk" style={S('height:30px;width:60%;margin-top:6px')} />
-          {[0, 1, 2, 3].map((i) => <div key={i} className="sk" style={S('height:64px;border-radius:16px')} />)}
-        </div>
+        <PageFlow name="New appointment" card="This appointment"><Placeholder onClose={() => setShow(false)} /></PageFlow>
       </BottomSheet>
     </div>
   );
   return <Sheet data={data} client={who} instant={late} onClose={() => setShow(false)} onCreated={(r) => { setShow(false); cache.current = null; router.push(`/calendar?d=${r.day}${r.id ? '&b=' + r.id : ''}`); }} />;
+}
+
+/** The placeholder while the new-appointment data loads, shaped like its first step: the phone's sheet, or on a computer the full page
+ *  with its side card, so the real step lands on the same picture. */
+function Placeholder({ onClose }: { onClose: () => void }) {
+  const pg = usePage();
+  if (pg) return (
+    <div className="ss-page" role="status" aria-label="Loading" style={S('width:100%;max-width:1100px;margin:0 auto;box-sizing:border-box;padding:32px 32px 64px;display:flex;flex-direction:column;gap:28px')}>
+      <header style={S('display:flex;align-items:center;justify-content:space-between;gap:16px')}>
+        <div style={S('display:flex;align-items:center;gap:14px')}><span className="sk" style={S('width:44px;height:44px;border-radius:999px')} /><span className="sk" style={S('width:200px;height:26px')} /></div>
+        <button className="ghost" onClick={onClose} aria-label="Close" style={S(RING)}>{CLOSE}</button>
+      </header>
+      <div style={S('display:flex;flex-direction:column;gap:10px')}><span className="sk" style={S('height:4px;border-radius:999px')} /><span className="sk" style={S('width:80px;height:13px')} /></div>
+      <div style={S('display:flex;flex-wrap:wrap;align-items:flex-start;gap:24px')}>
+        <div style={S('flex:999 1 400px;min-width:0;display:flex;flex-direction:column;gap:20px')}>
+          <span className="sk" style={S('width:220px;height:33px')} />
+          <div style={S('display:flex;flex-direction:column;gap:14px')}>{[0, 1, 2, 3].map((i) => <div key={i} className="sk" style={S('height:64px;border-radius:16px')} />)}</div>
+        </div>
+        <div style={S('flex:1 1 320px;max-width:380px;min-width:0;box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:18px')}>
+          <span className="sk" style={S('width:160px;height:22px')} /><span className="sk" style={S('height:48px')} /><span className="sk" style={S('height:52px;border-radius:999px')} />
+        </div>
+      </div>
+    </div>
+  );
+  return (
+    <div role="status" aria-label="Loading" style={S('display:flex;flex-direction:column;gap:14px')}>
+          <div style={S('display:flex;align-items:center;justify-content:space-between;min-height:44px')}><span className="sk" style={S('width:90px;height:14px')} /><button onClick={onClose} aria-label="Close" style={S(RING)}>{CLOSE}</button></div>
+          <div className="sk" style={S('height:4px;border-radius:999px')} />
+          <div className="sk" style={S('height:30px;width:60%;margin-top:6px')} />
+          {[0, 1, 2, 3].map((i) => <div key={i} className="sk" style={S('height:64px;border-radius:16px')} />)}
+        </div>
+  );
 }

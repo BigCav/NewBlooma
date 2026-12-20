@@ -398,3 +398,13 @@ html:has(.find-layer:not(.layer-ghost)){overflow:hidden}
 /* The header (back and close, step, progress bar, title) and the bottom bar sit outside the list, so they never scroll. A drag that starts on
    them reaches the page itself, which a phone can also stretch: the whole page stays still on the salon page and the booking steps. */
 @media (max-width:767px){html:has(.bk-root),html:has(.m-cal.only-m){overscroll-behavior-y:none}}
+
+/* Flows as a page: on a computer, new appointment, checkout and new sale fill the window on the grey page, like the client's booking
+   steps, instead of the narrow drawer. PageFlow (calendar/wizardUi.tsx) puts .sheet-page on the sheet it sits in. Opening, or turning a
+   drawer into the page (Checkout from an appointment), slides the page in from the right; closing slides it out the same way. */
+@media (min-width:768px){
+ .m-drawer .sheet.sheet-page,.m-drawer>[role="dialog"].sheet-page{left:0 !important;right:0 !important;width:auto !important;padding:0 !important;background:#F4F5F7 !important;box-shadow:none !important;gap:0 !important;animation:bkPush var(--t-slow) var(--ease) !important}
+ .sheet.sheet-page>:not(.ss-page):not([hidden]){width:100%;max-width:560px;margin-left:auto;margin-right:auto;box-sizing:border-box;padding:32px 20px 40px}
+ .m-drawer-out .sheet.sheet-page,.m-drawer-out>[role="dialog"].sheet-page,.sheet-out.sheet.sheet-page,.sheet-out .sheet.sheet-page{animation:bkClose .17s var(--ease) forwards !important}
+}
+@media (min-width:768px) and (prefers-reduced-motion:reduce){.m-drawer .sheet.sheet-page,.m-drawer>[role="dialog"].sheet-page{animation:none !important}}

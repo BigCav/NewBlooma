@@ -12,7 +12,7 @@ import { dollars } from '@/lib/format';
 import { duration, plural } from '@/lib/display';
 import { firstName } from '@/lib/people';
 import { visible } from '@/lib/steps';
-import { useSteps, StepShell, ClientStep, PeopleStep, DayTimeStep, ClientCard, DetailRows, ICONS, ico } from './wizardUi';
+import { useSteps, StepShell, ClientStep, PeopleStep, DayTimeStep, ClientCard, DetailRows, ICONS, ico, PageFlow, CardItem, CardList, CardRow, CardRows } from './wizardUi';
 import type { useCalendar } from './useCalendar';
 import type { Props } from './calUi';
 
@@ -43,8 +43,23 @@ export function NewApptWizard({ c, props, onCancel }: { c: ReturnType<typeof use
   const rep = useRepeat([{ staffId: nf.staff, startMin: start, dur: plan.dur, gaps: plan.gaps }, ...plan.others.filter((o) => o.sid).map((o) => ({ staffId: o.sid!, startMin: start, dur: o.svc.dur, gaps: gapsOf([o.svc]) }))], nf.day, step === 4 && nf.time !== null);
   const n = rep.starts.length + 1, waits = nf.time !== null ? waitsOf(start, plan.gaps) : [];
 
+  // The side card on a computer: who, what, with whom and when, then the total. On the summary the page lists it all, so only the total stays.
+  const card = (<>
+    {step < 4 && (<>
+      {plan.sel.length === 0 ? <p style={S('margin:0;color:#5E6673;font-size:14px')}>{typed ? 'No services yet. Pick them in the next step.' : 'Start with the client.'}</p> : (
+        <CardList>{plan.sel.map((v) => <CardItem key={v.id} name={v.name} sub={duration(v.dur)} price={dollars(v.priceCents)} />)}</CardList>
+      )}
+    </>)}
+    <CardRows>
+      {step < 4 && !!typed && <CardRow label="Client">{typed}</CardRow>}
+      {step < 4 && !nLone && !!nf.staff && <CardRow label="With">{staffName(nf.staff)}</CardRow>}
+      {step < 4 && (nf.time !== null || !!nf.pre) && <CardRow label="When">{nf.time !== null ? dayInfo(nf.day).short + ', ' + fmtMin(nf.time) : at}</CardRow>}
+      <CardRow label={'Total' + (plan.sel.length ? ', ' + duration(plan.mins) : '')} big>{dollars(plan.priceC)}</CardRow>
+    </CardRows>
+  </>);
   return (
-    <StepShell step={shown.at} titles={shown.titles} onBack={back} onClose={shut} error={hasError ? error : ''}
+    <PageFlow name="New appointment" card="This appointment">
+    <StepShell card={card} step={shown.at} titles={shown.titles} onBack={back} onClose={shut} error={hasError ? error : ''}
       summary={<>{nKept && step < 2 && <div style={S('display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500')}>{ico(ICONS.time)}{at}</div>}{step >= 1 && plan.sel.length > 0 ? <div style={S('display:flex;justify-content:space-between;align-items:baseline;gap:12px')}><span style={S('color:#5E6673;font-size:14px')}>{plural(plan.sel.length, 'service') + ', ' + duration(plan.mins)}</span><span style={S('font-size:20px;font-weight:600;letter-spacing:-0.02em')}>{dollars(plan.priceC)}</span></div> : null}</>}
       actions={[step === 4 ? { label: busy ? 'Adding…' : rep.every && !rep.ready ? 'Checking dates…' : n > 1 && rep.every ? 'Add ' + n + ' appointments' : 'Add appointment', onClick: () => createNew(rep.every ? rep.starts : []), disabled: busy || (!!rep.every && !rep.ready) } : { label: 'Continue', onClick: next, disabled: !canNext }]}>
       {step === 0 && <ClientStep name={nf.client} clientId={nf.clientId} recent={props.recent ?? []} onChange={(name, id) => { setNf({ ...nf, client: name, clientId: id }); setError(''); }} />}
@@ -85,5 +100,6 @@ export function NewApptWizard({ c, props, onCancel }: { c: ReturnType<typeof use
         </BottomSheet>
       )}
     </StepShell>
+    </PageFlow>
   );
 }
