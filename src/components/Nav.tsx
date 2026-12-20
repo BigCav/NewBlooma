@@ -4,6 +4,7 @@ import { GLYPH } from '@/components/icons';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useRouter } from 'next/navigation';
 import { openNewMenu } from '@/components/NewMenu';
 import { RailSearch } from '@/components/SearchBox';
 import { signOut } from '@/app/auth-actions';
@@ -89,6 +90,7 @@ const RAIL_LOCKED_OPEN = true;
 
 export function SideNav({ slug, unread, role }: { slug: string; unread: number; role: string }) {
   const p = usePathname();
+  const router = useRouter();
   const here = RAIL.find((id) => railOn(id, p));
   const [open, setOpen] = useState<string | null>(here && hasMenu(here, role) ? here : null);
   const lastOpen = useRef<string | null>(open);
@@ -116,6 +118,15 @@ export function SideNav({ slug, unread, role }: { slug: string; unread: number; 
   const wide = RAIL_LOCKED_OPEN || wideSaved;
   useEffect(() => { try { setWide(localStorage.getItem('aster_rail') === '1'); } catch { /* storage blocked */ } }, []);
   const toggle = () => RAIL_LOCKED_OPEN ? undefined : setWide((w) => { try { localStorage.setItem('aster_rail', w ? '0' : '1'); } catch { /* storage blocked */ } return !w; });
+  // A group (Clients, Catalogue): on a computer it goes to the group's first page and shows its menu, so the menu beside the page always
+  // belongs to the page you are on. Pressed again on its own page, it folds the menu away. On a tablet, where the menu floats over the page,
+  // it opens the list to choose from.
+  const press = (id: string, on: boolean, pressed: boolean) => {
+    if (tablet.current || on) { setOpen(pressed ? null : id); return; }
+    const first = itemsOf(id, role)[0];
+    setOpen(id);
+    if (first) router.push(first.href);
+  };
   const item = (id: keyof typeof NAV, extra?: React.CSSProperties) => {
     const ext = id === 'store';
     const href = ext ? salonHref(slug) : NAV[id].href;
@@ -124,8 +135,8 @@ export function SideNav({ slug, unread, role }: { slug: string; unread: number; 
     if (hasMenu(id, role)) {
       const pressed = open === id;
       return (
-        <button key={id} type="button" className="rail-link" onClick={() => setOpen(pressed ? null : id)} aria-expanded={pressed} aria-controls="subpanel" aria-current={on ? 'page' : undefined} title={label}
-          style={{ height: 44, borderRadius: 14, border: 0, font: 'inherit', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', background: on ? '#0E1116' : pressed ? '#E6E8EC' : 'transparent', color: on ? '#fff' : pressed ? '#0E1116' : '#5E6673', ...extra }}>
+        <button key={id} type="button" className="rail-link" onClick={() => press(id, on, pressed)} aria-expanded={pressed} aria-controls="subpanel" aria-current={on ? 'page' : undefined} title={label}
+          style={{ height: 44, borderRadius: 14, border: 0, font: 'inherit', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', background: on ? '#0E1116' : pressed ? '#F4F5F7' : 'transparent', color: on ? '#fff' : pressed ? '#0E1116' : '#5E6673', ...extra }}>
           {ICON[id]()}
           <span className="rail-label">{label}</span>
         </button>
@@ -136,7 +147,7 @@ export function SideNav({ slug, unread, role }: { slug: string; unread: number; 
         style={{ width: 44, height: 44, borderRadius: 14, display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', background: on ? '#0E1116' : 'transparent', color: on ? '#fff' : '#5E6673', ...extra }}>
         {ICON[id]()}
         <span className="rail-label">{label}</span>
-        {id === 'inbox' && unread > 0 && <span aria-hidden="true" className="rail-badge" style={badgeCss('#F4F5F7')}>{unread > 9 ? '9+' : unread}</span>}
+        {id === 'inbox' && unread > 0 && <span aria-hidden="true" className="rail-badge" style={badgeCss('#FFFFFF')}>{unread > 9 ? '9+' : unread}</span>}
       </Link>
     );
   };

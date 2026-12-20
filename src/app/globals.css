@@ -3,8 +3,8 @@
 a{color:inherit;text-decoration:none}h1{font-size:26px;letter-spacing:-.02em;margin:0}h2{font-size:17px;margin:0}h3{font-size:15px;margin:0}
 .muted{color:var(--muted)}.small{font-size:13px}.row{display:flex;align-items:center;gap:12px}
 .shell{display:flex;min-height:100dvh}
-.rail{position:sticky;top:0;height:100dvh;width:72px;flex:0 0 72px;box-sizing:border-box;padding:24px 0;display:flex;flex-direction:column;align-items:center;gap:8px;background:#F4F5F7}
-.rail-link:hover{background:#E8EAEE !important}
+.rail{position:sticky;top:0;height:100dvh;width:72px;flex:0 0 72px;box-sizing:border-box;padding:24px 0;display:flex;flex-direction:column;align-items:center;gap:8px;background:#FFFFFF}
+.rail-link:not([aria-current=page]):hover{background:#F4F5F7 !important}.rail-find:hover{background:#EEF0F3 !important}
 .rail{border-right:1px solid #E6E8EC;transition:width var(--t-base) var(--ease),flex-basis var(--t-base) var(--ease);align-items:flex-start;padding-left:14px;padding-right:14px;overflow:hidden}
 .rail-head{display:flex;align-items:center;gap:12px;margin:0 0 20px 2px;flex:0 0 auto}
 .rail-name{font-size:20px;font-weight:600;letter-spacing:-0.02em;color:#0E1116;white-space:nowrap;opacity:0;transition:opacity var(--t-base) var(--ease)}
@@ -24,12 +24,12 @@ button:disabled{cursor:default}
 .hscroll{scrollbar-width:none}.hscroll::-webkit-scrollbar{display:none}
 .main{padding:28px 32px 64px 8px;flex:1 1 0;min-width:0}.main:has(.cal-root){padding:0}
 .tabs-bar{display:none}
-.subpanel{position:sticky;top:0;height:100dvh;flex:0 0 auto;width:0;overflow:hidden;background:#F4F5F7;transition:width var(--t-base) var(--ease),margin-right var(--t-base) var(--ease)}.subpanel.open{width:217px;margin-right:16px}
+.subpanel{position:sticky;top:0;height:100dvh;flex:0 0 auto;width:0;overflow:hidden;background:#FFFFFF;transition:width var(--t-base) var(--ease),margin-right var(--t-base) var(--ease)}.subpanel.open{width:217px;margin-right:16px}
 .subpanel-in{box-sizing:border-box;width:217px;height:100%;padding:28px 12px 24px;border-right:1px solid #E6E8EC;display:flex;flex-direction:column;gap:2px;opacity:0;visibility:hidden;transform:translateX(-8px);transition:opacity var(--t-base) var(--ease),transform var(--t-base) var(--ease),visibility 0s var(--t-base)}
 .subpanel.open .subpanel-in{opacity:1;visibility:visible;transform:none;transition:opacity var(--t-base) var(--ease) calc(var(--t-base)*.3),transform var(--t-base) var(--ease),visibility 0s}
 .subpanel-title{font-size:20px;font-weight:600;letter-spacing:-.02em;margin:0 0 14px 14px;white-space:nowrap}
 .subpanel-link{display:flex;align-items:center;flex:0 0 auto;min-height:42px;padding:0 14px;border-radius:12px;font-size:15px;font-weight:500;color:#5E6673;white-space:nowrap}
-.subpanel-link:hover{background:#E8EAEE}.subpanel-link[aria-current=page]{background:#E8EAEE;color:#0E1116;font-weight:600}
+.subpanel-link:hover{background:#F4F5F7}.subpanel-link[aria-current=page]{background:#F4F5F7;color:#0E1116;font-weight:600}
 @media (prefers-reduced-motion:reduce){.subpanel,.subpanel-in,.subpanel.open .subpanel-in{transition:none}}
 .sum-rows>*+*{border-top:1px solid #EEF0F3}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px}.card+.card{margin-top:16px}
@@ -337,7 +337,7 @@ label:has(> input:focus-visible),label:has(> span > input:focus-visible),label:h
 /* Next to a second side menu in a small window: the name takes a line of its own, with the other columns under it. */
 @container dt (max-width:600px){.dt-in{--dt-gap:6px;--dt-pad:12px}.dt-head,.dt-row{flex-wrap:wrap;row-gap:4px}.dt-head>button:first-child,.dt-row>span:first-child{flex:1 0 100% !important}.dt-head{padding-block:8px}.dt-head>button{padding:4px 0}.dt-row{padding-block:12px}.dt-row,.dt-row>span{font-size:13px !important}}
 /* Search everywhere (SearchBox.tsx): a field at the top of the rail, and the box it opens. Over everything but the floating messages; the whole screen on a phone. */
-.rail-find{height:44px;border:1px solid #E6E8EC !important;border-radius:12px;background:#fff;color:#5E6673;font:inherit;cursor:pointer;display:flex;align-items:center;padding:0 11px}
+.rail-find{height:44px;border:1px solid #F4F5F7 !important;border-radius:12px;background:#F4F5F7;color:#5E6673;font:inherit;cursor:pointer;display:flex;align-items:center;padding:0 11px}
 .rail-find kbd{margin-left:auto;font-family:inherit;font-size:12px;color:#5E6673}
 .find-layer{position:fixed;left:0;right:0;top:0;bottom:0;z-index:1000;box-sizing:border-box;padding:min(12vh,110px) 20px 20px;background:rgba(14,17,22,.35);display:flex;justify-content:center;align-items:flex-start;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4;color:#0E1116}
 .find-box{position:relative;width:100%;max-width:640px;max-height:min(640px,100%);box-sizing:border-box;background:#fff;border-radius:24px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 64px rgba(14,17,22,.22)}
