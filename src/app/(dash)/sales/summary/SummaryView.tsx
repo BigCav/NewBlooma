@@ -9,7 +9,7 @@ import { MobileHeader, MobileTabs, PageHeader } from '@/components/Chrome';
 import { S } from '../../calendar/pickers';
 import { dollars } from '@/lib/format';
 import { plural } from '@/lib/display';
-import { BACK, BLACK, BLACK_SM, FIELD_IN, Field, FieldError, Icon, RING, StatCard, filterChipCss, DESK_FRAME, PHONE_FRAME } from '@/components/ui';
+import { BACK, BLACK, BLACK_SM, FIELD_IN, Field, FieldError, Icon, RING, StatCard, filterChipCss, DESK_FRAME, PHONE_FRAME, Stat, STAT_ROW } from '@/components/ui';
 import { TillForm, type Till } from './TillForm';
 
 type Preset = { id: string; label: string; from: string; to: string };
@@ -41,7 +41,7 @@ function Row({ label, value, strong, sub }: { label: string; value: string; stro
 function Card({ title, label, children }: { title: string; label: string; children: React.ReactNode }) {
   return (
     <section aria-label={label} style={S(CARD)}>
-      <h3 style={S('margin:0 0 6px;font-size:16px;font-weight:600;letter-spacing:-0.01em')}>{title}</h3>
+      <h2 style={S('margin:0 0 6px;font-size:20px;font-weight:600;letter-spacing:-0.02em')}>{title}</h2>
       {children}
     </section>
   );
@@ -93,12 +93,6 @@ function Body({ d, from, to, today, presets, m }: { d: Summary; from: string; to
   const added = d.tax_by_rate.filter((t) => !t.inclusive).reduce((a, t) => a + t.tax_cents, 0);
   const net = d.total_cents - d.refund_cents;
   const chip = (on: boolean) => filterChipCss(on, m) + ';display:inline-flex;align-items:center;text-decoration:none';
-  const stat = (label: string, v: string, last?: boolean) => (
-    <div style={S('flex:1 1 ' + (m ? '40%' : '0') + ';min-width:0;padding:' + (m ? '4px 0' : '2px 28px') + ';' + (!m && !last ? 'border-right:1px solid #EEF0F3;' : ''))}>
-      <div style={S('color:#5E6673;font-size:13px')}>{label}</div>
-      <div style={S('margin-top:6px;font-size:' + (m ? 28 : 34) + 'px;line-height:1.1;font-weight:500;letter-spacing:-0.03em;font-variant-numeric:tabular-nums')}>{v}</div>
-    </div>
-  );
   const input = 'box-sizing:border-box;height:' + (m ? 44 : 40) + 'px;padding:0 12px;border:1px solid #E6E8EC;border-radius:999px;font:inherit;font-size:13px;color:#0E1116;background:#FFFFFF;min-height:0;width:auto';
   const col = 'flex:1 1 ' + (m ? '100%' : '420px') + ';min-width:0;display:flex;flex-direction:column;gap:20px';
   if (m) {
@@ -172,8 +166,8 @@ function Body({ d, from, to, today, presets, m }: { d: Summary; from: string; to
       </form>
     </section>
 
-    <section aria-label="At a glance" style={S(CARD + ';display:flex;flex-wrap:wrap;gap:' + (m ? '16px 12px' : '0') + ';padding:' + (m ? '20px' : '24px 0'))}>
-      {stat('Taken', dollars(d.total_cents))}{stat('Refunded', dollars(d.refund_cents))}{stat('Net', dollars(net))}{stat('Sales', String(d.sales_count), true)}
+    <section aria-label="At a glance" style={S(STAT_ROW)}>
+      <Stat label="Taken" value={dollars(d.total_cents)} /><Stat label="Refunded" value={dollars(d.refund_cents)} /><Stat label="Net" value={dollars(net)} /><Stat label="Sales" value={String(d.sales_count)} />
     </section>
 
     <div style={S('display:flex;flex-wrap:wrap;align-items:flex-start;gap:20px')}>
