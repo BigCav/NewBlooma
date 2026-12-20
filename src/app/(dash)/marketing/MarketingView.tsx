@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { MobileHeader, MobileTabs, PageHeader } from '@/components/Chrome';
-import { BLACK, FIELD_IN, Field, FieldError, INPUT, Note, Notice, OUTLINE, Stat, SwitchRow, TEXTAREA, dim, BLACK_MD, OUTLINE_MD, DESK_FRAME, PHONE_FRAME, STAT_ROW } from '@/components/ui';
+import { BLACK, FIELD_IN, Field, FieldError, INPUT, Note, Notice, OUTLINE, Stat, StatCard, SwitchRow, TEXTAREA, dim, BLACK_MD, OUTLINE_MD, DESK_FRAME, PHONE_FRAME, STAT_ROW } from '@/components/ui';
 import { plural } from '@/lib/display';
 import { AUDIENCES, SUBJECT_MAX, TEXT_MAX, type AudienceKind } from '@/lib/marketing-shared';
 import { S } from '../calendar/pickers';
@@ -87,19 +87,27 @@ function Test({ c, k, subj, body }: { c: C; k: 'broadcast' | 'winback' | 'birthd
   </>);
 }
 
-function Body({ c }: { c: C }) {
+function Body({ c, wide }: { c: C; wide?: boolean }) {
   const a = c.auto;
   const none = c.counts.agreed === 0;
-  return (
-    <div style={S('display:flex;flex-direction:column;gap:20px;max-width:760px;width:100%')}>
-      <section aria-label="At a glance" style={S(STAT_ROW)}>
-        <Stat label="Agreed to messages" value={`${c.counts.agreed} of ${c.counts.total}`} small />
-        <Stat label="Birthdays on file" value={String(c.counts.birthdays)} small />
-        <Stat label="Sent in 30 days" value={String(c.counts.sent)} small />
-      </section>
+  const stats = wide ? (
+    <section aria-label="At a glance" style={S(STAT_ROW)}>
+      <Stat label="Agreed to messages" value={`${c.counts.agreed} of ${c.counts.total}`} small />
+      <Stat label="Birthdays on file" value={String(c.counts.birthdays)} small />
+      <Stat label="Sent in 30 days" value={String(c.counts.sent)} small />
+    </section>
+  ) : (
+    <section aria-label="At a glance" style={S('display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px')}>
+      <StatCard label="Agreed" value={`${c.counts.agreed} of ${c.counts.total}`} />
+      <StatCard label="Birthdays" value={String(c.counts.birthdays)} />
+      <StatCard label="Sent, 30 days" value={String(c.counts.sent)} />
+    </section>
+  );
+  const rules = (<>
       <p style={S(SMALL)}>Only clients with Marketing messages switched on are ever contacted. Clients switch it on by ticking “Send me offers and news” when they book online, or you can switch it on from their profile. Every message has an unsubscribe link.{none ? ' Nobody has agreed yet, so nothing will be sent until they do.' : ''}</p>
       {!c.channels.email && <Note>Email is not set up yet, so messages cannot go out until the Resend key is added.</Note>}
-
+  </>);
+  const auto = (
       <section aria-label="Automatic messages" style={S(CARD)}>
         <div><h2 style={S(H2)}>Automatic messages</h2><p style={S(SMALL + ';margin-top:4px')}>They go out once a day. Use {'{first}'} for the client’s first name. Both are off until you switch them on.</p></div>
         <div>
@@ -129,7 +137,8 @@ function Body({ c }: { c: C }) {
         {c.autoMsg.ok && <Notice>{c.autoMsg.ok}</Notice>}
         <button type="button" onClick={c.saveAuto} disabled={c.busy} style={S(OUTLINE_MD + ';flex:0 0 auto;align-self:flex-start' + dim(c.busy))}>{c.busy ? 'Saving…' : 'Save automatic messages'}</button>
       </section>
-
+  );
+  const group = (
       <section aria-label="Message a group" style={S(CARD)}>
         <div><h2 style={S(H2)}>Message a group</h2><p style={S(SMALL + ';margin-top:4px')}>Write once, choose who it goes to. You see how many it reaches before anything is sent.</p></div>
         <Field htmlFor="mk-aud" label="Who to message">
@@ -173,7 +182,8 @@ function Body({ c }: { c: C }) {
           </div>
         )}
       </section>
-
+  );
+  const recent = (
       <section aria-label="Recently sent" style={S(CARD)}>
         <h2 style={S(H2)}>Recently sent</h2>
         {c.recent.length === 0 ? <Note>Nothing has been sent yet.</Note> : (
@@ -187,6 +197,28 @@ function Body({ c }: { c: C }) {
           </ul>
         )}
       </section>
+  );
+  // On a computer: the number cards across the top, writing to clients on the left, and what was sent and who can be messaged in a column
+  // on the right, like the client's account page. A phone stacks them.
+  if (wide) return (
+    <div style={S('display:flex;flex-direction:column;gap:24px;width:100%')}>
+      {stats}
+      <div style={S('display:flex;flex-wrap:wrap;align-items:flex-start;gap:24px')}>
+        <div style={S('flex:999 1 480px;min-width:0;display:flex;flex-direction:column;gap:20px')}>{group}{auto}</div>
+        <div style={S('flex:1 1 300px;max-width:380px;min-width:0;position:sticky;top:24px;display:flex;flex-direction:column;gap:20px')}>
+          <section aria-label="Who gets messages" style={S(CARD)}><h2 style={S(H2)}>Who gets messages</h2>{rules}</section>
+          {recent}
+        </div>
+      </div>
+    </div>
+  );
+  return (
+    <div style={S('display:flex;flex-direction:column;gap:20px;width:100%')}>
+      {stats}
+      {rules}
+      {auto}
+      {group}
+      {recent}
     </div>
   );
 }
@@ -204,7 +236,7 @@ export function MarketingView(props: MarketingProps) {
     {c.narrow !== true && (
       <div className="only-d d-cal cal-root desk-frame" style={S(DESK_FRAME)}>
         <PageHeader title="Marketing" subtitle="Win clients back and say happy birthday" showSearch={false} showAction={false} />
-        <Body c={c} />
+        <Body c={c} wide />
       </div>
     )}
   </>);
