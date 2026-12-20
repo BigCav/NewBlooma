@@ -67,8 +67,11 @@ export const areaOf = (address: string) => {
   return parts.length > 1 ? parts[parts.length - 1] : parts[0] ?? '';
 };
 
-/** The small "Open now" / "Closed now" pill with a dot, beside the salon's name. `title` is the longer version for a hover or screen reader. */
+/**
+ * The "Open now" / "Closed now" pill with a dot. `title` is the longer version for a hover or screen reader.
+ * On computers it sits in a row with the account chip and Book now, so it is their height (44px); on phones it sits beside the salon's name.
+ */
 export function OpenPill({ open, title, m }: { open: boolean; title?: string; m?: boolean }) {
   const t = TONE[open ? 'green' : 'grey'];
-  return <span title={title} style={S('flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;height:' + (m ? 30 : 34) + 'px;box-sizing:border-box;padding:0 12px;border-radius:999px;font-size:13px;font-weight:500;white-space:nowrap;background:' + t.bg + ';color:' + t.fg)}><span aria-hidden="true" style={S('width:7px;height:7px;border-radius:999px;background:currentColor')} />{open ? 'Open now' : 'Closed now'}</span>;
+  return <span title={title} style={S('flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;height:' + (m ? 30 : 44) + 'px;box-sizing:border-box;padding:0 ' + (m ? 12 : 16) + 'px;border-radius:999px;font-size:' + (m ? 13 : 14) + 'px;font-weight:500;white-space:nowrap;background:' + t.bg + ';color:' + t.fg)}><span aria-hidden="true" style={S('width:7px;height:7px;border-radius:999px;background:currentColor')} />{open ? 'Open now' : 'Closed now'}</span>;
 }
