@@ -24,7 +24,7 @@ function scrollerOf(el: HTMLElement | null): HTMLElement | Window {
   return window;
 }
 
-export function MenuList<T extends Item>({ items, cats, m, render, after, open = [], gutter = 20, top = 0, memo, around = 16, start, ghost = false }: {
+export function MenuList<T extends Item>({ items, cats, m, render, after, open = [], gutter = 20, top = 0, memo, around = 16, start, ghost = false, grid }: {
   items: T[]; cats: string[]; m: boolean;
   /** One service's card. */
   render: (s: T) => ReactNode;
@@ -45,6 +45,8 @@ export function MenuList<T extends Item>({ items, cats, m, render, after, open =
   start?: { cat: string; id?: string };
   /** Loading: headings and "Show all" shimmer in their exact places and sizes (their words kept but hidden), until the real list arrives. */
   ghost?: boolean;
+  /** Cards side by side in columns at least this wide (the salon admin's Services on a computer). */
+  grid?: number;
 }) {
   const [shown, setShown] = useState<Record<string, boolean>>({});
   const memoKey = memo ? 'bk-shown:' + memo.key : '';
@@ -156,7 +158,7 @@ export function MenuList<T extends Item>({ items, cats, m, render, after, open =
         return (
           <div key={g.c || 'all'} style={S('display:flex;flex-direction:column;gap:10px')}>
             {!!g.c && <h2 id={headId(g.c)} style={S('margin:0 0 2px;font-size:' + (m ? 16 : 18) + 'px;font-weight:600;letter-spacing:-0.01em;scroll-margin-top:72px')}>{ghost ? <span className="sk" style={S('border-radius:8px')}><span style={S('visibility:hidden')}>{g.c}<span style={S('margin-left:8px;font-size:13.5px;font-weight:400')}>{all}</span></span></span> : <>{g.c}{<span style={S('margin-left:8px;font-size:13.5px;font-weight:400;color:#8A93A0')}>{all}</span>}</>}</h2>}
-            <ul style={S('margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px')}>{list.map((s, i) => {
+            <ul style={S('margin:0;padding:0;list-style:none;gap:10px;' + (grid ? 'display:grid;grid-template-columns:repeat(auto-fill,minmax(' + grid + 'px,1fr))' : 'display:flex;flex-direction:column'))}>{list.map((s, i) => {
               // Services that "Show all" just revealed ease in one after another.
               const fresh = shown[g.c] && i >= FIRST && !still.current;
               return <li key={s.id} className={fresh ? 'card-in' : undefined} style={{ ...S('flex:0 0 auto'), ...(fresh ? { animationDelay: Math.min(i - FIRST, 8) * 30 + 'ms' } : null) }}>{render(s)}</li>;

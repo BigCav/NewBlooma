@@ -1,4 +1,5 @@
 'use client';
+import { MenuList } from '@/app/b/[slug]/MenuList';
 // 1:1 conversion of the prototype's Services.dc.html and MobileServices.dc.html. Markup and style strings are kept as written;
 // only the {{ }} holes are real data and handlers are real server actions. Added for production: who performs a service, new categories.
 import { BottomSheet } from '@/components/BottomSheet';
@@ -141,6 +142,25 @@ const COLS: Col<SvcRow>[] = [
   { id: 'online', label: 'Online', flex: 1, min: 72, sort: 'rank', value: (s) => (s.online ? 0 : 1), cell: (s) => <Chip tone={s.online ? 'green' : 'grey'}>{s.online ? 'Online' : 'Hidden'}</Chip> },
 ];
 
+/** A service as the client sees it on the salon page (name, description, length on the left, price on the right), plus what only the
+ *  salon needs to know: hidden from online booking, or an add-on. The whole card opens it. */
+function SvcCard({ s, m, onPick, on }: { s: SvcRow; m: boolean; onPick: () => void; on: boolean }) {
+  return (
+    <button type="button" onClick={onPick} aria-label={rowLabel(s)} aria-current={on || undefined} className="s-card"
+      style={S('display:flex;flex-direction:column;width:100%;height:100%;box-sizing:border-box;padding:' + (m ? '16px' : '18px 20px') + ';border:1px solid ' + (on ? '#0E1116' : '#E6E8EC') + ';border-radius:18px;background:#FFFFFF;color:#0E1116;text-align:left;font:inherit;cursor:pointer' + (on ? ';box-shadow:inset 0 0 0 1px #0E1116' : ''))}>
+      <span style={S('display:flex;align-items:flex-start;justify-content:space-between;gap:10px')}>
+        <span style={S('font-size:15px;font-weight:500;line-height:1.35;overflow-wrap:anywhere')}>{s.name}</span>
+        {(s.addon || !s.online) && <span style={S('flex:0 0 auto;display:flex;gap:6px')}>{s.addon && <Chip size="xs" tone="purple">Add-on</Chip>}{!s.online && <Chip size="xs" tone="grey">Hidden</Chip>}</span>}
+      </span>
+      {!!s.desc && <span style={S('margin-top:3px;font-size:13.5px;line-height:1.4;color:#5E6673;overflow-wrap:anywhere')}>{s.desc}</span>}
+      <span style={S('margin-top:auto;padding-top:8px;display:flex;align-items:baseline;justify-content:space-between;gap:12px')}>
+        <span style={S('font-size:13.5px;color:#5E6673')}>{s.dur > 0 ? duration(s.dur) : ''}</span>
+        <span style={S('flex:0 0 auto;font-size:15px;font-weight:600;text-align:right')}>{dollars(s.priceCents)}</span>
+      </span>
+    </button>
+  );
+}
+
 function Desktop({ c }: { c: C }) {
   const { services, rows, cats, mode, selectedId, filter, setFilter, notice } = c;
   const online = services.filter((s) => s.online).length;
@@ -160,15 +180,10 @@ function Desktop({ c }: { c: C }) {
       {!!notice && <Notice>{notice}</Notice>}
 
       <div style={S('display:flex;flex-wrap:wrap;align-items:flex-start;gap:20px')}>
-        <section aria-label="Service list" style={S(DESK_LIST)}>
-          <div style={S('display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid #E6E8EC')}>
-            <div role="group" aria-label="Filter services" style={S('display:flex;flex-wrap:wrap;gap:8px')}>
-              {chips.map((x) => <FilterChip key={x.id} on={filter === x.id} onClick={() => setFilter(x.id)}>{x.label}</FilterChip>)}
-            </div>
-            <span style={S('color:#5E6673;font-size:13px')}>{'Showing ' + rows.length + ' of ' + services.length}</span>
-          </div>
-          <DeskTable cols={COLS} sorted={sorted} onPick={c.select} isOn={(s) => c.open && mode === 'edit' && selectedId === s.id} label={rowLabel} />
-          {rows.length === 0 && (services.length === 0 ? <Empty inList icon="services" title="No services yet" body={c.canEdit ? 'Add a category, then your first service, so clients can book.' : 'The owner adds services here.'} action={c.canEdit ? 'New service' : undefined} onAction={c.startNew} /> : <Note inList>{'Nothing matches "' + c.query.trim() + '".'}</Note>)}
+        <section aria-label="Service list" style={S('flex:1 1 auto;min-width:0')}>
+          {rows.length > 0 && <MenuList items={rows} cats={cats.map((x) => x.name).filter((n) => rows.some((r) => r.cat === n))} m={false} gutter={32} top={0} around={10} grid={300} open={rows.map((r) => r.id)}
+            render={(s) => <SvcCard s={s} m={false} on={c.open && mode === 'edit' && selectedId === s.id} onPick={() => c.select(s.id)} />} />}
+          {rows.length === 0 && (services.length === 0 ? <Empty icon="services" title="No services yet" body={c.canEdit ? 'Add a category, then your first service, so clients can book.' : 'The owner adds services here.'} action={c.canEdit ? 'New service' : undefined} onAction={c.startNew} /> : <Note>{'Nothing matches "' + c.query.trim() + '".'}</Note>)}
         </section>
 
       </div>
@@ -193,33 +208,19 @@ function Mobile({ c, drawer }: { c: C; drawer?: boolean }) {
         </section>
 
         {!!c.notice && !open && <Notice>{c.notice}</Notice>}
-        <div style={S('display:flex;gap:10px')}>
-          <FilterButton onClick={() => setFopen(true)} active={filter !== 'all'} label="Filter services" />
-          {c.canEdit && (
-            <button onClick={c.startNew} style={S(BLACK + ';gap:8px')}>
-              <Icon name="plus" color="#FFFFFF" />
-              New service
-            </button>
-          )}
-        </div>
-        {filter !== 'all' && <ActiveFilter label={chips.find((x) => x.id === filter)?.label ?? ''} onClear={() => setFilter('all')} />}
+        {c.canEdit && (
+          <button onClick={c.startNew} style={S(BLACK + ';gap:8px')}>
+            <Icon name="plus" color="#FFFFFF" />
+            New service
+          </button>
+        )}
 
-        <ul style={S(ROW_LIST)}>
-          {rows.map((s) => (
-            <li key={s.id}>
-              <button onClick={() => c.select(s.id)} aria-label={rowLabel(s)} style={S('display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:68px;padding:10px 16px;border:0;border-bottom:1px solid #EEF0F3;background:transparent;text-align:left;font:inherit;color:#0E1116;cursor:pointer')}>
-                <span style={S(tile(s.catIdx, s.cat))}>{initialsOf(s.name, { fallback: 'S' })}</span>
-                <span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{s.name}{s.addon && <span style={S('margin-left:8px')}><Chip size="xs" tone="purple">Add-on</Chip></span>}</span><span style={S('display:block;font-size:13px;color:#5E6673;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{duration(s.dur) + ', ' + s.cat}</span></span>
-                <span style={S('flex:0 0 auto;text-align:right')}><span style={S('display:block;font-size:15px;font-weight:600')}>{dollars(s.priceCents)}</span><span style={S('display:block;margin-top:2px')}><Chip tone={s.online ? 'green' : 'grey'}>{s.online ? 'Online' : 'Hidden'}</Chip></span></span>
-              </button>
-            </li>
-          ))}
-        </ul>
+        {rows.length > 0 && <MenuList items={rows} cats={cats.map((x) => x.name).filter((n) => rows.some((r) => r.cat === n))} m gutter={20} top={0} around={8} open={rows.map((r) => r.id)}
+          render={(s) => <SvcCard s={s} m on={false} onPick={() => c.select(s.id)} />} />}
         {rows.length === 0 && (services.length === 0 ? <Empty icon="services" title="No services yet" body={c.canEdit ? 'Add a category, then your first service, so clients can book.' : 'The owner adds services here.'} action={c.canEdit ? 'New service' : undefined} onAction={c.startNew} /> : <p style={S('margin:0;text-align:center;color:#5E6673;font-size:14px')}>{'Nothing matches "' + c.query.trim() + '".'}</p>)}
       </main>
 
       <MobileTabs active="more" />
-      {fopen && <FilterSheet title="Filter services" options={chips} value={filter} onPick={setFilter} onClose={() => setFopen(false)} />}
 
       {open && (
         <BottomSheet label="Service editor" onClose={() => c.setOpen(false)} backdropLabel="Close editor" gap={18} handle={false}>

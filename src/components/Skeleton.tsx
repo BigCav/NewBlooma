@@ -1,14 +1,14 @@
 import type { CSSProperties, ReactNode } from 'react';
 
 type Table = { chips: number; cols: number[]; rows: number; avatar: boolean };
-type Body = { t: 'table'; table: Table } | { t: 'inbox' } | { t: 'sales'; table: Table } | { t: 'timecards' } | { t: 'waitcards' } | { t: 'reviews' } | { t: 'tiles' } | { t: 'calendar' } | { t: 'report' } | { t: 'profile' };
+type Body = { t: 'table'; table: Table } | { t: 'inbox' } | { t: 'sales'; table: Table } | { t: 'timecards' } | { t: 'waitcards' } | { t: 'reviews' } | { t: 'tiles' } | { t: 'calendar' } | { t: 'report' } | { t: 'profile' } | { t: 'menu' };
 type Preset = { search: boolean; action: boolean; stats: number; delta?: boolean; periods?: boolean; bare?: boolean; body: Body };
 
 /** One entry per page: what its real desktop layout is made of, so the grey version lines up with it. */
 const PRESETS: Record<string, Preset> = {
   calendar: { search: false, action: true, stats: 3, body: { t: 'calendar' } },
   clients: { search: true, action: true, stats: 3, body: { t: 'table', table: { chips: 4, cols: [3, 1.4, 1.6, 0.7, 1, 1], rows: 8, avatar: true } } },
-  services: { search: true, action: true, stats: 3, body: { t: 'table', table: { chips: 2, cols: [3, 1.2, 1, 1, 1], rows: 3, avatar: true } } },
+  services: { search: true, action: true, stats: 3, body: { t: 'menu' } },
   team: { search: true, action: true, stats: 3, body: { t: 'table', table: { chips: 3, cols: [2.6, 1, 1, 1, 1, 1, 1, 1, 1], rows: 3, avatar: true } } },
   products: { search: true, action: true, stats: 3, body: { t: 'table', table: { chips: 4, cols: [3, 1.2, 1, 1, 1, 1], rows: 3, avatar: true } } },
   packages: { search: true, action: true, stats: 4, body: { t: 'table', table: { chips: 2, cols: [2.4, 2, 1, 1.2, 1], rows: 5, avatar: true } } },
@@ -241,6 +241,23 @@ function Profile() {
   );
 }
 
+// Services as the client sees them: the category chips, then each category's cards side by side.
+function Menu() {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
+      <Chips n={4} h={38} />
+      {[0, 1].map((g) => (
+        <div key={g} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <B w={140} h={20} s={{ marginBottom: 2 }} />
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(300px,1fr))', gap: 10 }}>
+            {[0, 1, 2].map((i) => <div key={i} style={{ ...CARD, borderRadius: 18, padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: 12 }}><B w={150 + (i % 2) * 40} h={15} /><div style={{ display: 'flex', justifyContent: 'space-between' }}><B w={60} h={13} /><B w={50} h={15} /></div></div>)}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function Content({ b }: { b: Body }): ReactNode {
   switch (b.t) {
     case 'table': return <TableCard t={b.table} />;
@@ -253,6 +270,7 @@ function Content({ b }: { b: Body }): ReactNode {
     case 'calendar': return <CalendarCard />;
     case 'report': return <Report />;
     case 'profile': return <Profile />;
+    case 'menu': return <Menu />;
   }
 }
 
