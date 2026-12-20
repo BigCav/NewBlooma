@@ -1,7 +1,7 @@
 'use client';
 import { ConfirmBox } from '@/components/ConfirmBox';
 import Link from 'next/link';
-import { useState, useTransition } from 'react';
+import { useState, useTransition, type ReactNode } from 'react';
 import { phoneInput } from '@/lib/phone';
 import { decimalInput } from '@/lib/numeric';
 import { S } from '../calendar/pickers';
@@ -12,6 +12,7 @@ import { PickSheet, SettingRow } from './forms/FormPage';
 import { DAY_FULL, GROUPS, SECTIONS, type Values } from './shared';
 import { PhotosSection } from './PhotosSection';
 import type { SettingsCtl } from './SettingsView';
+import { PageFlow, usePage } from '@/components/PageFlow';
 
 const TIME = S(TIME_INPUT);
 /** "Tue 3 Nov", with the year only when it is not this year. */
@@ -80,10 +81,7 @@ export function SectionPage({ c }: { c: SettingsCtl }) {
   const [pick, setPick] = useState<Pick>(null);
   const key = pick as keyof Values;
   const showBar = s !== 'appearance' && s !== 'photos';
-  return (
-    <div role="dialog" data-layer="right" aria-label={cur.label} style={S(PAGE)}>
-      <ScreenHeader title={cur.label} sub={cur.desc} onBack={c.close} />
-      <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:16px 20px 24px;display:flex;flex-direction:column;gap:14px')}>
+  const fields = (<>
         {s === 'business' && (<>
           <Text id="st-name" label="Business name" c={c} k="bizName" type="text" ph="Your business name" />
           <Text id="st-phone" label="Phone" c={c} k="bizPhone" type="tel" mode="tel" ph="+64 21 000 0000" />
@@ -153,17 +151,75 @@ export function SectionPage({ c }: { c: SettingsCtl }) {
           </section>
         )}
 
-      </main>
-      {showBar && (
-        <div style={S(BAR)}>
-          {!!c.error && <FieldError>{c.error}</FieldError>}
-          <div style={S('display:flex;gap:10px')}>
-            {c.dirty && <button type="button" className="ghost" onClick={c.discard} style={S(OUTLINE)}>Discard</button>}
-            <button type="button" onClick={c.save} disabled={!c.dirty || c.busy} style={S(BLACK + ';flex:2 1 0' + (c.dirty ? '' : ';background:#EEF0F3;color:#5E6673;cursor:default') + dim(c.busy))}>{c.busy ? 'Saving…' : c.dirty ? 'Save changes' : 'Saved'}</button>
-          </div>
-        </div>
-      )}
-      {pick && <PickSheet title={PICK_TITLE[pick]} options={GROUPS[pick].map(([id, label]) => ({ id, label }))} values={[String(v[key])]} onPick={(id) => c.set(key, id as never)} onClose={() => setPick(null)} />}
+  </>);
+  const saveButtons = (
+    <div style={S('display:flex;gap:10px')}>
+      {c.dirty && <button type="button" className="ghost" onClick={c.discard} style={S(OUTLINE)}>Discard</button>}
+      <button type="button" onClick={c.save} disabled={!c.dirty || c.busy} style={S(BLACK + ';flex:2 1 0' + (c.dirty ? '' : ';background:#EEF0F3;color:#5E6673;cursor:default') + dim(c.busy))}>{c.busy ? 'Saving…' : c.dirty ? 'Save changes' : 'Saved'}</button>
     </div>
   );
+  const picker = (<>
+      {pick && <PickSheet title={PICK_TITLE[pick]} options={GROUPS[pick].map(([id, label]) => ({ id, label }))} values={[String(v[key])]} onPick={(id) => c.set(key, id as never)} onClose={() => setPick(null)} />}
+  </>);
+  return (
+    <div role="dialog" data-layer="right" aria-label={cur.label} style={S(PAGE)}>
+      <PageFlow name={cur.label} card="Settings" sub={cur.desc}>
+        <Layout c={c} fields={fields} saveButtons={saveButtons} showBar={showBar} picker={picker} />
+      </PageFlow>
+    </div>
+  );
+}
+
+/** A phone shows the section as its own page with the Save bar at the foot. A computer shows it like the client's account page: the
+ *  section's cards on the left, and a white card on the right listing every section, with Save under it. */
+function Layout({ c, fields, saveButtons, showBar, picker }: { c: SettingsCtl; fields: ReactNode; saveButtons: ReactNode; showBar: boolean; picker: ReactNode }) {
+  const cur = SECTIONS.find((x) => x.id === c.section)!;
+  const pg = usePage();
+  const [moved, setMoved] = useState(false);
+  if (!pg) return (<>
+    <ScreenHeader title={cur.label} sub={cur.desc} onBack={c.close} />
+    <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:16px 20px 24px;display:flex;flex-direction:column;gap:14px')}>
+      {fields}
+    </main>
+    {showBar && (
+      <div style={S(BAR)}>
+        {!!c.error && <FieldError>{c.error}</FieldError>}
+        {saveButtons}
+      </div>
+    )}
+    {picker}
+  </>);
+  const row = 'display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:48px;padding:10px 14px;border:0;border-radius:14px;font:inherit;font-size:14.5px;text-align:left;text-decoration:none;color:#0E1116;cursor:pointer';
+  return (<>
+    <div style={S('flex:1 1 0;min-height:0;overflow-y:auto')}>
+      <div className="ss-page" style={S('width:100%;max-width:1100px;margin:0 auto;box-sizing:border-box;padding:32px 32px 64px;display:flex;flex-direction:column;gap:28px')}>
+        <header style={S('display:flex;align-items:center;gap:14px;min-width:0')}>
+          <button type="button" className="ghost" onClick={c.close} aria-label="Back to settings" style={S(RING)}>{BACK}</button>
+          <div style={S('min-width:0')}>
+            <h1 style={S('margin:0;font-size:30px;line-height:1.15;font-weight:600;letter-spacing:-0.03em')}>{cur.label}</h1>
+            <p style={S('margin:4px 0 0;font-size:15px;color:#5E6673')}>{cur.desc}</p>
+          </div>
+        </header>
+        <div style={S('display:flex;flex-wrap:wrap;align-items:flex-start;gap:24px')}>
+          <div key={c.section} className={moved ? 'tab-in' : undefined} style={S('flex:999 1 400px;min-width:0;display:flex;flex-direction:column;gap:14px')}>{fields}</div>
+          <aside aria-label="Settings" style={S('flex:1 1 300px;max-width:360px;min-width:0;position:sticky;top:24px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:12px')}>
+            <nav aria-label="Settings sections" style={S('display:flex;flex-direction:column;gap:2px')}>
+              {SECTIONS.map((x) => {
+                const on = x.id === c.section;
+                return <button key={x.id} type="button" className={on ? undefined : 'ghost'} aria-current={on ? 'page' : undefined} onClick={() => { if (!on) { setMoved(true); c.pick(x.id); } }} style={S(row + ';font-weight:' + (on ? 600 : 500) + ';background:' + (on ? '#F4F5F7' : 'transparent'))}>{x.label}</button>;
+              })}
+              <Link href="/settings/forms" className="ghost" style={S(row + ';font-weight:500;background:transparent')}>Forms</Link>
+            </nav>
+            {showBar && (
+              <div style={S('display:flex;flex-direction:column;gap:10px;padding:14px 8px 8px;border-top:1px solid #EEF0F3')}>
+                {!!c.error && <FieldError>{c.error}</FieldError>}
+                {saveButtons}
+              </div>
+            )}
+          </aside>
+        </div>
+      </div>
+    </div>
+    {picker}
+  </>);
 }
