@@ -217,15 +217,26 @@ function Report() {
 }
 
 /** A client's profile: back and close, the client, three buttons, the contact card and the list of pages. */
+// A client's profile on a computer: back, photo, name and the three actions; the tabs; the tab's cards beside the At a glance card.
 function Profile() {
-  const row = (k: number) => <div key={k} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '14px 0', borderTop: k ? LINE : undefined }}><B w={20} h={20} r={999} /><B w={120 + (k % 3) * 40} h={15} /></div>;
+  const row = (k: number) => <div key={k} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '18px 4px', borderTop: k ? LINE : undefined }}><B w={110 + (k % 3) * 30} h={15} /><B w={70} h={15} /></div>;
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between' }}><B w={44} h={44} r={999} /><B w={44} h={44} r={999} /></div>
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, padding: '8px 0 4px' }}><B w={112} h={112} r={999} /><B w={190} h={28} s={{ marginTop: 6 }} /><B w={230} h={16} /></div>
-      <div style={{ display: 'flex', gap: 10 }}><B w={52} h={52} r={999} /><B w={52} h={52} r={999} /><B w="100%" h={52} r={999} s={{ flex: '1 1 0' }} /></div>
-      <div style={{ ...CARD, padding: '4px 20px' }}>{[0, 1, 2].map(row)}</div>
-      <div style={{ ...CARD, padding: '4px 20px' }}>{[0, 1, 2, 3, 4].map((k) => <div key={k} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '18px 4px', borderTop: k ? LINE : undefined }}><B w={110 + (k % 3) * 30} h={15} /><B w={14} h={14} r={999} /></div>)}</div>
+    <div style={{ width: '100%', maxWidth: 1100, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 24 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}><B w={44} h={44} r={999} /><B w={72} h={72} r={999} /><div><B w={220} h={30} /><B w={170} h={24} r={999} s={{ marginTop: 8 }} /></div></div>
+        <div style={{ display: 'flex', gap: 10 }}><B w={48} h={48} r={999} /><B w={48} h={48} r={999} /><B w={196} h={48} r={999} /></div>
+      </div>
+      <B w="min(100%, 560px)" h={52} r={999} />
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: 24 }}>
+        <div style={{ flex: '999 1 400px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div style={{ ...CARD, padding: '8px 20px' }}>{[0, 1, 2, 3].map(row)}</div>
+        </div>
+        <div style={{ ...CARD, flex: '1 1 300px', maxWidth: 360, minWidth: 0, padding: 24, display: 'flex', flexDirection: 'column', gap: 18 }}>
+          <div><B w={80} h={13} /><B w={140} h={32} s={{ marginTop: 8 }} /><B w={170} h={13} s={{ marginTop: 10 }} /></div>
+          <div>{[0, 1, 2].map((k) => <div key={k} style={{ display: 'flex', justifyContent: 'space-between', padding: '14px 0', borderTop: LINE }}><B w={90} h={14} /><B w={80} h={14} /></div>)}</div>
+          <B w="100%" h={48} r={999} />
+        </div>
+      </div>
     </div>
   );
 }
