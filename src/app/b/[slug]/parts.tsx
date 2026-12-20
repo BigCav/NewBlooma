@@ -25,7 +25,7 @@ export function Stars({ n, size = 15, label }: { n: number; size?: number; label
 
 export function ReviewCard({ r, from }: { r: Review; from: string }) {
   return (
-    <li style={S('display:flex;flex-direction:column;gap:10px;padding:16px;border:1px solid #E6E8EC;border-radius:18px;min-width:0')}>
+    <li style={S('display:flex;flex-direction:column;gap:10px;padding:16px;border:1px solid #E6E8EC;border-radius:18px;background:#FFFFFF;min-width:0')}>
       <div style={S('display:flex;align-items:center;gap:12px')}>
         <Avatar name={r.name.replace('.', '')} size="md" />
         <div style={S('flex:1 1 auto;min-width:0')}><div style={S('font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{r.name}</div><div style={S('font-size:12.5px;color:#5E6673')}>{r.date}</div></div>
