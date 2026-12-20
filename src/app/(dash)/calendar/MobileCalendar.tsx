@@ -14,7 +14,7 @@ import Link from 'next/link';
 import { dayInfo, fmtMin, addDaysYmd, BLOCK_KINDS } from '@/lib/cal';
 import { cancelBooking, deleteBlock, messageBookingClient, setBookingStatus } from './actions';
 import { sendReceipt } from '../sales/actions';
-import { VisitSheet, MoreButton, QuickActions, QaGroup, QA_ITEM, ICON_TIME, ICON_PERSON, ICON_WAIT, ICON_REPEAT } from './VisitSheet';
+import { VisitSheet, MoreButton, QuickActions, QaGroup, QA_ITEM, ICON_TIME, ICON_PERSON, ICON_WAIT, ICON_REPEAT, ICON_NOTE } from './VisitSheet';
 import { dollars } from '@/lib/format';
 import { duration, plural, bookingRef } from '@/lib/display';
 import { waitsOf } from '@/lib/gaps';
@@ -254,6 +254,8 @@ export function MobileCalendar({ c, props, drawer }: { c: ReturnType<typeof useC
                   { label: 'Time', value: sel.time, icon: ICON_TIME },
                   ...(sel.wait ? [{ label: 'Processing', value: 'Processing ' + sel.wait, icon: ICON_WAIT }] : []),
                   { label: 'With', value: staffName(sel.b.staffId), icon: ICON_PERSON, photo: c.team.find((t) => t.id === sel.b.staffId)?.photo ?? null },
+                  // The client's note, and who booked online when it was not the person on the salon's record, so the salon sees it without hovering.
+                  ...(sel.b.notes && !sel.b.walkin ? [{ label: 'Notes', value: sel.b.notes, icon: ICON_NOTE }] : []),
                   ...(sel.b.seriesId ? [{ label: 'Repeats', value: 'Repeats' + (c.seriesAt >= 0 ? ', ' + (c.seriesAt + 1) + ' of ' + c.dates.length : ''), icon: ICON_REPEAT, onPick: () => { setMode('repeat'); setError(''); setNotice(''); } }] : []),
                 ]}
                 lines={(sel.b.serviceIds.map((id) => svcMap.get(id)).filter(Boolean) as NonNullable<ReturnType<typeof svcMap.get>>[]).map((v) => ({ key: v.id, name: v.name, sub: duration(sel.b.lineMins?.[v.id] ?? v.dur), price: dollars(v.priceCents) }))}

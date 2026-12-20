@@ -1,5 +1,5 @@
 'use client';
-// The client's account at one salon: what they have booked, what they have had, their details and password. It sits on the same frame
+// The client's Blooma account, opened from one salon's page: what they have booked, what they have had, their details and password. It sits on the same frame
 // as the sign-in page (Frame.tsx), which matches the salon page and the booking steps. Signed out, it shows the sign-in page instead.
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -7,15 +7,16 @@ import { useRef, useState, useTransition } from 'react';
 import { S } from '@/app/(dash)/calendar/pickers';
 import { phoneInput } from '@/lib/phone';
 import { useAppEnter } from '@/components/Motion';
-import { Chip, FIELD_IN, Field, FieldError, Notice, BLACK, OUTLINE, PasswordInput, dim } from '@/components/ui';
+import { FIELD_IN, Field, FieldError, Notice, BLACK, OUTLINE, PasswordInput, dim } from '@/components/ui';
 import type { ToneName } from '@/lib/tones';
 import { clientSignOut } from '../book/actions';
 import { SignInView } from './SignInView';
 import { AcctFrame, AcctTitle } from './Frame';
 import { ACCT_CARD, Busy } from './parts';
+import { UpcomingCard } from '../Upcoming';
 import { changePassword, saveDetails } from './actions';
 
-export type BookingRow = { id: string; date: string; when: string; what: string; who: string; meta: string; price: string; status: string; statusLabel: string; statusTone: ToneName; manage: string | null; again: string | null };
+export type BookingRow = { id: string; date: string; when: string; what: string; who: string; meta: string; price: string; status: string; statusLabel: string; statusTone: ToneName; manage: string | null; again: string | null; /** Which salon, for the account page, which lists every salon on Blooma. */ salon: string; slug: string };
 type Acct = { name: string; email: string; phone: string };
 type Props = { slug: string; salon: string; area: string; account: Acct | null; upcoming: BookingRow[]; past: BookingRow[] };
 
@@ -83,30 +84,11 @@ function AccountInner({ slug, salon, area, account, upcoming, past }: Props) {
       <AcctTitle title="Your account" sub={[saved.name, saved.email].filter(Boolean).join(', ')} />
       <div className="acct-cols">
         <div className="acct-main">
-          <section aria-label="Upcoming appointments" className="acct-card" style={S(ACCT_CARD)}>
-            <h2 style={S(H2)}>Upcoming appointments</h2>
-            {upcoming.length ? (
-              <ul className="hscroll acct-bleed" style={S('margin-top:0;margin-bottom:0;padding-top:0;padding-bottom:4px;list-style:none;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity')}>
-                {upcoming.map((u) => (
-                  <li key={u.id} style={S('flex:0 0 min(320px, 84%);min-width:0;scroll-snap-align:start;box-sizing:border-box;border-radius:20px;background:#F4F5F7;padding:18px;display:flex;flex-direction:column;justify-content:space-between;gap:14px')}>
-                    <span style={S('min-width:0')}>
-                      <span style={S('display:block;font-size:17px;font-weight:600;letter-spacing:-0.01em')}>{u.when}</span>
-                      <span style={S('display:block;margin-top:4px;font-size:14.5px;overflow-wrap:anywhere')}>{u.what}{u.who ? ` with ${u.who}` : ''}</span>
-                      <span style={S('display:block;margin-top:2px;color:#5E6673;font-size:13px')}>{u.meta}, pay at the salon{u.status === 'pending' ? ', awaiting confirmation' : ''}</span>
-                    </span>
-                    {u.manage
-                      ? <Link href={u.manage} aria-label={`Change or cancel ${u.what} on ${u.when}`} style={{ ...dark, width: '100%', padding: '0 20px' }}>Change or cancel</Link>
-                      : <span style={S('align-self:flex-start')}><Chip tone={u.statusTone}>{u.statusLabel}</Chip></span>}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <div style={S('display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px;border-radius:16px;background:#F4F5F7')}>
-                <p style={S('margin:0;color:#5E6673;font-size:15px')}>You have nothing booked right now.</p>
-                <Link href={`/b/${slug}/book`} style={light}>Book an appointment</Link>
-              </div>
-            )}
-          </section>
+          <UpcomingCard rows={upcoming} here={slug} empty={
+            <div style={S('display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px;border-radius:16px;background:#F4F5F7')}>
+              <p style={S('margin:0;color:#5E6673;font-size:15px')}>You have nothing booked right now.</p>
+              <Link href={`/b/${slug}/book`} style={light}>Book an appointment</Link>
+            </div>} />
           <section aria-label="Past visits" className="acct-card" style={S(ACCT_CARD + ';gap:4px')}>
             <h2 style={S(H2 + ';margin-bottom:8px')}>Past visits</h2>
             {past.length ? (
@@ -115,10 +97,10 @@ function AccountInner({ slug, salon, area, account, upcoming, past }: Props) {
                   <li key={p.id} style={S('display:flex;align-items:center;gap:12px;padding:14px 0;border-top:1px solid #EEF0F3')}>
                     <span style={S('flex:1 1 auto;min-width:0')}>
                       <span style={S('display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{p.what}</span>
-                      <span style={S('display:block;margin-top:2px;font-size:13px;color:#5E6673;overflow-wrap:anywhere')}>{p.date}{p.who ? ` with ${p.who}` : ''}</span>
+                      <span style={S('display:block;margin-top:2px;font-size:13px;color:#5E6673;overflow-wrap:anywhere')}>{p.date}{p.who ? ` with ${p.who}` : ''}{p.salon && p.slug !== slug ? `, ${p.salon}` : ''}</span>
                     </span>
                     <span style={S('flex:0 0 auto;font-size:14px;font-weight:600;color:#5E6673')}>{p.price}</span>
-                    <Link href={`/b/${slug}/book${p.again ? `?service=${p.again}` : ''}`} aria-label={`Book ${p.what} again`} style={{ ...light, padding: '0 18px' }}>Book again</Link>
+                    <Link href={`/b/${p.slug || slug}/book${p.again ? `?service=${p.again}` : ''}`} aria-label={`Book ${p.what} again`} style={{ ...light, padding: '0 18px' }}>Book again</Link>
                   </li>
                 ))}
               </ul>
@@ -127,7 +109,7 @@ function AccountInner({ slug, salon, area, account, upcoming, past }: Props) {
         </div>
         <div className="acct-aside">
           <section aria-label="Your details" className="acct-card" style={S(ACCT_CARD + ';gap:12px')}>
-            <div style={S('margin-bottom:4px')}><h2 style={S(H2)}>Your details</h2><p style={S(SUB)}>We fill these in when you book.</p></div>
+            <div style={S('margin-bottom:4px')}><h2 style={S(H2)}>Your details</h2><p style={S(SUB)}>Your Blooma account. We fill these in when you book at any salon on Blooma.</p></div>
             <Field label="Full name" htmlFor="ca-name"><input id="ca-name" type="text" autoComplete="name" value={f.name} onChange={(e) => setField('name', e.target.value)} placeholder="Your name" style={FIELD_IN} /></Field>
             <Field label="Email" htmlFor="ca-email"><input id="ca-email" type="email" autoComplete="email" value={f.email} onChange={(e) => setField('email', e.target.value)} placeholder="you@example.com" style={FIELD_IN} /></Field>
             <Field label="Phone" htmlFor="ca-phone"><input id="ca-phone" type="tel" inputMode="tel" autoComplete="tel" value={f.phone} onChange={(e) => setField('phone', e.target.value)} placeholder="Required" style={FIELD_IN} /></Field>

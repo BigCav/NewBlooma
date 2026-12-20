@@ -4,13 +4,15 @@ import { flushOutbox } from '@/lib/notify';
 import { checkPhone } from '@/lib/phone';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { allow, clientIp } from '@/lib/rate-limit';
-import { currentClient, salonIdFor, clearClientCookie, clientToken, setClientCookie, type ClientAccount } from '@/lib/client-auth';
+import { currentClient, clearClientCookie, clientToken, setClientCookie, type ClientAccount } from '@/lib/client-auth';
 import { friendly } from '@/lib/session';
 import { minutesOfDay } from '@/lib/format';
 import { nextAvailableLabel } from '@/lib/public';
 import { outstandingForBooking } from '@/lib/forms';
 import { birthdayDate } from '@/lib/marketing-shared';
 import { icsPath } from '@/lib/booking-cal';
+import { clientClash } from '@/lib/client-clash';
+import { gapsOf } from '@/lib/gaps';
 
 export type Slot = { key: string; min: number };
 
@@ -78,10 +80,22 @@ export type Account = { name: string; email: string; phone: string };
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const toAccount = (c: ClientAccount | null): Account | null => (c ? { name: c.name, email: c.email, phone: c.phone } : null);
 
-/** The signed-in customer for this salon, if any. Separate from staff logins. */
-export async function clientMe(slug: string): Promise<Account | null> {
-  const id = await salonIdFor(slug); if (!id) return null;
-  return toAccount(await currentClient(id));
+/** The signed-in customer, if any. One Blooma account works at every salon; separate from staff logins. */
+export async function clientMe(_slug: string): Promise<Account | null> {
+  return toAccount(await currentClient());
+}
+
+/**
+ * Does this email already have a Blooma account? The details step asks before showing the rest of the form, so someone with an account
+ * signs in rather than registering again. Rate limited, so it cannot be used to work through a list of addresses.
+ */
+export async function emailHasAccount(rawEmail: string): Promise<{ account?: boolean; error?: string }> {
+  const email = rawEmail.trim().toLowerCase();
+  if (!EMAIL.test(email) || email.length > 254) return { error: 'Enter a valid email address.' };
+  if (!(await allow('acct-check:' + (await clientIp()), 30, 600))) return { error: 'Too many tries from here for now. Please wait a few minutes and try again.' };
+  const { data, error } = await supabaseAdmin().rpc('client_account_exists', { p_email: email });
+  if (error) { console.error('client_account_exists failed', error.message); return { error: 'Something went wrong. Please try again.' }; }
+  return { account: !!data };
 }
 
 export async function clientSignIn(input: { slug: string; email: string; password: string }): Promise<{ error?: string; account?: Account }> {
@@ -89,8 +103,8 @@ export async function clientSignIn(input: { slug: string; email: string; passwor
   if (!EMAIL.test(email) || email.length > 254) return { error: 'Enter a valid email address.' };
   if (!input.password || input.password.length > 200) return { error: 'Enter your password.' };
   try {
-    const id = await salonIdFor(input.slug); if (!id) return { error: 'This booking page is not available.' };
-    const { data, error } = await supabaseAdmin().rpc('client_login', { p_salon: id, p_email: email, p_password: input.password });
+    if (!(await allow('csignin:' + (await clientIp()), 30, 600))) return { error: 'Too many attempts. Try again in a few minutes.' };
+    const { data, error } = await supabaseAdmin().rpc('client_login_any', { p_email: email, p_password: input.password });
     if (error) {
       if (/too_many_attempts/.test(error.message)) return { error: 'Too many attempts. Try again in 15 minutes.' };
       if (!/bad_login/.test(error.message)) console.error('client_login failed', error.message);
@@ -98,7 +112,7 @@ export async function clientSignIn(input: { slug: string; email: string; passwor
     }
     if (!data) return { error: 'Email or password is incorrect.' };
     await setClientCookie(String(data));
-    const account = toAccount(await currentClient(id));
+    const account = toAccount(await currentClient());
     if (!account) { console.error('client_login: session not readable after sign-in'); return { error: 'Signed in, but we could not load your details. Please refresh and try again.' }; }
     return { account };
   } catch (e) {
@@ -113,7 +127,7 @@ export async function clientSignOut(): Promise<void> {
   await clearClientCookie();
 }
 
-export async function publicBook(slug: string, i: BookInput): Promise<{ error?: string; staffName?: string; ics?: string; account?: 'created' | 'exists' | 'saved'; forms?: { names: string[]; url: string; ask: boolean } }> {
+export async function publicBook(slug: string, i: BookInput): Promise<{ error?: string; signIn?: boolean; staffName?: string; ics?: string; account?: 'created' | 'exists' | 'saved'; forms?: { names: string[]; url: string; ask: boolean } }> {
   if (i.website) return { error: 'Could not complete your booking.' }; // honeypot
   if (i.name.length > 80 || i.email.length > 254 || i.phone.length > 30 || i.notes.length > 500 || i.services.length > 12 || i.slot.length > 100 || (i.password ?? '').length > 72) return { error: 'One of the details is too long. Please shorten it and try again.' };
   // Nobody books a salon solid or fills a stranger's inbox: cap bookings per address and per email.
@@ -132,6 +146,11 @@ export async function publicBook(slug: string, i: BookInput): Promise<{ error?: 
   phone = ph.value;
   if (!i.services.length || !i.slot) return { error: 'Choose your services and a time.' };
   if (!me && i.password !== undefined && i.password.length < 8) return { error: 'Choose a password with at least 8 characters.' };
+  // One Blooma account per email: someone who has one signs in to book with it, so it is never registered twice.
+  if (!me) {
+    const { data: has } = await sb.rpc('client_account_exists', { p_email: email });
+    if (has) return { error: 'You already have a Blooma account with this email. Sign in to book.', signIn: true };
+  }
   const [staffId, startsAt] = i.slot.split('|');
   // Extras must go with a chosen service; an extra on its own is not a booking.
   const { data: picked } = await sb.from('services').select('id,is_addon').eq('salon_id', salon.id).in('id', i.services);
@@ -141,7 +160,16 @@ export async function publicBook(slug: string, i: BookInput): Promise<{ error?: 
     const { data: links } = await sb.from('service_addons').select('addon_id,service_id').in('addon_id', extras);
     if (extras.some((a) => !(links ?? []).some((l) => l.addon_id === a && i.services.includes(l.service_id)))) return { error: 'One of the extras you chose does not go with these services.' };
   }
-  let { data: client } = await sb.from('clients').select('id').eq('salon_id', salon.id).ilike('email', email.replace(/[%_]/g, '\\$&')).maybeSingle();
+  let { data: client } = await sb.from('clients').select('id,name,phone').eq('salon_id', salon.id).ilike('email', email.replace(/[%_]/g, '\\$&')).limit(1).maybeSingle();
+  // The salon already has someone with this email. Without an account nobody has shown it is theirs, so their record is not rewritten,
+  // but the salon still sees who booked: a different name or phone goes on the booking's note, and a missing phone is filled in.
+  let bookedAs = '';
+  if (client && !me) {
+    const sameName = (client.name ?? '').trim().toLowerCase() === name.toLowerCase();
+    const samePhone = !phone || (client.phone ?? '').replace(/\D/g, '') === phone.replace(/\D/g, '');
+    if (!sameName || !samePhone) bookedAs = `Booked online as ${name}${phone ? ', ' + phone : ''}.`;
+    if (phone && !client.phone) await sb.from('clients').update({ phone }).eq('id', client.id);
+  }
   if (!client) {
     const ins = await sb.from('clients').insert({ salon_id: salon.id, name, email, phone: phone || null }).select('id').single();
     if (ins.error?.code === '23505') {
@@ -158,7 +186,15 @@ export async function publicBook(slug: string, i: BookInput): Promise<{ error?: 
   }
   const { count: upcoming } = await sb.from('bookings').select('id', { count: 'exact', head: true }).eq('client_id', client.id).in('status', ['pending', 'confirmed']).gt('starts_at', new Date().toISOString());
   if ((upcoming ?? 0) >= 5) return { error: 'You already have several upcoming appointments with us. Please call the salon to book more.' };
-  const { data: newId, error } = await sb.rpc('create_booking', { p_salon: salon.id, p_client: client.id, p_staff: staffId, p_starts_at: startsAt, p_service_ids: i.services, p_source: 'online', p_notes: i.notes.trim() || null, p_mode: 'public' });
+  // Nobody can be in two chairs at once, so a time that overlaps another booking of theirs is turned down (processing time aside).
+  {
+    const { data: lines } = await sb.from('services').select('id,duration_min,gap_after_min,gap_min').eq('salon_id', salon.id).in('id', i.services);
+    const ls = (lines ?? []).map((l) => ({ id: l.id, dur: l.duration_min, gapAfter: l.gap_after_min ?? 0, gap: l.gap_min ?? 0 }));
+    const t0 = new Date(startsAt), t1 = new Date(t0.getTime() + ls.reduce((a, l) => a + l.dur, 0) * 60000);
+    if (!isNaN(t0.getTime()) && (await clientClash(client.id, t0, t1, gapsOf(ls)))) return { error: 'You already have an appointment at this time. Pick another time.' };
+  }
+  const note = [i.notes.trim(), bookedAs].filter(Boolean).join('\n\n');
+  const { data: newId, error } = await sb.rpc('create_booking', { p_salon: salon.id, p_client: client.id, p_staff: staffId, p_starts_at: startsAt, p_service_ids: i.services, p_source: 'online', p_notes: note || null, p_mode: 'public' });
   if (error) return { error: friendly(error.message) };
   const owed = typeof newId === 'string' ? await outstandingForBooking(newId).catch(() => null) : null;
   await flushOutbox();
@@ -168,7 +204,7 @@ export async function publicBook(slug: string, i: BookInput): Promise<{ error?: 
     account = 'saved';
     await sb.rpc('client_update', { p_account: me.id, p_name: me.name || name, p_phone: phone });
   } else if (i.password) {
-    const { data: token, error: ce } = await sb.rpc('client_register', { p_salon: salon.id, p_name: name, p_email: email, p_phone: phone, p_password: i.password });
+    const { data: token, error: ce } = await sb.rpc('client_register_any', { p_salon: salon.id, p_name: name, p_email: email, p_phone: phone, p_password: i.password });
     if (ce || !token) account = 'exists';
     else { await setClientCookie(String(token)); account = 'created'; }
   }

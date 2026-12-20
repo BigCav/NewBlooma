@@ -16,6 +16,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const area = areaOf(salon.address ?? '');
   const account = await currentClient(salon.id);
   if (!account) return <AccountView slug={slug} salon={salon.name} area={area} account={null} upcoming={[]} past={[]} />;
-  const { upcoming, past } = await loadClientVisits(salon, account.email);
+  // One account for all of Blooma, so it lists visits at every salon they have booked with.
+  const { upcoming, past } = await loadClientVisits(null, account.email);
   return <AccountView slug={slug} salon={salon.name} area={area} account={{ name: account.name, email: account.email, phone: account.phone }} upcoming={upcoming} past={past} />;
 }

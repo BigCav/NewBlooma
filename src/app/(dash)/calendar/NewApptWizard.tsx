@@ -22,7 +22,7 @@ const TITLES = ['Select client', 'Select services', 'Add an extra', 'Select team
 
 /** "New appointment": client, services, extras (a step of their own when a chosen service has any), team member, time, then a summary like the booking view. */
 export function NewApptWizard({ c, props, onCancel }: { c: ReturnType<typeof useCalendar>; props: Props; onCancel?: () => void }) {
-  const { nLone, nKept, nf, setNf, setError, error, hasError, busy, close, createNew, nLock, nFirstSvc, nPickSvc, nOffers, nSlots, nWhy, days14, offered, offers, staffName, services, team, nPlan } = c;
+  const { nLone, nKept, nf, setNf, setError, error, hasError, busy, close, createNew, nLock, nFirstSvc, nPickSvc, nOffers, nSlots, nWhy, days14, offered, offers, staffName, services, team, nPlan, nOtherBusy } = c;
   const typed = nf.client.trim();
   const plan = nPlan();
   // Booking for a client picked from their profile: they are already chosen, so the first step is the services.
@@ -41,7 +41,7 @@ export function NewApptWizard({ c, props, onCancel }: { c: ReturnType<typeof use
   // Repeating: the same visit every few weeks, its separate bookings with other people included.
   const [pick, setPick] = useState(false);
   const start = nf.time ?? 0;
-  const rep = useRepeat([{ staffId: nf.staff, startMin: start, dur: plan.dur, gaps: plan.gaps }, ...plan.others.filter((o) => o.sid).map((o) => ({ staffId: o.sid!, startMin: start, dur: o.svc.dur, gaps: gapsOf([o.svc]) }))], nf.day, step === 5 && nf.time !== null);
+  const rep = useRepeat([{ staffId: nf.staff, startMin: start, dur: plan.dur, gaps: plan.gaps }, ...plan.others.filter((o) => o.sid).map((o) => ({ staffId: o.sid!, startMin: start + o.off, dur: o.svc.dur, gaps: gapsOf([o.svc]) }))], nf.day, step === 5 && nf.time !== null);
   const n = rep.starts.length + 1, waits = nf.time !== null ? waitsOf(start, plan.gaps) : [];
 
   // The side card on a computer: who, what, with whom and when, then the total. On the summary the page lists it all, so only the total stays.
@@ -76,14 +76,18 @@ export function NewApptWizard({ c, props, onCancel }: { c: ReturnType<typeof use
 
       {step === 3 && <PeopleStep team={team} selected={nf.staff} offers={nOffers} onPick={(id) => { setNf({ ...nf, staff: id, time: null }); setError(''); }} />}
 
-      {step === 4 && !!nf.pre && tight && <div role="status" style={S(noteTone('amber'))}>{at + ' is too short for ' + duration(plan.dur) + '. Pick another time.'}</div>}
+      {step === 4 && !!nf.pre && tight && (() => {
+        // Name the person who is actually busy: when the main team member is free, the clash is with a separate booking after them.
+        const o = nOtherBusy(nf.pre.time);
+        return <div role="status" style={S(noteTone('amber'))}>{o ? (o.name ? firstName(o.name, '') + ' is not free at ' + fmtMin(o.at) + ' for ' + o.svc : 'No one offers ' + o.svc + ' yet') + '. Pick another time.' : at + ' is too short for ' + duration(plan.dur) + '. Pick another time.'}</div>;
+      })()}
       {step === 4 && <DayTimeStep days={days14} day={nf.day} onDay={(d) => { setNf({ ...nf, day: d, time: null }); setError(''); }} slots={nSlots} why={nWhy} time={nf.time} onTime={(t) => { setNf({ ...nf, time: t }); setError(''); }} />}
 
       {step === 5 && (<>
         <ClientCard name={nf.client} existing={!!nf.clientId} onChange={fixed ? undefined : () => jump(0)} />
         <DetailRows go={(to) => (to === REPEAT ? setPick(true) : jump(to))} rows={[
           { icon: ICONS.day, text: dayInfo(nf.day).full, step: 4 },
-          { icon: ICONS.time, text: nf.time !== null ? spanText(nf.time, nf.time + plan.dur) : '', step: 4 },
+          { icon: ICONS.time, text: nf.time !== null ? spanText(nf.time, nf.time + plan.end) : '', step: 4 },
           ...(waits.length ? [{ icon: ICONS.wait, text: 'Processing ' + waits.map((w) => spanText(w.s, w.e)).join(' and ') }] : []),
           ...(nLone ? [] : [{ icon: ICONS.person, text: staffName(nf.staff), step: 3 }]),
           { icon: ICONS.repeat, text: !rep.every ? 'Does not repeat' : everyText(rep.every) + ', ' + (rep.ready && n <= rep.rows.length ? n + ' of ' + (rep.rows.length + 1) + ' dates' : plural(rep.more + 1, 'appointment')), step: REPEAT },
@@ -93,7 +97,7 @@ export function NewApptWizard({ c, props, onCancel }: { c: ReturnType<typeof use
           {plan.sel.map((v) => (
             <div key={v.id} style={S('display:flex;align-items:center;gap:12px')}>
               <span style={S('flex:0 0 4px;align-self:stretch;border-radius:999px;background:#B9AEFB')} />
-              <span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{v.name}</span><span style={S('display:block;font-size:13px;color:var(--sub,#5E6673)')}>{duration(v.dur) + (nf.staff && !offered(v.id, nf.staff) ? ', with ' + firstName(staffName((offers[v.id] ?? [])[0] ?? ''), '') : '')}</span></span>
+              <span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{v.name}</span><span style={S('display:block;font-size:13px;color:var(--sub,#5E6673)')}>{duration(v.dur) + (nf.staff && !offered(v.id, nf.staff) ? ', with ' + firstName(staffName((offers[v.id] ?? [])[0] ?? ''), '') + (nf.time !== null ? ' at ' + fmtMin(nf.time + (plan.others.find((o) => o.svc.id === v.id)?.off ?? 0)) : '') : '')}</span></span>
               <span style={S('flex:0 0 auto;font-size:15px;font-weight:500')}>{dollars(v.priceCents)}</span>
             </div>
           ))}

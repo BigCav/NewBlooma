@@ -72,6 +72,9 @@ export function StepShell({ step, titles, onBack, onClose, error, summary, actio
     const id = requestAnimationFrame(() => { if (bodyRef.current) bodyRef.current.scrollTop = 0; });
     return () => cancelAnimationFrame(id);
   }, [step, topOnStep]);
+  // A new error sits at the end of the step's body, which on a phone can be below the fold. Scroll it into view so Continue never looks dead.
+  const errRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (error) errRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, [error]);
   const pg = usePage();
   if (pg) {
     const buttons = bar ?? actions.map((a) => <button key={a.label} onClick={a.onClick} disabled={a.disabled} style={S((a.secondary ? OUTLINE : BLACK) + ';flex:0 0 auto;width:100%' + (a.grey ? ';background:#E6E8EC;color:#8A93A0;cursor:default' : dim(!!a.disabled)))}>{a.label}</button>);
@@ -122,7 +125,7 @@ export function StepShell({ step, titles, onBack, onClose, error, summary, actio
       </div>
       <div key={step} ref={bodyRef} className={'step-body ' + dir} style={S('flex:1 1 0;min-height:0;overflow-y:auto;overflow-anchor:none;padding:4px 20px 16px;display:flex;flex-direction:column;gap:14px')}>
         {children}
-        {error ? <FieldError>{error}</FieldError> : null}
+        {error ? <div ref={errRef}><FieldError>{error}</FieldError></div> : null}
       </div>
       <div style={S('flex:0 0 auto;padding:14px 20px 28px;background:#FFFFFF;border-top:1px solid #EEF0F3;display:flex;flex-direction:column;gap:12px')}>
         {summary}

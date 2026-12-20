@@ -12,6 +12,6 @@ export default async function Page({ params }: { params: Promise<{ slug: string;
   const { slug, token } = await params;
   const d = await getPublicSalon(slug);
   if (!d) notFound();
-  const { data: valid } = await supabaseAdmin().rpc('client_reset_valid', { p_salon: d.salon.id, p_token: token });
+  const { data: valid } = await supabaseAdmin().rpc('client_reset_valid_any', { p_token: token });
   return <SignInView slug={slug} salon={d.salon.name} area={areaOf(d.salon.address ?? '')} start={valid ? 'new' : 'expired'} token={token} />;
 }

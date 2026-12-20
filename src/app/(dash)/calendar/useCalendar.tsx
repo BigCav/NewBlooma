@@ -398,8 +398,12 @@ export function useCalendar(props: Props) {
   const nPlan = () => {
     const sel = nf.services.map((i) => svcMap.get(i)).filter(Boolean) as CalService[];
     const same = nf.staff ? sel.filter((x) => offered(x.id, nf.staff)) : sel;
-    const others = nf.staff ? sel.filter((x) => !offered(x.id, nf.staff)).map((x) => ({ svc: x, sid: (offers[x.id] ?? [])[0] as string | undefined })) : [];
-    return { sel, same, others, gaps: gapsOf(same), dur: same.length ? same.reduce((a, x) => a + x.dur, 0) : 30, priceC: sel.reduce((a, x) => a + x.priceCents, 0), mins: sel.reduce((a, x) => a + x.dur, 0) };
+    const dur = same.length ? same.reduce((a, x) => a + x.dur, 0) : 30;
+    // Services someone else does are separate bookings, one after another straight after the main visit: a client is never in two chairs at once.
+    // `off` is how many minutes after the start each one begins.
+    let off = dur;
+    const others = nf.staff ? sel.filter((x) => !offered(x.id, nf.staff)).map((x) => { const o = { svc: x, sid: (offers[x.id] ?? [])[0] as string | undefined, off }; off += x.dur; return o; }) : [];
+    return { sel, same, others, gaps: gapsOf(same), dur, end: off, priceC: sel.reduce((a, x) => a + x.priceCents, 0), mins: sel.reduce((a, x) => a + x.dur, 0) };
   };
   // With no team member picked yet, a slot is free if anyone who offers every chosen service is free.
   const nCands = () => team.filter((t) => nf.services.every((id) => offered(id, t.id))).map((t) => t.id);
@@ -421,8 +425,15 @@ export function useCalendar(props: Props) {
       return ws.includes('') ? '' : ws.includes('loading') ? 'loading' : 'busy';
     }
     const w = chk(amap[`${nf.day}|${nf.staff}`], nf.day, t, p.dur, p.gaps); if (w) return w;
-    for (const o of p.others) { if (!o.sid || chk(amap[`${nf.day}|${o.sid}`], nf.day, t, o.svc.dur, gapsOf([o.svc]))) return 'busy'; }
+    for (const o of p.others) { if (!o.sid || chk(amap[`${nf.day}|${o.sid}`], nf.day, t + o.off, o.svc.dur, gapsOf([o.svc]))) return 'busy'; }
     return '';
+  };
+  /** When the main team member is free at `t` but someone doing a separate service is not: who, what and when, for the note on the time step. */
+  const nOtherBusy = (t: number) => {
+    const p = nPlan();
+    if (!nf.staff || chk(amap[`${nf.day}|${nf.staff}`], nf.day, t, p.dur, p.gaps)) return null;
+    const o = p.others.find((x) => !x.sid || chk(amap[`${nf.day}|${x.sid}`], nf.day, t + x.off, x.svc.dur, gapsOf([x.svc])));
+    return o ? { name: o.sid ? staffName(o.sid) : '', svc: o.svc.name, at: t + o.off } : null;
   };
   // The time that was clicked may sit between the half hours, so it joins the list.
   const withPre = (l: number[]) => (nf.pre && nf.pre.day === nf.day && nf.pre.staff === nf.staff && !l.includes(nf.pre.time) ? [...l, nf.pre.time].sort((a, b) => a - b) : l);
@@ -555,5 +566,5 @@ export function useCalendar(props: Props) {
   }) : [];
 
   const nLock = lockFor(nf.services), edLock = lockFor(ed.ids);
-  return { nextOpening, rsDur, rsGaps, dates, seriesAt, seriesLater, changeStatus, openAt, nKept, nLone: preHolds ? null : nLone, wiLone, solo: team.length === 1, laterUp, laterLate, laterDone, nLock, edLock, lockFor, HOUR_PX, act, activeCards, addWalkin, amap, av, avail, availKey, backToView, bf, bfDur, blank, blockId, blockRows, blocks, bookings, busy, bvB, cards, cfg, charge, chk, close, co, coMath, createNew, cur, day, dayB, dayHrs, days14, di, doneBk, ed, editPlan, error, firstOpenDay, gEnd, gHours, gStart, go, hasError, hours, hrsOf, closedWhy, cancelAsk, setCancelAsk, later, laterBk, minutesFromIso, mode, moveBooking, nFirstSvc, nKeyStr, nKeys, nOffers, nPickSvc, nPlan, nSlots, nWhy, nf, notice, now, nowTop, offered, offers, open, openBlock, openBooking, openDays, openNew, pageSubtitle, pageTitle, pendingSel, plan, primary, query, reason, refresh, router, row, rs, saveBlock, saveEdit, searchOpen, seg, sel, selId, services, setAmap, setAvail, setBf, setBlockId, setCo, setEd, setError, setMode, setNf, setNotice, setNow, setOpen, setPendingSel, setPlan, setQuery, setRs, setSearchOpen, setSelId, setSres, setStaffSel, setWi, setWkOpen, slotsFor, sq, sres, staffName, staffSel, startCheckout, startResched, startT, statCount, statRevenue, statNext, strip, svcMap, team, today, todayList, tz, upcoming, view, viewEvents, vm, weekDays, wi, wiPlanText, wiPlanCss, wiSvc, wkCards, wkOpen, wkRange, wkStaff, wkTitle, ws, msg, setMsg, startMessage, sendMessage, started, markNoShow, lf, setLf, openLate, lateList, saveLate, confirmRefund, setConfirmRefund, doRefund, finishRefund, backFromRefund, products: props.products ?? [], packages: props.packages ?? {}, term, retryCard, finishCard, payNow, toggleSvc };
+  return { nextOpening, rsDur, rsGaps, dates, seriesAt, seriesLater, changeStatus, openAt, nKept, nLone: preHolds ? null : nLone, wiLone, solo: team.length === 1, laterUp, laterLate, laterDone, nLock, edLock, lockFor, HOUR_PX, act, activeCards, addWalkin, amap, av, avail, availKey, backToView, bf, bfDur, blank, blockId, blockRows, blocks, bookings, busy, bvB, cards, cfg, charge, chk, close, co, coMath, createNew, cur, day, dayB, dayHrs, days14, di, doneBk, ed, editPlan, error, firstOpenDay, gEnd, gHours, gStart, go, hasError, hours, hrsOf, closedWhy, cancelAsk, setCancelAsk, later, laterBk, minutesFromIso, mode, moveBooking, nFirstSvc, nKeyStr, nKeys, nOffers, nPickSvc, nPlan, nSlots, nWhy, nOtherBusy, nf, notice, now, nowTop, offered, offers, open, openBlock, openBooking, openDays, openNew, pageSubtitle, pageTitle, pendingSel, plan, primary, query, reason, refresh, router, row, rs, saveBlock, saveEdit, searchOpen, seg, sel, selId, services, setAmap, setAvail, setBf, setBlockId, setCo, setEd, setError, setMode, setNf, setNotice, setNow, setOpen, setPendingSel, setPlan, setQuery, setRs, setSearchOpen, setSelId, setSres, setStaffSel, setWi, setWkOpen, slotsFor, sq, sres, staffName, staffSel, startCheckout, startResched, startT, statCount, statRevenue, statNext, strip, svcMap, team, today, todayList, tz, upcoming, view, viewEvents, vm, weekDays, wi, wiPlanText, wiPlanCss, wiSvc, wkCards, wkOpen, wkRange, wkStaff, wkTitle, ws, msg, setMsg, startMessage, sendMessage, started, markNoShow, lf, setLf, openLate, lateList, saveLate, confirmRefund, setConfirmRefund, doRefund, finishRefund, backFromRefund, products: props.products ?? [], packages: props.packages ?? {}, term, retryCard, finishCard, payNow, toggleSvc };
 }

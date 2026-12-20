@@ -4,8 +4,7 @@
 import { AcctChip } from './SalonHeader';
 import { clockStr, plural, timeRange } from '@/lib/display';
 import { WEEKDAYS_FULL } from '@/lib/cal';
-import { firstName } from '@/lib/people';
-import { Avatar, BAR, BLACK, CHEV, KV_ROW, OUTLINE } from '@/components/ui';
+import { Avatar, BAR, BLACK, CHEV, KV_ROW } from '@/components/ui';
 import { keep, kept, returning } from './returning';
 import Link from 'next/link';
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
@@ -16,6 +15,7 @@ import { MenuList } from './MenuList';
 import { Tabs } from './Tabs';
 import { StaffSheet, type Member } from './StaffSheet';
 import { savePre } from './book/pick';
+import { UpcomingCard } from './Upcoming';
 
 type Props = {
   /** The salon's own pictures, shown in a strip after the list when it has added any. */
@@ -170,57 +170,18 @@ function Body({ p, m, today, openMember, onDemo }: { p: Props; m: boolean; today
   );
   // Signed in, their visits and account button already show, so this line is only for someone who isn't.
   const manage = !demo && !p.account && <p style={S('margin:0;text-align:center;color:#5E6673;font-size:14px')}>Already booked? <Link href={`/b/${p.slug}/account`} style={S('color:#0E1116;font-weight:500')}>Sign in</Link></p>;
-  const nextUp = p.visits.upcoming[0] ?? null;
-  const first = firstName(p.account?.name);
-  const pastList = p.visits.past.slice(0, 3);
-  const againBtn = (v: BookingRow) => <Link className="ghost" href={book(v.again ?? undefined)} aria-label={'Book ' + v.what + ' again'} style={S(OUTLINE + ';flex:0 0 auto;height:44px;padding:0 ' + (m ? 16 : 18) + 'px')}>Book again</Link>;
-  const pastCard = (
-    <div style={S(m ? 'box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px;padding:20px 20px 8px;display:flex;flex-direction:column;gap:6px' : 'flex:2 1 360px;min-width:0;box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px;padding:28px 28px 12px;display:flex;flex-direction:column;gap:8px')}>
-      <h2 style={S('margin:0;font-size:20px;font-weight:600;letter-spacing:-0.02em')}>Past visits</h2>
-      {pastList.length ? <ul style={S('margin:0;padding:0;list-style:none')}>{pastList.map((v) => (
-        <li key={v.id} style={S('display:flex;align-items:center;gap:12px;padding:' + (m ? 12 : 14) + 'px 0;border-top:1px solid #EEF0F3')}><span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{v.what}</span><span style={S('display:block;margin-top:2px;font-size:13px;color:#5E6673;overflow-wrap:anywhere')}>{v.date}{v.who ? ' with ' + v.who : ''}</span></span>{p.bookable && againBtn(v)}</li>
-      ))}</ul> : <p style={S('margin:0 0 16px;color:#5E6673;font-size:14px')}>Your past visits will show here.</p>}
-    </div>
-  );
-  const visits = !!p.account && (
-    <section aria-label="Your visits" style={S(m ? 'display:flex;flex-direction:column;gap:16px;flex:0 0 auto' : 'display:flex;flex-wrap:wrap;align-items:stretch;gap:24px')}>
-      <div style={S(m ? 'box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:14px' : 'flex:3 1 520px;min-width:0;box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:20px')}>
-        <div><h2 style={S('margin:0;font-size:' + (m ? 22 : 26) + 'px;line-height:1.15;font-weight:600;letter-spacing:-0.03em')}>Welcome back, {first}</h2><p style={S('margin:' + (m ? 4 : 6) + 'px 0 0;color:#5E6673;font-size:' + (m ? 14 : 15) + 'px')}>{m ? 'Your details are saved, so booking is quick.' : 'Your details are saved, so booking takes a few taps.'}</p></div>
-        {nextUp ? (
-          <div style={S('border-radius:' + (m ? 18 : 20) + 'px;background:#F4F5F7;padding:' + (m ? 16 : 20) + 'px;display:flex;flex-direction:column;gap:' + (m ? 12 : 14) + 'px')}>
-            <span style={S('color:#5E6673;font-size:13px;font-weight:500')}>Your next appointment</span>
-            <div><div style={S('font-size:' + (m ? 18 : 20) + 'px;font-weight:600;letter-spacing:-0.02em')}>{nextUp.when}</div><div style={S('margin-top:4px;font-size:' + (m ? 14.5 : 15) + 'px;overflow-wrap:anywhere')}>{nextUp.what}{nextUp.who ? ' with ' + nextUp.who : ''}</div><div style={S('margin-top:2px;color:#5E6673;font-size:' + (m ? 13 : 13.5) + 'px')}>{nextUp.meta}, pay at the salon</div></div>
-            <div style={S('display:flex;flex-wrap:wrap;gap:10px')}>
-              {nextUp.manage && <Link href={nextUp.manage} style={S(BLACK + ';height:' + (m ? 52 : 44) + 'px;padding:0 20px;flex:' + (m ? '1 1 100%' : '0 0 auto'))}>Change or cancel</Link>}
-              {!m && p.bookable && <Link href={book()} style={S(OUTLINE + ';flex:0 0 auto;height:44px;padding:0 20px')}>Book again</Link>}
-            </div>
-          </div>
-        ) : (
-          <div style={S('border-radius:' + (m ? 18 : 20) + 'px;background:#F4F5F7;padding:' + (m ? 16 : 20) + 'px;display:flex;flex-direction:column;align-items:flex-start;gap:12px')}>
-            <span style={S('color:#5E6673;font-size:15px')}>You have nothing booked right now.</span>
-          </div>
-        )}
-      </div>
-      {pastCard}
-    </section>
-  );
-  const upNextM = !!p.account && !!nextUp && (
-    <section aria-label="Your next appointment" style={S('box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:12px;flex:0 0 auto')}>
-      <span style={S('color:#5E6673;font-size:13px;font-weight:500')}>Your next appointment</span>
-      <div><div style={S('font-size:18px;font-weight:600;letter-spacing:-0.02em')}>{nextUp.when}</div><div style={S('margin-top:4px;font-size:14.5px;overflow-wrap:anywhere')}>{nextUp.what}{nextUp.who ? ' with ' + nextUp.who : ''}</div></div>
-      {nextUp.manage && <Link href={nextUp.manage} style={S(BLACK + ';flex:0 0 auto')}>Change or cancel</Link>}
-    </section>
-  );
+  // Signed in: their upcoming visits at this salon, on the same card as their account page, across the whole page. Nothing booked here, no card.
+  const upcoming = !!p.account && <UpcomingCard rows={p.visits.upcoming} here={p.slug} title={p.visits.upcoming.length === 1 ? 'Your upcoming appointment' : 'Your upcoming appointments'} />;
 
   if (m) return (<>
     <main ref={main} className="flow" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:20px 20px 24px;display:flex;flex-direction:column;gap:20px')}>
-      {banner}{head}{upNextM}{tabs}{list}{reviews}{about}{info}{manage}
+      {banner}{head}{upcoming}{tabs}{list}{reviews}{about}{info}{manage}
     </main>
     {p.bookable && <div style={S(BAR)}>{bookBtn(BLACK + ';flex:0 0 auto', 'Book now')}</div>}
   </>);
   return (
     <div className="flow" style={S('max-width:1100px;margin:0 auto;box-sizing:border-box;padding:32px 32px 64px;display:flex;flex-direction:column;gap:24px')}>
-      {banner}{head}{visits}
+      {banner}{head}{upcoming}
       {/* The same page width and two columns as the booking steps, so moving between them keeps everything in place. */}
       <div style={S('display:flex;flex-wrap:wrap;align-items:flex-start;gap:24px')}>
         <div style={S('flex:999 1 400px;min-width:0;display:flex;flex-direction:column;gap:24px')}>{tabs}{list}{reviews}</div>

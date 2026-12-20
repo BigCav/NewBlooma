@@ -67,6 +67,7 @@ async function compose(r: Row): Promise<Mail | null> {
       break;
     case 'owner_new_booking': subject = `New booking: ${clientName || 'a client'}`; heading = 'New online booking'; intro = `${clientName || 'A client'} booked online.`; details = [['Client', clientName], ...visit]; link = `${base()}/inbox`; cta = 'Open your inbox'; break;
     case 'owner_booking_cancelled': subject = `Cancellation: ${clientName || 'a client'}`; heading = 'Booking cancelled'; intro = `${clientName || 'A client'} cancelled their appointment.`; details = [['Client', clientName], ...visit]; link = `${base()}/calendar`; cta = 'Open your calendar'; break;
+    case 'booking_moved': subject = `Your appointment at ${salon.name} has moved`; heading = 'Appointment moved'; intro = `Hi ${first}, your appointment is now at the time below.`; break;
     case 'owner_booking_moved': subject = `Moved: ${clientName || 'a client'}`; heading = 'Appointment moved'; intro = `${clientName || 'A client'} moved their appointment. These are the new details.`; details = [['Client', clientName], ...visit]; link = `${base()}/calendar`; cta = 'Open your calendar'; break;
     case 'owner_reschedule_request': subject = `Wants a different time: ${clientName || 'a client'}`; heading = 'Reschedule request'; intro = `${clientName || 'A client'} would like to move their appointment. Their appointment has not changed yet.`; details = [['Client', clientName], ...visit]; link = `${base()}/inbox`; cta = 'Open your inbox'; break;
     case 'reminder_24h': subject = `Reminder: tomorrow at ${salon.name}`; heading = 'See you tomorrow'; intro = `Hi ${first}, just a reminder of your appointment.`; break;
@@ -184,6 +185,16 @@ export async function flushOutbox() {
   try { await processOutbox(20); } catch { /* the scheduled run will retry */ }
 }
 
+/**
+ * Queue a booking's email again. Each booking has one row per message type, so a second change (a second move, say) brings the old row back
+ * instead of adding one, or it would never be sent.
+ */
+export async function requeue(salonId: string, bookingId: string, template: string, to: string) {
+  const sb = supabaseAdmin(), now = new Date().toISOString();
+  const ins = await sb.from('notifications_outbox').insert({ salon_id: salonId, booking_id: bookingId, channel: 'email', to_address: to, template });
+  if (ins.error?.code === '23505') await sb.from('notifications_outbox').update({ to_address: to, status: 'queued', attempts: 0, error: null, sent_at: null, send_after: now, created_at: now }).eq('booking_id', bookingId).eq('template', template).eq('channel', 'email');
+}
+
 /** The same, once the reply has gone to the browser. Call it after anything that queues a message, or that message waits for the once-a-day run. */
 export const sendSoon = () => after(flushOutbox);
 
@@ -200,11 +211,11 @@ export async function sendWelcomeEmail(to: string, name: string) {
   } catch { /* welcome emails are a courtesy */ }
 }
 
-/** Password reset email for a customer's account at one salon, sent as that salon. Throws when it could not be sent. */
+/** Password reset email for a customer's Blooma account, sent as the salon whose page they asked from. Throws when it could not be sent. */
 export async function sendClientResetEmail(salonId: string, to: string, link: string) {
   const { data: salon } = await supabaseAdmin().from('salons').select('name,phone,email').eq('id', salonId).single();
   if (!salon) throw new Error('salon not found');
-  const intro = `We got a request to reset the password for your account at ${salon.name}.`;
+  const intro = `We got a request to reset the password for your Blooma account, which you use to book at ${salon.name} and other salons on Blooma.`;
   const note = 'If you did not ask for this, you can ignore this email and your password stays the same. The link works once and lasts for one hour.';
   const foot = footerFor(salon);
   const text = `Reset your password\n\n${intro}\n\nChoose a new password: ${link}\n\n${note}\n\n${foot}`;

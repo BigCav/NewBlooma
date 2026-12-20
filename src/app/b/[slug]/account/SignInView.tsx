@@ -16,13 +16,13 @@ import { ACCT_CARD, Busy, INK_LINK } from './parts';
 
 type Step = 'in' | 'forgot' | 'sent' | 'new' | 'expired';
 const COPY: Record<Step, [string, string]> = {
-  in: ['Sign in', 'See your appointments, change or cancel them, and book again faster.'],
+  in: ['Sign in', 'Use your Blooma account to see your appointments, change or cancel them, and book again faster.'],
   forgot: ['Reset your password', 'We will email you a link to choose a new one.'],
   sent: ['Check your email', ''],
   new: ['Choose a new password', 'Use at least 8 characters.'],
   expired: ['This link has expired', 'Reset links work once and last for one hour. We can email you a new one.'],
 };
-const PERKS = ['See your upcoming visits', 'Change or cancel in a tap', 'Book your favourites again faster', 'Your details filled in for you'];
+const PERKS = ['One account for every salon on Blooma', 'See your upcoming visits', 'Change or cancel in a tap', 'Your details filled in for you'];
 
 export function SignInView({ slug, salon, area, start = 'in', token = '' }: { slug: string; salon: string; area: string; start?: 'in' | 'new' | 'expired'; token?: string }) {
   const router = useRouter();
@@ -87,7 +87,7 @@ export function SignInView({ slug, salon, area, start = 'in', token = '' }: { sl
                 {!!error.text && <FieldError>{error.text}</FieldError>}
                 {submitBtn('Sign in', 'Signing in')}
                 <p style={S('margin:4px 0 0;padding:14px 16px;border-radius:16px;background:#F4F5F7;font-size:14px;color:#5E6673;line-height:1.45')}>
-                  New here? <Link href={`/b/${slug}/book`} style={S('color:#0E1116;font-weight:500;text-decoration:underline;text-underline-offset:3px')}>Book an appointment</Link> and turn on “Save my details for next time” to make your account.
+                  New here? <Link href={`/b/${slug}/book`} style={S('color:#0E1116;font-weight:500;text-decoration:underline;text-underline-offset:3px')}>Book an appointment</Link> and turn on “Create a Blooma account”. One account works at every salon on Blooma.
                 </p>
               </>}
               {step === 'forgot' && <>
@@ -99,7 +99,7 @@ export function SignInView({ slug, salon, area, start = 'in', token = '' }: { sl
               {step === 'sent' && <>
                 <div role="status" style={S('display:flex;gap:12px;align-items:flex-start')}>
                   <span aria-hidden style={S('flex:0 0 36px;width:36px;height:36px;border-radius:999px;background:' + TONE.green.bg + ';display:flex;align-items:center;justify-content:center')}><Icon name="tick" size={18} color={TONE.green.fg} w={2.6} /></span>
-                  <p style={S('margin:0;font-size:15px;line-height:1.45;color:#5E6673;overflow-wrap:anywhere')}>If {email.trim()} has an account at {salon}, a reset link is on its way. It lasts for one hour. If you cannot see it, look in your spam folder.</p>
+                  <p style={S('margin:0;font-size:15px;line-height:1.45;color:#5E6673;overflow-wrap:anywhere')}>If {email.trim()} has a Blooma account, a reset link is on its way. It lasts for one hour. If you cannot see it, look in your spam folder.</p>
                 </div>
                 {back}
               </>}

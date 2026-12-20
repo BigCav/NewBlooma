@@ -11,6 +11,7 @@ import { busyParts, gapsOf, hit, parseGaps, resizeLines, startTimes, waitsOf, ty
 import { zonedToUtc, minutesOfDay, ymd as ymdOf, time12, toCents } from '@/lib/format';
 import { duration, refDigits, plural } from '@/lib/display';
 import { firstName } from '@/lib/people';
+import { clashText, clientClash } from '@/lib/client-clash';
 import { buildCfg, buildClosed, buildHours, buildOffers, buildRecent, buildServices } from './base';
 
 const s = (fd: FormData, k: string) => String(fd.get(k) ?? '').trim();
@@ -200,6 +201,14 @@ function whyNot(a: DayAvail, startMin: number, dur: number, gaps: Gap[] = []): s
 async function slotProblem(dayYmd: string, staffId: string, startMin: number, dur: number, ignoreBooking?: string, gaps: Gap[] = []) {
   return whyNot(await dayAvailability(dayYmd, staffId, ignoreBooking), startMin, dur, gaps);
 }
+/** The client of this booking already has another booking at this time, in words, or ''. A client cannot be in two chairs at once. */
+async function clientProblem(bookingId: string, start: Date, end: Date, gaps: Gap[], tz: string, ignore: string[] = []): Promise<string> {
+  const { sb } = await requireCtx();
+  const { data: b } = await sb.from('bookings').select('client_id,clients(name)').eq('id', bookingId).maybeSingle();
+  if (!b?.client_id) return '';
+  const c = await clientClash(b.client_id, start, end, gaps, [bookingId, ...ignore]);
+  return c ? clashText((b.clients as any)?.name ?? '', c, tz) : '';
+}
 const LINE_COLS = 'service_id,duration_min,gap_after_min,gap_min';
 const lineOf = (l: any): GapLine => ({ id: l.service_id ?? l.id, dur: l.duration_min, gapAfter: l.gap_after_min ?? 0, gap: l.gap_min ?? 0 });
 const total = (l: GapLine[]) => l.reduce((a, x) => a + x.dur, 0);
@@ -214,6 +223,7 @@ export async function rescheduleBooking(id: string, dayYmd: string, startMin: nu
   const hh = String(Math.floor(startMin / 60)).padStart(2, '0'), mi = String(startMin % 60).padStart(2, '0');
   const s = zonedToUtc(dayYmd, `${hh}:${mi}`, salon.timezone);
   const e = new Date(s.getTime() + dur * 60000);
+  const clash = await clientProblem(id, s, e, parseGaps(b.gaps), salon.timezone); if (clash) return { error: clash };
   const { error } = await sb.from('bookings').update({ starts_at: s.toISOString(), ends_at: e.toISOString() }).eq('id', id);
   if (error) return { error: friendly(error.message) };
   revalidatePath('/calendar'); return { ok: true };
@@ -234,7 +244,9 @@ export async function placeBooking(id: string, to: { staffId: string; dayYmd: st
   // An unchanged start is kept exactly as it was.
   const at = sameTime ? was : zonedToUtc(dayYmd, `${hh}:${mi}`, tz);
   if (!sameTime && at.getTime() < Date.now() - 15 * 60000) return { error: 'That time has already passed.' };
-  const why = await slotProblem(dayYmd, staffId, startMin, durMin, id, gapsOf(resizeLines(((b.booking_services ?? []) as any[]).map(lineOf), durMin))); if (why) return { error: why };
+  const newGaps = gapsOf(resizeLines(((b.booking_services ?? []) as any[]).map(lineOf), durMin));
+  const why = await slotProblem(dayYmd, staffId, startMin, durMin, id, newGaps); if (why) return { error: why };
+  const clash = await clientProblem(id, at, new Date(at.getTime() + durMin * 60000), newGaps, tz); if (clash) return { error: clash };
   const { error } = await sb.rpc('move_booking', { p_booking: id, p_staff: staffId, p_starts_at: at.toISOString(), p_minutes: durMin });
   if (error) return { error: friendly(error.message) };
   const c = b.clients as any, who = firstName(c?.name, 'The client');
@@ -397,6 +409,13 @@ export async function editBooking(id: string, dayYmd: string, startMin: number, 
     const { data: xs } = await sb.from('services').select('id,duration_min,gap_after_min,gap_min').in('id', extras.map((x) => x.serviceId));
     for (const x of extras) { const l = ((xs ?? []) as any[]).filter((s) => s.id === x.serviceId).map(lineOf), why = await slotProblem(dayYmd, x.staffId, x.startMin, total(l), undefined, gapsOf(l)); if (why) return { error: why }; }
   }
+  {
+    // The client cannot be in two chairs at once: check the changed visit and every separate booking against their other bookings.
+    const at = (m: number) => zonedToUtc(dayYmd, hhmm(m), salon.timezone);
+    if (dur > 0) { const c = await clientProblem(id, at(startMin), at(startMin + dur), gapsOf(all), salon.timezone); if (c) return { error: c }; }
+    const { data: xs } = extras.length ? await sb.from('services').select('id,duration_min,gap_after_min,gap_min').in('id', extras.map((x) => x.serviceId)) : { data: [] as any[] };
+    for (const x of extras) { const l = ((xs ?? []) as any[]).filter((v) => v.id === x.serviceId).map(lineOf), c = await clientProblem(id, at(x.startMin), at(x.startMin + total(l)), gapsOf(l), salon.timezone); if (c) return { error: c }; }
+  }
   if (dur > 0) {
     const hh = String(Math.floor(startMin / 60)).padStart(2, '0'), mi = String(startMin % 60).padStart(2, '0');
     const s0 = zonedToUtc(dayYmd, `${hh}:${mi}`, salon.timezone);
@@ -478,9 +497,15 @@ export async function createNewAppointment(name: string, clientId: string | null
   name = name.trim(); if (!name) return { error: "Add the client's name." };
   if (!serviceIds.length) return { error: 'Choose a service.' };
   const { data: svc } = await sb.from('services').select('id,duration_min,gap_after_min,gap_min').in('id', [...serviceIds, ...extras.map((x) => x.serviceId)]);
-  const visits: Visit[] = [{ staffId, ids: serviceIds }, ...extras.map((x) => ({ staffId: x.staffId, ids: [x.serviceId] }))].map((v) => { const l = ((svc ?? []) as any[]).filter((x) => v.ids.includes(x.id)).map(lineOf); return { staffId: v.staffId, startMin, dur: total(l), gaps: gapsOf(l) }; });
+  // A client cannot be in two chairs at once, so services someone else does are booked one after another, straight after the main visit.
+  let next = startMin;
+  const visits: Visit[] = [{ staffId, ids: serviceIds }, ...extras.map((x) => ({ staffId: x.staffId, ids: [x.serviceId] }))].map((v) => { const l = ((svc ?? []) as any[]).filter((x) => v.ids.includes(x.id)).map(lineOf), at = next; next += total(l); return { staffId: v.staffId, startMin: at, dur: total(l), gaps: gapsOf(l) }; });
   // Every date is checked before anything is saved, so a repeat never leaves half of itself behind.
-  for (const v of visits) { const why = await slotProblem(dayYmd, v.staffId, startMin, v.dur, undefined, v.gaps); if (why) return { error: why }; }
+  for (const v of visits) { const why = await slotProblem(dayYmd, v.staffId, v.startMin, v.dur, undefined, v.gaps); if (why) return { error: why }; }
+  if (clientId) {
+    const at = (m: number) => zonedToUtc(dayYmd, hhmm(m), salon.timezone);
+    for (const v of visits) { const c = await clientClash(clientId, at(v.startMin), at(v.startMin + v.dur), v.gaps); if (c) return { error: clashText(name, c, salon.timezone) }; }
+  }
   if (repeat.length) { const why = await whenProblem(ctx, visits, repeat); if (why) return { error: why }; }
   let cid = clientId;
   if (!cid) {
@@ -493,13 +518,15 @@ export async function createNewAppointment(name: string, clientId: string | null
   if (main.error) return { error: friendly(main.error.message) };
   sendSoon();
   const made = [main.data as string];
-  for (const x of extras) {
-    const r = await sb.rpc('create_booking', { p_salon: salon.id, p_client: cid, p_staff: x.staffId, p_starts_at: at, p_service_ids: [x.serviceId], p_source: 'staff', p_notes: null, p_mode: 'staff' });
+  for (const [k, x] of extras.entries()) {
+    const r = await sb.rpc('create_booking', { p_salon: salon.id, p_client: cid, p_staff: x.staffId, p_starts_at: zonedToUtc(dayYmd, hhmm(visits[k + 1].startMin), salon.timezone).toISOString(), p_service_ids: [x.serviceId], p_source: 'staff', p_notes: null, p_mode: 'staff' });
     if (r.error) return { error: 'The main appointment was added, but one extra service could not be booked: ' + friendly(r.error.message), id: main.data as string };
     made.push(r.data as string);
   }
-  for (const id of repeat.length ? made : []) {
-    const r = await sb.rpc('repeat_booking', { p_booking: id, p_starts: repeat.map((w) => zonedToUtc(w.dayYmd, hhmm(w.startMin), salon.timezone).toISOString()), p_tell: false });
+  for (const [k, id] of (repeat.length ? made : []).entries()) {
+    // Each separate booking repeats at the same distance after the main visit as on the first date.
+    const off = visits[k].startMin - startMin;
+    const r = await sb.rpc('repeat_booking', { p_booking: id, p_starts: repeat.map((w) => zonedToUtc(w.dayYmd, hhmm(w.startMin + off), salon.timezone).toISOString()), p_tell: false });
     if (r.error) { revalidatePath('/calendar'); return { error: 'The first appointment was added, but not the repeats: ' + friendly(r.error.message), id: main.data as string }; }
   }
   revalidatePath('/calendar');

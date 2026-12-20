@@ -22,7 +22,7 @@ import { reducedMotion, shimmerLead, shimmerLeft } from '../bookMove';
 import { SummaryBar, SvcPick } from './pick';
 import { useAppEnter } from '@/components/Motion';
 import { requestClientReset } from '../account/actions';
-import { clientSignIn, freeDays, nextAvailable, publicBook, publicSlots, publicWaitlist, type Account, type Slot } from './actions';
+import { clientSignIn, clientSignOut, emailHasAccount, freeDays, nextAvailable, publicBook, publicSlots, publicWaitlist, type Account, type Slot } from './actions';
 
 type Svc = { id: string; name: string; desc: string; cat: string; dur: number; cents: number };
 type Addon = Svc & { parents: string[] };
@@ -34,7 +34,11 @@ type Props = {
 };
 type Kind = 'services' | 'extras' | 'team' | 'time' | 'details' | 'summary';
 const TITLES: Record<Kind, string> = { services: 'Choose your services', extras: 'Add an extra', team: 'Choose a team member', time: 'Pick a date and time', details: 'Your details', summary: 'Check and confirm' };
-const AU_TITLES = ['Sign in', 'Reset your password', 'Check your email'];
+/**
+ * The details step for someone who isn't signed in starts with their email. One Blooma account works at every salon, so an email that
+ * already has one goes on to its password (or a reset link); a new email goes on to the rest of the form, where they can make an account.
+ */
+type DStep = 'email' | 'password' | 'reset' | 'sent' | 'form';
 const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
 const same = (a: string[], b: string[]) => a.length === b.length && a.every((x) => b.includes(x));
 
@@ -176,8 +180,12 @@ function Flow(p: Props) {
   }, [save]);
   const [showPw, setShowPw] = useState(false);
   const [hp, setHp] = useState('');
-  // `step`: 0 sign in, 1 ask for a reset link, 2 check your email. Forgetting a password never costs a customer the booking they were making.
-  const [au, setAu] = useState({ open: false, step: 0, dir: '', email: '', pw: '', show: false, error: '', busy: false });
+  // Forgetting a password never costs a customer the booking they were making: the reset link opens in a new tab and this one waits.
+  const [dstep, setDstepRaw] = useState<DStep>(p.account ? 'form' : 'email');
+  const [dDir, setDDir] = useState('');
+  const [au, setAu] = useState({ pw: '', show: false, busy: false });
+  const D_ORDER: DStep[] = ['email', 'password', 'reset', 'sent', 'form'];
+  const setDstep = (d: DStep) => { setDDir(D_ORDER.indexOf(d) < D_ORDER.indexOf(dstep) ? 'bk-slide-b' : 'bk-slide-f'); setDstepRaw(d); setError(''); setAu((a) => ({ ...a, pw: '', show: false, busy: false })); };
   const [wl, setWl] = useState({ open: false, done: false, name: '', phone: '', error: '' });
   // On a phone the waitlist is its own page, opened from a round button beside the close button on the time step.
   const [wlPage, setWlPage] = useState(false);
@@ -284,15 +292,16 @@ function Flow(p: Props) {
   const jump = (k: Kind) => { entry.current = { sel: [...sel], who }; setRet(true); setQueue([]); goto(k); };
 
   const detailsError = () => {
+    if (!acct && dstep !== 'form') return dstep === 'email' ? 'Add your email to carry on.' : 'Sign in to carry on.';
     if (!form.name.trim()) return 'Please add your name.';
     if (!/\S+@\S+\.\S+/.test(form.email)) return 'Please add a valid email so we can confirm your booking.';
     if (!(acct && acct.phone)) { const ph = checkPhone(form.phone, true); if (ph.error) return ph.error; }
     if (!acct && save && savePw.length < 8) return 'Choose a password with at least 8 characters.';
-    if (au.open) return au.step ? 'Go back to sign in above, or choose Continue as guest.' : 'Sign in above, or choose Continue as guest.';
     return '';
   };
   const problem = (k: Kind) => k === 'services' ? (sel.length ? '' : 'Choose a service.') : k === 'team' ? (noOne ? 'Nobody on the team does all of these in one visit. Take a service off, or book them separately.' : who ? '' : 'Choose a team member.') : k === 'time' ? (slotKey ? '' : 'Choose a time.') : k === 'details' ? detailsError() : '';
   const forward = () => {
+    if (here === 'details' && !acct && dstep !== 'form') { void detailsNext(); return; }
     const e = problem(here);
     if (e) { setError(e); return; }
     if (ret) {
@@ -333,26 +342,36 @@ function Flow(p: Props) {
   const whenText = min !== null ? timeRange(clock12(min), clock12(min + totalDur)) : '';
   const whenFull = (m: number) => dayInfo(day).full + ', ' + timeRange(clock12(m), clock12(m + totalDur));
 
-  const signIn = async () => {
+  const EMAIL_OK = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+  /** Continue on the details step before the form: check the email, sign in, or send a reset link. */
+  const detailsNext = async () => {
     if (au.busy) return;
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(au.email.trim())) { setAu({ ...au, error: 'Enter a valid email address.' }); return; }
-    if (!au.pw) { setAu({ ...au, error: 'Enter your password.' }); return; }
-    setAu({ ...au, busy: true, error: '' });
+    if (dstep === 'sent') { setDstep('password'); return; }
+    if (!EMAIL_OK.test(form.email.trim())) { setError('Enter a valid email address.'); return; }
+    if (dstep === 'password' && !au.pw) { setError('Enter your password.'); return; }
+    setAu((a) => ({ ...a, busy: true })); setError('');
     try {
-      const r = await clientSignIn({ slug: p.slug, email: au.email, password: au.pw });
-      if (r.error || !r.account) { setAu((a) => ({ ...a, busy: false, error: r.error ?? 'Email or password is incorrect.' })); return; }
-      setAcct(r.account); setForm((f) => ({ ...f, name: r.account!.name, email: r.account!.email, phone: r.account!.phone })); setSave(false); setSavePw(''); setError('');
-      setAu((a) => ({ ...a, open: false, pw: '', show: false, error: '', busy: false }));
-    } catch { setAu((a) => ({ ...a, busy: false, error: 'Something went wrong. Please try again.' })); }
+      if (dstep === 'email') {
+        const r = await emailHasAccount(form.email);
+        if (r.error) { setError(r.error); return; }
+        setDstep(r.account ? 'password' : 'form');
+      } else if (dstep === 'password') {
+        const r = await clientSignIn({ slug: p.slug, email: form.email, password: au.pw });
+        if (r.error || !r.account) { setError(r.error ?? 'Email or password is incorrect.'); return; }
+        setAcct(r.account); setForm((f) => ({ ...f, name: r.account!.name, email: r.account!.email, phone: r.account!.phone })); setSave(false); setSavePw('');
+        setDstep('form');
+        router.refresh(); // the header picks up the account chip
+      } else if (dstep === 'reset') {
+        const r = await requestClientReset(p.slug, form.email);
+        if (r.error) { setError(r.error); return; }
+        setDstep('sent');
+      }
+    } catch { setError('Something went wrong. Please try again.'); } finally { setAu((a) => ({ ...a, busy: false })); }
   };
-  const auStep = (step: number) => setAu((a) => ({ ...a, step, dir: step < a.step ? 'bk-slide-b' : 'bk-slide-f', pw: '', show: false, error: '' }));
-  const auClose = () => setAu((a) => ({ ...a, open: false, error: '' }));
-  const sendReset = async () => {
-    if (au.busy) return;
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(au.email.trim())) { setAu({ ...au, error: 'Enter a valid email address.' }); return; }
-    setAu({ ...au, busy: true, error: '' });
-    const r = await requestClientReset(p.slug, au.email).catch(() => ({ error: 'Something went wrong. Please try again.' }));
-    setAu((a) => (r.error ? { ...a, busy: false, error: r.error } : { ...a, busy: false, step: 2, dir: 'bk-slide-f' }));
+  /** "Not you?": sign out here and start the details again with an empty form. */
+  const notMe = async () => {
+    await clientSignOut().catch(() => undefined);
+    setAcct(null); setForm((f) => ({ ...f, name: '', email: '', phone: '' })); setDstep('email'); router.refresh();
   };
   const joinWaitlist = async () => {
     if (!wl.name.trim()) { setWl({ ...wl, error: 'Add your name.' }); return; }
@@ -369,8 +388,9 @@ function Flow(p: Props) {
     try {
       const wantsAccount = !acct && save;
       const r = await publicBook(p.slug, { services: sel, slot: slotKey, name: form.name, email: form.email, phone: form.phone, notes: form.notes, website: hp, password: wantsAccount ? savePw : undefined, marketing: mk });
+      if (r.signIn) { setDstep('password'); goto('details'); setError(r.error ?? 'Sign in to book.'); return; }
       if (r.error) { setError(r.error); return; }
-      const note = r.account === 'created' ? 'Your account is ready. Sign in next time to skip the details step.' : r.account === 'saved' ? 'Saved to your account.' : r.account === 'exists' ? 'You already have an account with this email. Sign in next time to skip the details step.' : '';
+      const note = r.account === 'created' ? 'Your Blooma account is ready. You are signed in, and it works at any salon on Blooma.' : r.account === 'saved' ? 'Saved to your account.' : r.account === 'exists' ? 'You already have an account with this email. Sign in next time to skip the details step.' : '';
       if (r.account === 'created') setAcct({ name: form.name.trim(), email: form.email.trim().toLowerCase(), phone: form.phone.trim() });
       setDone({ staffName: r.staffName || member?.name || 'The team', email: form.email.trim(), ics: r.ics, note, forms: r.forms, when: whenText, day: dayInfo(day).full, services: list.map((s) => s.name).join(' + '), total: money(totalCents), items: list.map((s) => ({ id: s.id, name: s.name, dur: s.dur, cents: s.cents })), dur: totalDur });
     } catch { setError('Something went wrong. Please try again.'); } finally { setBusy(false); }
@@ -390,18 +410,6 @@ function Flow(p: Props) {
   const PANEL = 'box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px;padding:' + (wide ? 20 : 16) + 'px;display:flex;flex-direction:column;gap:14px;min-width:0';
   const team = [...(lone ? [] : [{ id: 'any', name: 'First available team member', role: 'Whoever is free first', photo: null as string | null, svc: [] as string[] }]), ...p.team.filter((t) => mains.every((x) => t.svc.includes(x.id))), ...p.team.filter((t) => !mains.every((x) => t.svc.includes(x.id)))];
   const note = (children: ReactNode, tone: 'green' | 'grey' = 'grey') => <div role="status" style={S(`box-sizing:border-box;border-radius:16px;padding:12px 16px;font-size:14px;background:${TONE[tone].bg};color:${TONE[tone].fg}`)}>{children}</div>;
-  // The sign-in panel's fields, the same on a phone (its own sheet) and a computer (a card on the details step).
-  const authFields = au.step === 2 ? (
-    <p role="status" style={S('margin:0;font-size:15px;line-height:1.45;color:#5E6673;overflow-wrap:anywhere')}>If {au.email.trim()} has an account at {p.name}, a reset link is on its way. Choose a new password from the email, then come back here to finish your booking.</p>
-  ) : (<>
-    {au.step === 1 && <p style={S('margin:0;font-size:15px;line-height:1.45;color:#5E6673')}>We will email you a link to choose a new one. Your booking stays as it is.</p>}
-    <Field label="Email" htmlFor="ac-email"><input id="ac-email" type="email" inputMode="email" autoComplete="email" value={au.email} onChange={(e) => setAu({ ...au, email: e.target.value, error: '' })} onKeyDown={(e) => { if (e.key === 'Enter' && au.step === 1) void sendReset(); }} style={FIELD_IN} /></Field>
-    {au.step === 0 && <div style={S('display:flex;flex-direction:column')}>
-      <LabelledField id="ac-pw" label="Password"><PasswordInput id="ac-pw" value={au.pw} onChange={(v) => setAu({ ...au, pw: v, error: '' })} show={au.show} onToggle={() => setAu({ ...au, show: !au.show })} placeholder="Your password" autoComplete="current-password" onEnter={signIn} ink /></LabelledField>
-      <button type="button" onClick={() => auStep(1)} style={S('align-self:flex-end;margin-bottom:-8px;border:0;background:transparent;padding:0;min-height:44px;color:#0E1116;font:inherit;font-size:14px;font-weight:500;text-decoration:underline;text-underline-offset:3px;cursor:pointer')}>Forgot password?</button>
-    </div>}
-  </>);
-
   const body: ReactNode = here === 'services' ? (
     <div style={S('display:flex;flex-direction:column;gap:' + (wide ? 28 : 22) + 'px')}>
       {mineOf && <div style={S('box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:16px;padding:12px 16px;font-size:14px;background:' + TONE.grey.bg + ';color:' + TONE.grey.fg)}>
@@ -466,43 +474,53 @@ function Flow(p: Props) {
     <div style={S('position:relative;display:flex;flex-direction:column;gap:14px')}>
       <input tabIndex={-1} autoComplete="off" aria-hidden="true" name="website" value={hp} onChange={(e) => setHp(e.target.value)} style={S('position:absolute;left:-9999px;width:1px;height:1px;min-height:0;padding:0;opacity:0')} />
       {acct ? (
-        <div style={S('display:flex;align-items:center;gap:14px;padding:16px;border:1px solid #E6E8EC;border-radius:24px;background:#FFFFFF')}>
+        <div style={S(PANEL + ';flex-direction:row;align-items:center')}>
           <Avatar name={acct.name || acct.email} size="xl" />
-          <div style={S('min-width:0')}><div style={S('font-size:19px;font-weight:600;letter-spacing:-0.02em;overflow-wrap:anywhere')}>{acct.name || acct.email}</div><div style={S('margin-top:2px;font-size:13.5px;color:#5E6673;overflow-wrap:anywhere')}>{acct.email}</div></div>
+          <div style={S('flex:1 1 auto;min-width:0')}><div style={S('font-size:19px;font-weight:600;letter-spacing:-0.02em;overflow-wrap:anywhere')}>{acct.name || acct.email}</div><div style={S('margin-top:2px;font-size:13.5px;color:#5E6673;overflow-wrap:anywhere')}>{acct.email}</div></div>
+          <button type="button" onClick={notMe} style={S(CHANGE)}>Not you?</button>
         </div>
-      ) : au.open && wide ? (
-        <div style={S('display:flex;flex-direction:column;gap:12px;padding:16px;border:1px solid #E6E8EC;border-radius:24px;background:#FFFFFF')}>
-          <div key={au.step} className={au.dir || undefined} style={S('display:flex;flex-direction:column;gap:12px')}>
-            <div style={S('font-size:15px;font-weight:600')}>{AU_TITLES[au.step]}</div>
-            {authFields}
-            {!!au.error && <FieldError>{au.error}</FieldError>}
-            <div style={S('display:flex;gap:10px')}>
-              {au.step === 0 ? <button onClick={signIn} disabled={au.busy} style={S(BLACK + ';height:48px' + dim(au.busy))}>{au.busy ? 'Signing in…' : 'Sign in'}</button>
-                : au.step === 1 ? <button onClick={sendReset} disabled={au.busy} style={S(BLACK + ';height:48px' + dim(au.busy))}>{au.busy ? 'Please wait…' : 'Send reset link'}</button>
-                : <button onClick={() => auStep(0)} style={S(BLACK + ';height:48px')}>Back to sign in</button>}
-              {au.step === 1 ? <button className="ghost" onClick={() => auStep(0)} style={S(OUTLINE + ';height:48px')}>Back to sign in</button>
-                : <button className="ghost" onClick={auClose} style={S(OUTLINE + ';height:48px')}>Continue as guest</button>}
-            </div>
+      ) : dstep === 'email' ? (
+        <div key="email" className={dDir || undefined} style={S(PANEL)}>
+          <p style={S('margin:0;font-size:15px;line-height:1.45;color:#5E6673')}>Start with your email. If you have a Blooma account, you can sign in and we fill in the rest.</p>
+          <Field label="Email" htmlFor="bk-email"><input id="bk-email" type="email" inputMode="email" autoComplete="email" autoFocus={wide} value={form.email} onChange={(e) => { setForm({ ...form, email: e.target.value }); setError(''); }} onKeyDown={(e) => { if (e.key === 'Enter') void detailsNext(); }} placeholder="you@example.com" style={FIELD_IN} /></Field>
+        </div>
+      ) : dstep === 'password' || dstep === 'reset' || dstep === 'sent' ? (
+        <div key={dstep} className={dDir || undefined} style={S(PANEL)}>
+          <div>
+            <div style={S('font-size:17px;font-weight:600;letter-spacing:-0.01em')}>{dstep === 'password' ? 'Welcome back' : dstep === 'reset' ? 'Reset your password' : 'Check your email'}</div>
+            <p style={S('margin:4px 0 0;font-size:14.5px;line-height:1.45;color:#5E6673;overflow-wrap:anywhere')}>{dstep === 'password' ? 'You have a Blooma account with this email. Sign in to book with your saved details.' : dstep === 'reset' ? 'We will email you a link to choose a new password. Your booking stays as it is.' : `If ${form.email.trim()} has a Blooma account, a reset link is on its way. Choose a new password from the email, then come back here and sign in.`}</p>
           </div>
+          <div style={S('display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:#F4F5F7')}>
+            <span style={S('flex:1 1 auto;min-width:0;font-size:15px;font-weight:500;overflow-wrap:anywhere')}>{form.email.trim()}</span>
+            <button type="button" onClick={() => setDstep('email')} style={S(CHANGE)}>Change</button>
+          </div>
+          {dstep === 'password' && <div style={S('display:flex;flex-direction:column')}>
+            <LabelledField id="bk-signin-pw" label="Password"><PasswordInput id="bk-signin-pw" value={au.pw} onChange={(v) => { setAu({ ...au, pw: v }); setError(''); }} show={au.show} onToggle={() => setAu({ ...au, show: !au.show })} placeholder="Your password" autoComplete="current-password" onEnter={() => void detailsNext()} ink /></LabelledField>
+            <button type="button" onClick={() => setDstep('reset')} style={S('align-self:flex-end;margin-bottom:-8px;border:0;background:transparent;padding:0;min-height:44px;color:#0E1116;font:inherit;font-size:14px;font-weight:500;text-decoration:underline;text-underline-offset:3px;cursor:pointer')}>Forgot password?</button>
+          </div>}
         </div>
-      ) : (<>
-        <div style={S('display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:12px 16px;border-radius:16px;background:#FFFFFF;border:1px solid #E6E8EC')}>
-          <span style={S('flex:1 1 200px;font-size:14px;color:#5E6673')}>Have an account? Sign in to use your saved details.</span>
-          <button className="ghost" onClick={() => { setError(''); setAu({ ...au, open: true, step: 0, dir: '' }); }} style={S(OUTLINE + ';flex:0 0 auto;height:44px;padding:0 20px')}>Sign in</button>
+      ) : (
+        <div key="form" className={dDir || undefined} style={S(PANEL)}>
+          <div style={S('display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:#F4F5F7')}>
+            <span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:12.5px;color:#5E6673')}>Email</span><span style={S('display:block;font-size:15px;font-weight:500;overflow-wrap:anywhere')}>{form.email.trim()}</span></span>
+            <button type="button" onClick={() => setDstep('email')} style={S(CHANGE)}>Change</button>
+          </div>
+          <Field label="Full name" htmlFor="bk-name"><input id="bk-name" type="text" autoComplete="name" value={form.name} onChange={(e) => { setForm({ ...form, name: e.target.value }); setError(''); }} placeholder="Your name" style={FIELD_IN} /></Field>
+          <Field label="Phone" htmlFor="bk-phone"><input id="bk-phone" type="tel" inputMode="tel" autoComplete="tel" value={form.phone} onChange={(e) => { setForm({ ...form, phone: phoneInput(e.target.value) }); setError(''); }} placeholder="Required" style={FIELD_IN} /></Field>
         </div>
-        <Field label="Full name" htmlFor="bk-name"><input id="bk-name" type="text" autoComplete="name" value={form.name} onChange={(e) => { setForm({ ...form, name: e.target.value }); setError(''); }} placeholder="Your name" style={FIELD_IN} /></Field>
-        <Field label="Email" htmlFor="bk-email"><input id="bk-email" type="email" inputMode="email" autoComplete="email" value={form.email} onChange={(e) => { setForm({ ...form, email: e.target.value }); setError(''); }} placeholder="you@example.com" style={FIELD_IN} /></Field>
+      )}
+      {(acct || dstep === 'form') && (<>
+        {acct && !acct.phone && <div style={S(PANEL)}><Field label="Phone" htmlFor="bk-phone"><input id="bk-phone" type="tel" inputMode="tel" autoComplete="tel" value={form.phone} onChange={(e) => { setForm({ ...form, phone: phoneInput(e.target.value) }); setError(''); }} placeholder="Required" style={FIELD_IN} /></Field></div>}
+        <Field label="Notes for the salon" htmlFor="bk-notes"><textarea id="bk-notes" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder="Optional" rows={3} style={{ ...FIELD_IN, resize: 'none' }} /></Field>
+        <div style={S('display:flex;flex-direction:column;border:1px solid #E6E8EC;border-radius:16px;padding:0 16px;background:#FFFFFF')}>
+          <SwitchRow id="bk-mk" title="Send me offers and news" sub={`An occasional email from ${p.name}. You can unsubscribe at any time.`} on={mk} green toggle={() => { setMk(!mk); setError(''); }} last={acct ? true : false} />
+          {!acct && <>
+            <SwitchRow id="bk-save" title="Create a Blooma account" sub="Skip this step next time, here and at any salon on Blooma." on={save} green toggle={() => { setSave(!save); setError(''); }} last />
+            <Collapse open={save}><div ref={pwRef} style={S('padding:14px 0 16px;border-top:1px solid #EEF0F3')}><LabelledField id="bk-pw" label="Choose a password"><PasswordInput id="bk-pw" value={savePw} onChange={(v) => { setSavePw(v); setError(''); }} show={showPw} onToggle={() => setShowPw(!showPw)} placeholder="At least 8 characters" autoComplete="new-password" ink /></LabelledField></div></Collapse>
+          </>}
+        </div>
+        {!p.autoConfirm && <p style={S('margin:0;font-size:13px;color:#5E6673')}>{p.emailOn ? 'The salon will confirm your request by email.' : 'The salon will confirm your request.'}</p>}
       </>)}
-      {!(acct && acct.phone) && !(au.open && wide) && <Field label="Phone" htmlFor="bk-phone"><input id="bk-phone" type="tel" inputMode="tel" autoComplete="tel" value={form.phone} onChange={(e) => { setForm({ ...form, phone: phoneInput(e.target.value) }); setError(''); }} placeholder="Required" style={FIELD_IN} /></Field>}
-      <Field label="Notes for the salon" htmlFor="bk-notes"><textarea id="bk-notes" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder="Optional" rows={3} style={{ ...FIELD_IN, resize: 'none' }} /></Field>
-      {!(au.open && wide) && <div style={S('display:flex;flex-direction:column;border:1px solid #E6E8EC;border-radius:16px;padding:0 16px;background:#FFFFFF')}>
-        <SwitchRow id="bk-mk" title="Send me offers and news" sub={`An occasional email from ${p.name}. You can unsubscribe at any time.`} on={mk} green toggle={() => { setMk(!mk); setError(''); }} last={!mk} />
-      </div>}
-      {!acct && !(au.open && wide) && <div style={S('display:flex;flex-direction:column;border:1px solid #E6E8EC;border-radius:16px;padding:0 16px;background:#FFFFFF')}>
-        <SwitchRow id="bk-save" title="Save my details for next time" sub="Create an account so you can skip this step on your next booking." on={save} green toggle={() => { setSave(!save); setError(''); }} last />
-        <Collapse open={save}><div ref={pwRef} style={S('padding:14px 0 16px;border-top:1px solid #EEF0F3')}><LabelledField id="bk-pw" label="Choose a password"><PasswordInput id="bk-pw" value={savePw} onChange={(v) => { setSavePw(v); setError(''); }} show={showPw} onToggle={() => setShowPw(!showPw)} placeholder="At least 8 characters" autoComplete="new-password" ink /></LabelledField></div></Collapse>
-      </div>}
-      {!p.autoConfirm && <p style={S('margin:0;font-size:13px;color:#5E6673')}>{p.emailOn ? 'The salon will confirm your request by email.' : 'The salon will confirm your request.'}</p>}
     </div>
   ) : (
     <div style={S('display:flex;flex-direction:column;gap:14px')}>
@@ -533,7 +551,8 @@ function Flow(p: Props) {
 
   // Continue stays grey until this step's choice is made, the same on every step that needs one.
   const noneChosen = (here === 'services' && sel.length === 0) || (here === 'team' && (!who || noOne)) || (here === 'time' && !slotKey);
-  const primaryLabel = here === 'summary' ? (busy ? (p.autoConfirm ? 'Booking…' : 'Sending…') : p.autoConfirm ? 'Confirm booking' : 'Request booking') : 'Continue';
+  const dLabel = au.busy ? (dstep === 'password' ? 'Signing in…' : 'Please wait…') : dstep === 'password' ? 'Sign in' : dstep === 'reset' ? 'Send reset link' : dstep === 'sent' ? 'Back to sign in' : 'Continue';
+  const primaryLabel = here === 'summary' ? (busy ? (p.autoConfirm ? 'Booking…' : 'Sending…') : p.autoConfirm ? 'Confirm booking' : 'Request booking') : here === 'details' && !acct ? dLabel : 'Continue';
   const primary = () => (here === 'summary' ? confirm() : forward());
   const barOpen = sel.length > 0 && here !== 'summary';
   const summaryLine = <SummaryBar open={barOpen} count={sel.length} dur={totalDur} cents={totalCents} money={money} />;
@@ -633,15 +652,6 @@ function Flow(p: Props) {
       </div>
     );
     const waitBtn = here === 'time' && !wl.done ? <button type="button" onClick={() => { setWl((w) => ({ ...w, error: '' })); setWlPage(true); }} aria-label="Join the waitlist" style={S(RING)}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E1116" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z" /><path d="M10 20a2 2 0 0 0 4 0" /></svg></button> : undefined;
-    const authEl = (
-      <div className="cal-root bk-root" style={S(`height:100dvh;box-sizing:border-box;background:#F4F5F7;padding:20px 20px 40px;display:flex;flex-direction:column;overflow:hidden;${fontCss}`)}>
-        <StepShell plain step={au.step} titles={AU_TITLES} onBack={() => (au.step ? auStep(0) : auClose())} onClose={auClose} error={au.error}
-          actions={[au.step === 0 ? { label: au.busy ? 'Signing in…' : 'Sign in', onClick: signIn, disabled: au.busy } : au.step === 1 ? { label: au.busy ? 'Please wait…' : 'Send reset link', onClick: sendReset, disabled: au.busy } : { label: 'Back to sign in', onClick: () => auStep(0) }]}>
-          {au.step === 0 && <p style={S('margin:0;font-size:15px;line-height:1.45;color:#5E6673')}>Use your saved details for this booking. Press back to carry on as a guest.</p>}
-          {authFields}
-        </StepShell>
-      </div>
-    );
     return (<>
       <div className="cal-root bk-root" style={S(`height:100dvh;box-sizing:border-box;background:#F4F5F7;padding:20px 20px 40px;display:flex;flex-direction:column;overflow:hidden;${fontCss}`)}>
         <StepShell topOnStep keepFirst step={stepNo} titles={titles} headerExtra={waitBtn} onBack={back} onClose={home} error={error} summary={summaryLine}
@@ -651,7 +661,6 @@ function Flow(p: Props) {
         </StepShell>
       </div>
       <Overlay open={wlPage}>{wlEl}</Overlay>
-      <Overlay open={au.open}>{authEl}</Overlay>
     </>);
   }
 
@@ -705,7 +714,6 @@ function Flow(p: Props) {
             <div key={here} className={fadeStep.current ? 'bk-scroll enter' : 'bk-scroll'} style={S('flex:999 1 400px;min-width:0;display:flex;flex-direction:column;gap:20px')}>
               <h1 style={S('margin:0;font-size:30px;line-height:1.15;font-weight:600;letter-spacing:-0.03em')}>{TITLES[here]}</h1>
               <div>{body}</div>
-              {!!error && <FieldError>{error}</FieldError>}
             </div>
             <aside aria-label="Your booking" style={S('flex:1 1 320px;max-width:380px;min-width:0;position:sticky;top:24px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:18px')}>
               <h2 style={S('margin:0;font-size:20px;font-weight:600;letter-spacing:-0.02em')}>Your booking</h2>
@@ -727,7 +735,9 @@ function Flow(p: Props) {
                 {here !== 'summary' && min !== null && <div style={S('display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #EEF0F3')}><dt style={S('color:#5E6673')}>When</dt><dd style={S('margin:0;font-weight:500;text-align:right')}>{whenFull(min)}</dd></div>}
                 <div style={S('display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 0;border-top:1px solid #EEF0F3')}><dt style={S('color:#5E6673')}>{here === 'summary' ? `Total, ${duration(totalDur)}, pay at the salon` : `Total, ${duration(totalDur)}`}</dt><dd style={S('margin:0;font-size:22px;font-weight:600;letter-spacing:-0.02em')}>{money(totalCents)}</dd></div>
               </dl>
-              <button onClick={primary} disabled={busy || noneChosen} style={S(BLACK + ';flex:0 0 auto;width:100%' + (noneChosen ? ';background:#E6E8EC;color:#8A93A0;cursor:default' : dim(busy)))}>{primaryLabel}</button>
+              {/* Next to the button it belongs to, so a problem is seen the moment Continue is pressed. */}
+              {!!error && <FieldError>{error}</FieldError>}
+              <button onClick={primary} disabled={busy || noneChosen || au.busy} style={S(BLACK + ';flex:0 0 auto;width:100%' + (noneChosen ? ';background:#E6E8EC;color:#8A93A0;cursor:default' : dim(busy)))}>{primaryLabel}</button>
             </aside>
           </div>
         </>)}
