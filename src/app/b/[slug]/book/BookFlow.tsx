@@ -78,13 +78,12 @@ function Overlay({ open, children }: { open: boolean; children: ReactNode }) {
   return <div className={leaving ? 'bk-page-out' : 'bk-page-in'} style={S('position:fixed;top:0;right:0;bottom:0;left:0;z-index:60;background:#F4F5F7')}>{children}</div>;
 }
 
-/** How many steps the booking opens with: services, then extras when the chosen service has any, then the team member unless only
- *  one person does it, then the time, details and summary. The loading screen works this out the same way (see layout.tsx). */
+/** How many steps the booking opens with: services, then extras when the chosen service has any, then the team member (shown even
+ *  when only one person does it, already picked), then the time, details and summary. The loading screen works this out the same way (see layout.tsx). */
 function firstSteps(p: Props) {
   if (!p.preselect) return 5;
   const extras = p.addons.some((a) => a.parents.includes(p.preselect));
-  const able = p.team.filter((t) => t.svc.includes(p.preselect)).length;
-  return 4 + (extras ? 1 : 0) + (able === 1 ? 0 : 1);
+  return 5 + (extras ? 1 : 0);
 }
 
 /** The booking steps. The full loading skeleton stays on top until it has been on screen long enough to read, then fades off so the
@@ -189,7 +188,8 @@ function Flow(p: Props) {
   const mains = list.filter((s) => !p.addons.some((a) => a.id === s.id));
   const totalDur = list.reduce((a, s) => a + s.dur, 0);
   const totalCents = list.reduce((a, s) => a + s.cents, 0);
-  // Only one person can do what was chosen (a solo salon, or one specialist): there is nobody to choose between, so that step is left out.
+  // Only one person can do what was chosen (a solo salon, or one specialist): they are picked for the customer, and the team step still
+  // shows so the customer sees who will do it.
   const able = sel.length ? p.team.filter((t) => mains.every((s) => t.svc.includes(s.id))) : [];
   const lone = able.length === 1 ? able[0].id : null;
   // Nobody on the team does everything chosen: it cannot be booked as one visit.
@@ -198,7 +198,7 @@ function Flow(p: Props) {
   const member = p.team.find((t) => t.id === who);
   // Extras that go with a chosen service get a step of their own right after the services, so they are not missed.
   const extrasOn = p.addons.filter((a) => a.parents.some((id) => mains.some((m) => m.id === id)));
-  const kinds: Kind[] = ['services', ...(extrasOn.length ? ['extras' as const] : []), ...(lone ? [] : ['team' as const]), 'time', 'details', 'summary'];
+  const kinds: Kind[] = ['services', ...(extrasOn.length ? ['extras' as const] : []), 'team', 'time', 'details', 'summary'];
   const [kind, setKind] = useState<Kind>('services');
   const here: Kind = kinds.includes(kind) ? kind : 'time';
   const stepNo = kinds.indexOf(here);
@@ -383,7 +383,7 @@ function Flow(p: Props) {
   /** The small "Change" pill on the last step, the same on every row that has one. */
   const CHANGE = 'flex:0 0 auto;height:36px;padding:0 14px;border:1px solid #E1E4E9;border-radius:999px;background:#FFFFFF;font:inherit;font-size:13.5px;font-weight:500;color:#0E1116;cursor:pointer';
   const PANEL = 'box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px;padding:' + (wide ? 20 : 16) + 'px;display:flex;flex-direction:column;gap:14px;min-width:0';
-  const team = [...([{ id: 'any', name: 'First available team member', role: 'Whoever is free first', photo: null as string | null, svc: [] as string[] }]), ...p.team];
+  const team = [...(lone ? [] : [{ id: 'any', name: 'First available team member', role: 'Whoever is free first', photo: null as string | null, svc: [] as string[] }]), ...p.team];
   const note = (children: ReactNode, tone: 'green' | 'grey' = 'grey') => <div role="status" style={S(`box-sizing:border-box;border-radius:16px;padding:12px 16px;font-size:14px;background:${TONE[tone].bg};color:${TONE[tone].fg}`)}>{children}</div>;
   // The sign-in panel's fields, the same on a phone (its own sheet) and a computer (a card on the details step).
   const authFields = au.step === 2 ? (
@@ -412,9 +412,9 @@ function Flow(p: Props) {
       {sel.length > 0 && !noOne && (nextAt.k !== nextKey ? <div aria-hidden="true" className="sk" style={S('height:44px;border-radius:16px')} /> : !!nextAt.v && note(<>Next available{who && who !== 'any' ? ' with ' + firstName(p.team.find((x) => x.id === who)?.name, 'them') : ''}: {nextAt.v}</>, 'green'))}
       <div role="group" aria-label="Team member" style={S('display:flex;flex-direction:column;gap:10px')}>
         {team.map((m) => {
-          const off = m.id === 'any' ? noOne : !mains.every((s) => m.svc.includes(s.id)), on = staff === m.id && !off;
+          const off = m.id === 'any' ? noOne : !mains.every((s) => m.svc.includes(s.id)), on = (lone ? lone === m.id : staff === m.id) && !off;
           return (
-            <button key={m.id} type="button" disabled={off} aria-pressed={on} onClick={() => { setStaff(on && m.id !== 'any' ? 'any' : m.id); setError(''); setTimeNote(''); }} className={off ? undefined : 's-card'} style={S(card(on) + ';align-items:center' + (off ? ';opacity:0.55;cursor:default' : ''))}>
+            <button key={m.id} type="button" disabled={off} aria-pressed={on} onClick={() => { if (lone) return; setStaff(on && m.id !== 'any' ? 'any' : m.id); setError(''); setTimeNote(''); }} className={off ? undefined : 's-card'} style={S(card(on) + ';align-items:center' + (off ? ';opacity:0.55;cursor:default' : ''))}>
               {m.id === 'any'
                 ? <Avatar name="" size="lg" icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3A2BB5" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="8.5" r="3.5" /><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5" /><path d="M16 5.2a3.4 3.4 0 0 1 0 6.6M18.5 14.8c1.6.8 2.6 2.4 3 5.2" /></svg>} />
                 : <Avatar name={m.name} photo={m.photo} size="lg" />}
@@ -505,7 +505,7 @@ function Flow(p: Props) {
       <DetailRows go={(n) => jump(n === 0 ? 'time' : 'team')} rows={[
         { icon: ICONS.day, text: dayInfo(day).full, step: 0 },
         { icon: ICONS.time, text: whenText, step: 0 },
-        { icon: ICONS.person, text: member ? member.name : 'First available team member', step: lone ? undefined : 1 },
+        { icon: ICONS.person, text: member ? member.name : 'First available team member', step: 1 },
       ]} />
       <div style={S('display:flex;flex-direction:column;gap:10px;padding:16px;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px')}>
         <div style={S('display:flex;align-items:center;justify-content:space-between')}><h3 style={S('margin:0;font-size:16px;font-weight:600;letter-spacing:-0.01em')}>Services</h3><button onClick={() => jump('services')} style={S(CHANGE)}>Change</button></div>

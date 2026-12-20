@@ -4,7 +4,7 @@ import { supabaseAdmin } from '@/lib/supabase/admin';
 import { StepsHintProvider } from './hint';
 
 // How many steps a booking opens with for each service, counted as the booking steps count them (firstSteps in BookFlow): services,
-// extras when the service has any, the team member unless only one person does it, then time, details and summary. Only services
+// extras when the service has any, the team member (always shown), then time, details and summary. Only services
 // that differ from the usual 5 are listed. Kept for a minute, so opening a booking costs no extra wait.
 const stepsFor = unstable_cache(async (slug: string): Promise<Record<string, number>> => {
   const sb = supabaseAdmin();
@@ -26,7 +26,7 @@ const stepsFor = unstable_cache(async (slug: string): Promise<Record<string, num
   for (const s of all.filter((x) => !x.is_addon)) {
     const able = (links ?? []).filter((l) => l.service_id === s.id).length;
     if (!able) continue; // nobody can do it, so the booking does not open on it
-    const n = 4 + (withExtras.has(s.id) ? 1 : 0) + (able === 1 ? 0 : 1);
+    const n = 5 + (withExtras.has(s.id) ? 1 : 0);
     if (n !== 5) out[s.id] = n;
   }
   return out;
