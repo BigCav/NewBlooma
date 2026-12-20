@@ -2,8 +2,7 @@
 // 1:1 conversion of the prototype's Team.dc.html and MobileTeam.dc.html. Markup and style strings are kept as written;
 // only the {{ }} holes are real data and handlers are real server actions.
 import { BottomSheet } from '@/components/BottomSheet';
-import { Avatar, BLACK, Chip, DESK_LIST, FilterChip, Icon, Note, Notice, ROW_LIST, Stat, Empty, StatCard, DESK_FRAME, PHONE_FRAME } from '@/components/ui';
-import { plural } from '@/lib/display';
+import { Avatar, BLACK, Chip, DESK_LIST, FilterChip, Icon, Note, Notice, ROW_LIST, Stat, Empty, StatCard, DESK_FRAME, PHONE_FRAME, STAT_ROW } from '@/components/ui';
 import { rootCls } from '@/components/drawer';
 import { useNewParam } from '@/components/useNewParam';
 import Link from 'next/link';
@@ -127,8 +126,8 @@ function Desktop({ c }: { c: C }) {
   );
   return (
     <div className="only-d d-cal cal-root desk-frame" style={S(DESK_FRAME)}>
-      <PageHeader title="Team" subtitle={`${plural(c.items.length, 'team member')}, ${c.items.filter((m) => m.todayOn).length} working today`} query={c.query} onQuery={c.setQuery} placeholder="Search team" actionLabel="New team member" onAction={c.startNew} />
-      <section aria-label="Team at a glance" style={S('display:flex;flex-wrap:wrap;gap:20px 64px')}>
+      <PageHeader title="Team" subtitle="Who works here, their hours and what they offer" query={c.query} onQuery={c.setQuery} placeholder="Search team" actionLabel="New team member" onAction={c.startNew} />
+      <section aria-label="Team at a glance" style={S(STAT_ROW)}>
         {stat('Team members', c.items.length)}{stat('Working today', c.items.filter((m) => m.todayOn).length)}{stat('Bookable online', c.items.filter((m) => m.online).length)}
       </section>
       {!!c.notice && !c.open && <Notice>{c.notice}</Notice>}
@@ -157,7 +156,7 @@ function Mobile({ c, drawer }: { c: C; drawer?: boolean }) {
   );
   return (
     <div className={rootCls(drawer)} style={S(PHONE_FRAME)}>
-      <MobileHeader title="Team" subtitle={`${plural(c.items.length, 'team member')}, ${c.items.filter((m) => m.todayOn).length} working today`} query={c.query} onQuery={c.setQuery} placeholder="Search team" />
+      <MobileHeader title="Team" subtitle="Who works here, their hours and what they offer" query={c.query} onQuery={c.setQuery} placeholder="Search team" />
       <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:0 20px 20px;display:flex;flex-direction:column;gap:20px')}>
         <section aria-label="Team at a glance" style={S('display:flex;gap:12px')}>{stat('Team members', c.items.length)}{stat('Working today', c.items.filter((m) => m.todayOn).length)}</section>
         {!!c.notice && !c.open && <Notice>{c.notice}</Notice>}

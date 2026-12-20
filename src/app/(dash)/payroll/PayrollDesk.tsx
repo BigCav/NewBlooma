@@ -1,7 +1,7 @@
 'use client';
 import { PageHeader } from '@/components/Chrome';
 import { S } from '../calendar/pickers';
-import { Avatar, Chip, Note, FieldError, FilterChip, Notice, RING_SM, Stat, Empty } from '@/components/ui';
+import { Avatar, Chip, Note, FieldError, FilterChip, Notice, RING_SM, Stat, Empty, STAT_ROW } from '@/components/ui';
 import { dollars } from '@/lib/format';
 import { CELL, payTone, type PayRow } from './shared';
 import type { PayrollCtl } from './PayrollView';
@@ -22,7 +22,7 @@ export function PayrollDesk({ c, onOpen }: { c: PayrollCtl; onOpen: (id: string)
   );
   return (<>
     <PageHeader title="Payroll" subtitle="Timesheets and commission" showSearch={false} showAction={false} />
-    <section aria-label="Pay period at a glance" style={S('display:flex;flex-wrap:wrap;align-items:flex-end;gap:20px 64px')}>
+    <section aria-label="Pay period at a glance" style={S(STAT_ROW)}>
       {big('Hours worked', c.hoursText)}
       {c.owner && big('Team payout', dollars(c.pay))}
       {big('Team members', String(c.rows.length))}

@@ -6,7 +6,7 @@ import { MobileHeader, MobileTabs, PageHeader } from '@/components/Chrome';
 import { ReportDownload } from '@/components/Download';
 import { FilterSheet } from '@/components/FilterBits';
 import { S } from '../calendar/pickers';
-import { Avatar, FieldError, FilterChip, Icon, Stat, StatCard, TILE, DESK_FRAME, PHONE_FRAME } from '@/components/ui';
+import { Avatar, FieldError, FilterChip, Icon, Stat, StatCard, TILE, DESK_FRAME, PHONE_FRAME, STAT_ROW } from '@/components/ui';
 import { dollars } from '@/lib/format';
 import { plural } from '@/lib/display';
 import type { Heat, Period } from './shared';
@@ -137,7 +137,7 @@ function Body({ c, m }: { c: C; m: boolean }) {
   </>);
   return (<>
     <div style={S('display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px')}>{chips}<ReportDownload p={p} heat={c.heat} /></div>
-    <section aria-label="Key numbers" style={S('display:flex;flex-wrap:wrap;gap:24px 64px')}>
+    <section aria-label="Key numbers" style={S(STAT_ROW)}>
       {kpis.map(([l, v, d]) => <Stat key={l} label={l} value={v} sub={<><span style={S(dstyle(d[1]))}>{d[0]}</span> vs {p.prev}</>} />)}
     </section>
     <div style={S('display:flex;flex-wrap:wrap;align-items:flex-start;gap:20px')}>

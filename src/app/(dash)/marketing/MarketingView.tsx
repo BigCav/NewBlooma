@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { MobileHeader, MobileTabs, PageHeader } from '@/components/Chrome';
-import { BLACK, FIELD_IN, Field, FieldError, INPUT, Note, Notice, OUTLINE, Stat, SwitchRow, TEXTAREA, dim, BLACK_MD, OUTLINE_MD, DESK_FRAME, PHONE_FRAME } from '@/components/ui';
+import { BLACK, FIELD_IN, Field, FieldError, INPUT, Note, Notice, OUTLINE, Stat, SwitchRow, TEXTAREA, dim, BLACK_MD, OUTLINE_MD, DESK_FRAME, PHONE_FRAME, STAT_ROW } from '@/components/ui';
 import { plural } from '@/lib/display';
 import { AUDIENCES, SUBJECT_MAX, TEXT_MAX, type AudienceKind } from '@/lib/marketing-shared';
 import { S } from '../calendar/pickers';
@@ -92,7 +92,7 @@ function Body({ c }: { c: C }) {
   const none = c.counts.agreed === 0;
   return (
     <div style={S('display:flex;flex-direction:column;gap:20px;max-width:760px;width:100%')}>
-      <section aria-label="At a glance" style={S('display:flex;flex-wrap:wrap;gap:16px 48px')}>
+      <section aria-label="At a glance" style={S(STAT_ROW)}>
         <Stat label="Agreed to messages" value={`${c.counts.agreed} of ${c.counts.total}`} small />
         <Stat label="Birthdays on file" value={String(c.counts.birthdays)} small />
         <Stat label="Sent in 30 days" value={String(c.counts.sent)} small />

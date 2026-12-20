@@ -47,7 +47,7 @@ export function ReviewsMobile({ c, filters, drawer, startId, onClose }: { c: Rev
 
   return (
     <div className={rootCls(drawer)} style={S(PHONE_FRAME)}>
-      <MobileHeader title="Reviews" subtitle={c.n ? `${plural(c.n, 'review')}, ${c.avg.toFixed(1)} average` : 'What clients say'} query={c.query} onQuery={c.setQuery} placeholder="Search reviews" />
+      <MobileHeader title="Reviews" subtitle="What clients say after their visit" query={c.query} onQuery={c.setQuery} placeholder="Search reviews" />
       <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:0 20px 20px;display:flex;flex-direction:column;gap:14px')}>
         <section aria-label="Rating summary" style={S('box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px;padding:20px;display:flex;align-items:center;gap:20px')}>
           <div style={S('flex:0 0 auto')}>

@@ -3,8 +3,7 @@ import { BottomSheet } from '@/components/BottomSheet';
 import { ConfirmBox } from '@/components/ConfirmBox';
 import { dollars } from '@/lib/format';
 import { dayInfo } from '@/lib/cal';
-import { BLACK, CLOSE, Chip, DESK_LIST, FieldError, FilterChip, Icon, KV_ROW, Note, Notice, OUTLINE, RING, Stat, StatCard, Empty, DESK_FRAME, PHONE_FRAME } from '@/components/ui';
-import { plural } from '@/lib/display';
+import { BLACK, CLOSE, Chip, DESK_LIST, FieldError, FilterChip, Icon, KV_ROW, Note, Notice, OUTLINE, RING, Stat, StatCard, Empty, DESK_FRAME, PHONE_FRAME, STAT_ROW } from '@/components/ui';
 import { PAYMENT_STATUS } from '@/lib/status';
 import type { ToneName } from '@/lib/tones';
 import { rootCls } from '@/components/drawer';
@@ -154,8 +153,8 @@ function Desktop({ c }: { c: C }) {
   const stat = (l: string, v: string) => <Stat key={l} label={l} value={v} />;
   return (
     <div className="only-d d-cal cal-root desk-frame" style={S(DESK_FRAME)}>
-      <PageHeader title="Gift cards" subtitle={plural(c.all.length, 'gift card')} query={c.query} onQuery={c.setQuery} placeholder="Search code or name" actionLabel="Issue gift card" onAction={c.openNew} showAction={c.canIssue} />
-      <section aria-label="Gift cards at a glance" style={S('display:flex;flex-wrap:wrap;gap:20px 64px')}>
+      <PageHeader title="Gift cards" subtitle="Cards you have sold and what is left on them" query={c.query} onQuery={c.setQuery} placeholder="Search code or name" actionLabel="Issue gift card" onAction={c.openNew} showAction={c.canIssue} />
+      <section aria-label="Gift cards at a glance" style={S(STAT_ROW)}>
         {stat('Owed to clients', dollars(c.owed))}{stat('Active cards', String(c.active))}{stat('Issued this month', dollars(c.issuedM))}{stat('Redeemed this month', dollars(c.redeemedM))}
       </section>
       <div style={S('display:flex;flex-wrap:wrap;align-items:flex-start;gap:20px')}>
@@ -179,7 +178,7 @@ function Mobile({ c, drawer }: { c: C; drawer?: boolean }) {
   const stat = (l: string, v: string) => <StatCard key={l} label={l} value={v} />;
   return (
     <div className={rootCls(drawer)} style={S(PHONE_FRAME)}>
-      <MobileHeader title="Gift cards" subtitle={plural(c.all.length, 'gift card')} query={c.query} onQuery={c.setQuery} placeholder="Search code or name" />
+      <MobileHeader title="Gift cards" subtitle="Cards you have sold and what is left on them" query={c.query} onQuery={c.setQuery} placeholder="Search code or name" />
       <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:0 20px 20px;display:flex;flex-direction:column;gap:20px')}>
         <section aria-label="Gift cards at a glance" style={S('display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px')}>
           {stat('Owed to clients', dollars(c.owed))}{stat('Active cards', String(c.active))}{stat('Issued this month', dollars(c.issuedM))}{stat('Redeemed this month', dollars(c.redeemedM))}

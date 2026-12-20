@@ -143,16 +143,18 @@ export function SwitchRow({ id, title, sub, on, toggle, last, green }: { id: str
 
 /** A figure with its caption above it (Appointments 12). `small` is the phone's size. */
 export function Stat({ label, value, small, sub }: { label: ReactNode; value: ReactNode; small?: boolean; sub?: ReactNode }) {
+  // A white card, like the cards on the client's salon page and checkout. A row of them sits in STAT_ROW.
   return (
-    <div>
+    <div style={S('flex:1 1 200px;min-width:0;box-sizing:border-box;padding:' + (small ? '16px 20px' : '20px 24px') + ';border-radius:24px;border:1px solid #E6E8EC;background:#FFFFFF')}>
       <div style={S('color:#5E6673;font-size:13px')}>{label}</div>
-      <div style={S('margin-top:' + (small ? 2 : 4) + 'px;font-size:' + (small ? 30 : 38) + 'px;line-height:1.1;font-weight:500;letter-spacing:-0.03em;font-variant-numeric:tabular-nums')}>{value}</div>
+      <div style={S('margin-top:' + (small ? 2 : 4) + 'px;font-size:' + (small ? 26 : 32) + 'px;line-height:1.1;font-weight:500;letter-spacing:-0.03em;font-variant-numeric:tabular-nums')}>{value}</div>
       {sub != null && <div style={S('margin-top:6px;font-size:13px;color:#5E6673')}>{sub}</div>}
     </div>
   );
 }
-
-/** A figure on a white card, for the phone's row of numbers. `tint` turns it amber when something needs attention. */
+/** The row that holds a page's number cards (Stat) on a computer. */
+export const STAT_ROW = 'display:flex;flex-wrap:wrap;align-items:stretch;gap:16px';
+/** A phone's number card. */
 export function StatCard({ label, value, tint, sub }: { label: ReactNode; value: ReactNode; tint?: boolean; sub?: ReactNode }) {
   return (
     <div style={S('flex:1 1 0;min-width:0;box-sizing:border-box;padding:16px;border-radius:16px;border:1px solid ' + (tint ? '#F6D9A8' : '#E6E8EC') + ';background:' + (tint ? TONE.amber.bg : '#FFFFFF'))}>

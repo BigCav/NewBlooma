@@ -7,7 +7,7 @@ import { useNewParam } from '@/components/useNewParam';
 import { dollars } from '@/lib/format';
 import { plural } from '@/lib/display';
 import { initialsOf } from '@/lib/people';
-import { BLACK, Chip, DESK_LIST, FilterChip, Icon, Note, Notice, ROW_LIST, Stat, Empty, StatCard, DESK_FRAME, PHONE_FRAME } from '@/components/ui';
+import { BLACK, Chip, DESK_LIST, FilterChip, Icon, Note, Notice, ROW_LIST, Stat, Empty, StatCard, DESK_FRAME, PHONE_FRAME, STAT_ROW } from '@/components/ui';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, useTransition } from 'react';
 import { MobileHeader, MobileTabs, PageHeader } from '@/components/Chrome';
@@ -97,8 +97,8 @@ function Desktop({ c }: { c: C }) {
   const stat = (label: string, v: number) => <Stat label={label} value={v} />;
   return (
     <div className="only-d d-cal cal-root desk-frame" style={S(DESK_FRAME)}>
-      <PageHeader title="Products" subtitle={plural(c.rows.length, 'product') + (c.low ? `, ${c.low} low on stock` : '')} query={c.query} onQuery={c.setQuery} placeholder="Search products" actionLabel="New product" onAction={c.openNew} showAction={c.canEdit} />
-      <section aria-label="Stock at a glance" style={S('display:flex;flex-wrap:wrap;gap:20px 64px')}>{stat('Products', c.rows.length)}{stat('Low stock', c.low)}{stat('Out of stock', c.out)}</section>
+      <PageHeader title="Products" subtitle="Retail stock, and what to reorder" query={c.query} onQuery={c.setQuery} placeholder="Search products" actionLabel="New product" onAction={c.openNew} showAction={c.canEdit} />
+      <section aria-label="Stock at a glance" style={S(STAT_ROW)}>{stat('Products', c.rows.length)}{stat('Low stock', c.low)}{stat('Out of stock', c.out)}</section>
       {!!c.notice && !c.open && <Notice>{c.notice}</Notice>}
       <div style={S('display:flex;flex-wrap:wrap;align-items:flex-start;gap:20px')}>
         <section aria-label="Product list" style={S(DESK_LIST)}>
@@ -120,7 +120,7 @@ function Mobile({ c, drawer }: { c: C; drawer?: boolean }) {
   const stat = (label: string, v: number) => <StatCard key={label} label={label} value={v} tint={label !== 'Products' && v > 0} />;
   return (
     <div className={rootCls(drawer)} style={S(PHONE_FRAME)}>
-      <MobileHeader title="Products" subtitle={plural(c.rows.length, 'product') + (c.low ? `, ${c.low} low on stock` : '')} query={c.query} onQuery={c.setQuery} placeholder="Search products" />
+      <MobileHeader title="Products" subtitle="Retail stock, and what to reorder" query={c.query} onQuery={c.setQuery} placeholder="Search products" />
       <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:0 20px 20px;display:flex;flex-direction:column;gap:20px')}>
         <section aria-label="Stock at a glance" style={S('display:flex;gap:12px')}>{stat('Products', c.rows.length)}{stat('Low stock', c.low)}{stat('Out of stock', c.out)}</section>
         {!!c.notice && !c.open && <Notice>{c.notice}</Notice>}

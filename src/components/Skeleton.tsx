@@ -6,7 +6,7 @@ type Preset = { search: boolean; action: boolean; stats: number; delta?: boolean
 
 /** One entry per page: what its real desktop layout is made of, so the grey version lines up with it. */
 const PRESETS: Record<string, Preset> = {
-  calendar: { search: true, action: true, stats: 3, body: { t: 'calendar' } },
+  calendar: { search: false, action: true, stats: 3, body: { t: 'calendar' } },
   clients: { search: true, action: true, stats: 3, body: { t: 'table', table: { chips: 4, cols: [3, 1.4, 1.6, 0.7, 1, 1], rows: 8, avatar: true } } },
   services: { search: true, action: true, stats: 3, body: { t: 'table', table: { chips: 2, cols: [3, 1.2, 1, 1, 1], rows: 3, avatar: true } } },
   team: { search: true, action: true, stats: 3, body: { t: 'table', table: { chips: 3, cols: [2.6, 1, 1, 1, 1, 1, 1, 1, 1], rows: 3, avatar: true } } },
@@ -37,9 +37,17 @@ function Head({ search, action }: { search: boolean; action: boolean }) {
   );
 }
 
+// The number cards (Stat): white cards in a row, each line the height of the real label, figure and comparison line, so nothing moves when the page arrives.
+const MID: CSSProperties = { display: 'flex', alignItems: 'center' };
 const Stats = ({ n, delta }: { n: number; delta?: boolean }) => (
-  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '20px 64px' }}>
-    {Array.from({ length: n }, (_, i) => <div key={i}><B w={96} h={14} /><B w={110} h={38} s={{ marginTop: 8 }} />{delta && <B w={150} h={13} s={{ marginTop: 8 }} />}</div>)}
+  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'stretch', gap: 16 }}>
+    {Array.from({ length: n }, (_, i) => (
+      <div key={i} style={{ flex: '1 1 200px', minWidth: 0, boxSizing: 'border-box', padding: '20px 24px', borderRadius: 24, border: '1px solid #E6E8EC', background: '#FFFFFF' }}>
+        <div style={{ ...MID, height: 18.2 }}><B w={96} h={13} /></div>
+        <div style={{ ...MID, height: 35.2, marginTop: 4 }}><B w={110} h={28} /></div>
+        {delta && <div style={{ ...MID, height: 18.2, marginTop: 6 }}><B w={150} h={12} /></div>}
+      </div>
+    ))}
   </div>
 );
 

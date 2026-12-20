@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { MobileHeader, MobileTabs, PageHeader } from '@/components/Chrome';
 import { ActiveFilter, FilterButton, FilterSheet } from '@/components/FilterBits';
-import { Avatar, Chip, DESK_LIST, Note, FilterChip, Stat, StatCard, filterChipCss, dim, Empty, DESK_FRAME, PHONE_FRAME } from '@/components/ui';
+import { Avatar, Chip, DESK_LIST, Note, FilterChip, Stat, StatCard, filterChipCss, dim, Empty, DESK_FRAME, PHONE_FRAME, STAT_ROW } from '@/components/ui';
 import { TONE } from '@/lib/tones';
 import { firstName } from '@/lib/people';
 import { S } from '../calendar/pickers';
@@ -160,7 +160,7 @@ function Desktop({ c }: { c: C }) {
   return (
     <div className="only-d d-cal cal-root desk-frame" style={S(DESK_FRAME)}>
       <PageHeader title="Inbox" subtitle="Requests, cancellations and messages" query={c.query} onQuery={c.setQuery} placeholder="Search inbox" showAction={false} />
-      <section aria-label="Inbox at a glance" style={S('display:flex;flex-wrap:wrap;gap:20px 64px')}>{big('Needs action', c.needs)}{big('Unread', c.unread)}{big('Handled', c.handled)}</section>
+      <section aria-label="Inbox at a glance" style={S(STAT_ROW)}>{big('Needs action', c.needs)}{big('Unread', c.unread)}{big('Handled', c.handled)}</section>
       <div style={S('display:flex;flex-wrap:wrap;align-items:flex-start;gap:20px')}>
         <section aria-label="Inbox list" style={S(DESK_LIST)}>
           <div style={S('display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid #E6E8EC')}>

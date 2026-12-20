@@ -7,7 +7,7 @@ import { rootCls } from '@/components/drawer';
 import { useNewParam } from '@/components/useNewParam';
 import { postToast } from '@/components/toast';
 import { decimalInput } from '@/lib/numeric';
-import { Avatar, BLACK, CLOSE, Chip, FIELD_IN, Field, FieldError, FilterChip, Icon, Note, Notice, OUTLINE, RING, Stat, StatCard, dim, Empty, DESK_FRAME, PHONE_FRAME } from '@/components/ui';
+import { Avatar, BLACK, CLOSE, Chip, FIELD_IN, Field, FieldError, FilterChip, Icon, Note, Notice, OUTLINE, RING, Stat, StatCard, dim, Empty, DESK_FRAME, PHONE_FRAME, STAT_ROW } from '@/components/ui';
 import { dollars } from '@/lib/format';
 import { duration, refDigits } from '@/lib/display';
 import Link from 'next/link';
@@ -284,7 +284,7 @@ function Desktop({ c }: { c: C }) {
   return (
     <div className="only-d d-cal cal-root desk-frame" style={S(DESK_FRAME)}>
       <PageHeader title="Sales" subtitle={c.subtitle} query={c.query} onQuery={c.setQuery} placeholder="Search sales" actionLabel="New sale" onAction={c.openNew} />
-      <section aria-label="Sales at a glance" style={S('display:flex;flex-wrap:wrap;gap:20px 64px')}>{stat('Sales today', dollars(c.todayTotal))}{stat('Paid sales', String(c.paidCount))}{stat('Average sale', dollars(c.paidCount ? Math.round(c.todayTotal / c.paidCount) : 0))}</section>
+      <section aria-label="Sales at a glance" style={S(STAT_ROW)}>{stat('Sales today', dollars(c.todayTotal))}{stat('Paid sales', String(c.paidCount))}{stat('Average sale', dollars(c.paidCount ? Math.round(c.todayTotal / c.paidCount) : 0))}</section>
       <div style={S('display:flex;flex-wrap:wrap;align-items:flex-start;gap:20px')}>
         <div style={S('flex:999 1 620px;min-width:0;display:flex;flex-direction:column;gap:20px')}>
           <section aria-label="Last 7 days" style={S('background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px;padding:24px')}>

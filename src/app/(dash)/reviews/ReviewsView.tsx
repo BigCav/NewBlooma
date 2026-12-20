@@ -4,7 +4,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, useTransition } from 'react';
 import { PageHeader } from '@/components/Chrome';
-import { Note, FieldError, FilterChip, Notice, Stat, Empty, DESK_FRAME } from '@/components/ui';
+import { Note, FieldError, FilterChip, Notice, Stat, Empty, DESK_FRAME, STAT_ROW } from '@/components/ui';
 import { plural } from '@/lib/display';
 import { S } from '../calendar/pickers';
 import { deleteReply, requestReviews, saveReply } from './actions';
@@ -76,8 +76,8 @@ function Desktop({ c }: { c: C }) {
   const needs = c.rows.filter((r) => !r.reply).length;
   return (
     <div className="only-d d-cal cal-root desk-frame" style={S(DESK_FRAME)}>
-      <PageHeader title="Reviews" subtitle={c.n ? `${plural(c.n, 'review')}, ${c.avg.toFixed(1)} average` : 'What clients say'} query={c.query} onQuery={c.setQuery} placeholder="Search reviews" actionLabel="Ask for reviews" onAction={c.request} showAction={c.canAsk} />
-      <section aria-label="Reviews at a glance" style={S('display:flex;flex-wrap:wrap;align-items:flex-end;gap:20px 64px')}>
+      <PageHeader title="Reviews" subtitle="What clients say after their visit" query={c.query} onQuery={c.setQuery} placeholder="Search reviews" actionLabel="Ask for reviews" onAction={c.request} showAction={c.canAsk} />
+      <section aria-label="Reviews at a glance" style={S(STAT_ROW)}>
         {big('Average rating', c.n ? c.avg.toFixed(1) : '0.0')}{big('Reviews', String(c.n))}{big('Needs reply', String(needs))}
       </section>
       {!!c.notice && <Notice>{c.notice}</Notice>}

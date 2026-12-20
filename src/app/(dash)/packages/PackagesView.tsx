@@ -1,5 +1,5 @@
 'use client';
-import { BLACK, OUTLINE_SM, Chip, FIELD_IN, Field, FilterChip, Icon, KV_ROW, Note, Notice, OUTLINE, Stat, StatCard, dim, Empty, DESK_FRAME, PHONE_FRAME } from '@/components/ui';
+import { BLACK, OUTLINE_SM, Chip, FIELD_IN, Field, FilterChip, Icon, KV_ROW, Note, Notice, OUTLINE, Stat, StatCard, dim, Empty, DESK_FRAME, PHONE_FRAME, STAT_ROW } from '@/components/ui';
 import { dayInfo } from '@/lib/cal';
 import { plural } from '@/lib/display';
 import { TONE, type ToneName } from '@/lib/tones';
@@ -277,8 +277,8 @@ function Desktop({ c }: { c: C }) {
   const count = c.tab === 'sold' ? plural(c.sold.length, 'package') : plural(c.types.length, 'type');
   return (
     <div className="only-d d-cal cal-root desk-frame" style={S(DESK_FRAME)}>
-      <PageHeader title="Packages" subtitle={`${plural(c.allTypes.length, 'package')}, ${c.allSold.length} sold`} query={c.query} onQuery={c.setQuery} placeholder="Search client or package" actionLabel="Sell package" onAction={c.openSell} />
-      <section aria-label="Packages at a glance" style={S('display:flex;flex-wrap:wrap;gap:20px 64px')}>
+      <PageHeader title="Packages" subtitle="Visits clients have paid for ahead" query={c.query} onQuery={c.setQuery} placeholder="Search client or package" actionLabel="Sell package" onAction={c.openSell} />
+      <section aria-label="Packages at a glance" style={S(STAT_ROW)}>
         {stat('Active packages', String(c.live.length))}{stat('Visits left', String(c.visitsLeft))}{stat('Prepaid value left', dollars(c.owed))}{stat('Sold this month', dollars(c.soldM))}
       </section>
       {!!c.notice && <Notice>{c.notice}</Notice>}
@@ -305,7 +305,7 @@ function Mobile({ c, drawer }: { c: C; drawer?: boolean }) {
   const stat = (l: string, v: string) => <StatCard key={l} label={l} value={v} />;
   return (
     <div className={rootCls(drawer)} style={S(PHONE_FRAME)}>
-      <MobileHeader title="Packages" subtitle={`${plural(c.allTypes.length, 'package')}, ${c.allSold.length} sold`} query={c.query} onQuery={c.setQuery} placeholder="Search client or package" />
+      <MobileHeader title="Packages" subtitle="Visits clients have paid for ahead" query={c.query} onQuery={c.setQuery} placeholder="Search client or package" />
       <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:0 20px 20px;display:flex;flex-direction:column;gap:20px')}>
         <section aria-label="Packages at a glance" style={S('display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px')}>
           {stat('Active packages', String(c.live.length))}{stat('Visits left', String(c.visitsLeft))}{stat('Prepaid value left', dollars(c.owed))}{stat('Sold this month', dollars(c.soldM))}

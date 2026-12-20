@@ -6,8 +6,7 @@ import { dollars, toCents } from '@/lib/format';
 import { duration } from '@/lib/display';
 import { gapProblem } from '@/lib/gaps';
 import { initialsOf } from '@/lib/people';
-import { BLACK, Chip, DESK_LIST, FilterChip, Icon, Note, Notice, ROW_LIST, Stat, Empty, StatCard, DESK_FRAME, PHONE_FRAME } from '@/components/ui';
-import { plural } from '@/lib/display';
+import { BLACK, Chip, DESK_LIST, FilterChip, Icon, Note, Notice, ROW_LIST, Stat, Empty, StatCard, DESK_FRAME, PHONE_FRAME, STAT_ROW } from '@/components/ui';
 import { rootCls } from '@/components/drawer';
 import { useNewParam } from '@/components/useNewParam';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -150,9 +149,9 @@ function Desktop({ c }: { c: C }) {
   const chips = [{ id: 'all', label: 'All services' }, ...cats.map((x) => ({ id: x.id, label: x.name }))];
   return (
     <div className="only-d d-cal cal-root desk-frame" style={S(DESK_FRAME)}>
-      <PageHeader title="Services" subtitle={`${plural(services.length, 'service')}, ${online} bookable online`} query={c.query} onQuery={c.setQuery} placeholder="Search services" actionLabel="New service" onAction={c.startNew} showAction={c.canEdit} />
+      <PageHeader title="Services" subtitle="Your menu, as clients see it when they book" query={c.query} onQuery={c.setQuery} placeholder="Search services" actionLabel="New service" onAction={c.startNew} showAction={c.canEdit} />
 
-      <section aria-label="Services at a glance" style={S('display:flex;flex-wrap:wrap;gap:20px 64px')}>
+      <section aria-label="Services at a glance" style={S(STAT_ROW)}>
         {([['Services', services.length], ['Categories', catCount], ['Bookable online', online]] as const).map(([l, v]) => (
           <Stat key={l} label={l} value={String(v)} />
         ))}
@@ -185,7 +184,7 @@ function Mobile({ c, drawer }: { c: C; drawer?: boolean }) {
   const chips = [{ id: 'all', label: 'All services' }, ...cats.map((x) => ({ id: x.id, label: x.name }))];
   return (
     <div className={rootCls(drawer)} style={S(PHONE_FRAME)}>
-      <MobileHeader title="Services" subtitle={`${plural(services.length, 'service')}, ${online} bookable online`} query={c.query} onQuery={c.setQuery} placeholder="Search services" />
+      <MobileHeader title="Services" subtitle="Your menu, as clients see it when they book" query={c.query} onQuery={c.setQuery} placeholder="Search services" />
 
       <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:0 20px 20px;display:flex;flex-direction:column;gap:20px')}>
         <section aria-label="Services at a glance" style={S('display:flex;gap:12px')}>

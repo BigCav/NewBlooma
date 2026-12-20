@@ -5,9 +5,8 @@ import { BottomSheet } from '@/components/BottomSheet';
 import { openNewAppt } from '@/components/NewApptHost';
 import { rootCls } from '@/components/drawer';
 import { useNewParam } from '@/components/useNewParam';
-import { Avatar, BLACK, CLOSE, Chip, DESK_LIST, FieldError, FilterChip, Icon, Note, Notice, OUTLINE, RING, ROW_LIST, Stat, TILE, Empty, StatCard, DESK_FRAME, PHONE_FRAME } from '@/components/ui';
+import { Avatar, BLACK, CLOSE, Chip, DESK_LIST, FieldError, FilterChip, Icon, Note, Notice, OUTLINE, RING, ROW_LIST, Stat, TILE, Empty, StatCard, DESK_FRAME, PHONE_FRAME, STAT_ROW } from '@/components/ui';
 import { dollars } from '@/lib/format';
-import { plural } from '@/lib/display';
 import { firstName } from '@/lib/people';
 import Link from 'next/link';
 import { useEffect, useMemo, useState, useTransition } from 'react';
@@ -141,8 +140,8 @@ function Desktop({ c }: { c: C }) {
   const big = (l: string, v: string) => <Stat key={l} label={l} value={v} />;
   return (
     <div className="only-d d-cal cal-root desk-frame" style={S(DESK_FRAME)}>
-      <PageHeader title="Clients" subtitle={plural(c.count, 'client')} query={c.query} onQuery={c.setQuery} placeholder="Search clients" actionLabel="New client" onAction={c.openNew} />
-      <section aria-label="Clients at a glance" style={S('display:flex;flex-wrap:wrap;align-items:flex-end;gap:20px 64px')}>
+      <PageHeader title="Clients" subtitle="Everyone who has booked or bought from you" query={c.query} onQuery={c.setQuery} placeholder="Search clients" actionLabel="New client" onAction={c.openNew} />
+      <section aria-label="Clients at a glance" style={S(STAT_ROW)}>
         {big('Clients', String(c.count))}{big('New this month', String(c.newThisMonth))}{big('Rebook rate', c.rebookRate)}
       </section>
       <div style={S('display:flex;flex-wrap:wrap;align-items:flex-start;gap:20px')}>
@@ -176,7 +175,7 @@ function Mobile({ c, drawer }: { c: C; drawer?: boolean }) {
   const sub = (r: ClientRow) => r.next === 'In progress' ? 'In progress' : r.next.startsWith('Today') ? 'Next ' + r.next.toLowerCase() : r.next === 'Not booked' ? 'Last visit: ' + (r.last === 'None yet' ? 'none yet' : r.last) : 'Next ' + r.next;
   return (
     <div className={rootCls(drawer)} style={S(PHONE_FRAME)}>
-      <MobileHeader title="Clients" subtitle={plural(c.count, 'client')} query={c.query} onQuery={c.setQuery} placeholder="Search clients" />
+      <MobileHeader title="Clients" subtitle="Everyone who has booked or bought from you" query={c.query} onQuery={c.setQuery} placeholder="Search clients" />
       <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:0 20px 20px;display:flex;flex-direction:column;gap:20px')}>
         <section aria-label="Clients at a glance" style={S('display:flex;gap:12px')}>
           <StatCard label="Clients" value={String(c.count)} />

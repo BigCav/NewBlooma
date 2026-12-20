@@ -1,4 +1,5 @@
 'use client';
+import { Tabs } from '@/components/Tabs';
 // 1:1 conversion of the prototype's Main.dc.html (+ PageHeader). Markup and style strings are kept as written;
 // only the {{ }} holes are real data and handlers are real server actions.
 import { MobileCalendar } from './MobileCalendar';
@@ -10,7 +11,7 @@ import { NoticeBar } from './calUi';
 import { dollars } from '@/lib/format';
 import { plural } from '@/lib/display';
 import { firstName } from '@/lib/people';
-import { Avatar, BLACK_ACTION, BLACK_SM, FieldError, FilterChip, Icon, Note, OUTLINE_SM, RING_SM, Stat, DESK_FRAME } from '@/components/ui';
+import { Avatar, BLACK_ACTION, BLACK_SM, FieldError, FilterChip, Icon, Note, OUTLINE_SM, RING_SM, Stat, DESK_FRAME, STAT_ROW } from '@/components/ui';
 import type { useCalendar } from './useCalendar';
 import type { Props } from './calUi';
 
@@ -20,7 +21,7 @@ const SUBD = 'margin:4px 0 0;color:#5E6673;font-size:14px;overflow-wrap:anywhere
 export function DesktopCalendar({ c, props }: { c: ReturnType<typeof useCalendar>; props: Props }) {
   const {
     blocks, bookings, day, di, error, go, hasError,
-    hrsOf, notice, now, openBooking, openNew, pageTitle,
+    hrsOf, notice, now, openBooking, openNew, pageTitle, pageSubtitle,
     query, services, setBf, setError, setMode, setNotice, setOpen, setQuery, setStaffSel,
     setWi, sres, staffName, staffSel, team, today, view, wkRange, wkStaff,
     openLate,
@@ -32,7 +33,7 @@ export function DesktopCalendar({ c, props }: { c: ReturnType<typeof useCalendar
   const pool = view === 'week' ? team.filter((m) => m.id === wkStaff) : staffSel === 'all' ? team : team.filter((m) => m.id === staffSel);
   const dayHrs = hrsOf(day);
   const dayClosed = view === 'day' && !dayHrs?.open;
-  const subtitle = view === 'week' ? wkRange + ', ' + staffName(wkStaff) : di.full;
+  const subtitle = view === 'week' ? wkRange + ', ' + staffName(wkStaff) : pageSubtitle;
 
   const nextOpening = c.nextOpening(pool);
   const revenue = dollars(events.reduce((a, b) => a + b.priceCents, 0));
@@ -52,10 +53,7 @@ export function DesktopCalendar({ c, props }: { c: ReturnType<typeof useCalendar
           <p style={S('margin:6px 0 0;color:#5E6673;font-size:15px')}>{subtitle}</p>
         </div>
         <div style={S('display:flex;flex-wrap:wrap;align-items:center;gap:10px')}>
-          <label className="search" style={S('display:flex;align-items:center;gap:10px;height:44px;box-sizing:border-box;padding:0 16px;border-radius:999px;background:#FFFFFF;border:1px solid #E6E8EC;color:#5E6673')}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5E6673" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg>
-            <input type="text" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search client, phone or service" aria-label="Search appointments" style={{ ...S('border:0;outline:none;background:transparent;font:inherit;color:#0E1116;width:210px'), padding: '1px 2px', minHeight: 0, borderRadius: 0 }} />
-          </label>
+          
           <button onClick={openNew} style={S(BLACK_ACTION)}>
             <Icon name="plus" color="#FFFFFF" />
             New appointment
@@ -67,7 +65,7 @@ export function DesktopCalendar({ c, props }: { c: ReturnType<typeof useCalendar
       {!c.open && !!notice && <NoticeBar text={notice} onDismiss={() => setNotice('')} />}
       {!c.open && hasError && <FieldError>{error}</FieldError>}
 
-      <section aria-label="Today at a glance" style={S('display:flex;flex-wrap:wrap;gap:20px 64px')}>
+      <section aria-label="Today at a glance" style={S(STAT_ROW)}>
         <Stat label="Appointments" value={String(events.length)} />
         <Stat label="Booked revenue" value={revenue} />
         <Stat label="Next opening" value={nextOpening} />
@@ -90,12 +88,8 @@ export function DesktopCalendar({ c, props }: { c: ReturnType<typeof useCalendar
               {dayClosed && <span style={S('color:#5E6673;font-size:13px')}>{c.closedWhy(day) !== undefined ? 'Closed' + (c.closedWhy(day) ? ': ' + c.closedWhy(day) : '') : 'Closed'}</span>}
             </div>
               <div style={S('display:flex;align-items:center;gap:8px;flex:0 0 auto;margin-left:auto')}>
-              <div role="group" aria-label="Calendar view" style={S('display:flex;gap:2px;padding:3px;border-radius:999px;background:#F4F5F7')}>
-              {([['day', 'Day'], ['week', 'Week']] as const).map(([v, l]) => (
-                <button key={v} onClick={() => { if (v === 'week' && staffSel === 'all') setStaffSel(team[0]?.id ?? 'all'); setMode('view'); setError(''); go(day, v); }} aria-pressed={view === v}
-                  style={S('height:34px;padding:0 16px;border:0;border-radius:999px;font-size:13px;font-weight:500;background:' + (view === v ? '#0E1116' : 'transparent') + ';color:' + (view === v ? '#FFFFFF' : '#0E1116'))}>{l}</button>
-              ))}
-            </div>
+              <Tabs m={false} h={32} label="Calendar view" style=";width:168px" tabs={[['day', 'Day'], ['week', 'Week']] as const} value={view}
+                onChange={(v) => { if (v === 'week' && staffSel === 'all') setStaffSel(team[0]?.id ?? 'all'); setMode('view'); setError(''); go(day, v); }} />
             <div style={S('display:flex;gap:8px')}>
               <button onClick={openWalkin} className="ghost" style={S(OUTLINE_SM)}>Walk-in</button>
               <button className="ghost" onClick={openLate} style={S(OUTLINE_SM)}>Running late</button>

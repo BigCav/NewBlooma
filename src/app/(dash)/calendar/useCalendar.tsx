@@ -195,10 +195,13 @@ export function useCalendar(props: Props) {
   const di = dayInfo(day);
   const ws = weekStartOf(day), thisWs = weekStartOf(today);
   const weekDays = Array.from({ length: 7 }, (_, i) => dayInfo(addDaysYmd(ws, i)));
-  const wkTitle = ws === thisWs ? 'This week' : ws === addDaysYmd(thisWs, 7) ? 'Next week' : ws === addDaysYmd(thisWs, -7) ? 'Last week' : weekDays[0].short;
+  const wkTitle = ws === thisWs ? 'This week' : ws === addDaysYmd(thisWs, 7) ? 'Next week' : ws === addDaysYmd(thisWs, -7) ? 'Last week' : 'Week of ' + weekDays[0].short;
   const wkRange = weekDays[0].short + ' to ' + weekDays[6].short;
-  const pageTitle = view === 'week' ? wkTitle : day === today ? 'Today' : di.weekday;
-  const pageSubtitle = view === 'week' ? wkRange : di.full;
+  // One title and one line under it, never the same day twice: Today / Tomorrow / Yesterday over the date, otherwise the date over how far off it is.
+  const away = Math.round((Date.parse(day + 'T00:00:00Z') - Date.parse(today + 'T00:00:00Z')) / 86400000);
+  const near = away === 0 ? 'Today' : away === 1 ? 'Tomorrow' : away === -1 ? 'Yesterday' : '';
+  const pageTitle = view === 'week' ? wkTitle : near || di.full;
+  const pageSubtitle = view === 'week' ? wkRange : near ? di.full : away > 0 ? 'In ' + away + ' days' : -away + ' days ago';
   const strip = weekDays;
 
   /* ---------- checkout math ---------- */

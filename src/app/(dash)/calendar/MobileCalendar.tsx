@@ -1,4 +1,5 @@
 'use client';
+import { Tabs } from '@/components/Tabs';
 // 1:1 conversion of the prototype's Mobile.dc.html (+ MobileHeader, MobileTabs). Markup and style strings are kept as written;
 // only the {{ }} holes are real data and handlers are real server actions.
 import { ConfirmBox } from '@/components/ConfirmBox';
@@ -31,7 +32,7 @@ import type { useCalendar } from './useCalendar';
 import type { Props } from './calUi';
 
 export function MobileCalendar({ c, props, drawer }: { c: ReturnType<typeof useCalendar>; props: Props; drawer?: boolean }) {
-  const { act, activeCards, backToView, bookings, busy, bvB, cards, cfg, close, cur, day, dayB, days14, ed, editPlan, error, go, hasError, hrsOf, later, mode, moveBooking, notice, now, offered, offers, open, openBlock, openBooking, openNew, pageSubtitle, pageTitle, primary, query, reason, rs, saveEdit, searchOpen, seg, sel, services, setBf, setBlockId, setEd, setError, setMode, setNotice, setOpen, setQuery, setRs, setSearchOpen, setSelId, setWi, setWkOpen, slotsFor, sq, sres, staffName, startCheckout, startResched, statCount, statRevenue, statNext, strip, svcMap, team, today, view, wkCards, wkOpen, wkRange, wkTitle, edLock, openLate } = c;
+  const { act, activeCards, backToView, bookings, busy, bvB, cards, cfg, close, cur, day, dayB, days14, ed, editPlan, error, go, hasError, hrsOf, later, mode, moveBooking, notice, now, offered, offers, open, openBlock, openBooking, openNew, pageSubtitle, pageTitle, primary, query, reason, rs, saveEdit, searchOpen, sel, services, setBf, setBlockId, setEd, setError, setMode, setNotice, setOpen, setQuery, setRs, setSearchOpen, setSelId, setWi, setWkOpen, slotsFor, sq, sres, staffName, startCheckout, startResched, statCount, statRevenue, statNext, strip, svcMap, team, today, view, wkCards, wkOpen, wkRange, wkTitle, edLock, openLate } = c;
   const [qa, setQa] = useState(false);
   const [askBlock, setAskBlock] = useState(false);
   const [qk, setQk] = useState(false);
@@ -116,11 +117,7 @@ export function MobileCalendar({ c, props, drawer }: { c: ReturnType<typeof useC
       </header>
 
       <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:0 20px 20px;display:flex;flex-direction:column;gap:20px')}>
-        <div role="tablist" aria-label="Calendar view" style={S('flex:0 0 auto;display:flex;gap:4px;padding:4px;margin:0 0 -8px;border-radius:999px;background:#EEF0F3')}>
-          {([['day', 'Day'], ['week', 'Week']] as const).map(([v, l]) => (
-            <button key={v} role="tab" onClick={() => { setNotice(''); go(day, v); }} aria-selected={view === v} style={S(seg(view === v))}>{l}</button>
-          ))}
-        </div>
+        <Tabs m label="Calendar view" style=";margin:0 0 -8px" tabs={[['day', 'Day'], ['week', 'Week']] as const} value={view} onChange={(v) => { setNotice(''); go(day, v); }} />
 
         {view === 'day' && (
           <div style={S('flex:0 0 auto;display:flex;gap:8px;overflow-x:auto;padding:0 20px;margin:0 -20px')}>

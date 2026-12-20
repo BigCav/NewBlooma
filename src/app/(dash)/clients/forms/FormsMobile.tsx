@@ -1,4 +1,5 @@
 'use client';
+import { Tabs } from '@/components/Tabs';
 import { AnswerBox, Avatar, BACK, BAR, BLACK, CHEV, Chip, Note, FIELD_IN, Field, FieldError, Notice, OUTLINE, PAGE, RING, ScreenHeader, dim } from '@/components/ui';
 import { TONE, type ToneName } from '@/lib/tones';
 import Link from 'next/link';
@@ -38,9 +39,7 @@ function FormCard({ name, line, tag, flagged, onOpen }: { name: string; line: Re
 /** The phone's Client forms list for the tab you are on. */
 export function FormsMain({ c }: { c: FormsCtl }) {
   const tabs = (
-    <div role="tablist" aria-label="Client forms view" style={S('display:flex;gap:4px;padding:4px;border-radius:999px;background:#EEF0F3;flex:0 0 auto')}>
-      {([['upcoming', 'Upcoming visits'], ['done', 'Completed']] as const).map(([id, label]) => <button key={id} role="tab" aria-selected={c.tab === id} onClick={() => c.setTab(id)} style={S('flex:1 1 0;height:44px;border:0;border-radius:999px;font:inherit;font-size:14px;font-weight:500;cursor:pointer;background:' + (c.tab === id ? '#0E1116' : 'transparent') + ';color:' + (c.tab === id ? '#FFFFFF' : '#0E1116'))}>{label}</button>)}
-    </div>
+    <Tabs m label="Client forms view" tabs={[['upcoming', 'Upcoming visits'], ['done', 'Completed']] as const} value={c.tab} onChange={c.setTab} />
   );
   return (
     <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:0 20px 20px;display:flex;flex-direction:column;gap:14px')}>

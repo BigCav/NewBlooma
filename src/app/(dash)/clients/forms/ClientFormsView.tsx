@@ -1,10 +1,11 @@
 'use client';
+import { Tabs } from '@/components/Tabs';
 // Client forms: who has an appointment coming up, which forms it needs, what is done, and what to send or record.
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, useTransition } from 'react';
 import { MobileHeader, MobileTabs, PageHeader } from '@/components/Chrome';
 import { S } from '../../calendar/pickers';
-import { Stat, filterChipCss, DESK_FRAME, PHONE_FRAME } from '@/components/ui';
+import { Stat, DESK_FRAME, PHONE_FRAME, STAT_ROW } from '@/components/ui';
 import type { ToneName } from '@/lib/tones';
 import { Done, FormsMain, FormsOverlay, Upcoming } from './FormsMobile';
 import type { FormState, How } from '@/lib/forms-shared';
@@ -57,10 +58,8 @@ function Desktop({ c }: { c: C }) {
   return (
     <div className="only-d d-cal cal-root desk-frame" style={S(DESK_FRAME)}>
       <PageHeader title="Client forms" subtitle="Forms for upcoming appointments" query={c.query} onQuery={c.setQuery} placeholder="Search client forms" showAction={false} />
-      <section aria-label="Client forms at a glance" style={S('display:flex;flex-wrap:wrap;gap:20px 64px')}>{bigD('Upcoming visits', c.cards.length)}{bigD('Forms needed', needed)}{bigD('Completed forms', c.done.length)}</section>
-      <div role="tablist" aria-label="Client forms view" style={S('display:flex;gap:8px')}>
-        {([['upcoming', 'Upcoming visits'], ['done', 'Completed']] as const).map(([id, label]) => <button key={id} role="tab" aria-selected={c.tab === id} onClick={() => c.setTab(id)} style={S(filterChipCss(c.tab === id))}>{label}</button>)}
-      </div>
+      <section aria-label="Client forms at a glance" style={S(STAT_ROW)}>{bigD('Upcoming visits', c.cards.length)}{bigD('Forms needed', needed)}{bigD('Completed forms', c.done.length)}</section>
+      <Tabs m={false} label="Client forms view" style=";align-self:flex-start;width:360px" tabs={[['upcoming', 'Upcoming visits'], ['done', 'Completed']] as const} value={c.tab} onChange={c.setTab} />
       {c.tab === 'done'
         ? <div style={S('display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:12px')}><Done c={c} /></div>
         : <div style={S('display:flex;flex-direction:column;gap:20px')}><Upcoming c={c} wide /></div>}
