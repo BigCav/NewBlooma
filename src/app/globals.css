@@ -236,6 +236,9 @@ label:has(> input:focus-visible),label:has(> span > input:focus-visible),label:h
 @keyframes riseIn{from{opacity:0;transform:translateY(12px)}}
 @keyframes popIn{from{opacity:0;transform:scale(.96)}}
 .enter{animation:fadeIn var(--t-base) var(--ease)}
+/* Into a page and back out of it (see Motion.tsx): the same slides as the client's booking steps. */
+.enter.enter-push{animation:bkPush var(--t-slow) var(--ease)}.enter.enter-back{animation:bkReturn var(--t-slow) var(--ease)}
+.shell{overflow-x:clip}
 /* In the dashboard the shell is the whole of #app, and its rail and tab bar never fade: only `.main` does.
    Except (`whole`) when the dashboard has just appeared, coming from the sign-in page: then all of it fades in together. */
 #app.enter:has(>.shell):not(.whole){animation:none}

@@ -17,17 +17,23 @@ function stage(): HTMLElement | null {
 function release(el: Element, ms: number) {
   const t = timers.get(el);
   if (t) window.clearTimeout(t);
-  timers.set(el, window.setTimeout(() => { el.classList.remove('enter', 'whole'); timers.delete(el); }, ms));
+  timers.set(el, window.setTimeout(() => { el.classList.remove('enter', 'whole', 'enter-push', 'enter-back'); timers.delete(el); }, ms));
 }
 
 /** Plays the fade on the element (starting it over if it is still running). */
-function fade(el: HTMLElement | null) {
+function fade(el: HTMLElement | null, dir: '' | 'push' | 'back' = '') {
   if (!el) return;
-  el.classList.remove('enter');
+  el.classList.remove('enter', 'enter-push', 'enter-back');
   void el.offsetWidth; // lets the browser see the class gone, so adding it back starts the fade again
   el.classList.add('enter');
-  release(el, KEEP_MS);
+  // Opening something inside a page (a client from Clients, a section of Settings) slides it in from the right, like the client's booking
+  // steps; going back up slides the page you came from in from the left. Moving between pages of the menu only fades.
+  if (dir) el.classList.add('enter-' + dir);
+  release(el, dir ? KEEP_MS + 120 : KEEP_MS);
 }
+
+/** Whether a move from one address to another goes into a page, back out of one, or across. */
+const way = (from: string, to: string): '' | 'push' | 'back' => (to.startsWith(from + '/') ? 'push' : from.startsWith(to + '/') ? 'back' : '');
 
 /** For a view that fills the whole page (sign-in modes, setup steps, the desktop booking page): fades the page whenever `key` changes.
  *  Nothing happens for the first key, and `ready` holds that first key back until the view knows what it is (the booking page learns
@@ -59,12 +65,13 @@ export function AppEnter() {
       for (const el of [document.getElementById('app'), document.querySelector('#app > .shell > .main')]) if (el?.classList.contains('enter')) release(el, KEEP_MS);
       return;
     }
+    const dir = way(last.current, path);
     last.current = path;
     if (arrived && app) { // from sign-in: the rail and the page fade in together, once
       app.querySelector(':scope > .shell > .main')?.classList.remove('enter');
       app.classList.add('whole'); fade(app);
     }
-    else fade(stage());
+    else fade(stage(), dir);
   }, [path]);
   return null;
 }
