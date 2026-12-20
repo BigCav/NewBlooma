@@ -159,7 +159,7 @@ export function SideNav({ slug, unread, role }: { slug: string; unread: number; 
       <button type="button" onClick={toggle} disabled={RAIL_LOCKED_OPEN} aria-expanded={RAIL_LOCKED_OPEN ? undefined : wide} aria-label={RAIL_LOCKED_OPEN ? 'Blooma' : wide ? 'Collapse menu' : 'Expand menu'} title={RAIL_LOCKED_OPEN ? undefined : wide ? 'Collapse menu' : 'Expand menu'} className="rail-logo" style={{ width: 40, height: 40, flex: '0 0 auto', border: 0, padding: 0, cursor: RAIL_LOCKED_OPEN ? 'default' : 'pointer', opacity: 1, borderRadius: 14, background: '#0E1116', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff' }}>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="7.5" /><path d="M8.5 13.5c1 1.6 2.2 2.3 3.5 2.3s2.5-.7 3.5-2.3" /></svg>
       </button>
-      <span className="rail-name" aria-hidden="true">Blooma</span>
+      <span className="rail-name" aria-hidden="true">Blooma<span className="rail-suite">suite</span></span>
       </div>
       {/* The pages scroll if the window is too short for them; Your salon page, Settings and Sign out stay pinned at the bottom whatever the window height. */}
       <RailSearch />

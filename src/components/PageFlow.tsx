@@ -27,7 +27,9 @@ export function PageFlow({ name, card, sub, children }: { name: string; card: st
     const el = mark.current?.closest('.sheet') ?? mark.current?.closest('[role="dialog"]');
     if (!el) return;
     el.classList.add('sheet-page');
-    return () => el.classList.remove('sheet-page');
+    // Taken off a frame later, not straight away: when the flow closes, the closing copy of the sheet is made just after this runs,
+    // and without the class it would show the old narrow side panel for a moment.
+    return () => { requestAnimationFrame(() => { if (el.isConnected && !el.querySelector('.ss-page')) el.classList.remove('sheet-page'); }); };
   }, [wide]);
   return <PageCtx.Provider value={wide ? { name, card, sub } : null}><span ref={mark} hidden />{children}</PageCtx.Provider>;
 }
