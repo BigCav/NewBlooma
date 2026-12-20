@@ -420,5 +420,7 @@ textarea{resize:none}
 /* The menu's name reads "Blooma suite": no round mark beside it while the name shows (a full-width menu, 1280px and up). On tablets the
    menu folds to its icons and the name hides, so the round mark stays there as the only sign of the app. */
 .rail-head{min-height:40px}
-.rail-suite{margin-left:6px;font-weight:400;color:#8A93A0;letter-spacing:-0.01em}
+.rail-suite{margin-left:5px;font-size:15px;font-weight:400;color:#8A93A0;letter-spacing:0}
+/* A little room under Search, so the first page in the menu doesn't sit right against it. */
+.rail .rail-find{margin-bottom:12px}
 @media (min-width:1280px){.rail.wide .rail-logo{display:none !important}.rail.wide .rail-head{margin-left:12px}}
