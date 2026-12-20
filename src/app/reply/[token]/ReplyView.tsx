@@ -10,6 +10,7 @@ const card: React.CSSProperties = { boxSizing: 'border-box', background: '#FFFFF
 export function ReplyView({ token, salon, first, context, thread }: { token: string; salon: string; first: string; context: string; thread: Msg[] }) {
   const [msgs, setMsgs] = useState(thread); const [text, setText] = useState(''); const [error, setError] = useState(''); const [busy, setBusy] = useState(false);
   const listRef = useRef<HTMLUListElement>(null);
+  const ready = text.trim().length > 0;
   useEffect(() => { const el = listRef.current; if (el) el.scrollTop = el.scrollHeight; }, [msgs.length]);
   const send = async () => {
     const t = text.trim(); if (!t) { setError('Write a message first.'); return; }
@@ -20,7 +21,7 @@ export function ReplyView({ token, salon, first, context, thread }: { token: str
     setMsgs([...msgs, { mine: false, text: t, at: 'Just now' }]); setText('');
   };
   return (
-    <div style={{ minHeight: '100dvh', background: '#F4F5F7', color: '#0E1116', fontFamily: "var(--font-geist-sans), system-ui, sans-serif", fontSize: 14, lineHeight: 1.4, padding: '24px 16px 48px', boxSizing: 'border-box' }}>
+    <div className="reply-page" style={{ minHeight: '100dvh', background: '#F4F5F7', color: '#0E1116', fontFamily: "var(--font-geist-sans), system-ui, sans-serif", fontSize: 14, lineHeight: 1.4, padding: '24px 16px 48px', boxSizing: 'border-box' }}>
       <div style={{ maxWidth: 520, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 20 }}>
         <div style={{ fontSize: 20, fontWeight: 600, letterSpacing: '-0.02em' }}>{salon}</div>
         <section style={card} aria-label="Conversation">
@@ -36,10 +37,10 @@ export function ReplyView({ token, salon, first, context, thread }: { token: str
             ))}
           </ul>
           <label htmlFor="reply" style={{ fontSize: 14, fontWeight: 600 }}>Your reply</label>
-          <textarea id="reply" value={text} onChange={(e) => { setText(e.target.value); setError(''); }} rows={4} maxLength={600} placeholder="Write a reply" style={S(TEXTAREA + ';resize:vertical')} />
+          <textarea id="reply" value={text} onChange={(e) => { setText(e.target.value); setError(''); }} rows={4} maxLength={600} placeholder="Write a reply" style={S(TEXTAREA + ';resize:none')} />
           {!!error && <FieldError>{error}</FieldError>}
-          <button onClick={send} disabled={busy} style={S(BLACK + ';flex:0 0 auto' + dim(busy))}>{busy ? 'Sending…' : 'Send reply'}</button>
-          <p style={{ margin: 0, color: '#5E6673', fontSize: 13 }}>{salon} will see this in their inbox and may reply by email or text.</p>
+          {/* Grey and not pressable until something is typed. On a phone it sits in a bar fixed to the bottom of the screen. */}
+          <div className="reply-bar"><button onClick={send} disabled={busy || !ready} aria-disabled={!ready} style={S(BLACK + ';flex:0 0 auto;width:100%;transition:background-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease)' + (!ready ? ';background:#E6E8EC;color:#8A93A0;cursor:default' : dim(busy)))}>{busy ? 'Sending…' : 'Send reply'}</button></div>
         </section>
       </div>
     </div>

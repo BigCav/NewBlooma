@@ -35,7 +35,7 @@ export function ReviewView({ token, salon, slug }: { token: string; salon: strin
               </div>
               <span style={S('font-size:14px;color:#5E6673')}>{LABELS[stars] || 'Tap a star'}</span>
             </div>
-            <LabelledField id="rv-t" label="Tell us more (optional)"><textarea id="rv-t" className="bkf" rows={4} value={text} onChange={(e) => setText(e.target.value)} placeholder="What went well? What could be better?" style={S(TEXTAREA + ';resize:vertical')} /></LabelledField>
+            <LabelledField id="rv-t" label="Tell us more (optional)"><textarea id="rv-t" className="bkf" rows={4} value={text} onChange={(e) => setText(e.target.value)} placeholder="What went well? What could be better?" style={S(TEXTAREA + ';resize:none')} /></LabelledField>
             {!!error && <FieldError>{error}</FieldError>}
             <button onClick={submit} disabled={busy} style={S(BLACK + ';flex:0 0 auto;padding:0 20px' + dim(busy))}>{busy ? 'Sending…' : 'Submit review'}</button>
           </section>

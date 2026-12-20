@@ -122,7 +122,7 @@ function Body({ c, wide }: { c: C; wide?: boolean }) {
               <Field htmlFor="mk-wb-weeks" label="Message clients who have not visited for">
                 <select id="mk-wb-weeks" value={a.winbackWeeks} onChange={(e) => { c.setAuto({ ...a, winbackWeeks: Number(e.target.value) }); c.setAutoMsg({}); }} style={FIELD_IN}>{WEEKS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
               </Field>
-              <Field htmlFor="mk-wb-text" label="Message"><textarea id="mk-wb-text" value={a.winbackText} maxLength={TEXT_MAX} onChange={(e) => { c.setAuto({ ...a, winbackText: e.target.value }); c.setAutoMsg({}); }} style={{ ...FIELD_IN, minHeight: 88, resize: 'vertical' }} /></Field>
+              <Field htmlFor="mk-wb-text" label="Message"><textarea id="mk-wb-text" value={a.winbackText} maxLength={TEXT_MAX} onChange={(e) => { c.setAuto({ ...a, winbackText: e.target.value }); c.setAutoMsg({}); }} style={{ ...FIELD_IN, minHeight: 88, resize: 'none' }} /></Field>
               <p style={S(SMALL)}>At most 25 a day, and nobody is messaged more than once every 4 months. A client who has already come back is never sent it.</p>
               <div style={S('display:flex;flex-wrap:wrap;align-items:center;gap:10px')}><Test c={c} k="winback" subj="We miss you" body={a.winbackText} /></div>
             </div>
@@ -132,7 +132,7 @@ function Body({ c, wide }: { c: C; wide?: boolean }) {
           <SwitchRow id="mk-bd" title="Happy birthday" sub="Sent on a client’s birthday, once a year." on={a.birthdayOn} toggle={() => { c.setAuto({ ...a, birthdayOn: !a.birthdayOn }); c.setAutoMsg({}); }} last />
           {a.birthdayOn && (
             <div style={S('display:flex;flex-direction:column;gap:12px;padding:2px 0 4px')}>
-              <Field htmlFor="mk-bd-text" label="Message"><textarea id="mk-bd-text" value={a.birthdayText} maxLength={TEXT_MAX} onChange={(e) => { c.setAuto({ ...a, birthdayText: e.target.value }); c.setAutoMsg({}); }} style={{ ...FIELD_IN, minHeight: 88, resize: 'vertical' }} /></Field>
+              <Field htmlFor="mk-bd-text" label="Message"><textarea id="mk-bd-text" value={a.birthdayText} maxLength={TEXT_MAX} onChange={(e) => { c.setAuto({ ...a, birthdayText: e.target.value }); c.setAutoMsg({}); }} style={{ ...FIELD_IN, minHeight: 88, resize: 'none' }} /></Field>
               <p style={S(SMALL)}>Add a birthday on a client’s profile, or clients can give theirs when they book online.</p>
               <div style={S('display:flex;flex-wrap:wrap;align-items:center;gap:10px')}><Test c={c} k="birthday" subj="Happy birthday" body={a.birthdayText} /></div>
             </div>
@@ -167,7 +167,7 @@ function Body({ c, wide }: { c: C; wide?: boolean }) {
           </>)}
         </div>
         <Field htmlFor="mk-subj" label="Subject"><input id="mk-subj" type="text" value={c.subject} maxLength={SUBJECT_MAX} onChange={(e) => { c.setSubject(e.target.value); c.setConfirm(false); c.setMsg({}); }} placeholder="A little something for you" style={FIELD_IN} /></Field>
-        <Field htmlFor="mk-text" label="Message"><textarea id="mk-text" value={c.text} maxLength={TEXT_MAX} onChange={(e) => { c.setText(e.target.value); c.setConfirm(false); c.setMsg({}); }} placeholder="Hi {first}, …" style={{ ...FIELD_IN, minHeight: 104, resize: 'vertical' }} /></Field>
+        <Field htmlFor="mk-text" label="Message"><textarea id="mk-text" value={c.text} maxLength={TEXT_MAX} onChange={(e) => { c.setText(e.target.value); c.setConfirm(false); c.setMsg({}); }} placeholder="Hi {first}, …" style={{ ...FIELD_IN, minHeight: 104, resize: 'none' }} /></Field>
         <p style={S(SMALL)}>{c.text.length} of {TEXT_MAX}. Each message includes a book-online button and an unsubscribe link.</p>
         {c.msg.err && <FieldError>{c.msg.err}</FieldError>}
         {c.msg.ok && <Notice>{c.msg.ok}</Notice>}

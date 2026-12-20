@@ -79,7 +79,7 @@ export function FormFillView(p: FillProps) {
           )}
         </>)}
         {q.type === 'short' && <><label htmlFor={'a-' + q.id} style={{ position: 'absolute', left: -9999 }}>{q.label}</label><input id={'a-' + q.id} type="text" maxLength={200} value={typeof ans === 'string' ? ans : ''} onChange={(ev) => set(ev.target.value)} style={{ ...S(INPUT), ...noMin }} /></>}
-        {q.type === 'long' && <><label htmlFor={'a-' + q.id} style={{ position: 'absolute', left: -9999 }}>{q.label}</label><textarea id={'a-' + q.id} rows={4} maxLength={2000} value={typeof ans === 'string' ? ans : ''} onChange={(ev) => set(ev.target.value)} style={S(TEXTAREA + ';min-height:96px;resize:vertical')} /></>}
+        {q.type === 'long' && <><label htmlFor={'a-' + q.id} style={{ position: 'absolute', left: -9999 }}>{q.label}</label><textarea id={'a-' + q.id} rows={4} maxLength={2000} value={typeof ans === 'string' ? ans : ''} onChange={(ev) => set(ev.target.value)} style={S(TEXTAREA + ';min-height:96px;resize:none')} /></>}
         {q.type === 'one' && (
           <div role="radiogroup" aria-label={q.label} style={S('display:flex;flex-direction:column;gap:8px')}>
             {q.options.map((o) => <button key={o} type="button" role="radio" aria-checked={ans === o} onClick={() => set(o)} style={S(pickCss(ans === o, false))}><span aria-hidden="true" style={S('flex:0 0 20px;width:20px;height:20px;border-radius:999px;border:1.5px solid ' + (ans === o ? '#0E1116' : '#B9BFC9') + ';background:' + (ans === o ? '#0E1116' : '#FFFFFF') + ';box-shadow:inset 0 0 0 4px #FFFFFF')} />{o}</button>)}

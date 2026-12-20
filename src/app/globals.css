@@ -411,3 +411,8 @@ html:has(.find-layer:not(.layer-ghost)){overflow:hidden}
  .m-drawer-out .sheet.sheet-page,.m-drawer-out>[role="dialog"].sheet-page,.sheet-out.sheet.sheet-page,.sheet-out .sheet.sheet-page{animation:bkClose .17s var(--ease) forwards !important}
 }
 @media (min-width:768px) and (prefers-reduced-motion:reduce){.m-drawer .sheet.sheet-page,.m-drawer>[role="dialog"].sheet-page{animation:none !important}}
+
+/* Text boxes keep their size: no drag handle in the corner, anywhere in the app. */
+textarea{resize:none}
+/* The reply page (a client answering a salon message): on a phone, Send sits in a bar fixed to the bottom, like the booking steps. */
+@media (max-width:767px){.reply-bar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#FFFFFF;border-top:1px solid #EEF0F3;padding:14px 20px calc(14px + env(safe-area-inset-bottom))}.reply-page{padding-bottom:120px !important}}
