@@ -1,6 +1,7 @@
 'use client';
+import { Tabs } from '@/components/Tabs';
 // The client's profile, on a phone and on a computer. The computer shows the same pages in a drawer on the right.
-import { AnswerBox, Avatar, BACK, BAR, BLACK, CHEV, CLOSE, Chip, DOTS, FIELD_IN, Field, FieldError, FilterChip, Icon, MENU_ROW, Note, Notice, OUTLINE, PAGE, RING, ScreenHeader, SwitchRow, TILE, dim, BLACK_MD, OUTLINE_MD, DESK_FRAME } from '@/components/ui';
+import { AnswerBox, Avatar, BACK, BAR, BLACK, CHEV, CLOSE, Chip, DOTS, FIELD_IN, Field, FieldError, FilterChip, Icon, MENU_ROW, Note, Notice, OUTLINE, PAGE, RING, ScreenHeader, SwitchRow, TILE, dim, BLACK_MD, OUTLINE_MD, DESK_FRAME, KV_ROW } from '@/components/ui';
 import { BottomSheet } from '@/components/BottomSheet';
 import { ConfirmBox } from '@/components/ConfirmBox';
 import Link from 'next/link';
@@ -122,55 +123,66 @@ const STRUCK = ['cancelled', 'no_show', 'refunded'];
 const CARD_PLAIN = 'background:#FFFFFF;border:1px solid #E6E8EC;color:#0E1116';
 const CARD_STRUCK = 'background:color-mix(in srgb, ' + TONE.red.bg + ' 45%, #FFFFFF);border:1px solid ' + TONE.red.bg + ';color:' + TONE.red.fg;
 
-/** The front page of a profile: who it is, the three round actions, contact details and the list of pages. */
-function ProfileHome({ c, messages, rec, setRec, onOpen, onMore }: { c: C; messages: number; rec: boolean; setRec: (v: boolean) => void; onOpen: (v: Sub) => void; onMore: () => void }) {
-  const { row, d } = c;
-  const book = `/calendar?new=1&cid=${encodeURIComponent(row.id)}`;
-  const ring = RING + ';flex:0 0 52px;width:52px;height:52px';
-  const counts: Partial<Record<Sub, number>> = { appointments: d.appts.length, messages, notes: c.notes.length, alerts: c.allergies.length, forms: d.forms.length };
-  const menu = (id: Sub, label: string, indent?: boolean) => (
-    <button key={id} onClick={() => onOpen(id)} style={S(MENU_ROW + (indent ? ';padding-left:24px' : ''))}>
-      <span style={S('flex:1 1 auto;min-width:0')}>{label}</span>
-      {!!counts[id] && <Count n={counts[id]!} />}
-      {CHEV}
-    </button>
+/** The profile's tabs, like a team member's profile on the salon page. Records gathers notes, allergies, the colour formula and forms. */
+type Tab = 'overview' | 'appointments' | 'records' | 'details';
+const TABS = [['overview', 'Overview'], ['appointments', 'Visits'], ['records', 'Records'], ['details', 'Details']] as const;
+/** Which tab a page lives on, for the links between them (the Allergies row on Overview opens Records). */
+const tabOf = (v: Sub): Tab => (v === 'appointments' ? 'appointments' : v === 'details' || v === 'prefs' ? 'details' : v === 'notes' || v === 'alerts' || v === 'formula' || v === 'forms' ? 'records' : 'overview');
+const H2P = 'margin:0;font-size:20px;font-weight:600;letter-spacing:-0.02em';
+
+/** Who it is, on the grey page like a team member's profile: the photo, the name, and their tag and contact line. */
+function ProfileTop({ c, m }: { c: C; m: boolean }) {
+  const { row } = c;
+  return (
+    <section aria-label="Client" style={S('display:flex;align-items:center;gap:16px;min-width:0;flex:1 1 auto')}>
+      <Avatar name={row.name} size="xxl" />
+      <div style={S('min-width:0')}>
+        <h1 style={S('margin:0;font-size:' + (m ? 22 : 30) + 'px;line-height:1.15;font-weight:600;letter-spacing:-0.03em;overflow-wrap:anywhere')}>{row.name}</h1>
+        <div style={S('margin-top:6px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px;color:#5E6673')}><Chip tone={TAG_TONE[row.tag]}>{row.tag}</Chip><span style={S('overflow-wrap:anywhere')}>{row.phone || row.email || c.d.since}</span></div>
+      </div>
+    </section>
   );
-  return (<>
-    <div style={S('display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0 4px;text-align:center')}>
-      <Avatar name={row.name} size="hero" />
-      <h1 style={S('margin:12px 0 0;font-size:26px;line-height:1.15;font-weight:600;letter-spacing:-0.03em;overflow-wrap:anywhere')}>{row.name}</h1>
-      <div style={S('display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px')}><Chip tone={TAG_TONE[row.tag]}>{row.tag}</Chip>{!!row.email && <span style={S('font-size:14px;color:#5E6673;overflow-wrap:anywhere')}>{row.email}</span>}</div>
+}
+
+/** The round More and Messages buttons and Book appointment, the same on a phone and a computer. */
+function ProfileActions({ c, onMessages, onMore, m }: { c: C; onMessages: () => void; onMore: () => void; m: boolean }) {
+  const ring = RING + ';flex:0 0 ' + (m ? 52 : 48) + 'px;width:' + (m ? 52 : 48) + 'px;height:' + (m ? 52 : 48) + 'px';
+  return (
+    <div style={S('display:flex;gap:10px;flex:' + (m ? '1 1 auto' : '0 0 auto'))}>
+      <button className="ghost" onClick={onMore} aria-label="More actions" aria-haspopup="dialog" style={S(ring)}>{DOTS}</button>
+      <button className="ghost" onClick={onMessages} aria-label={'Messages with ' + c.first} style={S(ring)}>{MAIL_ICON}</button>
+      <Link href={`/calendar?new=1&cid=${encodeURIComponent(c.row.id)}`} style={S((m ? BLACK : BLACK_MD + ';padding:0 22px'))}>Book appointment</Link>
     </div>
+  );
+}
+
+/** What one tab shows. Records stacks its four parts, each under its own heading; an open form takes the whole tab. */
+function TabBody({ c, tab, setTab, apFilter, setApFilter, openForm, setOpenForm, wide }: {
+  c: C; tab: Tab; setTab: (t: Tab) => void; apFilter: 'all' | 'upcoming' | 'past'; setApFilter: (f: 'all' | 'upcoming' | 'past') => void;
+  openForm: string; setOpenForm: (id: string) => void; wide: boolean;
+}) {
+  const go = (v: Sub) => { setOpenForm(''); setTab(tabOf(v)); };
+  const page = (v: Sub, cc: C = c) => <ProfilePages c={cc} view={v} setView={go} apFilter={apFilter} setApFilter={setApFilter} openForm={openForm} setOpenForm={setOpenForm} money={!wide} />;
+  // The message under the tabs shows once, not again under every part of Records.
+  const hush = { ...c, notice: '' };
+  if (tab === 'records' && openForm) return page('forms');
+  if (tab === 'records') return (<>
     {!!c.notice && <Notice>{c.notice}</Notice>}
-    <div style={S('display:flex;gap:10px')}>
-      <button onClick={onMore} aria-label="More actions" aria-haspopup="dialog" style={S(ring)}>{DOTS}</button>
-      <button onClick={() => onOpen('messages')} aria-label={'Messages with ' + c.first} style={S(ring)}>{MAIL_ICON}</button>
-      <Link href={book} style={S(BLACK)}>Book appointment</Link>
-    </div>
-    <div style={S(LIST_CARD + ';display:flex;flex-direction:column')} className="sum-rows">
-      {[[PHONE_P, row.phone || 'No phone'], [MAIL_P, row.email || 'No email'], [CAL_P, d.since]].map(([p, t]) => <div key={p} style={S('display:flex;align-items:center;gap:12px;padding:14px 0;font-size:15px')}>{ico(p)}<span style={S('min-width:0;overflow-wrap:anywhere')}>{t}</span></div>)}
-    </div>
-    <div style={S(LIST_CARD + ';display:flex;flex-direction:column')} className="sum-rows">
-      {menu('overview', 'Overview')}
-      {menu('appointments', 'Appointments')}
-      {menu('messages', 'Messages')}
-      {menu('details', 'Client details')}
-      <button onClick={() => setRec(!rec)} aria-expanded={rec} style={S(MENU_ROW)}><span style={S('flex:1 1 auto')}>Records</span><Icon name="down" size={18} color="#5E6673" w={1.9} style={S('flex:0 0 auto;transform:rotate(' + (rec ? 180 : 0) + 'deg)')} /></button>
-      {rec && <>
-        {menu('notes', 'Notes', true)}
-        {menu('alerts', 'Allergies and patch tests', true)}
-        {menu('formula', 'Colour formula', true)}
-        {menu('forms', 'Client forms', true)}
-      </>}
-      {menu('prefs', 'Preferences')}
-    </div>
+    {(['alerts', 'notes', 'formula', 'forms'] as const).map((v) => <div key={v} style={S('display:flex;flex-direction:column;gap:12px')}><h2 style={S(H2P)}>{SUB_TITLE[v]}</h2>{page(v, hush)}</div>)}
   </>);
+  if (tab === 'details') return (<>
+    {page('details')}
+    <div style={S('display:flex;flex-direction:column;gap:12px')}><h2 style={S(H2P)}>{SUB_TITLE.prefs}</h2>{page('prefs', hush)}</div>
+  </>);
+  return page(tab);
 }
 
 /** The pages of a client's profile (overview, appointments, details, notes ...). The phone and the desktop drawer show the same ones. */
-function ProfilePages({ c, view, setView, apFilter, setApFilter, openForm, setOpenForm, title }: {
+function ProfilePages({ c, view, setView, apFilter, setApFilter, openForm, setOpenForm, title, money = true }: {
   c: C; view: Sub; setView: (v: Sub) => void; apFilter: 'all' | 'upcoming' | 'past'; setApFilter: (f: 'all' | 'upcoming' | 'past') => void;
   openForm: string; setOpenForm: (id: string) => void; title?: boolean;
+  /** Overview shows the total spent and the last and next visit. Off on a computer, where the side card shows them. */
+  money?: boolean;
 }) {
   const { row, d } = c;
   const card = LIST_CARD, rowCss = MENU_ROW;
@@ -186,6 +198,7 @@ function ProfilePages({ c, view, setView, apFilter, setApFilter, openForm, setOp
         {view !== 'home' && !!c.notice && <Notice>{c.notice}</Notice>}
 
         {view === 'overview' && (<>
+{money && (<>
           <section aria-label="Total spent" style={S('box-sizing:border-box;border-radius:24px;background:#0E1116;color:#FFFFFF;padding:22px 22px 20px')}>
             <div style={S('font-size:13px;opacity:0.7')}>Total spent</div>
             <div style={S('margin-top:4px;font-size:38px;line-height:1.1;font-weight:600;letter-spacing:-0.03em')}>{dollars(row.spentCents)}</div>
@@ -195,6 +208,7 @@ function ProfilePages({ c, view, setView, apFilter, setApFilter, openForm, setOp
             <div style={S(TILE)}><div style={S('font-size:13px;color:#5E6673')}>Last visit</div><div style={S('margin-top:4px;font-size:18px;font-weight:600;letter-spacing:-0.02em;overflow-wrap:anywhere')}>{row.last}</div></div>
             <div style={S('box-sizing:border-box;background:' + TONE.purple.bg + ';border-radius:16px;padding:16px;color:' + TONE.purple.fg)}><div style={S('font-size:13px;opacity:0.8')}>Next appointment</div><div style={S('margin-top:4px;font-size:18px;font-weight:600;letter-spacing:-0.02em;overflow-wrap:anywhere')}>{row.next}</div></div>
           </section>
+          </>)}
           <div style={S(card + ';display:flex;flex-direction:column')} className="sum-rows">
             {([
               ['alerts', 'Allergies', c.allergies.length ? c.allergies.join(', ') : 'None recorded'],
@@ -344,26 +358,49 @@ function ProfilePages({ c, view, setView, apFilter, setApFilter, openForm, setOp
 /** The profile on a computer: the same layout as the phone, with the pages (overview, appointments, messages ...) behind the three dots. A page opens in the right-hand drawer. */
 function Desktop({ c, initial }: { c: C; initial?: string }) {
   const { row, d } = c;
-  const [page, setPage] = useState<Sub | null>(initial === 'messages' ? 'messages' : null);
+  const [chat, setChat] = useState(initial === 'messages');
   const [thread, setThread] = useState(d.messages);
+  const [tab, setTabRaw] = useState<Tab>('overview');
+  const [moved, setMoved] = useState(false);
   const [apFilter, setApFilter] = useState<'all' | 'upcoming' | 'past'>('all');
   const [openForm, setOpenForm] = useState('');
   const [qa, setQa] = useState(false);
-  const [rec, setRec] = useState(false);
-  const open = (v: Sub) => { c.setError(''); c.setNotice(''); setOpenForm(''); setQa(false); setPage(v); };
-  const close = () => { setPage(null); setOpenForm(''); c.setError(''); c.setNotice(''); };
-  const back = () => { if (openForm) { setOpenForm(''); return; } close(); };
-  // Editing opens its own drawer, so the page that asked for it steps aside first.
-  const edit = () => { close(); setQa(false); c.startEdit(); };
+  const setTab = (t: Tab) => { c.setError(''); c.setNotice(''); setMoved(true); setTabRaw(t); };
+  const edit = () => { setQa(false); c.startEdit(); };
   const cc = { ...c, startEdit: edit };
+  const avg = row.visits ? Math.round(row.spentCents / row.visits) : 0;
+  // A form open in Records steps back to the list first; otherwise back goes to Clients.
+  const backBtn = openForm
+    ? <button type="button" className="ghost" onClick={() => setOpenForm('')} aria-label="Back to records" style={S(RING)}>{BACK}</button>
+    : <Link href="/clients" className="ghost" aria-label="Back to clients" style={S(RING)}>{BACK}</Link>;
   return (
-    <div className="only-d d-cal cal-root desk-frame" style={S(DESK_FRAME + ';gap:20px')}>
-      <div style={S('display:flex;align-items:center;justify-content:space-between;gap:12px')}>
-        <Link href="/clients" aria-label="Back to clients" style={S(RING)}>{BACK}</Link>
-        <Link href="/clients" aria-label="Close profile" style={S(RING)}>{CLOSE}</Link>
-      </div>
-      <div style={S('width:100%;display:flex;flex-direction:column;gap:16px')}>
-        <ProfileHome c={c} messages={thread.length} rec={rec} setRec={setRec} onOpen={open} onMore={() => setQa(true)} />
+    <div className="only-d d-cal cal-root desk-frame" style={S(DESK_FRAME)}>
+      <div style={S('width:100%;max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:24px')}>
+        <header style={S('display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px')}>
+          <div style={S('display:flex;align-items:center;gap:16px;min-width:0;flex:1 1 360px')}>{backBtn}<ProfileTop c={c} m={false} /></div>
+          <ProfileActions c={c} m={false} onMore={() => setQa(true)} onMessages={() => setChat(true)} />
+        </header>
+        <Tabs m={false} label={'Show ' + c.first + "'s overview, visits, records or details"} value={tab} onChange={setTab} tabs={TABS} style=";align-self:flex-start;width:min(100%,560px)" />
+        <div style={S('display:flex;flex-wrap:wrap;align-items:flex-start;gap:24px')}>
+          <div key={tab + openForm} className={moved ? 'tab-in' : undefined} style={S('flex:999 1 400px;min-width:0;display:flex;flex-direction:column;gap:16px')}>
+            {!!c.error && c.mode === 'view' && <FieldError>{c.error}</FieldError>}
+            <TabBody c={cc} tab={tab} setTab={setTab} apFilter={apFilter} setApFilter={setApFilter} openForm={openForm} setOpenForm={setOpenForm} wide />
+          </div>
+          {/* Like the Your booking card at checkout: the figures that matter most, in one white card that stays in view. */}
+          <aside aria-label="At a glance" style={S('flex:1 1 300px;max-width:360px;min-width:0;position:sticky;top:24px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:18px')}>
+            <div>
+              <div style={S('font-size:13px;color:#5E6673')}>Total spent</div>
+              <div style={S('margin-top:4px;font-size:32px;line-height:1.1;font-weight:600;letter-spacing:-0.03em;font-variant-numeric:tabular-nums')}>{dollars(row.spentCents)}</div>
+              <div style={S('margin-top:6px;font-size:13.5px;color:#5E6673')}>{plural(row.visits, 'visit') + (row.visits ? ', ' + dollars(Math.round(avg / 100) * 100) + ' on average' : '')}</div>
+            </div>
+            <dl style={S('margin:0;display:flex;flex-direction:column')}>
+              {([['Last visit', row.last], ['Next appointment', row.next], ['Client since', d.since.replace('Client since ', '')]] as [string, string][]).map(([l, v]) => (
+                <div key={l} style={S(KV_ROW)}><dt style={S('color:#5E6673')}>{l}</dt><dd style={S('margin:0;text-align:right;font-weight:500;overflow-wrap:anywhere')}>{v}</dd></div>
+              ))}
+            </dl>
+            <button type="button" className="ghost" onClick={edit} style={S(OUTLINE_MD + ';width:100%')}>Edit details</button>
+          </aside>
+        </div>
       </div>
       {c.mode !== 'view' && <Mobile c={c} drawer />}
       {qa && (
@@ -376,20 +413,10 @@ function Desktop({ c, initial }: { c: C; initial?: string }) {
           </QuickActions>
         </div>
       )}
-      {page && (
+      {chat && (
         <div className="m-cal cal-root m-drawer">
-          <div role="dialog" data-layer="right" aria-label={SUB_TITLE[page]} style={S(PAGE)}>
-            {page === 'messages'
-              ? <ChatPanel fill clientId={row.id} name={row.name} first={c.first} initial={thread} send={(t) => sendClientMessage(row.id, t)} onSent={(m) => setThread((x) => [...x, m])} onBack={back} />
-              : (<>
-                <ScreenHeader title={row.name} avatar={row.name} onBack={back} style="margin-bottom:8px">
-                  <button onClick={close} aria-label="Close" style={S(RING)}>{CLOSE}</button>
-                </ScreenHeader>
-                <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:0 20px 24px;display:flex;flex-direction:column;gap:16px')}>
-                  {!!c.error && c.mode === 'view' && <FieldError>{c.error}</FieldError>}
-                  <ProfilePages c={cc} view={page} setView={(v) => { setOpenForm(''); setPage(v === 'home' ? null : v); }} apFilter={apFilter} setApFilter={setApFilter} openForm={openForm} setOpenForm={setOpenForm} title />
-                </main>
-              </>)}
+          <div role="dialog" data-layer="right" aria-label={SUB_TITLE.messages} style={S(PAGE)}>
+            <ChatPanel fill clientId={row.id} name={row.name} first={c.first} initial={thread} send={(t) => sendClientMessage(row.id, t)} onSent={(m) => setThread((x) => [...x, m])} onBack={() => setChat(false)} />
           </div>
         </div>
       )}
@@ -399,25 +426,27 @@ function Desktop({ c, initial }: { c: C; initial?: string }) {
 
 function Mobile({ c, initial, drawer }: { c: C; initial?: string; drawer?: boolean }) {
   const { row, d } = c;
-  const [view, setView] = useState<Sub>(initial === 'messages' ? 'messages' : 'home');
+  const [chat, setChat] = useState(initial === 'messages');
   const [thread, setThread] = useState(d.messages);
-  const [rec, setRec] = useState(false);
+  const [tab, setTabRaw] = useState<Tab>('overview');
+  const [moved, setMoved] = useState(false);
   const [qa, setQa] = useState(false);
   const [apFilter, setApFilter] = useState<'all' | 'upcoming' | 'past'>('all');
   const [openForm, setOpenForm] = useState('');
   const [eqa, setEqa] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
-  // Messages slides in over the profile by itself, so the profile stays where it is underneath.
-  const shown = view === 'messages' ? 'home' : view;
-  // A section, a form or Edit details slides forward, and back again, like the steps of a booking. The direction is kept with the place it
-  // leads to, so drawing the same page again never replays it. Nothing slides on the first load, when the whole page is fading in.
-  const place = c.mode === 'edit' ? 'edit' : shown + openForm;
-  const depth = place === 'home' ? 0 : openForm && c.mode !== 'edit' ? 2 : 1;
+  const setTab = (t: Tab) => { c.setError(''); c.setNotice(''); setMoved(true); setTabRaw(t); };
+  // An open form or Edit details slides forward, and back again, like the steps of a booking; switching tabs eases the tab in instead.
+  // Nothing slides on the first load, when the whole page is fading in.
+  const place = c.mode === 'edit' ? 'edit' : openForm ? 'form' : 'home';
+  const depth = place === 'home' ? 0 : 1;
   const trip = useRef({ place, depth, dir: '' });
   if (trip.current.place !== place) trip.current = { place, depth, dir: depth < trip.current.depth ? ' bk-slide-b' : ' bk-slide-f' };
   const slide = drawer ? '' : trip.current.dir;
-  // Every page opens at its top, whatever the last one was scrolled to.
-  useEffect(() => { mainRef.current?.scrollTo({ top: 0 }); }, [place]);
+  // A form or Edit details opens at its top; going back keeps the profile where it was.
+  useEffect(() => { if (place !== 'home') mainRef.current?.scrollTo({ top: 0 }); }, [place]);
+  // The name in the top bar fades in only once their own name has scrolled away, so it is never shown twice.
+  const [stuck, setStuck] = useState(false);
   const sheet = (title: string, body: React.ReactNode, onClose: () => void) => (
     <BottomSheet label={title} onClose={onClose} z={6} maxHeight="none" gap={6} handleGap={12}>
         <div style={S('display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px')}><h2 style={S('margin:0;font-size:20px;font-weight:600;letter-spacing:-0.02em')}>{title}</h2><button onClick={onClose} aria-label="Close" style={S(RING)}>{CLOSE}</button></div>
@@ -466,24 +495,30 @@ function Mobile({ c, initial, drawer }: { c: C; initial?: string; drawer?: boole
       : <div className="only-m m-cal cal-root" style={S(page + 'background:#F4F5F7')}>{inner}</div>;
   }
 
-  const openPage = (id: Sub) => { c.setError(''); c.setNotice(''); setOpenForm(''); setView(id); };
+  const fade = 'display:block;transition:opacity var(--t-base) var(--ease);opacity:' + (stuck || openForm ? 1 : 0);
   return (
     <div className="only-m m-cal cal-root" style={S(page + 'background:#F4F5F7')}>
-      <header style={S('flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:20px 20px 12px;' + (shown !== 'home' ? 'border-bottom:1px solid #E6E8EC;margin-bottom:8px' : ''))}>
-        {shown === 'home'
-          ? <Link href="/clients" aria-label="Back to clients" style={S(RING)}>{BACK}</Link>
-          : <button onClick={() => { if (openForm) { setOpenForm(''); return; } setView('home'); c.setError(''); c.setNotice(''); }} aria-label="Back to profile" style={S(RING)}>{BACK}</button>}
-        {shown !== 'home' && <><Avatar name={row.name} size="sm" /><div style={S('flex:1 1 auto;min-width:0;font-size:18px;font-weight:600;letter-spacing:-0.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{row.name}</div></>}
-        {shown === 'home' && <div style={S('flex:1 1 auto')} />}
-        <Link href="/clients" aria-label="Close profile" style={S(RING)}>{CLOSE}</Link>
+      <header style={S('flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:20px 20px 12px;border-bottom:1px solid ' + (stuck || openForm ? '#E6E8EC' : 'transparent') + ';transition:border-color var(--t-base) var(--ease)')}>
+        {openForm
+          ? <button onClick={() => { setOpenForm(''); c.setError(''); c.setNotice(''); }} aria-label="Back to records" style={S(RING)}>{BACK}</button>
+          : <Link href="/clients" aria-label="Back to clients" style={S(RING)}>{BACK}</Link>}
+        <div aria-hidden={!(stuck || openForm)} style={S('flex:1 1 auto;min-width:0;font-size:18px;font-weight:600;letter-spacing:-0.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;' + fade)}>{row.name}</div>
       </header>
-      <main key={place} ref={mainRef} className={'page' + slide} style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:0 20px 24px;display:flex;flex-direction:column;gap:16px')}>
+      <main key={place} ref={mainRef} onScroll={(e) => setStuck(e.currentTarget.scrollTop > 64)} className={'page' + slide} style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:8px 20px 24px;display:flex;flex-direction:column;gap:16px')}>
         {!!c.error && <FieldError>{c.error}</FieldError>}
-        {shown === 'home' && <ProfileHome c={c} messages={thread.length} rec={rec} setRec={setRec} onOpen={openPage} onMore={() => setQa(true)} />}
-        <ProfilePages c={c} view={shown} setView={setView} apFilter={apFilter} setApFilter={setApFilter} openForm={openForm} setOpenForm={setOpenForm} title />
+        {openForm ? (
+          <TabBody c={c} tab="records" setTab={setTab} apFilter={apFilter} setApFilter={setApFilter} openForm={openForm} setOpenForm={setOpenForm} wide={false} />
+        ) : (<>
+          <ProfileTop c={c} m />
+          <ProfileActions c={c} m onMore={() => setQa(true)} onMessages={() => setChat(true)} />
+          <Tabs m label={'Show ' + c.first + "'s overview, visits, records or details"} value={tab} onChange={setTab} tabs={TABS} />
+          <div key={tab} className={moved ? 'tab-in' : undefined} style={S('display:flex;flex-direction:column;gap:16px;flex:0 0 auto')}>
+            <TabBody c={c} tab={tab} setTab={setTab} apFilter={apFilter} setApFilter={setApFilter} openForm={openForm} setOpenForm={setOpenForm} wide={false} />
+          </div>
+        </>)}
       </main>
       <MobileTabs active="clients" />
-      {view === 'messages' && <ChatPage label={'Message ' + c.first} clientId={row.id} name={row.name} first={c.first} initial={thread} send={(t) => sendClientMessage(row.id, t)} onSent={(m) => setThread((x) => [...x, m])} onBack={() => { setView('home'); c.setError(''); }} />}
+      {chat && <ChatPage label={'Message ' + c.first} clientId={row.id} name={row.name} first={c.first} initial={thread} send={(t) => sendClientMessage(row.id, t)} onSent={(m) => setThread((x) => [...x, m])} onBack={() => setChat(false)} />}
       {qa && (
         <QuickActions onClose={() => setQa(false)}>
           <QaGroup first>
