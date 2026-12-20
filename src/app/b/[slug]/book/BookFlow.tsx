@@ -152,6 +152,8 @@ function Flow(p: Props) {
   /* ---------- what the customer has chosen ---------- */
   const [sel, setSel] = useState<string[]>(p.preselect ? [p.preselect] : []);
   const [staff, setStaff] = useState(p.preStaff);
+  // Booked through a team member's profile: the services step lists only what they do, until the customer asks to see everything.
+  const [mineOnly, setMineOnly] = useState(!!p.preStaff);
   const days = useMemo(() => Array.from({ length: Math.min(p.windowDays, 57) }, (_, i) => {
     const d = dayInfo(addDaysYmd(p.today, i));
     return { ymd: d.ymd, abbr: d.abbr, num: d.num, month: d.month, full: d.full, weekday: d.weekday, closed: !p.hours[d.wd] };
@@ -325,6 +327,9 @@ function Flow(p: Props) {
   // The whole menu is one list under category headings, like the salon's page. A service picked there (or a category opened from it) opens in view,
   // set before the first paint by the list itself, exactly where the loading screen showed it.
   const startCat = (p.preselect && p.services.find((x) => x.id === p.preselect)?.cat) || p.openCat || '';
+  const mineOf = mineOnly && p.preStaff && staff === p.preStaff ? p.team.find((t) => t.id === p.preStaff) : undefined;
+  const shownSvc = mineOf ? p.services.filter((x) => mineOf.svc.includes(x.id)) : p.services;
+  const shownCats = mineOf ? p.cats.filter((c) => shownSvc.some((x) => x.cat === c)) : p.cats;
   const whenText = min !== null ? timeRange(clock12(min), clock12(min + totalDur)) : '';
   const whenFull = (m: number) => dayInfo(day).full + ', ' + timeRange(clock12(m), clock12(m + totalDur));
 
@@ -399,7 +404,11 @@ function Flow(p: Props) {
 
   const body: ReactNode = here === 'services' ? (
     <div style={S('display:flex;flex-direction:column;gap:' + (wide ? 28 : 22) + 'px')}>
-      <MenuList items={p.services} cats={p.cats} m={!wide} gutter={wide ? 0 : 20} top={wide ? 0 : 4} around={wide ? 19 : 26} open={sel} start={startCat ? { cat: startCat, id: p.preselect || undefined } : undefined} render={(s) => svcRow(s, false)} />
+      {mineOf && <div style={S('box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:16px;padding:12px 16px;font-size:14px;background:' + TONE.grey.bg + ';color:' + TONE.grey.fg + (wide ? '' : ';margin:0 20px'))}>
+        <span style={S('min-width:0')}>Showing what {firstName(mineOf.name, 'they')} does</span>
+        <button type="button" onClick={() => setMineOnly(false)} style={S('flex:0 0 auto;border:0;background:transparent;padding:0;min-height:32px;font:inherit;font-size:14px;font-weight:500;color:#0E1116;text-decoration:underline;text-underline-offset:3px;cursor:pointer')}>See all services</button>
+      </div>}
+      <MenuList key={mineOf ? 'mine' : 'all'} items={shownSvc} cats={shownCats} m={!wide} gutter={wide ? 0 : 20} top={wide ? 0 : 4} around={wide ? 19 : 26} open={sel} start={startCat && shownCats.includes(startCat) ? { cat: startCat, id: p.preselect || undefined } : undefined} render={(s) => svcRow(s, false)} />
     </div>
   ) : here === 'extras' ? (
     <div style={S('display:flex;flex-direction:column;gap:10px')}>
@@ -414,7 +423,7 @@ function Flow(p: Props) {
         {team.map((m) => {
           const off = m.id === 'any' ? noOne : !mains.every((s) => m.svc.includes(s.id)), on = (lone ? lone === m.id : staff === m.id) && !off;
           return (
-            <button key={m.id} type="button" disabled={off} aria-pressed={on} onClick={() => { if (lone) return; setStaff(on && m.id !== 'any' ? 'any' : m.id); setError(''); setTimeNote(''); }} className={off ? undefined : 's-card'} style={S(card(on) + ';align-items:center' + (off ? ';opacity:0.55;cursor:default' : ''))}>
+            <button key={m.id} type="button" disabled={off} aria-pressed={on} onClick={() => { if (lone) return; if (m.id !== p.preStaff) setMineOnly(false); setStaff(on && m.id !== 'any' ? 'any' : m.id); setError(''); setTimeNote(''); }} className={off ? undefined : 's-card'} style={S(card(on) + ';align-items:center' + (off ? ';opacity:0.55;cursor:default' : ''))}>
               {m.id === 'any'
                 ? <Avatar name="" size="lg" icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3A2BB5" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="8.5" r="3.5" /><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5" /><path d="M16 5.2a3.4 3.4 0 0 1 0 6.6M18.5 14.8c1.6.8 2.6 2.4 3 5.2" /></svg>} />
                 : <Avatar name={m.name} photo={m.photo} size="lg" />}
