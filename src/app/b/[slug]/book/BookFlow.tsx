@@ -388,7 +388,7 @@ function Flow(p: Props) {
   /** The small "Change" pill on the last step, the same on every row that has one. */
   const CHANGE = 'flex:0 0 auto;height:36px;padding:0 14px;border:1px solid #E1E4E9;border-radius:999px;background:#FFFFFF;font:inherit;font-size:13.5px;font-weight:500;color:#0E1116;cursor:pointer';
   const PANEL = 'box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px;padding:' + (wide ? 20 : 16) + 'px;display:flex;flex-direction:column;gap:14px;min-width:0';
-  const team = [...(lone ? [] : [{ id: 'any', name: 'First available team member', role: 'Whoever is free first', photo: null as string | null, svc: [] as string[] }]), ...p.team];
+  const team = [...(lone ? [] : [{ id: 'any', name: 'First available team member', role: 'Whoever is free first', photo: null as string | null, svc: [] as string[] }]), ...p.team.filter((t) => mains.every((x) => t.svc.includes(x.id))), ...p.team.filter((t) => !mains.every((x) => t.svc.includes(x.id)))];
   const note = (children: ReactNode, tone: 'green' | 'grey' = 'grey') => <div role="status" style={S(`box-sizing:border-box;border-radius:16px;padding:12px 16px;font-size:14px;background:${TONE[tone].bg};color:${TONE[tone].fg}`)}>{children}</div>;
   // The sign-in panel's fields, the same on a phone (its own sheet) and a computer (a card on the details step).
   const authFields = au.step === 2 ? (
@@ -404,7 +404,7 @@ function Flow(p: Props) {
 
   const body: ReactNode = here === 'services' ? (
     <div style={S('display:flex;flex-direction:column;gap:' + (wide ? 28 : 22) + 'px')}>
-      {mineOf && <div style={S('box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:16px;padding:12px 16px;font-size:14px;background:' + TONE.grey.bg + ';color:' + TONE.grey.fg + (wide ? '' : ';margin:0 20px'))}>
+      {mineOf && <div style={S('box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:16px;padding:12px 16px;font-size:14px;background:' + TONE.grey.bg + ';color:' + TONE.grey.fg)}>
         <span style={S('min-width:0')}>Showing what {firstName(mineOf.name, 'they')} does</span>
         <button type="button" onClick={() => setMineOnly(false)} style={S('flex:0 0 auto;border:0;background:transparent;padding:0;min-height:32px;font:inherit;font-size:14px;font-weight:500;color:#0E1116;text-decoration:underline;text-underline-offset:3px;cursor:pointer')}>See all services</button>
       </div>}
