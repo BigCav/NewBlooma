@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode }
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { DayStrip, TimeGrid } from '@/components/DayTimePicker';
-import { Avatar, BACK, BLACK, FIELD_IN, Field, FieldError, Icon, INPUT, LabelledField, OUTLINE, PasswordInput, RING, SwitchRow, dim } from '@/components/ui';
+import { Avatar, BACK, BLACK, CLOSE, FIELD_IN, Field, FieldError, Icon, INPUT, LabelledField, OUTLINE, PasswordInput, RING, SwitchRow, dim } from '@/components/ui';
 import { MONTHS_FULL, addDaysYmd, dayInfo } from '@/lib/cal';
 import { clockStr, clock12, duration, makeMoney, timeRange } from '@/lib/display';
 import { firstName } from '@/lib/people';
@@ -182,7 +182,7 @@ function Flow(p: Props) {
   const [wlPage, setWlPage] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState<{ staffName: string; email: string; ics?: string; note: string; forms?: { names: string[]; url: string; ask: boolean }; when: string; day: string; services: string; total: string } | null>(null);
+  const [done, setDone] = useState<{ staffName: string; email: string; ics?: string; note: string; forms?: { names: string[]; url: string; ask: boolean }; when: string; day: string; services: string; total: string; items: { id: string; name: string; dur: number; cents: number }[]; dur: number } | null>(null);
 
   const all = [...p.services, ...p.addons];
   const list = all.filter((s) => sel.includes(s.id));
@@ -205,11 +205,11 @@ function Flow(p: Props) {
   // On a computer only the step's title and body fade, once per step (the header, progress bar and "Your booking" card stay still); the
   // finished screen fades the whole page; on a phone the step shell slides instead. The finished-screen key waits until we know which
   // one this is, so loading the page on a computer does not fade it a second time.
-  useAppEnter(done ? 'done' : 'steps', narrow === false);
+  useAppEnter('steps', narrow === false);
   const stepId = here + (done ? '-done' : '');
   const lastStep = useRef(stepId);
   const fadeStep = useRef(false);
-  if (lastStep.current !== stepId) { fadeStep.current = !done && !lastStep.current.endsWith('-done'); lastStep.current = stepId; }
+  if (lastStep.current !== stepId) { fadeStep.current = true; lastStep.current = stepId; }
 
   /* ---------- open times ---------- */
   const [slots, setSlots] = useState<Slot[]>([]);
@@ -367,7 +367,7 @@ function Flow(p: Props) {
       if (r.error) { setError(r.error); return; }
       const note = r.account === 'created' ? 'Your account is ready. Sign in next time to skip the details step.' : r.account === 'saved' ? 'Saved to your account.' : r.account === 'exists' ? 'You already have an account with this email. Sign in next time to skip the details step.' : '';
       if (r.account === 'created') setAcct({ name: form.name.trim(), email: form.email.trim().toLowerCase(), phone: form.phone.trim() });
-      setDone({ staffName: r.staffName || member?.name || 'The team', email: form.email.trim(), ics: r.ics, note, forms: r.forms, when: whenText, day: dayInfo(day).full, services: list.map((s) => s.name).join(' + '), total: money(totalCents) });
+      setDone({ staffName: r.staffName || member?.name || 'The team', email: form.email.trim(), ics: r.ics, note, forms: r.forms, when: whenText, day: dayInfo(day).full, services: list.map((s) => s.name).join(' + '), total: money(totalCents), items: list.map((s) => ({ id: s.id, name: s.name, dur: s.dur, cents: s.cents })), dur: totalDur });
     } catch { setError('Something went wrong. Please try again.'); } finally { setBusy(false); }
   };
   const reset = () => { ownDay.current = false; setDone(null); setSel([]); setStaff(''); setDay(firstOpen); setSlotKey(''); setMin(null); setKind('services'); setRet(false); setQueue([]); setError(''); setSave(false); setSavePw(''); setMk(false); setForm((f) => ({ ...f, notes: '' })); setWl({ open: false, done: false, name: '', phone: '', error: '' }); };
@@ -543,8 +543,10 @@ function Flow(p: Props) {
       outlook: 'https://outlook.live.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent&subject=' + e(title) + '&startdt=' + day + 'T' + hm(min).slice(0, 2) + ':' + hm(min).slice(2) + ':00&enddt=' + day + 'T' + hm(min + totalDur).slice(0, 2) + ':' + hm(min + totalDur).slice(2) + ':00&body=' + e(details) + '&location=' + e(p.address),
     };
   })();
+  // The finished screen, in the same frame as the steps: the title and its line, any note, the appointment, the services and the calendar.
+  const doneTitle = done ? (p.autoConfirm ? `You are booked, ${firstName(form.name, 'there')}` : 'Request sent') : '';
+  const doneSub = done ? (p.autoConfirm ? (p.emailOn ? `We have emailed the details to ${done.email}.` : 'Your booking is confirmed. Keep these details handy.') : (p.emailOn ? `We will email ${done.email} once the salon confirms.` : 'The salon will confirm your request soon.')) : '';
   const doneBody = done && (<>
-    <p style={S('margin:0;color:#5E6673;font-size:15px;overflow-wrap:anywhere')}>{p.autoConfirm ? (p.emailOn ? `We have emailed the details to ${done.email}.` : 'Your booking is confirmed. Keep these details handy.') : (p.emailOn ? `We will email ${done.email} once the salon confirms.` : 'The salon will confirm your request soon.')}</p>
     {!!done.note && <div role="status" style={S('padding:14px 16px;border-radius:16px;background:#0E1116;color:#FFFFFF;font-size:14.5px;font-weight:500')}>{done.note}</div>}
     {done.forms && (
       <div role="status" style={S(`display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:20px;background:${TONE.purple.bg};color:${TONE.purple.fg}`)}>
@@ -553,21 +555,36 @@ function Flow(p: Props) {
         <a href={done.forms.url} style={S(BLACK + ';flex:0 0 auto;align-self:flex-start;padding:0 24px')}>Complete your form</a>
       </div>
     )}
-    <DetailRows go={() => {}} rows={[{ icon: ICONS.day, text: done.day }, { icon: ICONS.time, text: done.when }, { icon: ICONS.person, text: done.staffName }, { icon: ICONS.scissors, text: done.services }]} />
-    <div style={S('display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:2px 2px')}><span style={S('color:#5E6673;font-size:14px')}>Total, pay at the salon</span><span style={S('font-size:20px;font-weight:600;letter-spacing:-0.02em')}>{done.total}</span></div>
-    {calLinks && <div role="group" aria-label="Add to calendar" style={S('display:flex;flex-direction:column;gap:8px')}>
-      <h3 style={S('margin:6px 0 0;font-size:15px;font-weight:600')}>Add to calendar</h3>
+    <DetailRows go={() => {}} rows={[{ icon: ICONS.day, text: done.day }, { icon: ICONS.time, text: done.when }, { icon: ICONS.person, text: done.staffName }]} />
+    <div style={S('display:flex;flex-direction:column;gap:10px;padding:16px;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px')}>
+      <h3 style={S('margin:0;font-size:16px;font-weight:600;letter-spacing:-0.01em')}>Services</h3>
+      {done.items.map((v) => (
+        <div key={v.id} style={S('display:flex;align-items:center;gap:12px')}>
+          <span style={S('flex:0 0 4px;align-self:stretch;border-radius:999px;background:#B9AEFB')} />
+          <span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{v.name}</span><span style={S('display:block;font-size:13px;color:#5E6673')}>{duration(v.dur)}</span></span>
+          <span style={S('flex:0 0 auto;font-size:14.5px;font-weight:500')}>{money(v.cents)}</span>
+        </div>
+      ))}
+      {/* On a computer the total sits once, in the Your booking card. */}
+      {!wide && <div style={S('display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-top:10px;border-top:1px solid #EEF0F3')}><span style={S('color:#5E6673')}>Total, pay at the salon</span><span style={S('font-size:20px;font-weight:600;letter-spacing:-0.02em')}>{done.total}</span></div>}
+    </div>
+    {calLinks && <div role="group" aria-label="Add to calendar" style={S('display:flex;flex-direction:column;gap:12px;padding:16px;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px')}>
+      <h3 style={S('margin:0;font-size:16px;font-weight:600;letter-spacing:-0.01em')}>Add to your calendar</h3>
       <div style={S('display:flex;flex-wrap:wrap;gap:8px')}>
-        {done.ics && <a href={done.ics} download="appointment.ics" className="ghost" style={S(OUTLINE + ';flex:1 1 150px;height:44px')}>Apple or file</a>}
-        <a href={calLinks.google} target="_blank" rel="noopener noreferrer" className="ghost" style={S(OUTLINE + ';flex:1 1 150px;height:44px')}>Google</a>
-        <a href={calLinks.outlook} target="_blank" rel="noopener noreferrer" className="ghost" style={S(OUTLINE + ';flex:1 1 150px;height:44px')}>Outlook</a>
+        {done.ics && <a href={done.ics} download="appointment.ics" className="ghost" style={S(OUTLINE + ';flex:1 1 110px;height:44px;font-size:14px')}>Apple or file</a>}
+        <a href={calLinks.google} target="_blank" rel="noopener noreferrer" className="ghost" style={S(OUTLINE + ';flex:1 1 110px;height:44px;font-size:14px')}>Google</a>
+        <a href={calLinks.outlook} target="_blank" rel="noopener noreferrer" className="ghost" style={S(OUTLINE + ';flex:1 1 110px;height:44px;font-size:14px')}>Outlook</a>
       </div>
     </div>}
-    <div style={S('display:flex;flex-wrap:wrap;gap:10px')}>
-      <button onClick={reset} style={S(BLACK + ';flex:1 1 160px')}>Book again</button>
-      <Link href={'/b/' + p.slug} className="ghost" style={S(OUTLINE + ';flex:1 1 160px')}>Back to {p.name}</Link>
-    </div>
   </>);
+  /** Book again and Back to the salon: side by side in a phone's bottom bar, one above the other in the computer's card. */
+  const doneButtons = (stack: boolean) => {
+    const fit = stack ? ';flex:0 0 auto;width:100%' : ';flex:1 1 140px';
+    return (<>
+      <button onClick={reset} style={S(BLACK + fit)}>Book again</button>
+      <button type="button" onClick={home} className="ghost" style={S(OUTLINE + fit)}>Back to {p.name}</button>
+    </>);
+  };
 
   if (narrow === null) return <BookSkeleton slide={false} picked={sel.length > 0} steps={kinds.length} panel={panelFor(!!p.preselect, !!p.preStaff)} />;
   const fontCss = "font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4;color:#0E1116";
@@ -575,9 +592,22 @@ function Flow(p: Props) {
   /* ---------- a phone: one full-screen step at a time ---------- */
   if (!wide) {
     if (done) return (
-      <div className="cal-root bk-root" style={S(`min-height:100dvh;box-sizing:border-box;background:#F4F5F7;padding:24px 20px 32px;display:flex;flex-direction:column;gap:16px;${fontCss}`)}>
-        <h1 style={S('margin:0;font-size:30px;line-height:1.15;font-weight:600;letter-spacing:-0.03em')}>{p.autoConfirm ? `You are booked, ${firstName(form.name, 'there')}` : 'Request sent'}</h1>
-        {doneBody}
+      <div className="cal-root bk-root" style={S(`height:100dvh;box-sizing:border-box;background:#F4F5F7;padding:20px 20px 40px;display:flex;flex-direction:column;overflow:hidden;${fontCss}`)}>
+        <div style={S('display:flex;flex-direction:column;flex:1 1 auto;min-height:0;margin:0 -20px -40px')}>
+          <div style={S('flex:0 0 auto;padding:0 20px 14px')}>
+            <div style={S('display:flex;align-items:center;gap:12px;min-height:44px')}>
+              <div style={S('flex:1 1 auto;min-width:0;font-size:13px;color:#5E6673')}>{p.autoConfirm ? 'Booked' : 'Request sent'}</div>
+              <button onClick={home} aria-label="Close" style={S(RING)}>{CLOSE}</button>
+            </div>
+            <div aria-hidden="true" style={S('display:flex;gap:6px;margin-top:12px')}>{titles.map((x) => <span key={x} style={S('flex:1 1 0;height:4px;border-radius:999px;background:#0E1116')} />)}</div>
+            <div className="bk-slide-f" style={S('margin:16px 0 0')}>
+              <h1 style={S('margin:0;font-size:26px;line-height:1.15;font-weight:600;letter-spacing:-0.03em')}>{doneTitle}</h1>
+              <p style={S('margin:6px 0 0;color:#5E6673;font-size:15px;line-height:1.45;overflow-wrap:anywhere')}>{doneSub}</p>
+            </div>
+          </div>
+          <div className="step-body bk-slide-f" style={S('flex:1 1 0;min-height:0;overflow-y:auto;overflow-anchor:none;padding:4px 20px 16px;display:flex;flex-direction:column;gap:14px')}>{doneBody}</div>
+          <div style={S('flex:0 0 auto;padding:14px 20px 28px;background:#FFFFFF;border-top:1px solid #EEF0F3;display:flex;flex-wrap:wrap;gap:10px')}>{doneButtons(false)}</div>
+        </div>
       </div>
     );
     const wlEl = (
@@ -636,12 +666,28 @@ function Flow(p: Props) {
             {!!acct && <AcctChip slug={p.slug} name={acct.name || acct.email} />}
           </div>
         </header>
-        {done ? (
-          <div style={S('width:100%;max-width:640px;margin:0 auto;box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px;padding:32px;display:flex;flex-direction:column;gap:16px')}>
-            <h1 style={S('margin:0;font-size:30px;line-height:1.15;font-weight:600;letter-spacing:-0.03em')}>{p.autoConfirm ? 'You are booked' : 'Request sent'}</h1>
-            {doneBody}
+        {done ? (<>
+          <nav aria-label="Booking steps" style={S('display:flex;flex-direction:column;gap:10px')}>
+            <div aria-hidden="true" style={S('display:flex;gap:6px')}>{titles.map((x) => <span key={x} style={S('flex:1 1 0;height:4px;border-radius:999px;background:#0E1116')} />)}</div>
+            <div style={S('font-size:13px;color:#5E6673')}>{p.autoConfirm ? 'Booked' : 'Request sent'}</div>
+          </nav>
+          <div style={S('display:flex;flex-wrap:wrap;align-items:flex-start;gap:24px')}>
+            <div key="done" className="bk-scroll enter" style={S('flex:999 1 400px;min-width:0;display:flex;flex-direction:column;gap:20px')}>
+              <div>
+                <h1 style={S('margin:0;font-size:30px;line-height:1.15;font-weight:600;letter-spacing:-0.03em')}>{doneTitle}</h1>
+                <p style={S('margin:6px 0 0;color:#5E6673;font-size:15px;line-height:1.45;overflow-wrap:anywhere')}>{doneSub}</p>
+              </div>
+              <div style={S('display:flex;flex-direction:column;gap:14px')}>{doneBody}</div>
+            </div>
+            <aside key="done-card" className="enter" aria-label="Your booking" style={S('flex:1 1 320px;max-width:380px;min-width:0;position:sticky;top:24px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:18px')}>
+              <h2 style={S('margin:0;font-size:20px;font-weight:600;letter-spacing:-0.02em')}>Your booking</h2>
+              <dl style={S('margin:0;display:flex;flex-direction:column')}>
+                <div style={S('display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 0;border-top:1px solid #EEF0F3')}><dt style={S('color:#5E6673')}>{`Total, ${duration(done.dur)}, pay at the salon`}</dt><dd style={S('margin:0;font-size:22px;font-weight:600;letter-spacing:-0.02em')}>{done.total}</dd></div>
+              </dl>
+              <div style={S('display:flex;flex-direction:column;gap:10px')}>{doneButtons(true)}</div>
+            </aside>
           </div>
-        ) : (<>
+        </>) : (<>
           <nav aria-label="Booking steps" style={S('display:flex;flex-direction:column;gap:10px')}>
             <div aria-hidden="true" style={S('display:flex;gap:6px')}>{titles.map((x, i) => <span key={x} style={S('flex:1 1 0;height:4px;border-radius:999px;background:' + (i <= stepNo ? '#0E1116' : '#E6E8EC'))} />)}</div>
             <div style={S('font-size:13px;color:#5E6673')}>Step {stepNo + 1} of {titles.length}</div>
