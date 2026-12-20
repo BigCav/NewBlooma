@@ -43,19 +43,19 @@ function useReviews(props: Props) {
 type C = ReturnType<typeof useReviews>;
 export type ReviewsCtl = C;
 
-function Summary({ c, m }: { c: C; m: boolean }) {
+function Summary({ c, m, side }: { c: C; m: boolean; side?: boolean }) {
   const rounded = Math.round(c.avg);
   return (<>
-    <section aria-label="Rating summary" style={S(`box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px;padding:${m ? 20 : 24}px;display:flex;flex-wrap:wrap;align-items:center;gap:${m ? 20 : 32}px`)}>
+    <section aria-label="Rating summary" style={S(`box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px;padding:${m ? 20 : 24}px;display:flex;flex-wrap:wrap;align-items:${side ? 'stretch' : 'center'};flex-direction:${side ? 'column' : 'row'};gap:${m ? 20 : side ? 20 : 32}px`)}>
       <div style={S('flex:0 0 auto')}><div style={S(`font-size:${m ? 44 : 56}px;line-height:1;font-weight:600;letter-spacing:-0.04em`)}>{c.avg.toFixed(1)}</div><div aria-hidden="true" style={S('margin-top:6px;font-size:20px;letter-spacing:2px')}><span className="star-on" style={S('color:#E8A317')}>{STARS.slice(0, rounded)}</span><span style={S('color:#D5D9E0')}>{STARS.slice(rounded)}</span></div><div style={S('margin-top:4px;color:#5E6673;font-size:13px')}>{plural(c.n, 'review')}</div></div>
-      <div style={S('flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:8px')}>
+      <div style={S((side ? 'flex:0 0 auto' : 'flex:1 1 220px') + ';min-width:0;display:flex;flex-direction:column;gap:8px')}>
         {[5, 4, 3, 2, 1].map((k) => { const cnt = c.rows.filter((r) => r.stars === k).length; return (
           <div key={k} style={S('display:flex;align-items:center;gap:10px;font-size:13px;color:#5E6673')}><span style={S('flex:0 0 52px')}>{plural(k, 'star')}</span><div style={S('flex:1 1 auto;background:#EEF0F3;border-radius:999px')}><div style={S('height:8px;border-radius:999px;background:#0E1116;width:' + (c.n ? Math.round(cnt / c.n * 100) : 0) + '%')} /></div><span style={S('flex:0 0 24px;text-align:right')}>{cnt}</span></div>
         ); })}
       </div>
     </section>
-    {!!c.notice && <Notice>{c.notice}</Notice>}
-    {!!c.error && !c.replyId && <FieldError>{c.error}</FieldError>}
+    {!side && !!c.notice && <Notice>{c.notice}</Notice>}
+    {!side && !!c.error && !c.replyId && <FieldError>{c.error}</FieldError>}
   </>);
 }
 
@@ -83,14 +83,14 @@ function Desktop({ c }: { c: C }) {
       {!!c.notice && <Notice>{c.notice}</Notice>}
       {!!c.error && !c.replyId && <FieldError>{c.error}</FieldError>}
       <div style={S('display:flex;flex-wrap:wrap;align-items:flex-start;gap:20px')}>
-        <div style={S('flex:0 1 380px;min-width:300px;display:flex;flex-direction:column;gap:16px')}><Summary c={c} m={false} /></div>
-        <div style={S('flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:16px')}>
+        <div style={S('flex:999 1 480px;min-width:0;display:flex;flex-direction:column;gap:16px')}>
           <Filters c={c} />
           {list.length === 0 && (c.n === 0 ? <Empty icon="reviews" title="No reviews yet" body="Ask recent clients to leave one. Good reviews help new clients choose you." action={c.canAsk ? 'Ask for reviews' : undefined} onAction={c.request} /> : <Note>No reviews match this filter.</Note>)}
           <section aria-label="Reviews" style={S('display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;align-items:start')}>
             {list.map((r) => <ReviewCard key={r.id} r={r} size="md" onOpen={() => setSel(r.id)} />)}
           </section>
         </div>
+        <aside aria-label="Ratings" style={S('flex:1 1 300px;max-width:360px;position:sticky;top:24px;display:flex;flex-direction:column;gap:16px')}><Summary c={c} m={false} side /></aside>
       </div>
       {sel && <ReviewsMobile key={sel} c={c} filters={FILTERS} drawer startId={sel} onClose={() => setSel(null)} />}
     </div>

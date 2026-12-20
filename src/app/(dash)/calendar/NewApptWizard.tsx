@@ -46,7 +46,7 @@ export function NewApptWizard({ c, props, onCancel }: { c: ReturnType<typeof use
   // The side card on a computer: who, what, with whom and when, then the total. On the summary the page lists it all, so only the total stays.
   const card = (<>
     {step < 4 && (<>
-      {plan.sel.length === 0 ? <p style={S('margin:0;color:var(--sub,#5E6673);font-size:14px')}>{typed ? 'No services yet. Pick them in the next step.' : 'Start with the client.'}</p> : (
+      {plan.sel.length === 0 ? <p style={S('margin:0;color:var(--sub,#5E6673);font-size:14px')}>{typed ? 'No services picked yet.' : 'Start with the client.'}</p> : (
         <CardList>{plan.sel.map((v) => <CardItem key={v.id} name={v.name} sub={duration(v.dur)} price={dollars(v.priceCents)} />)}</CardList>
       )}
     </>)}
@@ -82,7 +82,7 @@ export function NewApptWizard({ c, props, onCancel }: { c: ReturnType<typeof use
           ...(nLone ? [] : [{ icon: ICONS.person, text: staffName(nf.staff), step: 2 }]),
           { icon: ICONS.repeat, text: !rep.every ? 'Does not repeat' : everyText(rep.every) + ', ' + (rep.ready && n <= rep.rows.length ? n + ' of ' + (rep.rows.length + 1) + ' dates' : plural(rep.more + 1, 'appointment')), step: REPEAT },
         ]} />
-        <div style={S('display:flex;flex-direction:column;gap:10px')}>
+        <div style={S('display:flex;flex-direction:column;gap:12px;padding:16px;border:1px solid #E6E8EC;border-radius:24px;background:#FFFFFF')}>
           <div style={S('display:flex;align-items:center;justify-content:space-between')}><h3 style={S('margin:0;font-size:16px;font-weight:600;letter-spacing:-0.01em')}>Services</h3><button onClick={() => jump(1)} style={S('border:0;background:transparent;font:inherit;font-size:14px;font-weight:500;text-decoration:underline;cursor:pointer;color:#0E1116')}>Edit</button></div>
           {plan.sel.map((v) => (
             <div key={v.id} style={S('display:flex;align-items:center;gap:12px')}>

@@ -173,7 +173,7 @@ function CheckoutSteps({ who, methods, co, setCo, cfg, lines, gross, onCharge, b
           ...(cfg.canDiscount ? [{ icon: ICONS.tag, text: discLabel, step: stepOf('discount') }] : []),
           ...(cfg.askTip ? [{ icon: ICONS.tag, text: tip ? 'Tip ' + dollars(tip) : 'No tip', step: stepOf('tip') }] : []),
         ]} />
-        <div style={S('display:flex;flex-direction:column;gap:10px')}>
+        <div style={S('display:flex;flex-direction:column;gap:12px;padding:16px;border:1px solid #E6E8EC;border-radius:24px;background:#FFFFFF')}>
           <div style={S('display:flex;align-items:center;justify-content:space-between')}><h3 style={S('margin:0;font-size:16px;font-weight:600;letter-spacing:-0.01em')}>Services</h3>{edit && <button onClick={() => { setError(''); setEditing(true); }} style={S('border:0;background:transparent;font:inherit;font-size:14px;font-weight:500;text-decoration:underline;cursor:pointer;color:#0E1116')}>Edit</button>}</div>
           {lines.map((v) => (
             <div key={v.key} style={S('display:flex;align-items:center;gap:12px')}>
@@ -184,7 +184,7 @@ function CheckoutSteps({ who, methods, co, setCo, cfg, lines, gross, onCharge, b
           ))}
         </div>
         {!!packs?.list.length && (
-          <div style={S('display:flex;flex-direction:column;gap:10px')}>
+          <div style={S('display:flex;flex-direction:column;gap:12px;padding:16px;border:1px solid #E6E8EC;border-radius:24px;background:#FFFFFF')}>
             <h3 style={S('margin:0;font-size:16px;font-weight:600;letter-spacing:-0.01em')}>Packages</h3>
             <div role="group" aria-label="Packages" style={S('display:flex;flex-direction:column')}>
               {packs.list.map((x) => { const on = packs.chosen.includes(x.id); return (

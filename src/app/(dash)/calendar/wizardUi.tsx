@@ -255,7 +255,7 @@ export function DayTimeStep({ days, day, onDay, slots, why, time, onTime }: {
 /** The client on a summary. Without `onChange` there is no Change button (the client was fixed by where the booking started). */
 export function ClientCard({ name, existing, onChange }: { name: string; existing: boolean; onChange?: () => void }) {
   return (
-    <div style={S('display:flex;align-items:center;gap:14px;padding:16px;border:1px solid #E6E8EC;border-radius:24px')}>
+    <div style={S('display:flex;align-items:center;gap:14px;padding:16px;border:1px solid #E6E8EC;border-radius:24px;background:#FFFFFF')}>
       <Avatar name={name.trim()} size="xl" />
       <div style={S('flex:1 1 auto;min-width:0')}>
         <div style={S('font-size:20px;font-weight:600;letter-spacing:-0.02em;line-height:1.2;overflow-wrap:anywhere')}>{name.trim()}</div>

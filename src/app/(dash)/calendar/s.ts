@@ -12,7 +12,8 @@ export function S(css: string): CSSProperties {
     if (i < 0) continue;
     const k = part.slice(0, i).trim(), v = part.slice(i + 1).trim();
     if (!k) continue;
-    (o as any)[k.replace(/-([a-z])/g, (_, c) => c.toUpperCase())] = v;
+    // Custom properties (--sub) keep their name; React sets them as they are.
+    (o as any)[k.startsWith('--') ? k : k.replace(/-([a-z])/g, (_, c) => c.toUpperCase())] = v;
   }
   cache.set(css, o);
   return o;

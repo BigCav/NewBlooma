@@ -232,7 +232,7 @@ export function MarketingView(props: MarketingProps) {
   const c = useMarketing(props);
   return (<>
     {c.narrow !== false && (
-      <div className="m-cal cal-root" style={S(PHONE_FRAME + ';display:flex')}>
+      <div className="only-m m-cal cal-root" style={S(PHONE_FRAME)}>
         <MobileHeader title="Marketing" subtitle="Win clients back and say happy birthday" showSearch={false} />
         <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:0 20px 20px')}><Body c={c} /></main>
         <MobileTabs active="more" />
