@@ -1,6 +1,6 @@
 'use server';
 import { addDaysYmd } from '@/lib/cal';
-import { flushOutbox } from '@/lib/notify';
+import { flushOutbox, sendClientCodeEmail } from '@/lib/notify';
 import { checkPhone } from '@/lib/phone';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { allow, clientIp } from '@/lib/rate-limit';
@@ -74,7 +74,7 @@ export async function nextAvailable(slug: string, serviceIds: string[], staffId?
   return nextAvailableLabel(salon.id, salon.timezone, serviceIds, staffId).catch(() => null);
 }
 
-export type BookInput = { services: string[]; slot: string; name: string; email: string; phone: string; notes: string; website: string; password?: string; marketing?: boolean; birthday?: { month: number; day: number } };
+export type BookInput = { services: string[]; slot: string; name: string; email: string; phone: string; notes: string; website: string; password?: string; code?: string; marketing?: boolean; birthday?: { month: number; day: number } };
 
 export type Account = { name: string; email: string; phone: string };
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -96,6 +96,36 @@ export async function emailHasAccount(rawEmail: string): Promise<{ account?: boo
   const { data, error } = await supabaseAdmin().rpc('client_account_exists', { p_email: email });
   if (error) { console.error('client_account_exists failed', error.message); return { error: 'Something went wrong. Please try again.' }; }
   return { account: !!data };
+}
+
+/**
+ * Making an account for an email a salon already has bookings under would show those bookings, so the person first proves the email is
+ * theirs with a code we email. `needed: false` means the email is new to Blooma and no code is asked for.
+ */
+export async function sendAccountCode(slug: string, rawEmail: string): Promise<{ needed?: boolean; error?: string }> {
+  const email = rawEmail.trim().toLowerCase();
+  if (!EMAIL.test(email) || email.length > 254) return { error: 'Enter a valid email address.' };
+  const sb = supabaseAdmin();
+  const { data: salon } = await sb.from('salons').select('id').eq('slug', slug).maybeSingle();
+  if (!salon) return { error: 'This booking page is not available.' };
+  const { data: known, error } = await sb.rpc('client_email_known', { p_email: email });
+  if (error) { console.error('client_email_known failed', error.message); return { error: 'Something went wrong. Please try again.' }; }
+  if (!known) return { needed: false };
+  if (!(await allow('acode:' + (await clientIp()), 10, 3600)) || !(await allow('acode-to:' + email, 4, 3600))) return { error: 'Too many codes for now. Check your inbox, or try again in an hour.' };
+  const { data: code, error: ce } = await sb.rpc('client_email_code_new', { p_email: email });
+  if (ce || !code) { console.error('client_email_code_new failed', ce?.message); return { error: 'Something went wrong. Please try again.' }; }
+  try { await sendClientCodeEmail(salon.id, email, String(code)); } catch (e) { console.error('account code email failed', e instanceof Error ? e.message : e); return { error: 'We could not send the code. Please try again.' }; }
+  return { needed: true };
+}
+
+/** Is this the code we emailed? Checked before the summary step; the account itself uses it up when it is made. */
+export async function checkAccountCode(rawEmail: string, code: string): Promise<{ ok?: boolean; error?: string }> {
+  const digits = code.replace(/\D/g, '');
+  if (digits.length !== 6) return { error: 'Enter the 6 digit code from the email.' };
+  if (!(await allow('acode-check:' + (await clientIp()), 30, 600))) return { error: 'Too many tries. Please wait a few minutes.' };
+  const { data, error } = await supabaseAdmin().rpc('client_email_code_check', { p_email: rawEmail.trim().toLowerCase(), p_code: digits, p_use: false });
+  if (error) return { error: 'Something went wrong. Please try again.' };
+  return data ? { ok: true } : { error: 'That code is not right, or it has expired. Check the email, or send a new code.' };
 }
 
 export async function clientSignIn(input: { slug: string; email: string; password: string }): Promise<{ error?: string; account?: Account }> {
@@ -127,7 +157,7 @@ export async function clientSignOut(): Promise<void> {
   await clearClientCookie();
 }
 
-export async function publicBook(slug: string, i: BookInput): Promise<{ error?: string; signIn?: boolean; staffName?: string; ics?: string; account?: 'created' | 'exists' | 'saved'; forms?: { names: string[]; url: string; ask: boolean } }> {
+export async function publicBook(slug: string, i: BookInput): Promise<{ error?: string; signIn?: boolean; code?: boolean; staffName?: string; ics?: string; account?: 'created' | 'exists' | 'saved'; forms?: { names: string[]; url: string; ask: boolean } }> {
   if (i.website) return { error: 'Could not complete your booking.' }; // honeypot
   if (i.name.length > 80 || i.email.length > 254 || i.phone.length > 30 || i.notes.length > 500 || i.services.length > 12 || i.slot.length > 100 || (i.password ?? '').length > 72) return { error: 'One of the details is too long. Please shorten it and try again.' };
   // Nobody books a salon solid or fills a stranger's inbox: cap bookings per address and per email.
@@ -160,21 +190,33 @@ export async function publicBook(slug: string, i: BookInput): Promise<{ error?: 
     const { data: links } = await sb.from('service_addons').select('addon_id,service_id').in('addon_id', extras);
     if (extras.some((a) => !(links ?? []).some((l) => l.addon_id === a && i.services.includes(l.service_id)))) return { error: 'One of the extras you chose does not go with these services.' };
   }
+  // A new account is made before the booking, so an email the salons already know is checked against its code before anything is saved.
+  let account: 'created' | 'exists' | 'saved' | undefined;
+  if (!me && i.password) {
+    const { data: token, error: ce } = await sb.rpc('client_register_any', { p_salon: salon.id, p_name: name, p_email: email, p_phone: phone, p_password: i.password, p_code: i.code ?? null });
+    if (ce && /code_needed/.test(ce.message)) return { error: 'Enter the code we emailed you to make your account.', code: true };
+    if (ce && /account_exists/.test(ce.message)) return { error: 'You already have a Blooma account with this email. Sign in to book.', signIn: true };
+    if (ce || !token) return { error: 'Could not make your account. Please try again.' };
+    await setClientCookie(String(token)); account = 'created';
+  }
   let { data: client } = await sb.from('clients').select('id,name,phone').eq('salon_id', salon.id).ilike('email', email.replace(/[%_]/g, '\\$&')).limit(1).maybeSingle();
   // The salon already has someone with this email. Without an account nobody has shown it is theirs, so their record is not rewritten,
   // but the salon still sees who booked: a different name or phone goes on the booking's note, and a missing phone is filled in.
   let bookedAs = '';
-  if (client && !me) {
+  if (client && account === 'created') {
+    // They just proved the email is theirs (or it was new), so their record takes the details they typed.
+    await sb.from('clients').update({ name, ...(phone ? { phone } : {}) }).eq('id', client.id);
+  } else if (client && !me) {
     const sameName = (client.name ?? '').trim().toLowerCase() === name.toLowerCase();
     const samePhone = !phone || (client.phone ?? '').replace(/\D/g, '') === phone.replace(/\D/g, '');
     if (!sameName || !samePhone) bookedAs = `Booked online as ${name}${phone ? ', ' + phone : ''}.`;
     if (phone && !client.phone) await sb.from('clients').update({ phone }).eq('id', client.id);
   }
   if (!client) {
-    const ins = await sb.from('clients').insert({ salon_id: salon.id, name, email, phone: phone || null }).select('id').single();
+    const ins = await sb.from('clients').insert({ salon_id: salon.id, name, email, phone: phone || null }).select('id,name,phone').single();
     if (ins.error?.code === '23505') {
       // Two requests for the same new email at once (a double tap): the other one created the client first, so use theirs.
-      ({ data: client } = await sb.from('clients').select('id').eq('salon_id', salon.id).ilike('email', email.replace(/[%_]/g, '\\$&')).maybeSingle());
+      ({ data: client } = await sb.from('clients').select('id,name,phone').eq('salon_id', salon.id).ilike('email', email.replace(/[%_]/g, '\\$&')).limit(1).maybeSingle());
       if (!client) return { error: 'Could not save your details. Please try again.' };
     } else if (ins.error) return { error: 'Could not save your details. Please try again.' };
     else client = ins.data;
@@ -199,14 +241,9 @@ export async function publicBook(slug: string, i: BookInput): Promise<{ error?: 
   const owed = typeof newId === 'string' ? await outstandingForBooking(newId).catch(() => null) : null;
   await flushOutbox();
   const { data: st } = await sb.from('staff').select('name').eq('id', staffId).maybeSingle();
-  let account: 'created' | 'exists' | 'saved' | undefined;
   if (me) {
     account = 'saved';
     await sb.rpc('client_update', { p_account: me.id, p_name: me.name || name, p_phone: phone });
-  } else if (i.password) {
-    const { data: token, error: ce } = await sb.rpc('client_register_any', { p_salon: salon.id, p_name: name, p_email: email, p_phone: phone, p_password: i.password });
-    if (ce || !token) account = 'exists';
-    else { await setClientCookie(String(token)); account = 'created'; }
   }
   const { data: tk } = typeof newId === 'string' ? await sb.from('booking_tokens').select('token').eq('booking_id', newId).eq('purpose', 'manage_booking').maybeSingle() : { data: null };
   return { staffName: st?.name ?? '', ics: tk ? icsPath(tk.token) : undefined, account, forms: owed ? { names: owed.names, url: owed.url, ask: owed.askNames.length > 0 } : undefined };

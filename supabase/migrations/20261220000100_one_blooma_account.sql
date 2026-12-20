@@ -11,8 +11,58 @@ begin
   return exists (select 1 from client_accounts where email = lower(trim(coalesce(p_email, ''))));
 end $$;
 
+-- A code emailed to prove an address is theirs, before a new account can claim an email that a salon already has bookings under.
+-- Only the code's hash is kept. It lasts 15 minutes and allows 5 wrong tries.
+create table if not exists client_email_codes (
+  email text primary key check (email = lower(email)),
+  code_hash text not null,
+  expires_at timestamptz not null,
+  tries int not null default 0,
+  created_at timestamptz not null default now()
+);
+alter table client_email_codes enable row level security;
+revoke all on client_email_codes from public, anon, authenticated;
+grant all on client_email_codes to service_role;
+
+-- Does a salon on Blooma already have a client with this email? Then making an account for it needs the emailed code.
+create or replace function client_email_known(p_email text) returns boolean
+language plpgsql security definer set search_path = public, extensions as $$
+begin
+  if not is_service() then raise exception 'forbidden' using errcode = '42501'; end if;
+  return exists (select 1 from clients where lower(email) = lower(trim(coalesce(p_email, ''))));
+end $$;
+
+-- A new 6 digit code for this email, replacing any earlier one.
+create or replace function client_email_code_new(p_email text) returns text
+language plpgsql security definer set search_path = public, extensions as $$
+declare v_code text := lpad(((('x' || lpad(encode(gen_random_bytes(4), 'hex'), 16, '0'))::bit(64)::bigint) % 1000000)::text, 6, '0');
+begin
+  if not is_service() then raise exception 'forbidden' using errcode = '42501'; end if;
+  delete from client_email_codes where expires_at < now();
+  insert into client_email_codes (email, code_hash, expires_at) values (lower(trim(p_email)), encode(digest(v_code, 'sha256'), 'hex'), now() + interval '15 minutes')
+  on conflict (email) do update set code_hash = excluded.code_hash, expires_at = excluded.expires_at, tries = 0, created_at = now();
+  return v_code;
+end $$;
+
+-- Is this the code? A wrong one counts against the 5 tries. With p_use it is also used up, so it works once.
+create or replace function client_email_code_check(p_email text, p_code text, p_use boolean default false) returns boolean
+language plpgsql security definer set search_path = public, extensions as $$
+declare c client_email_codes;
+begin
+  if not is_service() then raise exception 'forbidden' using errcode = '42501'; end if;
+  select * into c from client_email_codes where email = lower(trim(coalesce(p_email, ''))) and expires_at > now() for update;
+  if c.email is null or c.tries >= 5 then return false; end if;
+  if encode(digest(regexp_replace(coalesce(p_code, ''), '\D', '', 'g'), 'sha256'), 'hex') <> c.code_hash then
+    update client_email_codes set tries = tries + 1 where email = c.email;
+    return false;
+  end if;
+  if p_use then delete from client_email_codes where email = c.email; end if;
+  return true;
+end $$;
+
 -- Makes the account, unless the email already has one anywhere on Blooma. p_salon is only where they signed up.
-create or replace function client_register_any(p_salon uuid, p_name text, p_email text, p_phone text, p_password text) returns text
+-- When a salon already has bookings under the email, the account would show them, so the emailed code must come with it.
+create or replace function client_register_any(p_salon uuid, p_name text, p_email text, p_phone text, p_password text, p_code text default null) returns text
 language plpgsql security definer set search_path = public, extensions as $$
 declare v_id uuid; v_email text := lower(trim(coalesce(p_email, '')));
 begin
@@ -20,6 +70,7 @@ begin
   if length(coalesce(p_password, '')) < 8 then raise exception 'password_too_short'; end if;
   perform pg_advisory_xact_lock(hashtext('client_account:' || v_email));
   if exists (select 1 from client_accounts where email = v_email) then raise exception 'account_exists'; end if;
+  if exists (select 1 from clients where lower(email) = v_email) and not client_email_code_check(v_email, p_code, true) then raise exception 'code_needed'; end if;
   insert into client_accounts (salon_id, email, name, phone, password_hash)
   values (p_salon, v_email, trim(p_name), trim(p_phone), crypt(p_password, gen_salt('bf', 10))) returning id into v_id;
   return client_new_session(v_id);
@@ -68,7 +119,8 @@ begin
   if length(trim(coalesce(p_name, ''))) = 0 then raise exception 'name_required'; end if;
   if v_email <> a.email then
     if exists (select 1 from client_accounts where email = v_email) then raise exception 'email_taken'; end if;
-    if exists (select 1 from clients c where lower(c.email) = v_email and exists (select 1 from clients o where o.salon_id = c.salon_id and lower(o.email) = a.email)) then raise exception 'email_taken'; end if;
+    -- A salon already has bookings under that email: moving the account there would hand them over without proof, so it is refused.
+    if exists (select 1 from clients where lower(email) = v_email) then raise exception 'email_taken'; end if;
     update clients set email = v_email where lower(email) = a.email;
     update client_accounts set email = v_email where email = a.email; -- an unmerged twin at another salon moves too
   end if;
@@ -112,7 +164,7 @@ begin
   return v_token;
 end $$;
 
-revoke execute on function client_account_exists(text), client_register_any(uuid, text, text, text, text), client_login_any(text, text), client_session_any(text),
+revoke execute on function client_account_exists(text), client_email_known(text), client_email_code_new(text), client_email_code_check(text, text, boolean), client_register_any(uuid, text, text, text, text, text), client_login_any(text, text), client_session_any(text),
   client_update_details_any(uuid, text, text, text), client_request_reset_any(text), client_reset_valid_any(text), client_reset_password_any(text, text) from public, anon, authenticated;
-grant execute on function client_account_exists(text), client_register_any(uuid, text, text, text, text), client_login_any(text, text), client_session_any(text),
+grant execute on function client_account_exists(text), client_email_known(text), client_email_code_new(text), client_email_code_check(text, text, boolean), client_register_any(uuid, text, text, text, text, text), client_login_any(text, text), client_session_any(text),
   client_update_details_any(uuid, text, text, text), client_request_reset_any(text), client_reset_valid_any(text), client_reset_password_any(text, text) to service_role;

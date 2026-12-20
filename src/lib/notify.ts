@@ -223,6 +223,18 @@ export async function sendClientResetEmail(salonId: string, to: string, link: st
   await sendEmail(to, { subject: `Reset your password at ${salon.name}`, text, html, from: fromFor(salon.name), replyTo: salon.email || undefined });
 }
 
+/** The code that proves an email is theirs before a new Blooma account can claim it, sent as the salon they are booking with. Throws when it could not be sent. */
+export async function sendClientCodeEmail(salonId: string, to: string, code: string) {
+  const { data: salon } = await supabaseAdmin().from('salons').select('name,phone,email').eq('id', salonId).single();
+  if (!salon) throw new Error('salon not found');
+  const intro = `Enter this code to finish making your Blooma account while you book at ${salon.name}.`;
+  const note = 'The code lasts 15 minutes. If you did not ask for it, you can ignore this email and nothing changes.';
+  const foot = footerFor(salon);
+  const text = `Your code: ${code}\n\n${intro}\n\n${note}\n\n${foot}`;
+  const html = mailShell({ brand: salon.name, heading: code, body: mailP(intro) + mailNote(note), footer: foot, preheader: `Your code is ${code}` });
+  await sendEmail(to, { subject: `${code} is your Blooma code`, text, html, from: fromFor(salon.name), replyTo: salon.email || undefined });
+}
+
 /** Password reset email through Resend. Returns false when it could not be sent so the caller can fall back. */
 export async function sendPasswordResetEmail(to: string, link: string): Promise<boolean> {
   if (!emailConfigured()) return false;

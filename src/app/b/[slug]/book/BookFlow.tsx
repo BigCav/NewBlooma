@@ -22,7 +22,7 @@ import { reducedMotion, shimmerLead, shimmerLeft } from '../bookMove';
 import { SummaryBar, SvcPick } from './pick';
 import { useAppEnter } from '@/components/Motion';
 import { requestClientReset } from '../account/actions';
-import { clientSignIn, clientSignOut, emailHasAccount, freeDays, nextAvailable, publicBook, publicSlots, publicWaitlist, type Account, type Slot } from './actions';
+import { checkAccountCode, clientSignIn, clientSignOut, emailHasAccount, sendAccountCode, freeDays, nextAvailable, publicBook, publicSlots, publicWaitlist, type Account, type Slot } from './actions';
 
 type Svc = { id: string; name: string; desc: string; cat: string; dur: number; cents: number };
 type Addon = Svc & { parents: string[] };
@@ -38,7 +38,7 @@ const TITLES: Record<Kind, string> = { services: 'Choose your services', extras:
  * The details step for someone who isn't signed in starts with their email. One Blooma account works at every salon, so an email that
  * already has one goes on to its password (or a reset link); a new email goes on to the rest of the form, where they can make an account.
  */
-type DStep = 'email' | 'password' | 'reset' | 'sent' | 'form';
+type DStep = 'email' | 'password' | 'reset' | 'sent' | 'form' | 'code';
 const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
 const same = (a: string[], b: string[]) => a.length === b.length && a.every((x) => b.includes(x));
 
@@ -184,7 +184,10 @@ function Flow(p: Props) {
   const [dstep, setDstepRaw] = useState<DStep>(p.account ? 'form' : 'email');
   const [dDir, setDDir] = useState('');
   const [au, setAu] = useState({ pw: '', show: false, busy: false });
-  const D_ORDER: DStep[] = ['email', 'password', 'reset', 'sent', 'form'];
+  const D_ORDER: DStep[] = ['email', 'password', 'reset', 'sent', 'form', 'code'];
+  // Making an account for an email a salon already knows needs the code we email. `codeOk` is the code that was checked, for that email.
+  const [code, setCode] = useState('');
+  const [codeOk, setCodeOk] = useState<{ email: string; code: string } | null>(null);
   const setDstep = (d: DStep) => { setDDir(D_ORDER.indexOf(d) < D_ORDER.indexOf(dstep) ? 'bk-slide-b' : 'bk-slide-f'); setDstepRaw(d); setError(''); setAu((a) => ({ ...a, pw: '', show: false, busy: false })); };
   const [wl, setWl] = useState({ open: false, done: false, name: '', phone: '', error: '' });
   // On a phone the waitlist is its own page, opened from a round button beside the close button on the time step.
@@ -292,7 +295,7 @@ function Flow(p: Props) {
   const jump = (k: Kind) => { entry.current = { sel: [...sel], who }; setRet(true); setQueue([]); goto(k); };
 
   const detailsError = () => {
-    if (!acct && dstep !== 'form') return dstep === 'email' ? 'Add your email to carry on.' : 'Sign in to carry on.';
+    if (!acct && dstep !== 'form' && dstep !== 'code') return dstep === 'email' ? 'Add your email to carry on.' : 'Sign in to carry on.';
     if (!form.name.trim()) return 'Please add your name.';
     if (!/\S+@\S+\.\S+/.test(form.email)) return 'Please add a valid email so we can confirm your booking.';
     if (!(acct && acct.phone)) { const ph = checkPhone(form.phone, true); if (ph.error) return ph.error; }
@@ -302,8 +305,14 @@ function Flow(p: Props) {
   const problem = (k: Kind) => k === 'services' ? (sel.length ? '' : 'Choose a service.') : k === 'team' ? (noOne ? 'Nobody on the team does all of these in one visit. Take a service off, or book them separately.' : who ? '' : 'Choose a team member.') : k === 'time' ? (slotKey ? '' : 'Choose a time.') : k === 'details' ? detailsError() : '';
   const forward = () => {
     if (here === 'details' && !acct && dstep !== 'form') { void detailsNext(); return; }
+    // Making an account: an email the salons already know needs the emailed code first. Checked once the rest of the form is right.
+    if (here === 'details' && !acct && save && !(codeOk && codeOk.email === form.email.trim().toLowerCase())) { if (!detailsError()) { void detailsNext(); return; } }
     const e = problem(here);
     if (e) { setError(e); return; }
+    advance();
+  };
+  /** On to the next step (or back to the summary when a change was made from there). */
+  const advance = () => {
     if (ret) {
       if (queue.length) { const [n, ...rest] = queue; setQueue(rest); goto(n); return; }
       // The services or the person changed: the time has to be chosen again (the old one is kept if it still works), then back to the summary.
@@ -320,6 +329,8 @@ function Flow(p: Props) {
   };
   const back = () => {
     if (done) { home(); return; }
+    // Inside the details step, back steps back within it first: from the code to the form, from signing in to the email.
+    if (here === 'details' && !acct && (dstep === 'code' || dstep === 'password' || dstep === 'reset' || dstep === 'sent')) { setDstep(dstep === 'code' ? 'form' : dstep === 'sent' || dstep === 'reset' ? 'password' : 'email'); return; }
     if (ret) { forward(); return; }
     if (stepNo > 0) goto(kinds[stepNo - 1]); else home();
   };
@@ -347,6 +358,24 @@ function Flow(p: Props) {
   const detailsNext = async () => {
     if (au.busy) return;
     if (dstep === 'sent') { setDstep('password'); return; }
+    if (dstep === 'form' || dstep === 'code') {
+      const email = form.email.trim().toLowerCase();
+      if (dstep === 'code' && code.replace(/\D/g, '').length !== 6) { setError('Enter the 6 digit code from the email.'); return; }
+      setAu((a) => ({ ...a, busy: true })); setError('');
+      try {
+        if (dstep === 'form') {
+          const r = await sendAccountCode(p.slug, email);
+          if (r.error) { setError(r.error); return; }
+          if (!r.needed) { setCodeOk({ email, code: '' }); advance(); return; }
+          setCode(''); setDstep('code');
+        } else {
+          const r = await checkAccountCode(email, code);
+          if (r.error) { setError(r.error); return; }
+          setCodeOk({ email, code: code.replace(/\D/g, '') }); setDstep('form'); advance();
+        }
+      } catch { setError('Something went wrong. Please try again.'); } finally { setAu((a) => ({ ...a, busy: false })); }
+      return;
+    }
     if (!EMAIL_OK.test(form.email.trim())) { setError('Enter a valid email address.'); return; }
     if (dstep === 'password' && !au.pw) { setError('Enter your password.'); return; }
     setAu((a) => ({ ...a, busy: true })); setError('');
@@ -368,6 +397,13 @@ function Flow(p: Props) {
       }
     } catch { setError('Something went wrong. Please try again.'); } finally { setAu((a) => ({ ...a, busy: false })); }
   };
+  const resendCode = async () => {
+    if (au.busy) return;
+    setAu((a) => ({ ...a, busy: true })); setError(''); setCode('');
+    const r = await sendAccountCode(p.slug, form.email).catch(() => ({ error: 'Something went wrong. Please try again.' } as { error?: string; needed?: boolean }));
+    setAu((a) => ({ ...a, busy: false }));
+    if (r.error) setError(r.error);
+  };
   /** "Not you?": sign out here and start the details again with an empty form. */
   const notMe = async () => {
     await clientSignOut().catch(() => undefined);
@@ -387,8 +423,9 @@ function Flow(p: Props) {
     setBusy(true); setError('');
     try {
       const wantsAccount = !acct && save;
-      const r = await publicBook(p.slug, { services: sel, slot: slotKey, name: form.name, email: form.email, phone: form.phone, notes: form.notes, website: hp, password: wantsAccount ? savePw : undefined, marketing: mk });
+      const r = await publicBook(p.slug, { services: sel, slot: slotKey, name: form.name, email: form.email, phone: form.phone, notes: form.notes, website: hp, password: wantsAccount ? savePw : undefined, code: wantsAccount ? codeOk?.code || undefined : undefined, marketing: mk });
       if (r.signIn) { setDstep('password'); goto('details'); setError(r.error ?? 'Sign in to book.'); return; }
+      if (r.code) { setCodeOk(null); setDstep('form'); goto('details'); setError(r.error ?? 'Enter the code we emailed you.'); return; }
       if (r.error) { setError(r.error); return; }
       const note = r.account === 'created' ? 'Your Blooma account is ready. You are signed in, and it works at any salon on Blooma.' : r.account === 'saved' ? 'Saved to your account.' : r.account === 'exists' ? 'You already have an account with this email. Sign in next time to skip the details step.' : '';
       if (r.account === 'created') setAcct({ name: form.name.trim(), email: form.email.trim().toLowerCase(), phone: form.phone.trim() });
@@ -498,6 +535,18 @@ function Flow(p: Props) {
             <LabelledField id="bk-signin-pw" label="Password"><PasswordInput id="bk-signin-pw" value={au.pw} onChange={(v) => { setAu({ ...au, pw: v }); setError(''); }} show={au.show} onToggle={() => setAu({ ...au, show: !au.show })} placeholder="Your password" autoComplete="current-password" onEnter={() => void detailsNext()} ink /></LabelledField>
             <button type="button" onClick={() => setDstep('reset')} style={S('align-self:flex-end;margin-bottom:-8px;border:0;background:transparent;padding:0;min-height:44px;color:#0E1116;font:inherit;font-size:14px;font-weight:500;text-decoration:underline;text-underline-offset:3px;cursor:pointer')}>Forgot password?</button>
           </div>}
+        </div>
+      ) : dstep === 'code' ? (
+        <div key="code" className={dDir || undefined} style={S(PANEL)}>
+          <div>
+            <div style={S('font-size:17px;font-weight:600;letter-spacing:-0.01em')}>Check your email</div>
+            <p style={S('margin:4px 0 0;font-size:14.5px;line-height:1.45;color:#5E6673;overflow-wrap:anywhere')}>{p.name} or another salon on Blooma already has bookings under {form.email.trim()}. To make your account, enter the 6 digit code we just emailed there.</p>
+          </div>
+          <Field label="Code" htmlFor="bk-code"><input id="bk-code" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={7} autoFocus={wide} value={code} onChange={(e) => { setCode(e.target.value.replace(/[^\d ]/g, '')); setError(''); }} onKeyDown={(e) => { if (e.key === 'Enter') void detailsNext(); }} placeholder="123456" style={{ ...FIELD_IN, letterSpacing: '0.2em', fontVariantNumeric: 'tabular-nums' }} /></Field>
+          <div style={S('display:flex;flex-wrap:wrap;gap:4px 16px')}>
+            <button type="button" onClick={() => void resendCode()} disabled={au.busy} style={S('border:0;background:transparent;padding:0;min-height:44px;color:#0E1116;font:inherit;font-size:14px;font-weight:500;text-decoration:underline;text-underline-offset:3px;cursor:pointer')}>Send a new code</button>
+            <button type="button" onClick={() => { setSave(false); setSavePw(''); setDstep('form'); }} style={S('border:0;background:transparent;padding:0;min-height:44px;color:#0E1116;font:inherit;font-size:14px;font-weight:500;text-decoration:underline;text-underline-offset:3px;cursor:pointer')}>Book without an account</button>
+          </div>
         </div>
       ) : (
         <div key="form" className={dDir || undefined} style={S(PANEL)}>
