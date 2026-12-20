@@ -97,10 +97,15 @@ function Body({ c, wide }: { c: C; wide?: boolean }) {
       <Stat label="Sent in 30 days" value={String(c.counts.sent)} small />
     </section>
   ) : (
-    <section aria-label="At a glance" style={S('display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px')}>
-      <StatCard label="Agreed" value={`${c.counts.agreed} of ${c.counts.total}`} />
-      <StatCard label="Birthdays" value={String(c.counts.birthdays)} />
-      <StatCard label="Sent, 30 days" value={String(c.counts.sent)} />
+    // Three equal cards on a phone: a one-word label, the figure, and a short line under it, each on one line, so all three line up.
+    <section aria-label="At a glance" style={S('display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px')}>
+      {([['Agreed', String(c.counts.agreed), 'of ' + c.counts.total], ['Birthdays', String(c.counts.birthdays), 'on file'], ['Sent', String(c.counts.sent), 'in 30 days']] as const).map(([l, v, sub]) => (
+        <div key={l} style={S('min-width:0;box-sizing:border-box;padding:14px;border-radius:16px;border:1px solid #E6E8EC;background:#FFFFFF')}>
+          <div style={S('font-size:13px;color:#5E6673;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{l}</div>
+          <div style={S('margin-top:2px;font-size:26px;line-height:1.15;font-weight:500;letter-spacing:-0.03em;font-variant-numeric:tabular-nums;white-space:nowrap')}>{v}</div>
+          <div style={S('margin-top:2px;font-size:12.5px;color:#5E6673;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{sub}</div>
+        </div>
+      ))}
     </section>
   );
   const rules = (<>
@@ -111,9 +116,9 @@ function Body({ c, wide }: { c: C; wide?: boolean }) {
       <section aria-label="Automatic messages" style={S(CARD)}>
         <div><h2 style={S(H2)}>Automatic messages</h2><p style={S(SMALL + ';margin-top:4px')}>They go out once a day. Use {'{first}'} for the client’s first name. Both are off until you switch them on.</p></div>
         <div>
-          <SwitchRow id="mk-wb" title="We miss you" sub="Sent to a client who has not been back for a while and has nothing booked." on={a.winbackOn} toggle={() => { c.setAuto({ ...a, winbackOn: !a.winbackOn }); c.setAutoMsg({}); }} last={!a.winbackOn} />
+          <SwitchRow id="mk-wb" title="We miss you" sub="Sent to a client who has not been back for a while and has nothing booked." on={a.winbackOn} toggle={() => { c.setAuto({ ...a, winbackOn: !a.winbackOn }); c.setAutoMsg({}); }} last />
           {a.winbackOn && (
-            <div style={S('display:flex;flex-direction:column;gap:12px;padding:4px 0 14px')}>
+            <div style={S('display:flex;flex-direction:column;gap:12px;padding:2px 0 18px')}>
               <Field htmlFor="mk-wb-weeks" label="Message clients who have not visited for">
                 <select id="mk-wb-weeks" value={a.winbackWeeks} onChange={(e) => { c.setAuto({ ...a, winbackWeeks: Number(e.target.value) }); c.setAutoMsg({}); }} style={FIELD_IN}>{WEEKS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
               </Field>
@@ -123,10 +128,10 @@ function Body({ c, wide }: { c: C; wide?: boolean }) {
             </div>
           )}
         </div>
-        <div>
+        <div style={S('border-top:1px solid #EEF0F3')}>
           <SwitchRow id="mk-bd" title="Happy birthday" sub="Sent on a client’s birthday, once a year." on={a.birthdayOn} toggle={() => { c.setAuto({ ...a, birthdayOn: !a.birthdayOn }); c.setAutoMsg({}); }} last />
           {a.birthdayOn && (
-            <div style={S('display:flex;flex-direction:column;gap:12px;padding:4px 0 4px')}>
+            <div style={S('display:flex;flex-direction:column;gap:12px;padding:2px 0 4px')}>
               <Field htmlFor="mk-bd-text" label="Message"><textarea id="mk-bd-text" value={a.birthdayText} maxLength={TEXT_MAX} onChange={(e) => { c.setAuto({ ...a, birthdayText: e.target.value }); c.setAutoMsg({}); }} style={{ ...FIELD_IN, minHeight: 88, resize: 'vertical' }} /></Field>
               <p style={S(SMALL)}>Add a birthday on a client’s profile, or clients can give theirs when they book online.</p>
               <div style={S('display:flex;flex-wrap:wrap;align-items:center;gap:10px')}><Test c={c} k="birthday" subj="Happy birthday" body={a.birthdayText} /></div>
