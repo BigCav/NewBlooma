@@ -122,7 +122,7 @@ function PackageForm({ c }: { c: C }) {
           {c.services.map((x) => { const on = pf.serviceId === x.id; return (
             <button key={x.id} onClick={() => set({ serviceId: on ? '' : x.id })} aria-pressed={on} style={S(ROW(on))}>
               <span style={S('flex:1 1 auto;min-width:0;font-size:15px;font-weight:600;overflow-wrap:anywhere;text-align:left')}>{x.name}</span>
-              <span style={S('flex:0 0 auto;font-size:14px;color:#5E6673')}>{dollars(x.priceCents)}</span>
+              <span style={S('flex:0 0 auto;font-size:14px;color:var(--sub,#5E6673)')}>{dollars(x.priceCents)}</span>
               {on && TICK}
             </button>
           ); })}
@@ -135,15 +135,15 @@ function PackageForm({ c }: { c: C }) {
       </>)}
       {kind === 'price' && (<>
         <Field label="Price for the whole package" htmlFor="pk-price"><input id="pk-price" inputMode="decimal" value={pf.price} onChange={(e) => set({ price: decimalInput(e.target.value) })} placeholder="For example, 200" style={FIELD_IN} /></Field>
-        {normal > 0 && <p style={S('margin:0;font-size:13px;color:#5E6673')}>{uses} visits at the usual price come to {dollars(normal)}.{saves > 0 ? ' Clients save ' + dollars(saves) + '.' : ''}</p>}
+        {normal > 0 && <p style={S('margin:0;font-size:13px;color:var(--sub,#5E6673)')}>{uses} visits at the usual price come to {dollars(normal)}.{saves > 0 ? ' Clients save ' + dollars(saves) + '.' : ''}</p>}
       </>)}
       {kind === 'valid' && (<>
         <Tiles label="Valid for" options={VALID.map(([d, l]) => [d === null ? 'none' : String(d), l] as const)} value={validKey} onPick={(v) => set({ validDays: v === 'none' ? null : parseInt(v, 10) })} />
-        <p style={S('margin:0;font-size:13px;color:#5E6673')}>Counted from the day the package is paid for.</p>
+        <p style={S('margin:0;font-size:13px;color:var(--sub,#5E6673)')}>Counted from the day the package is paid for.</p>
       </>)}
       {kind === 'name' && (<>
         <Field label="Name" htmlFor="pk-name"><input id="pk-name" maxLength={80} value={pf.name} onChange={(e) => set({ name: e.target.value })} placeholder={autoName || 'For example, 5 blow dries'} style={FIELD_IN} /></Field>
-        <p style={S('margin:0;font-size:13px;color:#5E6673')}>Leave it empty to call it {autoName ? '"' + autoName + '"' : 'by its visits and service'}.</p>
+        <p style={S('margin:0;font-size:13px;color:var(--sub,#5E6673)')}>Leave it empty to call it {autoName ? '"' + autoName + '"' : 'by its visits and service'}.</p>
       </>)}
       {kind === 'summary' && (<>
         <DetailRows go={jump} rows={[
@@ -153,7 +153,7 @@ function PackageForm({ c }: { c: C }) {
           { icon: ICONS.time, text: pf.validDays === null ? 'No expiry' : 'Valid ' + validText(pf.validDays), step: at('valid') },
           { icon: ICONS.person, text: pf.name.trim() || autoName || 'No name', step: at('name') },
         ]} />
-        {edit && edit.sold > 0 && <p style={S('margin:0;font-size:13px;color:#5E6673')}>{edit.sold} {edit.sold === 1 ? 'client has' : 'clients have'} bought this. Changes only affect new sales.</p>}
+        {edit && edit.sold > 0 && <p style={S('margin:0;font-size:13px;color:var(--sub,#5E6673)')}>{edit.sold} {edit.sold === 1 ? 'client has' : 'clients have'} bought this. Changes only affect new sales.</p>}
         {edit && <button className="ghost" onClick={() => c.archive(edit)} disabled={c.busy} style={S(OUTLINE + ';flex:0 0 auto' + dim(c.busy))}>{edit.active ? 'Stop offering this package' : 'Offer this package again'}</button>}
       </>)}
     </StepShell>
@@ -180,8 +180,8 @@ function SellFlow({ c }: { c: C }) {
           {!c.activeTypes.length && <Note>{c.canEdit ? 'No packages yet. Close this and create one first.' : 'No packages yet. Ask the owner to set one up.'}</Note>}
           {c.activeTypes.map((t) => { const on = sf.packageId === t.id; return (
             <button key={t.id} onClick={() => { setSf({ ...sf, packageId: on ? null : t.id }); c.setError(''); }} aria-pressed={on} style={S(ROW(on))}>
-              <span style={S('flex:1 1 auto;min-width:0;text-align:left')}><span style={S('display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{t.name}</span><span style={S('display:block;font-size:13px;color:#5E6673')}>{t.uses + ' x ' + t.service}</span></span>
-              <span style={S('flex:0 0 auto;font-size:14px;color:#5E6673')}>{dollars(t.priceCents)}</span>
+              <span style={S('flex:1 1 auto;min-width:0;text-align:left')}><span style={S('display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{t.name}</span><span style={S('display:block;font-size:13px;color:var(--sub,#5E6673)')}>{t.uses + ' x ' + t.service}</span></span>
+              <span style={S('flex:0 0 auto;font-size:14px;color:var(--sub,#5E6673)')}>{dollars(t.priceCents)}</span>
               {on && TICK}
             </button>
           ); })}
@@ -191,7 +191,7 @@ function SellFlow({ c }: { c: C }) {
         <ClientCard name={sf.client} existing={!!sf.clientId} onChange={() => jump(0)} />
         <DetailRows go={jump} rows={[{ icon: ICONS.tag, text: pk ? pk.name + ', ' + pk.uses + ' visits' : 'No package', step: 1 }]} />
         <div style={S('display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:4px 4px 0')}><span style={S('font-size:15px;font-weight:600')}>Total</span><span style={S('font-size:26px;font-weight:600;letter-spacing:-0.02em')}>{pk ? dollars(pk.priceCents) : '$0'}</span></div>
-        <p style={S('margin:0;font-size:13px;color:#5E6673')}>Next you choose how they pay. The visits can be used once it is paid.</p>
+        <p style={S('margin:0;font-size:13px;color:var(--sub,#5E6673)')}>Next you choose how they pay. The visits can be used once it is paid.</p>
       </>)}
     </StepShell>
   );
@@ -216,10 +216,10 @@ function Detail({ c }: { c: C }) {
       </div>
       {s.status === 'Unpaid' && <p style={S('margin:0;padding:12px 14px;border-radius:16px;background:' + TONE.amber.bg + ';color:' + TONE.amber.fg + ';font-size:13px')}>This package has not been paid for yet. Take payment on the Sales page and the visits will be ready to use.</p>}
       <dl style={S('margin:0;display:flex;flex-direction:column')}>
-        <div style={S(rowCss)}><dt style={S('color:#5E6673')}>Client</dt><dd style={S('margin:0;font-weight:500;text-align:right;overflow-wrap:anywhere')}>{s.client}</dd></div>
-        <div style={S(rowCss)}><dt style={S('color:#5E6673')}>Bought</dt><dd style={S('margin:0;font-weight:500;text-align:right')}>{dLong(s.bought, c.month)}</dd></div>
-        <div style={S(rowCss)}><dt style={S('color:#5E6673')}>Expires</dt><dd style={S('margin:0;font-weight:500;text-align:right')}>{s.expires ? dLong(s.expires, c.month) : 'Never'}</dd></div>
-        <div style={S(rowCss + ';border-bottom:1px solid #EEF0F3')}><dt style={S('color:#5E6673')}>Paid</dt><dd style={S('margin:0;font-weight:500;text-align:right')}>{dollars(s.priceCents)}</dd></div>
+        <div style={S(rowCss)}><dt style={S('color:var(--sub,#5E6673)')}>Client</dt><dd style={S('margin:0;font-weight:500;text-align:right;overflow-wrap:anywhere')}>{s.client}</dd></div>
+        <div style={S(rowCss)}><dt style={S('color:var(--sub,#5E6673)')}>Bought</dt><dd style={S('margin:0;font-weight:500;text-align:right')}>{dLong(s.bought, c.month)}</dd></div>
+        <div style={S(rowCss)}><dt style={S('color:var(--sub,#5E6673)')}>Expires</dt><dd style={S('margin:0;font-weight:500;text-align:right')}>{s.expires ? dLong(s.expires, c.month) : 'Never'}</dd></div>
+        <div style={S(rowCss + ';border-bottom:1px solid #EEF0F3')}><dt style={S('color:var(--sub,#5E6673)')}>Paid</dt><dd style={S('margin:0;font-weight:500;text-align:right')}>{dollars(s.priceCents)}</dd></div>
       </dl>
       <section aria-label="Visits used" style={S('display:flex;flex-direction:column;gap:4px')}>
         <h3 style={S('margin:0 0 4px;font-size:15px;font-weight:600')}>Visits used</h3>
@@ -237,8 +237,8 @@ function TypeCard({ t, c }: { t: PkgType; c: C }) {
   const normal = t.servicePriceCents * t.uses, save = normal > t.priceCents ? normal - t.priceCents : 0;
   const body = (<>
     <span style={S('display:flex;align-items:center;justify-content:space-between;gap:12px')}><span style={S('font-size:16px;font-weight:600;overflow-wrap:anywhere;text-align:left')}>{t.name}</span>{!t.active && <Chip tone={TONE_OF.Archived}>Archived</Chip>}</span>
-    <span style={S('font-size:13px;color:#5E6673;text-align:left')}>{t.uses + ' x ' + t.service + ', ' + (t.validDays ? 'valid ' + validText(t.validDays) : 'no expiry')}</span>
-    <span style={S('display:flex;align-items:baseline;justify-content:space-between;gap:12px')}><span style={S('font-size:20px;font-weight:600;letter-spacing:-0.02em')}>{dollars(t.priceCents)}</span><span style={S('font-size:13px;color:#5E6673')}>{save ? 'Saves ' + dollars(save) + ', ' : ''}{t.sold + ' sold'}</span></span>
+    <span style={S('font-size:13px;color:var(--sub,#5E6673);text-align:left')}>{t.uses + ' x ' + t.service + ', ' + (t.validDays ? 'valid ' + validText(t.validDays) : 'no expiry')}</span>
+    <span style={S('display:flex;align-items:baseline;justify-content:space-between;gap:12px')}><span style={S('font-size:20px;font-weight:600;letter-spacing:-0.02em')}>{dollars(t.priceCents)}</span><span style={S('font-size:13px;color:var(--sub,#5E6673)')}>{save ? 'Saves ' + dollars(save) + ', ' : ''}{t.sold + ' sold'}</span></span>
   </>);
   const css = 'display:flex;flex-direction:column;gap:8px;width:100%;box-sizing:border-box;padding:16px 18px;border:1px solid #E6E8EC;border-radius:16px;background:#FFFFFF;font:inherit;color:#0E1116;opacity:' + (t.active ? 1 : 0.7);
   return c.canEdit ? <button className="ghost" onClick={() => c.openEdit(t)} aria-label={'Edit ' + t.name} style={S(css + ';cursor:pointer')}>{body}</button> : <div style={S(css)}>{body}</div>;
@@ -251,17 +251,17 @@ const soldCols = (c: C): Col<PkgSold>[] => [
   { id: 'client', label: 'Client', flex: 1.6, min: 90, clip: true, sort: 'text', value: (s) => s.client, cell: (s) => s.client, css: 'font-weight:600' },
   { id: 'name', label: 'Package', flex: 1.6, min: 90, clip: true, sort: 'text', value: (s) => s.name, cell: (s) => s.name },
   { id: 'left', label: 'Visits left', flex: 1.4, min: 80, sort: 'number', value: (s) => s.left, cell: (s) => <><span style={S('display:block;font-weight:600')}>{s.left} of {s.uses}</span>{barOf(s.left, s.uses)}</> },
-  { id: 'bought', label: 'Bought', flex: 1, min: 60, sort: 'date', value: (s) => s.bought, cell: (s) => dShort(s.bought, c.month), css: 'color:#5E6673' },
-  { id: 'expires', label: 'Expires', flex: 1.2, min: 70, sort: 'date', value: (s) => s.expires || null, cell: (s) => expText(s, c.month), css: 'color:#5E6673' },
+  { id: 'bought', label: 'Bought', flex: 1, min: 60, sort: 'date', value: (s) => s.bought, cell: (s) => dShort(s.bought, c.month), css: 'color:var(--sub,#5E6673)' },
+  { id: 'expires', label: 'Expires', flex: 1.2, min: 70, sort: 'date', value: (s) => s.expires || null, cell: (s) => expText(s, c.month), css: 'color:var(--sub,#5E6673)' },
   { id: 'status', label: 'Status', flex: 0.9, min: 88, sort: 'rank', value: (s) => STATUS_RANK.indexOf(s.status), cell: (s) => <Chip tone={TONE_OF[s.status]}>{s.status}</Chip> },
 ];
 const typeCols: Col<PkgType>[] = [
   { id: 'name', label: 'Package', flex: 1.8, min: 100, clip: true, sort: 'text', value: (t) => t.name, cell: (t) => t.name, css: 'font-weight:600' },
-  { id: 'service', label: 'Service', flex: 1.6, min: 90, clip: true, sort: 'text', value: (t) => t.service, cell: (t) => t.service, css: 'color:#5E6673' },
+  { id: 'service', label: 'Service', flex: 1.6, min: 90, clip: true, sort: 'text', value: (t) => t.service, cell: (t) => t.service, css: 'color:var(--sub,#5E6673)' },
   { id: 'uses', label: 'Visits', flex: 0.8, min: 48, sort: 'number', value: (t) => t.uses, cell: (t) => t.uses },
   { id: 'price', label: 'Price', flex: 1, min: 60, sort: 'number', value: (t) => t.priceCents, cell: (t) => dollars(t.priceCents), css: 'font-weight:600' },
-  { id: 'valid', label: 'Valid for', flex: 1, min: 70, sort: 'number', value: (t) => t.validDays, cell: (t) => (t.validDays ? validText(t.validDays) : 'No expiry'), css: 'color:#5E6673' },
-  { id: 'sold', label: 'Sold', flex: 0.7, min: 44, sort: 'number', value: (t) => t.sold, cell: (t) => t.sold, css: 'color:#5E6673' },
+  { id: 'valid', label: 'Valid for', flex: 1, min: 70, sort: 'number', value: (t) => t.validDays, cell: (t) => (t.validDays ? validText(t.validDays) : 'No expiry'), css: 'color:var(--sub,#5E6673)' },
+  { id: 'sold', label: 'Sold', flex: 0.7, min: 44, sort: 'number', value: (t) => t.sold, cell: (t) => t.sold, css: 'color:var(--sub,#5E6673)' },
   { id: 'status', label: 'Status', flex: 0.9, min: 88, sort: 'rank', value: (t) => (t.active ? 0 : 1), cell: (t) => <Chip tone={TONE_OF[t.active ? 'Active' : 'Archived']}>{t.active ? 'Offered' : 'Archived'}</Chip> },
 ];
 
@@ -280,7 +280,7 @@ function Desktop({ c }: { c: C }) {
         <div style={S('display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid #E6E8EC')}>
           <div role="group" aria-label="Packages view" style={S('display:flex;flex-wrap:wrap;gap:8px')}>{([['sold', 'Sold to clients'], ['types', 'Your packages']] as const).map(([id, l]) => <FilterChip key={id} on={c.tab === id} onClick={() => c.setTab(id)}>{l}</FilterChip>)}</div>
           <div style={S('display:flex;align-items:center;gap:16px')}>
-            <span style={S('color:#5E6673;font-size:13px')}>{count}</span>
+            <span style={S('color:var(--sub,#5E6673);font-size:13px')}>{count}</span>
             {c.canEdit && c.tab === 'types' && <button className="ghost" onClick={c.openNew} style={S(OUTLINE_SM)}>New package</button>}
           </div>
         </div>
@@ -316,8 +316,8 @@ function Mobile({ c, drawer }: { c: C; drawer?: boolean }) {
             {c.sold.map((s) => (
               <li key={s.id}><button className="ghost" onClick={() => c.pick(s.id)} aria-label={`${s.client}, ${s.name}, ${s.left} of ${s.uses} left, ${s.status}`} style={S('display:flex;flex-direction:column;gap:10px;width:100%;box-sizing:border-box;padding:16px 18px;border:1px solid #E6E8EC;border-radius:16px;background:#FFFFFF;text-align:left;font:inherit;color:#0E1116;cursor:pointer')}>
                 <span style={S('display:flex;align-items:center;justify-content:space-between;gap:12px')}><span style={S('font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{s.client}</span><Chip tone={TONE_OF[s.status]}>{s.status}</Chip></span>
-                <span style={S('font-size:14px;color:#5E6673;overflow-wrap:anywhere')}>{s.name}</span>
-                <span style={S('display:flex;align-items:baseline;justify-content:space-between;gap:12px')}><span style={S('font-size:18px;font-weight:600;letter-spacing:-0.01em')}>{s.left} of {s.uses} left</span><span style={S('font-size:13px;color:#5E6673')}>{expText(s, c.month)}</span></span>
+                <span style={S('font-size:14px;color:var(--sub,#5E6673);overflow-wrap:anywhere')}>{s.name}</span>
+                <span style={S('display:flex;align-items:baseline;justify-content:space-between;gap:12px')}><span style={S('font-size:18px;font-weight:600;letter-spacing:-0.01em')}>{s.left} of {s.uses} left</span><span style={S('font-size:13px;color:var(--sub,#5E6673)')}>{expText(s, c.month)}</span></span>
                 {barOf(s.left, s.uses)}
               </button></li>
             ))}

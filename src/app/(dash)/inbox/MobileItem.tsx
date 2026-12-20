@@ -107,7 +107,7 @@ export function MobileItem({ c, onClose }: { c: InboxCtl; onClose: () => void })
       <main ref={mainRef} className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:16px 20px 20px;display:flex;flex-direction:column;gap:16px')}>
         {c.mode === 'decline' && actionable && (<>
           <h2 style={S('margin:0;font-size:26px;line-height:1.15;font-weight:600;letter-spacing:-0.03em')}>{title}</h2>
-          <p style={S('margin:0;font-size:13px;color:#5E6673')}>{first} will be told by email. Choose a reason.</p>
+          <p style={S('margin:0;font-size:13px;color:var(--sub,#5E6673)')}>{first} will be told by email. Choose a reason.</p>
           <div role="group" aria-label="Reason">
             {REASONS.map((r) => <button key={r} onClick={() => { c.setReason(r); c.setError(''); }} aria-pressed={c.reason === r} style={S(ROW(c.reason === r))}><span style={S('flex:1 1 auto;min-width:0;font-size:15px')}>{r}</span>{c.reason === r && TICK}</button>)}
           </div>
@@ -116,21 +116,21 @@ export function MobileItem({ c, onClose }: { c: InboxCtl; onClose: () => void })
         {c.mode === 'view' && (<>
           <div>
             <h2 style={S('margin:0;font-size:26px;line-height:1.15;font-weight:600;letter-spacing:-0.03em')}>{title}</h2>
-            <p style={S('margin:6px 0 0;font-size:14px;color:#5E6673;overflow-wrap:anywhere')}>{sel.summary}</p>
+            <p style={S('margin:6px 0 0;font-size:14px;color:var(--sub,#5E6673);overflow-wrap:anywhere')}>{sel.summary}</p>
           </div>
           <div style={S('display:flex;flex-wrap:wrap;align-items:center;gap:8px')}>
             {status && <Chip tone={status.tone}>{status.t}</Chip>}
-            <span style={S('font-size:13px;color:#5E6673')}>{sel.time}</span>
+            <span style={S('font-size:13px;color:var(--sub,#5E6673)')}>{sel.time}</span>
             {!!c.notice && <Notice>{c.notice}</Notice>}
           </div>
           {sel.rows.length > 0 && (
             <dl style={S(CARD + ';margin:0;display:flex;flex-direction:column')} className="sum-rows">
-              {sel.rows.map(([l, v]) => <div key={l} style={S('display:flex;justify-content:space-between;gap:12px;padding:14px 0;font-size:15px')}><dt style={S('color:#5E6673')}>{l}</dt><dd style={S('margin:0;font-weight:500;text-align:right;overflow-wrap:anywhere')}>{v}</dd></div>)}
+              {sel.rows.map(([l, v]) => <div key={l} style={S('display:flex;justify-content:space-between;gap:12px;padding:14px 0;font-size:15px')}><dt style={S('color:var(--sub,#5E6673)')}>{l}</dt><dd style={S('margin:0;font-weight:500;text-align:right;overflow-wrap:anywhere')}>{v}</dd></div>)}
             </dl>
           )}
           {!!sel.note && <p style={S('margin:0;padding:14px 16px;border-radius:16px;background:#FFFFFF;border:1px solid #E6E8EC;font-size:15px;overflow-wrap:anywhere')}>{sel.note}</p>}
           <div style={S(CARD + ';display:flex;flex-direction:column')} className="sum-rows">
-            <div style={S('display:flex;justify-content:space-between;gap:12px;padding:14px 0;font-size:15px')}><span style={S('color:#5E6673')}>Email</span><span style={S('font-weight:500;text-align:right;overflow-wrap:anywhere')}>{sel.email || 'No email'}</span></div>
+            <div style={S('display:flex;justify-content:space-between;gap:12px;padding:14px 0;font-size:15px')}><span style={S('color:var(--sub,#5E6673)')}>Email</span><span style={S('font-weight:500;text-align:right;overflow-wrap:anywhere')}>{sel.email || 'No email'}</span></div>
           </div>
         </>)}
       </main>

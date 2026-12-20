@@ -34,10 +34,10 @@ export function ServicePicker({ services, selected, onPick, onCat, initialCat, c
           const nt = why || (note?.(x) ?? '');
           return (
             <button key={x.id} onClick={() => { if (!why) onPick(x.id); }} aria-pressed={on} aria-disabled={!!why}
-              style={S('width:100%;box-sizing:border-box;min-height:56px;padding:10px 16px;border-radius:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;font:inherit;cursor:' + (why ? 'default' : 'pointer') + ';opacity:' + (why ? 0.55 : 1) + ';color:#0E1116;border:1px solid ' + (on ? '#0E1116' : '#E6E8EC') + ';background:' + (on ? '#F4F5F7' : '#FFFFFF') + (on ? ';box-shadow:inset 0 0 0 1px #0E1116' : ''))}>
-              <span style={S('min-width:0')}><span style={S('display:block;font-size:15px;font-weight:600')}>{x.name}</span><span style={S('display:block;font-size:13px;color:#5E6673')}>{duration(x.dur) + (nt ? ', ' + nt : '')}</span></span>
+              style={S('width:100%;box-sizing:border-box;min-height:56px;padding:10px 16px;border-radius:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;font:inherit;cursor:' + (why ? 'default' : 'pointer') + ';opacity:' + (why ? 0.55 : 1) + ;border:1px solid ' + (on ? '#0E1116' : '#E6E8EC') + ';background:' + (on ? '#0E1116' : '#FFFFFF') + ';color:' + (on ? '#FFFFFF' : '#0E1116') + ';--sub:' + (on ? '#C9CED6' : '#5E6673') + ';transition:background-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease)')}>
+              <span style={S('min-width:0')}><span style={S('display:block;font-size:15px;font-weight:600')}>{x.name}</span><span style={S('display:block;font-size:13px;color:var(--sub,#5E6673)')}>{duration(x.dur) + (nt ? ', ' + nt : '')}</span></span>
               <span style={S('flex:0 0 auto;display:flex;align-items:center;gap:10px')}><span style={S('font-size:15px;font-weight:500')}>{dollars(x.priceCents)}</span>
-                {on && <span aria-hidden="true" style={S('flex:0 0 22px;width:22px;height:22px;border-radius:999px;background:#0E1116;display:flex;align-items:center;justify-content:center')}><Icon name="tick" size={12} color="#FFFFFF" w={3} /></span>}
+                {on && <span aria-hidden="true" style={S('flex:0 0 22px;width:22px;height:22px;border-radius:999px;background:#FFFFFF;display:flex;align-items:center;justify-content:center')}><Icon name="tick" size={12} color="#0E1116" w={3} /></span>}
               </span>
             </button>
           );
@@ -50,10 +50,10 @@ export function ServicePicker({ services, selected, onPick, onCat, initialCat, c
             const on = selected.includes(x.id);
             return (
               <button key={x.id} onClick={() => onPick(x.id)} aria-pressed={on}
-                style={S('width:100%;box-sizing:border-box;min-height:56px;padding:10px 16px;border-radius:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;font:inherit;cursor:pointer;color:#0E1116;border:1px solid ' + (on ? '#0E1116' : '#E6E8EC') + ';background:' + (on ? '#F4F5F7' : '#FFFFFF') + (on ? ';box-shadow:inset 0 0 0 1px #0E1116' : ''))}>
-                <span style={S('min-width:0')}><span style={S('display:block;font-size:15px;font-weight:600')}>{x.name}</span><span style={S('display:block;font-size:13px;color:#5E6673')}>{'+' + duration(x.dur)}</span></span>
+                style={S('width:100%;box-sizing:border-box;min-height:56px;padding:10px 16px;border-radius:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;font:inherit;cursor:pointer';border:1px solid ' + (on ? '#0E1116' : '#E6E8EC') + ';background:' + (on ? '#0E1116' : '#FFFFFF') + ';color:' + (on ? '#FFFFFF' : '#0E1116') + ';--sub:' + (on ? '#C9CED6' : '#5E6673') + ';transition:background-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease)')}>
+                <span style={S('min-width:0')}><span style={S('display:block;font-size:15px;font-weight:600')}>{x.name}</span><span style={S('display:block;font-size:13px;color:var(--sub,#5E6673)')}>{'+' + duration(x.dur)}</span></span>
                 <span style={S('flex:0 0 auto;display:flex;align-items:center;gap:10px')}><span style={S('font-size:15px;font-weight:500')}>{'+' + dollars(x.priceCents)}</span>
-                  <span aria-hidden="true" style={S('flex:0 0 22px;width:22px;height:22px;border-radius:999px;display:flex;align-items:center;justify-content:center;' + (on ? 'background:#0E1116' : 'border:1px solid #D5D9E0'))}>{on ? <Icon name="tick" size={12} color="#FFFFFF" w={3} /> : <Icon name="plus" size={12} color="#0E1116" w={2.2} />}</span>
+                  <span aria-hidden="true" style={S('flex:0 0 22px;width:22px;height:22px;border-radius:999px;display:flex;align-items:center;justify-content:center;' + (on ? 'background:#FFFFFF' : 'border:1px solid #D5D9E0'))}>{on ? <Icon name="tick" size={12} color="#0E1116" w={3} /> : <Icon name="plus" size={12} color="#0E1116" w={2.2} />}</span>
                 </span>
               </button>
             );

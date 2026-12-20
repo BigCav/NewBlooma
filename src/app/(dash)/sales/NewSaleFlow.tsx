@@ -31,7 +31,7 @@ export function NewSaleFlow({ c }: { c: SalesCtl }) {
 
   // The side card on a computer: the client, the service and how it is paid, then the total. The summary lists it all, so there only the total stays.
   const card = (<>
-    {kind !== 'summary' && (svc ? <CardList><CardItem name={svc.name} price={dollars(svc.priceCents)} /></CardList> : <p style={S('margin:0;color:#5E6673;font-size:14px')}>No service yet.</p>)}
+    {kind !== 'summary' && (svc ? <CardList><CardItem name={svc.name} price={dollars(svc.priceCents)} /></CardList> : <p style={S('margin:0;color:var(--sub,#5E6673);font-size:14px')}>No service yet.</p>)}
     <CardRows>
       {kind !== 'summary' && !!nw.client.trim() && <CardRow label="Client">{nw.client.trim()}</CardRow>}
       {kind !== 'summary' && at('payment') < step && !!methodLabel && <CardRow label="Paid by">{methodLabel}</CardRow>}
@@ -52,7 +52,7 @@ export function NewSaleFlow({ c }: { c: SalesCtl }) {
           {c.services.map((x) => { const on = nw.service === x.id; return (
             <button key={x.id} onClick={() => { c.setNw({ ...nw, service: on ? null : x.id }); c.setError(''); }} aria-pressed={on} style={S(ROW(on))}>
               <span style={S('flex:1 1 auto;min-width:0;font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{x.name}</span>
-              <span style={S('flex:0 0 auto;font-size:14px;color:#5E6673')}>{dollars(x.priceCents)}</span>
+              <span style={S('flex:0 0 auto;font-size:14px;color:var(--sub,#5E6673)')}>{dollars(x.priceCents)}</span>
               {on && TICK}
             </button>
           ); })}

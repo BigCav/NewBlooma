@@ -65,7 +65,7 @@ export function ServiceFlow({ c }: { c: ServicesCtl }) {
       <fieldset disabled={!canEdit} style={{ border: 0, padding: 0, margin: 0, minWidth: 0, ...S('display:flex;flex-direction:column;gap:14px') }}>
         {kind === 'details' && (<>
           <Tiles label="Type" options={[['service', 'Service'], ['addon', 'Add-on']] as const} value={d.addon ? 'addon' : 'service'} onPick={(v) => set('addon', v === 'addon')} />
-          <p style={S('margin:0;font-size:13px;color:#5E6673')}>{d.addon ? 'An extra offered with other services.' : 'Something clients book on its own.'}</p>
+          <p style={S('margin:0;font-size:13px;color:var(--sub,#5E6673)')}>{d.addon ? 'An extra offered with other services.' : 'Something clients book on its own.'}</p>
           <Field label="Name" htmlFor="sv-name"><input id="sv-name" type="text" value={d.name} onChange={(e) => set('name', e.target.value)} placeholder="For example, Cut & finish" style={FIELD_IN} /></Field>
           <Field label="Description (optional)" htmlFor="sv-desc"><textarea id="sv-desc" value={d.desc} onChange={(e) => set('desc', e.target.value)} placeholder="What is included, in a sentence or two" rows={4} style={{ ...FIELD_IN, resize: 'none' }} /></Field>
         </>)}
@@ -110,7 +110,7 @@ export function ServiceFlow({ c }: { c: ServicesCtl }) {
         {kind === 'category' && !!c.notice && <Notice>{c.notice}</Notice>}
 
         {kind === 'duration' && (<>
-          <p style={S('margin:0;font-size:13px;color:#5E6673')}>{d.addon ? 'The extra time this add-on takes.' : 'How long the appointment takes.'}</p>
+          <p style={S('margin:0;font-size:13px;color:var(--sub,#5E6673)')}>{d.addon ? 'The extra time this add-on takes.' : 'How long the appointment takes.'}</p>
           <Tiles label="Length" options={[...c.durs.map((x) => [x, duration(x)] as const), ['custom', 'Custom'] as const]} value={isCustom ? 'custom' : d.dur}
             onPick={(v) => { if (v === 'custom') { setCustom(true); setCtext(String(d.dur || '')); } else { setCustom(false); set('dur', v as number); } }} />
           {isCustom && (
@@ -119,24 +119,24 @@ export function ServiceFlow({ c }: { c: ServicesCtl }) {
         </>)}
 
         {kind === 'wait' && (<>
-          <p style={S('margin:0;font-size:13px;color:#5E6673')}>Time when the client waits and the team member is free to take someone else, like while a colour develops.</p>
+          <p style={S('margin:0;font-size:13px;color:var(--sub,#5E6673)')}>Time when the client waits and the team member is free to take someone else, like while a colour develops.</p>
           <Tiles label="Processing time" options={[['no', 'No processing'], ['yes', 'Has processing']] as const} value={d.wait ? 'yes' : 'no'} onPick={(v) => set('wait', v === 'yes')} />
           {d.wait && (<>
             <Field label="Hands-on first (minutes)" htmlFor="sv-after"><input id="sv-after" type="text" inputMode="numeric" value={d.gapAfter || ''} onChange={(e) => set('gapAfter', Number(digitsInput(e.target.value).slice(0, 3)))} placeholder="For example, 45" style={FIELD_IN} /></Field>
             <Field label="Then processing (minutes)" htmlFor="sv-gap"><input id="sv-gap" type="text" inputMode="numeric" value={d.gap || ''} onChange={(e) => set('gap', Number(digitsInput(e.target.value).slice(0, 3)))} placeholder="For example, 30" style={FIELD_IN} /></Field>
             <p role="status" style={S('margin:0;font-size:14px')}>{!gapProblem(d.dur, d.gapAfter, d.gap) ? 'Then ' + duration(d.dur - d.gapAfter - d.gap) + ' hands-on to finish. ' + duration(d.dur) + ' in total.' : 'The whole service takes ' + duration(d.dur || 0) + '.'}</p>
           </>)}
-          {!isNew && <p style={S('margin:0;font-size:13px;color:#5E6673')}>Changes apply to new appointments. Ones already booked stay as they are.</p>}
+          {!isNew && <p style={S('margin:0;font-size:13px;color:var(--sub,#5E6673)')}>Changes apply to new appointments. Ones already booked stay as they are.</p>}
         </>)}
 
         {kind === 'price' && (
           <Field label="Price" htmlFor="sv-price">
-            <span style={S('display:flex;align-items:center;gap:6px;margin-top:2px;font-size:16px')}><span style={S('color:#5E6673')}>$</span><input id="sv-price" type="text" inputMode="decimal" value={d.price} onChange={(e) => set('price', decimalInput(e.target.value))} placeholder="0" style={BARE} /></span>
+            <span style={S('display:flex;align-items:center;gap:6px;margin-top:2px;font-size:16px')}><span style={S('color:var(--sub,#5E6673)')}>$</span><input id="sv-price" type="text" inputMode="decimal" value={d.price} onChange={(e) => set('price', decimalInput(e.target.value))} placeholder="0" style={BARE} /></span>
           </Field>
         )}
 
         {kind === 'who' && (<>
-          <p style={S('margin:0;font-size:13px;color:#5E6673')}>Only these team members can be booked for it.</p>
+          <p style={S('margin:0;font-size:13px;color:var(--sub,#5E6673)')}>Only these team members can be booked for it.</p>
           <div role="group" aria-label="Who does it" style={S('display:flex;flex-direction:column')}>
             {team.map((t) => { const on = d.staff.includes(t.id); return (
               <button key={t.id} type="button" onClick={() => set('staff', toggle(d.staff, t.id))} aria-pressed={on} style={S(ROW(on))}>
@@ -144,24 +144,24 @@ export function ServiceFlow({ c }: { c: ServicesCtl }) {
                 <span style={S('flex:1 1 auto;min-width:0;font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{t.name}</span>{on && TICK}
               </button>
             ); })}
-            {!team.length && <span style={S('color:#5E6673;font-size:13px')}>Add team members first.</span>}
+            {!team.length && <span style={S('color:var(--sub,#5E6673);font-size:13px')}>Add team members first.</span>}
           </div>
         </>)}
 
         {kind === 'with' && (<>
-          <p style={S('margin:0;font-size:13px;color:#5E6673')}>Clients can tick this extra after choosing one of these services. Whoever does the service does the add-on.</p>
+          <p style={S('margin:0;font-size:13px;color:var(--sub,#5E6673)')}>Clients can tick this extra after choosing one of these services. Whoever does the service does the add-on.</p>
           <div role="group" aria-label="Offered with" style={S('display:flex;flex-direction:column')}>
             {mains.map((p) => { const on = d.parents.includes(p.id); return (
               <button key={p.id} type="button" onClick={() => set('parents', toggle(d.parents, p.id))} aria-pressed={on} style={S(ROW(on))}>
-                <span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{p.name}</span><span style={S('display:block;font-size:13px;color:#5E6673')}>{duration(p.dur) + ', ' + dollars(p.priceCents)}</span></span>{on && TICK}
+                <span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{p.name}</span><span style={S('display:block;font-size:13px;color:var(--sub,#5E6673)')}>{duration(p.dur) + ', ' + dollars(p.priceCents)}</span></span>{on && TICK}
               </button>
             ); })}
-            {!mains.length && <span style={S('color:#5E6673;font-size:13px')}>Add a regular service first.</span>}
+            {!mains.length && <span style={S('color:var(--sub,#5E6673);font-size:13px')}>Add a regular service first.</span>}
           </div>
         </>)}
 
         {kind === 'online' && (<>
-          <p style={S('margin:0;font-size:13px;color:#5E6673')}>Hidden services can still be added to the calendar by you.</p>
+          <p style={S('margin:0;font-size:13px;color:var(--sub,#5E6673)')}>Hidden services can still be added to the calendar by you.</p>
           <Tiles label="Online booking" options={[['yes', 'Bookable online'], ['no', 'Hidden']] as const} value={d.online ? 'yes' : 'no'} onPick={(v) => set('online', v === 'yes')} />
         </>)}
 
@@ -170,13 +170,13 @@ export function ServiceFlow({ c }: { c: ServicesCtl }) {
             <div aria-label="How clients see this service online" style={S('display:flex;align-items:center;gap:12px;box-sizing:border-box;padding:14px 16px;border:1px solid #E6E8EC;border-radius:16px;background:#FAFAFB')}>
               <div style={S('flex:1 1 auto;min-width:0')}>
                 <div style={S('font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{d.name.trim() || 'Service name'}</div>
-                <div style={S('font-size:13px;color:#5E6673')}>{duration(d.dur || 0) + (d.addon ? ', add-on' : ', ' + catName)}</div>
+                <div style={S('font-size:13px;color:var(--sub,#5E6673)')}>{duration(d.dur || 0) + (d.addon ? ', add-on' : ', ' + catName)}</div>
               </div>
               <div style={S('flex:0 0 auto;font-size:15px;font-weight:600')}>{dollars(cents)}</div>
               <span style={S(BOOK_TAG)}>Book</span>
             </div>
           ) : (
-            <div style={S('box-sizing:border-box;padding:14px 16px;border:1px dashed #D5D9E0;border-radius:16px;color:#5E6673;font-size:13px')}>Hidden from online booking. You can still add it to the calendar yourself.</div>
+            <div style={S('box-sizing:border-box;padding:14px 16px;border:1px dashed #D5D9E0;border-radius:16px;color:var(--sub,#5E6673);font-size:13px')}>Hidden from online booking. You can still add it to the calendar yourself.</div>
           )}
           <DetailRows go={canEdit ? jump : () => {}} rows={[
             { icon: ICONS.scissors, text: (d.name.trim() || 'No name') + (d.addon ? ' (add-on)' : ''), step: canEdit ? at('details') : undefined },
@@ -187,7 +187,7 @@ export function ServiceFlow({ c }: { c: ServicesCtl }) {
             ...(solo && !d.addon ? [] : [{ icon: d.addon ? ICONS.scissors : ICONS.person, text: d.addon ? (people ? 'Offered with ' + people : 'No services chosen') : (people || 'No one chosen'), step: canEdit ? at(d.addon ? 'with' : 'who') : undefined }]),
             { icon: ICONS.day, text: d.online ? 'Bookable online' : 'Hidden online', step: canEdit ? at('online') : undefined },
           ]} />
-          {!canEdit && <p style={S('margin:0;color:#5E6673;font-size:13px')}>Only the owner can change services.</p>}
+          {!canEdit && <p style={S('margin:0;color:var(--sub,#5E6673);font-size:13px')}>Only the owner can change services.</p>}
         </>)}
       </fieldset>
     </StepShell>

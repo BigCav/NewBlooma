@@ -65,7 +65,7 @@ export function LateWizard({ c }: { c: C }) {
           { icon: ICONS.time, text: 'Running late by ' + (LATE_OPTS.find((o) => o[0] === lf.mins)?.[1] ?? duration(lf.mins)), step: 1 },
         ]} />
         <h3 style={S('margin:6px 0 0;font-size:16px;font-weight:600;letter-spacing:-0.01em')}>{lateList.length ? plural(lateList.length, 'appointment') + (lateList.length === 1 ? ' moves' : ' move') : 'Nothing left to move'}</h3>
-        {lateList.map((b) => <div key={b.id} style={S('display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:16px;background:#F4F5F7;font-size:14px')}><span style={S('min-width:0;overflow-wrap:anywhere')}>{b.client}</span><span style={S('flex:0 0 auto;color:#5E6673')}>{spanText(b.start, b.start + lf.mins)}</span></div>)}
+        {lateList.map((b) => <div key={b.id} style={S('display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:16px;background:#F4F5F7;font-size:14px')}><span style={S('min-width:0;overflow-wrap:anywhere')}>{b.client}</span><span style={S('flex:0 0 auto;color:var(--sub,#5E6673)')}>{spanText(b.start, b.start + lf.mins)}</span></div>)}
         <h3 style={S('margin:6px 0 0;font-size:16px;font-weight:600;letter-spacing:-0.01em')}>Tell the clients</h3>
         <Tiles label="Tell the clients" options={[['yes', 'Message them'], ['no', 'Do not message']] as const} value={lf.tell ? 'yes' : 'no'} onPick={(v) => setLf({ ...lf, tell: v === 'yes' })} />
       </>)}

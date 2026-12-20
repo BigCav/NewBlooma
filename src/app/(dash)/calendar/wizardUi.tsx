@@ -24,11 +24,14 @@ export function useSteps(last: number, onNav: () => void, start = 0, skip: reado
 
 /** @deprecated A person's circle is `<Avatar>` from components/ui; this is its 40px style string for the one caller that still needs it. */
 export const AV = avatarCss('md');
-export const ROW = (on: boolean) => 'display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:64px;padding:8px 14px;margin-bottom:8px;border-radius:16px;font:inherit;text-align:left;color:#0E1116;cursor:pointer;border:1px solid ' + (on ? '#0E1116' : '#E6E8EC') + ';background:' + (on ? '#F4F5F7' : '#FFFFFF') + (on ? ';box-shadow:inset 0 0 0 1px #0E1116' : '');
+/** A card to pick. Picked, it turns black with white text, like a picked service in the client's booking steps. Its grey second lines use
+ *  var(--sub), which the card sets for both states, so they stay readable on black. */
+export const ROW = (on: boolean) => 'transition:background-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease);display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:64px;padding:8px 14px;margin-bottom:8px;border-radius:16px;font:inherit;text-align:left;cursor:pointer;border:1px solid ' + (on ? '#0E1116' : '#E6E8EC') + ';background:' + (on ? '#0E1116' : '#FFFFFF') + ';color:' + (on ? '#FFFFFF' : '#0E1116') + ';--sub:' + (on ? '#C9CED6' : '#5E6673');
 /** A selected card in the customer checkout: solid black with white text, like a picked date. */
-export const ROW_ON = ROW(false).replace(/border:1px solid #E6E8EC;background:#FFFFFF/, 'border:1px solid #0E1116;background:#0E1116').replace('color:#0E1116', 'color:#FFFFFF');
+export const ROW_ON = ROW(true);
 export const TICK_ON = <span aria-hidden="true" style={S('flex:0 0 22px;width:22px;height:22px;border-radius:999px;background:#FFFFFF;display:flex;align-items:center;justify-content:center')}><Icon name="tick" size={12} color="#0E1116" w={3} /></span>;
-export const TICK = <span aria-hidden="true" style={S('flex:0 0 22px;width:22px;height:22px;border-radius:999px;background:#0E1116;display:flex;align-items:center;justify-content:center')}><Icon name="tick" size={12} color="#FFFFFF" w={3} /></span>;
+/** The tick on a picked card, which is black: a white circle with a black tick. */
+export const TICK = TICK_ON;
 export const ico = (children: React.ReactNode) => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5E6673" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={S('flex:0 0 auto')} aria-hidden="true">{children}</svg>;
 export const ICONS = {
   day: <><rect x="3.5" y="5" width="17" height="15.5" rx="3" /><path d="M3.5 10h17M8 3v4M16 3v4" /></>,
@@ -79,7 +82,7 @@ export function StepShell({ step, titles, onBack, onClose, error, summary, actio
             <button type="button" className="ghost" onClick={step > 0 || plain ? onBack : onClose} aria-label={step > 0 || plain ? 'Back' : 'Close ' + pg.name.toLowerCase()} style={S(RING)}>{BACK}</button>
             <div style={S('min-width:0')}>
               <div style={S('font-size:24px;line-height:1.15;font-weight:600;letter-spacing:-0.03em;overflow-wrap:anywhere')}>{pg.name}</div>
-              {pg.sub != null && pg.sub !== '' && <div style={S('margin-top:3px;font-size:14px;color:#5E6673;overflow-wrap:anywhere')}>{pg.sub}</div>}
+              {pg.sub != null && pg.sub !== '' && <div style={S('margin-top:3px;font-size:14px;color:var(--sub,#5E6673);overflow-wrap:anywhere')}>{pg.sub}</div>}
             </div>
           </div>
           <div style={S('flex:0 0 auto;display:flex;align-items:center;gap:10px')}>{headerExtra}<button type="button" className="ghost" onClick={onClose} aria-label="Close" style={S(RING)}>{CLOSE}</button></div>
@@ -87,7 +90,7 @@ export function StepShell({ step, titles, onBack, onClose, error, summary, actio
         {!plain && (
           <nav aria-label="Steps" style={S('display:flex;flex-direction:column;gap:10px')}>
             <div aria-hidden="true" style={S('display:flex;gap:6px')}>{titles.map((t, i) => <span key={t} style={S('flex:1 1 0;height:4px;border-radius:999px;transition:background-color var(--t-base) var(--ease);background:' + (i <= step ? '#0E1116' : '#E6E8EC'))} />)}</div>
-            <div style={S('font-size:13px;color:#5E6673')}>Step {step + 1} of {titles.length}</div>
+            <div style={S('font-size:13px;color:var(--sub,#5E6673)')}>Step {step + 1} of {titles.length}</div>
           </nav>
         )}
         <div style={S('display:flex;flex-wrap:wrap;align-items:flex-start;gap:24px')}>
@@ -110,7 +113,7 @@ export function StepShell({ step, titles, onBack, onClose, error, summary, actio
       <div style={S('flex:0 0 auto;padding:0 20px 14px')}>
         <div style={S('display:flex;align-items:center;gap:12px;min-height:44px')}>
           {(step > 0 || plain) && <button onClick={onBack} aria-label="Back" style={S(RING)}>{BACK}</button>}
-          <div style={S('flex:1 1 auto;min-width:0;font-size:13px;color:#5E6673')}>{plain ? '' : 'Step ' + (step + 1) + ' of ' + titles.length}</div>
+          <div style={S('flex:1 1 auto;min-width:0;font-size:13px;color:var(--sub,#5E6673)')}>{plain ? '' : 'Step ' + (step + 1) + ' of ' + titles.length}</div>
           {headerExtra}
           <button onClick={onClose} aria-label="Close" style={S(RING)}>{CLOSE}</button>
         </div>
@@ -142,13 +145,13 @@ function Matches({ query, pickedId, onPick }: { query: string; pickedId: string 
     return () => { live = false; clearTimeout(t); };
   }, [q, pickedId]);
   if (!q || pickedId) return null;
-  if (!hits.length) return doneFor !== q ? null : <div style={S('font-size:13px;color:#5E6673')}>No existing client with that name. Tap Continue to add {q} as a new client.</div>;
+  if (!hits.length) return doneFor !== q ? null : <div style={S('font-size:13px;color:var(--sub,#5E6673)')}>No existing client with that name. Tap Continue to add {q} as a new client.</div>;
   return (
     <div role="listbox" aria-label="Matching clients" style={S('display:flex;flex-direction:column')}>
       {hits.map((h) => (
         <button key={h.id} role="option" aria-selected="false" onClick={() => onPick(h)} style={S(ROW(false))}>
           <Avatar name={h.name} size="lg" />
-          <span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{h.name}</span>{!!h.sub && <span style={S('display:block;font-size:13px;color:#5E6673;overflow:hidden;text-overflow:ellipsis;white-space:nowrap')}>{h.sub}</span>}</span>
+          <span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{h.name}</span>{!!h.sub && <span style={S('display:block;font-size:13px;color:var(--sub,#5E6673);overflow:hidden;text-overflow:ellipsis;white-space:nowrap')}>{h.sub}</span>}</span>
         </button>
       ))}
     </div>
@@ -160,7 +163,7 @@ let recentCache: { at: number; list: Recent[] } | null = null;
 
 const rowBody = (name: string, phone: string | undefined, tick: boolean) => (<>
   <Avatar name={name} size="lg" />
-  <span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{name}</span>{!!phone && <span style={S('display:block;font-size:13px;color:#5E6673;overflow:hidden;text-overflow:ellipsis;white-space:nowrap')}>{phone}</span>}</span>
+  <span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{name}</span>{!!phone && <span style={S('display:block;font-size:13px;color:var(--sub,#5E6673);overflow:hidden;text-overflow:ellipsis;white-space:nowrap')}>{phone}</span>}</span>
   {tick && TICK}
 </>);
 
@@ -211,8 +214,8 @@ export function PeopleStep({ team, selected, onPick, offers, any, solid, many, n
             {m.id === 'any'
               ? <Avatar name="" size="lg" icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3A2BB5" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="8.5" r="3.5" /><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5" /><path d="M16 5.2a3.4 3.4 0 0 1 0 6.6M18.5 14.8c1.6.8 2.6 2.4 3 5.2" /></svg>} />
               : <Avatar name={m.name} photo={m.photo} size="lg" />}
-            <span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{m.name}</span><span style={S('display:block;font-size:13px;color:' + (solid && on ? '#C4C9D2' : '#5E6673'))}>{off ? (m.id === 'any' ? 'Nobody can do all of these in one visit' : many ? 'Does not offer one or more of the selected services' : 'Does not offer this service') : m.role || 'Team member'}</span></span>
-            {on && (solid ? TICK_ON : TICK)}
+            <span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{m.name}</span><span style={S('display:block;font-size:13px;color:var(--sub,#5E6673)')}>{off ? (m.id === 'any' ? 'Nobody can do all of these in one visit' : many ? 'Does not offer one or more of the selected services' : 'Does not offer this service') : m.role || 'Team member'}</span></span>
+            {on && TICK}
           </button>
         );
       })}
@@ -227,7 +230,7 @@ export function Tiles<T extends string | number>({ options, value, onPick, label
       {options.map(([v, l]) => {
         const on = value === v;
         return (
-          <button key={String(v)} onClick={() => onPick(v)} aria-pressed={on} style={S('position:relative;aspect-ratio:1.15;box-sizing:border-box;padding:14px;border-radius:16px;display:flex;align-items:flex-end;text-align:left;font:inherit;font-size:20px;font-weight:600;letter-spacing:-0.02em;color:#0E1116;cursor:pointer;border:1px solid ' + (on ? '#0E1116' : '#E6E8EC') + ';background:' + (on ? '#F4F5F7' : '#FFFFFF') + (on ? ';box-shadow:inset 0 0 0 1px #0E1116' : ''))}>
+          <button key={String(v)} onClick={() => onPick(v)} aria-pressed={on} style={S('position:relative;aspect-ratio:1.15;box-sizing:border-box;padding:14px;border-radius:16px;display:flex;align-items:flex-end;text-align:left;font:inherit;font-size:20px;font-weight:600;letter-spacing:-0.02em;cursor:pointer;transition:background-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease);border:1px solid ' + (on ? '#0E1116' : '#E6E8EC') + ';background:' + (on ? '#0E1116' : '#FFFFFF') + ';color:' + (on ? '#FFFFFF' : '#0E1116'))}>
             <span style={S('overflow-wrap:anywhere')}>{l}</span>
             {on && <span style={S('position:absolute;top:12px;right:12px;display:flex')}>{TICK}</span>}
           </button>
@@ -244,7 +247,7 @@ export function DayTimeStep({ days, day, onDay, slots, why, time, onTime }: {
   return (<>
     <DayStrip days={days} selected={day} onPick={onDay} />
     <TimeGrid times={slots.map((min) => ({ min, ok: !why(min) }))} selected={time} onPick={onTime} cols="repeat(3,minmax(0,1fr))" />
-    {!slots.length && <div style={S('font-size:14px;color:#5E6673')}>No times to show for this day.</div>}
+    {!slots.length && <div style={S('font-size:14px;color:var(--sub,#5E6673)')}>No times to show for this day.</div>}
   </>);
 }
 
@@ -256,7 +259,7 @@ export function ClientCard({ name, existing, onChange }: { name: string; existin
       <Avatar name={name.trim()} size="xl" />
       <div style={S('flex:1 1 auto;min-width:0')}>
         <div style={S('font-size:20px;font-weight:600;letter-spacing:-0.02em;line-height:1.2;overflow-wrap:anywhere')}>{name.trim()}</div>
-        <div style={S('margin-top:2px;font-size:13px;color:#5E6673')}>{existing ? 'Existing client' : 'New client'}</div>
+        <div style={S('margin-top:2px;font-size:13px;color:var(--sub,#5E6673)')}>{existing ? 'Existing client' : 'New client'}</div>
       </div>
       {onChange && <button onClick={onChange} style={S('flex:0 0 auto;height:36px;padding:0 14px;border:1px solid #E6E8EC;border-radius:999px;background:#FFFFFF;font:inherit;font-size:13px;font-weight:500;cursor:pointer')}>Change</button>}
     </div>

@@ -43,7 +43,7 @@ export function AddFlow({ c }: { c: WaitlistCtl }) {
           { icon: ICONS.day, text: DAY_PREFS.find((d) => d[0] === a.dayPref)?.[1] ?? 'Any day', step: at('days') },
           { icon: ICONS.time, text: WINDOWS.find((w) => w[0] === a.win)?.[1] ?? 'Any time', step: at('time') },
         ]} />
-        <p style={S('margin:0;font-size:13px;color:#5E6673')}>We will suggest times as they open up.</p>
+        <p style={S('margin:0;font-size:13px;color:var(--sub,#5E6673)')}>We will suggest times as they open up.</p>
       </>)}
     </StepShell>
   );
@@ -69,7 +69,7 @@ export function EntryPage({ c, r }: { c: WaitlistCtl; r: WlRow }) {
           <h2 style={S('margin:0;font-size:26px;line-height:1.15;font-weight:600;letter-spacing:-0.03em;overflow-wrap:anywhere')}>{r.service.split(',')[0]}</h2>
           <div style={S('display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px')}>
             <Chip tone={STATUS[r.status]}>{r.status}</Chip>
-            <span style={S('font-size:13px;color:#5E6673')}>{r.meta}</span>
+            <span style={S('font-size:13px;color:var(--sub,#5E6673)')}>{r.meta}</span>
             {!!c.notice && <Notice>{c.notice}</Notice>}
           </div>
         </div>

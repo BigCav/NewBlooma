@@ -70,7 +70,7 @@ export function TeamFlow({ c }: { c: TeamCtl }) {
         {kind === 'details' && (<>
           <div style={S('display:flex;align-items:center;gap:16px')}>
             <Avatar name={d.name} photo={cur?.photo} size="xxl" />
-            {isNew ? <span style={S('font-size:13px;color:#5E6673')}>Save the team member first, then add a photo.</span> : (
+            {isNew ? <span style={S('font-size:13px;color:var(--sub,#5E6673)')}>Save the team member first, then add a photo.</span> : (
               <div style={S('display:flex;flex-wrap:wrap;gap:8px')}>
                 <label style={S(PILL)}>
                   {c.photoBusy ? 'Uploading…' : cur?.photo ? 'Change photo' : 'Add photo'}
@@ -88,14 +88,14 @@ export function TeamFlow({ c }: { c: TeamCtl }) {
         </>)}
 
         {kind === 'services' && (<>
-          <p style={S('margin:0;font-size:13px;color:#5E6673')}>Clients can book {isNew ? 'them' : first} for services in these categories.</p>
+          <p style={S('margin:0;font-size:13px;color:var(--sub,#5E6673)')}>Clients can book {isNew ? 'them' : first} for services in these categories.</p>
           <div role="group" aria-label="Services they offer" style={S('display:flex;flex-direction:column')}>
             {c.cats.map((x) => { const on = d.cats.includes(x); return (
               <button key={x} type="button" onClick={() => c.flip('cats', x)} aria-pressed={on} style={S(ROW(on))}>
                 <span style={S('flex:1 1 auto;min-width:0;font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{x}</span>{on && TICK}
               </button>
             ); })}
-            {!c.cats.length && <span style={S('color:#5E6673;font-size:13px')}>Add a service category first.</span>}
+            {!c.cats.length && <span style={S('color:var(--sub,#5E6673);font-size:13px')}>Add a service category first.</span>}
           </div>
         </>)}
 
@@ -110,16 +110,16 @@ export function TeamFlow({ c }: { c: TeamCtl }) {
         )}
 
         {kind === 'hours' && (<>
-          {days.length === 0 && <p style={S('margin:0;font-size:13px;color:#5E6673')}>No working days chosen, so there are no hours to set.</p>}
+          {days.length === 0 && <p style={S('margin:0;font-size:13px;color:var(--sub,#5E6673)')}>No working days chosen, so there are no hours to set.</p>}
           {days.length > 0 && (<>
             <Tiles label="Quick shift for every day" options={SHIFTS.map((s) => [s.id, s.label] as const)} value={d.shift} onPick={(v) => c.pickShift(v)} />
             <div style={S('display:flex;flex-direction:column;gap:10px;margin-top:6px')}>
               <span style={S('font-size:14px;font-weight:600')}>Hours each day</span>
               {days.map((day) => (
                 <div key={day} style={S('display:flex;align-items:center;gap:8px')}>
-                  <span style={S('flex:0 0 44px;font-size:13px;color:#5E6673')}>{DAYS[day]}</span>
+                  <span style={S('flex:0 0 44px;font-size:13px;color:var(--sub,#5E6673)')}>{DAYS[day]}</span>
                   <input type="time" aria-label={DAY_FULL[day] + ' starts'} value={d.times[day][0]} onChange={(e) => c.setTime(day, 0, e.target.value)} style={TIME_IN} />
-                  <span style={S('color:#5E6673')}>to</span>
+                  <span style={S('color:var(--sub,#5E6673)')}>to</span>
                   <input type="time" aria-label={DAY_FULL[day] + ' finishes'} value={d.times[day][1]} onChange={(e) => c.setTime(day, 1, e.target.value)} style={TIME_IN} />
                 </div>
               ))}
@@ -128,7 +128,7 @@ export function TeamFlow({ c }: { c: TeamCtl }) {
         </>)}
 
         {kind === 'online' && (<>
-          <p style={S('margin:0;font-size:13px;color:#5E6673')}>Clients can choose them when booking. Hidden team members can still be booked by you.</p>
+          <p style={S('margin:0;font-size:13px;color:var(--sub,#5E6673)')}>Clients can choose them when booking. Hidden team members can still be booked by you.</p>
           <Tiles label="Online booking" options={[['yes', 'Bookable online'], ['no', 'Hidden']] as const} value={d.online ? 'yes' : 'no'} onPick={(v) => c.setDraft('online', v === 'yes')} />
         </>)}
 
@@ -138,7 +138,7 @@ export function TeamFlow({ c }: { c: TeamCtl }) {
             <Avatar name={d.name} photo={cur?.photo} size="xxl" />
             <div style={S('flex:1 1 auto;min-width:0')}>
               <div style={S('font-size:22px;line-height:1.15;font-weight:600;letter-spacing:-0.03em;overflow-wrap:anywhere')}>{d.name.trim() || 'Name'}{cur?.isOwner && <OwnerStar />}</div>
-              <div style={S('margin-top:4px;font-size:14px;color:#5E6673;overflow-wrap:anywhere')}>{d.role.trim() || 'No role'}</div>
+              <div style={S('margin-top:4px;font-size:14px;color:var(--sub,#5E6673);overflow-wrap:anywhere')}>{d.role.trim() || 'No role'}</div>
             </div>
           </section>
           <DetailRows go={jump} rows={[

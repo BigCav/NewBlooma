@@ -84,7 +84,7 @@ function CheckoutSteps({ who, methods, co, setCo, cfg, lines, gross, onCharge, b
 
   if (editing && edit) return (
     <StepShell plain step={0} titles={['Edit services']} onBack={() => { setError(''); setEditing(false); }} onClose={onClose} error={error}
-      summary={<div style={S('display:flex;justify-content:space-between;align-items:baseline;gap:12px')}><span style={S('color:#5E6673;font-size:14px')}>{plural(lines.length, 'service')}</span><span style={S('font-size:20px;font-weight:600;letter-spacing:-0.02em')}>{dollars(gross)}</span></div>}
+      summary={<div style={S('display:flex;justify-content:space-between;align-items:baseline;gap:12px')}><span style={S('color:var(--sub,#5E6673);font-size:14px')}>{plural(lines.length, 'service')}</span><span style={S('font-size:20px;font-weight:600;letter-spacing:-0.02em')}>{dollars(gross)}</span></div>}
       actions={[{ label: 'Done', onClick: () => { setError(''); setEditing(false); } }]}>
       <Note>This only changes what is charged. The booking and its time stay as they were.</Note>
       <ServicePicker lock={edit.lock} services={edit.services} selected={edit.selected} initialCat={edit.initialCat} chipHeight={44} onPick={edit.onPick} />
@@ -103,7 +103,7 @@ function CheckoutSteps({ who, methods, co, setCo, cfg, lines, gross, onCharge, b
     const stepBtn = (dis: boolean) => 'flex:0 0 auto;width:40px;height:40px;padding:0;border-radius:999px;border:1px solid #E6E8EC;background:#FFFFFF;font:inherit;font-size:20px;line-height:1;color:#0E1116;cursor:pointer' + dim(dis);
     return (
       <StepShell plain step={0} titles={['Add products']} onBack={discard} onClose={onClose} error={error}
-        summary={<div style={S('display:flex;justify-content:space-between;align-items:baseline;gap:12px')}><span style={S('color:#5E6673;font-size:14px')}>{plural(count, 'product')}</span><span style={S('font-size:20px;font-weight:600;letter-spacing:-0.02em')}>{dollars(prodTotal)}</span></div>}
+        summary={<div style={S('display:flex;justify-content:space-between;align-items:baseline;gap:12px')}><span style={S('color:var(--sub,#5E6673);font-size:14px')}>{plural(count, 'product')}</span><span style={S('font-size:20px;font-weight:600;letter-spacing:-0.02em')}>{dollars(prodTotal)}</span></div>}
         actions={[{ label: 'Done', onClick: close }]}>
         <Note>Products are charged with the visit and come off your stock when it is paid.</Note>
         <input aria-label="Search products" value={find} onChange={(e) => setFind(e.target.value)} placeholder="Search products" style={S(INPUT)} />
@@ -112,10 +112,10 @@ function CheckoutSteps({ who, methods, co, setCo, cfg, lines, gross, onCharge, b
         {shown.map((p) => {
           const n = retail.qty[p.id] ?? 0, out = p.stock < 1;
           return (
-            <div key={p.id} style={S('display:flex;align-items:center;gap:12px;box-sizing:border-box;min-height:56px;padding:10px 16px;border-radius:16px;opacity:' + (out ? 0.55 : 1) + ';border:1px solid ' + (n > 0 ? '#0E1116' : '#E6E8EC') + ';background:' + (n > 0 ? '#F4F5F7' : '#FFFFFF') + (n > 0 ? ';box-shadow:inset 0 0 0 1px #0E1116' : ''))}>
+            <div key={p.id} style={S('display:flex;align-items:center;gap:12px;box-sizing:border-box;min-height:56px;padding:10px 16px;border-radius:16px;opacity:' + (out ? 0.55 : 1) + ';border:1px solid ' + (n > 0 ? '#0E1116' : '#E6E8EC') + ';background:' + (n > 0 ? '#0E1116' : '#FFFFFF') + ';color:' + (n > 0 ? '#FFFFFF' : '#0E1116') + ';--sub:' + (n > 0 ? '#C9CED6' : '#5E6673') + ';transition:background-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease)')}>
               <span style={S('flex:1 1 auto;min-width:0')}>
                 <span style={S('display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{p.name}</span>
-                <span style={S('display:block;font-size:13px;color:#5E6673')}>{(p.brand ? p.brand + ', ' : '') + dollars(p.priceCents) + ', ' + (out ? 'out of stock' : p.stock + ' in stock')}</span>
+                <span style={S('display:block;font-size:13px;color:var(--sub,#5E6673)')}>{(p.brand ? p.brand + ', ' : '') + dollars(p.priceCents) + ', ' + (out ? 'out of stock' : p.stock + ' in stock')}</span>
               </span>
               {n > 0 ? (
                 <span style={S('flex:0 0 auto;display:flex;align-items:center;gap:10px')}>
@@ -155,7 +155,7 @@ function CheckoutSteps({ who, methods, co, setCo, cfg, lines, gross, onCharge, b
         : kind === 'cash' ? { label: busy ? 'Saving…' : 'Confirm sale', onClick: onCharge, disabled: busy || !cashReady }
         : { label: 'Continue', onClick: () => { if (!canNext) { setError('Enter the gift card code.'); return; } forward(); }, grey: !canNext },
       ]}>
-      {!pg && <p style={S('margin:0;color:#5E6673;font-size:14px;overflow-wrap:anywhere')}>{who}</p>}
+      {!pg && <p style={S('margin:0;color:var(--sub,#5E6673);font-size:14px;overflow-wrap:anywhere')}>{who}</p>}
       {kind === 'method' && (<>
         <Tiles label="Payment method" options={methods} value={co.method} onPick={(m) => setCo({ ...co, method: m })} />
         {co.method === 'gift_card' && <Field label="Gift card code" htmlFor="co-code"><input id="co-code" type="text" value={co.code} onChange={(e) => setCo({ ...co, code: e.target.value })} placeholder="Code" style={FIELD_IN} /></Field>}
@@ -178,7 +178,7 @@ function CheckoutSteps({ who, methods, co, setCo, cfg, lines, gross, onCharge, b
           {lines.map((v) => (
             <div key={v.key} style={S('display:flex;align-items:center;gap:12px')}>
               <span style={S('flex:0 0 4px;align-self:stretch;border-radius:999px;background:#B9AEFB')} />
-              <span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{v.name}</span>{!!v.sub && <span style={S('display:block;font-size:13px;color:#5E6673')}>{v.sub}</span>}</span>
+              <span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{v.name}</span>{!!v.sub && <span style={S('display:block;font-size:13px;color:var(--sub,#5E6673)')}>{v.sub}</span>}</span>
               <span style={S('flex:0 0 auto;font-size:15px;font-weight:500')}>{packLines.includes(v) ? 'Package' : dollars(v.cents)}</span>
             </div>
           ))}
@@ -189,8 +189,8 @@ function CheckoutSteps({ who, methods, co, setCo, cfg, lines, gross, onCharge, b
             <div role="group" aria-label="Packages" style={S('display:flex;flex-direction:column')}>
               {packs.list.map((x) => { const on = packs.chosen.includes(x.id); return (
                 <button key={x.id} onClick={() => packs.onToggle(x.id)} aria-pressed={on} style={S(ROW(on))}>
-                  <span style={S('flex:1 1 auto;min-width:0;text-align:left')}><span style={S('display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{x.name}</span><span style={S('display:block;font-size:13px;color:#5E6673')}>{plural(x.left, 'visit') + ' left'}</span></span>
-                  <span style={S('flex:0 0 auto;font-size:14px;color:#5E6673')}>{on ? 'Using' : 'Use'}</span>
+                  <span style={S('flex:1 1 auto;min-width:0;text-align:left')}><span style={S('display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{x.name}</span><span style={S('display:block;font-size:13px;color:var(--sub,#5E6673)')}>{plural(x.left, 'visit') + ' left'}</span></span>
+                  <span style={S('flex:0 0 auto;font-size:14px;color:var(--sub,#5E6673)')}>{on ? 'Using' : 'Use'}</span>
                   {on && TICK}
                 </button>
               ); })}
@@ -200,11 +200,11 @@ function CheckoutSteps({ who, methods, co, setCo, cfg, lines, gross, onCharge, b
         {retail && (
           <div style={S('display:flex;flex-direction:column;gap:10px')}>
             <div style={S('display:flex;align-items:center;justify-content:space-between')}><h3 style={S('margin:0;font-size:16px;font-weight:600;letter-spacing:-0.01em')}>Products</h3><button onClick={() => { setError(''); setBefore(retail ? { ...retail.qty } : {}); setShopping(true); }} style={S('border:0;background:transparent;font:inherit;font-size:14px;font-weight:500;text-decoration:underline;cursor:pointer;color:#0E1116')}>{prodLines.length ? 'Edit' : 'Add'}</button></div>
-            {!prodLines.length && <span style={S('font-size:13px;color:#5E6673')}>Sell retail items with this appointment.</span>}
+            {!prodLines.length && <span style={S('font-size:13px;color:var(--sub,#5E6673)')}>Sell retail items with this appointment.</span>}
             {prodLines.map((l) => (
               <div key={l.p.id} style={S('display:flex;align-items:center;gap:12px')}>
                 <span style={S('flex:0 0 4px;align-self:stretch;border-radius:999px;background:#9ED9C0')} />
-                <span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{l.p.name}</span><span style={S('display:block;font-size:13px;color:#5E6673')}>{l.n > 1 ? l.n + ' x ' + dollars(l.p.priceCents) : (l.p.brand || 'Retail')}</span></span>
+                <span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{l.p.name}</span><span style={S('display:block;font-size:13px;color:var(--sub,#5E6673)')}>{l.n > 1 ? l.n + ' x ' + dollars(l.p.priceCents) : (l.p.brand || 'Retail')}</span></span>
                 <span style={S('flex:0 0 auto;font-size:15px;font-weight:500')}>{dollars(l.cents)}</span>
               </div>
             ))}
@@ -212,13 +212,13 @@ function CheckoutSteps({ who, methods, co, setCo, cfg, lines, gross, onCharge, b
         )}
         <div className="sum-rows" style={S('padding:2px 16px;border:1px solid #E6E8EC;border-radius:24px')}>
           {([...(disc > 0 ? [['Discount', '-' + dollars(disc)]] : []), ...(tip ? [['Tip', dollars(tip)]] : []), [gst, dollars(taxAmt)]] as [string, string][]).map(([l, v]) => (
-            <div key={l} style={S('display:flex;justify-content:space-between;gap:12px;padding:13px 0;font-size:15px')}><span style={S('color:#5E6673')}>{l}</span><span style={S('font-weight:500;white-space:nowrap')}>{v}</span></div>
+            <div key={l} style={S('display:flex;justify-content:space-between;gap:12px;padding:13px 0;font-size:15px')}><span style={S('color:var(--sub,#5E6673)')}>{l}</span><span style={S('font-weight:500;white-space:nowrap')}>{v}</span></div>
           ))}
           <div style={S('display:flex;justify-content:space-between;gap:12px;padding:15px 0;font-size:18px;font-weight:600')}><span>Total</span><span>{dollars(total)}</span></div>
         </div>
       </>)}
       {kind === 'cash' && (<>
-        <div style={S('display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:16px;border:1px solid #E6E8EC;border-radius:24px')}><span style={S('color:#5E6673;font-size:14px')}>To pay</span><span style={S('font-size:26px;font-weight:600;letter-spacing:-0.02em')}>{dollars(total)}</span></div>
+        <div style={S('display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:16px;border:1px solid #E6E8EC;border-radius:24px')}><span style={S('color:var(--sub,#5E6673);font-size:14px')}>To pay</span><span style={S('font-size:26px;font-weight:600;letter-spacing:-0.02em')}>{dollars(total)}</span></div>
         <Tiles label="Cash received" options={[['exact', 'Exact'], ['partial', 'Partial']] as const} value={cashHow} onPick={(v) => setCashHow(v)} />
         {cashHow === 'partial' && (<>
           <Field label="Amount received" htmlFor="co-got"><input id="co-got" inputMode="decimal" value={got} onChange={(e) => setGot(decimalInput(e.target.value))} placeholder={'Cash received, ' + dollars(total)} style={FIELD_IN} /></Field>

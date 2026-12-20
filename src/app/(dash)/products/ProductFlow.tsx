@@ -45,13 +45,13 @@ function ProductView({ c }: { c: ProductsCtl }) {
           <div style={S(tile(c, s.cat, 56, 16, 17))}>{initialsOf(s.name)}</div>
           <div style={S('min-width:0')}>
             <h2 style={S('margin:0;font-size:26px;line-height:1.15;font-weight:600;letter-spacing:-0.03em;overflow-wrap:anywhere')}>{s.name}</h2>
-            {!!s.brand && <div style={S('margin-top:2px;font-size:14px;color:#5E6673;overflow-wrap:anywhere')}>{s.brand}</div>}
+            {!!s.brand && <div style={S('margin-top:2px;font-size:14px;color:var(--sub,#5E6673);overflow-wrap:anywhere')}>{s.brand}</div>}
           </div>
         </div>
       </div>
       <div style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:4px 20px 16px;display:flex;flex-direction:column;gap:14px')}>
         <div style={S('display:flex;flex-direction:column;gap:12px;box-sizing:border-box;padding:16px;border:1px solid #E6E8EC;border-radius:16px;background:#FAFAFB')}>
-          <div style={S('display:flex;align-items:baseline;justify-content:space-between;gap:12px')}><span style={S('color:#5E6673')}>In stock</span><span style={S('font-size:30px;line-height:1.1;font-weight:500;letter-spacing:-0.03em')}>{s.stock}</span></div>
+          <div style={S('display:flex;align-items:baseline;justify-content:space-between;gap:12px')}><span style={S('color:var(--sub,#5E6673)')}>In stock</span><span style={S('font-size:30px;line-height:1.1;font-weight:500;letter-spacing:-0.03em')}>{s.stock}</span></div>
           <div style={S('height:8px;border-radius:999px;background:#EEF0F3;overflow:hidden')}><div style={S('height:100%;border-radius:999px;background:' + STATUS[s.status].bar + ';width:' + fill + '%')} /></div>
           {c.canEdit && <div style={S('display:flex;align-items:center;justify-content:space-between;gap:12px')}>
             <span style={S('font-size:14px;font-weight:500')}>Adjust stock</span>
@@ -88,7 +88,7 @@ function Restock({ c }: { c: ProductsCtl }) {
   return (
     <StepShell step={0} plain titles={['Restock']} onBack={c.cancel} onClose={c.cancel} error={c.error}
       actions={[{ label: 'Add stock', onClick: add, disabled: c.busy }]}>
-      <p style={S('margin:0;font-size:13px;color:#5E6673;overflow-wrap:anywhere')}>{s.name}{s.brand ? ', ' + s.brand : ''}</p>
+      <p style={S('margin:0;font-size:13px;color:var(--sub,#5E6673);overflow-wrap:anywhere')}>{s.name}{s.brand ? ', ' + s.brand : ''}</p>
       <Tiles label="Units to add" options={[...QTYS.map((q) => [q, '+' + q] as const), ['custom', 'Custom'] as const]} value={isCustom ? 'custom' : c.qty}
         onPick={(v) => { c.setError(''); if (v === 'custom') { setCustom(true); setCtext(QTYS.includes(c.qty) ? '' : String(c.qty || '')); if (QTYS.includes(c.qty)) c.setQty(0); } else { setCustom(false); c.setQty(v as number); } }} />
       {isCustom && (
@@ -142,7 +142,7 @@ function ProductForm({ c }: { c: ProductsCtl }) {
       bar={kind === 'summary' ? summaryBar : undefined}>
       <div style={S('display:flex;flex-direction:column;gap:14px')}>
         {kind === 'details' && (<>
-          {!isNew && !!s && <p style={S('margin:0;font-size:13px;color:#5E6673')}>SKU {s.sku}</p>}
+          {!isNew && !!s && <p style={S('margin:0;font-size:13px;color:var(--sub,#5E6673)')}>SKU {s.sku}</p>}
           <Field label="Name" htmlFor="pr-name"><input id="pr-name" type="text" value={d.name} onChange={(e) => set('name', e.target.value)} placeholder="Product name" style={FIELD_IN} /></Field>
           <Field label="Brand (optional)" htmlFor="pr-brand"><input id="pr-brand" type="text" value={d.brand} onChange={(e) => set('brand', e.target.value)} placeholder="Brand" style={FIELD_IN} /></Field>
         </>)}
@@ -159,19 +159,19 @@ function ProductForm({ c }: { c: ProductsCtl }) {
 
         {kind === 'price' && (
           <Field label="Price" htmlFor="pr-price">
-            <span style={S('display:flex;align-items:center;gap:6px;margin-top:2px;font-size:16px')}><span style={S('color:#5E6673')}>$</span><input id="pr-price" type="text" inputMode="decimal" value={d.price} onChange={(e) => set('price', decimalInput(e.target.value))} placeholder="0" style={BARE} /></span>
+            <span style={S('display:flex;align-items:center;gap:6px;margin-top:2px;font-size:16px')}><span style={S('color:var(--sub,#5E6673)')}>$</span><input id="pr-price" type="text" inputMode="decimal" value={d.price} onChange={(e) => set('price', decimalInput(e.target.value))} placeholder="0" style={BARE} /></span>
           </Field>
         )}
 
         {kind === 'stock' && (<>
           <Field label="Starting stock (units)" htmlFor="pr-stock"><input id="pr-stock" type="text" inputMode="numeric" value={d.stock} onChange={(e) => set('stock', digitsInput(e.target.value))} placeholder="0" style={FIELD_IN} /></Field>
           <Field label="Reorder at (units)" htmlFor="pr-reorder"><input id="pr-reorder" type="text" inputMode="numeric" value={d.reorder} onChange={(e) => set('reorder', digitsInput(e.target.value))} placeholder="6" style={FIELD_IN} /></Field>
-          <p style={S('margin:0;font-size:13px;color:#5E6673')}>It shows as low stock once the count reaches the reorder level.</p>
+          <p style={S('margin:0;font-size:13px;color:var(--sub,#5E6673)')}>It shows as low stock once the count reaches the reorder level.</p>
         </>)}
 
         {kind === 'reorder' && (<>
           <Field label="Reorder at (units)" htmlFor="pr-reorder"><input id="pr-reorder" type="text" inputMode="numeric" value={d.reorder} onChange={(e) => set('reorder', digitsInput(e.target.value))} placeholder="0" style={FIELD_IN} /></Field>
-          <p style={S('margin:0;font-size:13px;color:#5E6673')}>It shows as low stock once the count reaches the reorder level.</p>
+          <p style={S('margin:0;font-size:13px;color:var(--sub,#5E6673)')}>It shows as low stock once the count reaches the reorder level.</p>
         </>)}
 
         {kind === 'summary' && (<>
@@ -179,7 +179,7 @@ function ProductForm({ c }: { c: ProductsCtl }) {
             <div style={S(tile(c, d.cat, 48, 14, 15))}>{initialsOf(d.name.trim() || '?')}</div>
             <div style={S('flex:1 1 auto;min-width:0')}>
               <div style={S('font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{d.name.trim() || 'Product name'}</div>
-              <div style={S('font-size:13px;color:#5E6673;overflow-wrap:anywhere')}>{d.brand.trim() || 'No brand'}</div>
+              <div style={S('font-size:13px;color:var(--sub,#5E6673);overflow-wrap:anywhere')}>{d.brand.trim() || 'No brand'}</div>
             </div>
             <div style={S('flex:0 0 auto;font-size:15px;font-weight:600')}>{priceText}</div>
           </div>

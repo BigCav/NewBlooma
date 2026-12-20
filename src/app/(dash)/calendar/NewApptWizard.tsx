@@ -46,7 +46,7 @@ export function NewApptWizard({ c, props, onCancel }: { c: ReturnType<typeof use
   // The side card on a computer: who, what, with whom and when, then the total. On the summary the page lists it all, so only the total stays.
   const card = (<>
     {step < 4 && (<>
-      {plan.sel.length === 0 ? <p style={S('margin:0;color:#5E6673;font-size:14px')}>{typed ? 'No services yet. Pick them in the next step.' : 'Start with the client.'}</p> : (
+      {plan.sel.length === 0 ? <p style={S('margin:0;color:var(--sub,#5E6673);font-size:14px')}>{typed ? 'No services yet. Pick them in the next step.' : 'Start with the client.'}</p> : (
         <CardList>{plan.sel.map((v) => <CardItem key={v.id} name={v.name} sub={duration(v.dur)} price={dollars(v.priceCents)} />)}</CardList>
       )}
     </>)}
@@ -60,7 +60,7 @@ export function NewApptWizard({ c, props, onCancel }: { c: ReturnType<typeof use
   return (
     <PageFlow name="New appointment" card="This appointment">
     <StepShell card={card} step={shown.at} titles={shown.titles} onBack={back} onClose={shut} error={hasError ? error : ''}
-      summary={<>{nKept && step < 2 && <div style={S('display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500')}>{ico(ICONS.time)}{at}</div>}{step >= 1 && plan.sel.length > 0 ? <div style={S('display:flex;justify-content:space-between;align-items:baseline;gap:12px')}><span style={S('color:#5E6673;font-size:14px')}>{plural(plan.sel.length, 'service') + ', ' + duration(plan.mins)}</span><span style={S('font-size:20px;font-weight:600;letter-spacing:-0.02em')}>{dollars(plan.priceC)}</span></div> : null}</>}
+      summary={<>{nKept && step < 2 && <div style={S('display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500')}>{ico(ICONS.time)}{at}</div>}{step >= 1 && plan.sel.length > 0 ? <div style={S('display:flex;justify-content:space-between;align-items:baseline;gap:12px')}><span style={S('color:var(--sub,#5E6673);font-size:14px')}>{plural(plan.sel.length, 'service') + ', ' + duration(plan.mins)}</span><span style={S('font-size:20px;font-weight:600;letter-spacing:-0.02em')}>{dollars(plan.priceC)}</span></div> : null}</>}
       actions={[step === 4 ? { label: busy ? 'Adding…' : rep.every && !rep.ready ? 'Checking dates…' : n > 1 && rep.every ? 'Add ' + n + ' appointments' : 'Add appointment', onClick: () => createNew(rep.every ? rep.starts : []), disabled: busy || (!!rep.every && !rep.ready) } : { label: 'Continue', onClick: next, grey: !canNext }]}>
       {step === 0 && <ClientStep name={nf.client} clientId={nf.clientId} recent={props.recent ?? []} onChange={(name, id) => { setNf({ ...nf, client: name, clientId: id }); setError(''); }} />}
 
@@ -87,7 +87,7 @@ export function NewApptWizard({ c, props, onCancel }: { c: ReturnType<typeof use
           {plan.sel.map((v) => (
             <div key={v.id} style={S('display:flex;align-items:center;gap:12px')}>
               <span style={S('flex:0 0 4px;align-self:stretch;border-radius:999px;background:#B9AEFB')} />
-              <span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{v.name}</span><span style={S('display:block;font-size:13px;color:#5E6673')}>{duration(v.dur) + (nf.staff && !offered(v.id, nf.staff) ? ', with ' + firstName(staffName((offers[v.id] ?? [])[0] ?? ''), '') : '')}</span></span>
+              <span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{v.name}</span><span style={S('display:block;font-size:13px;color:var(--sub,#5E6673)')}>{duration(v.dur) + (nf.staff && !offered(v.id, nf.staff) ? ', with ' + firstName(staffName((offers[v.id] ?? [])[0] ?? ''), '') : '')}</span></span>
               <span style={S('flex:0 0 auto;font-size:15px;font-weight:500')}>{dollars(v.priceCents)}</span>
             </div>
           ))}
