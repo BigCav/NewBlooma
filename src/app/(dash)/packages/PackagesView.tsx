@@ -111,15 +111,12 @@ function PackageForm({ c }: { c: C }) {
   const autoName = svc && uses ? uses + ' x ' + svc.name : '';
   const [custom, setCustom] = useState(() => !['3', '5', '10'].includes(pf.uses));
   const set = (p: Partial<Form>) => { setPf({ ...pf, ...p }); c.setError(''); };
-  const next = () => {
-    const e = kind === 'service' && !pf.serviceId ? 'Choose a service.' : kind === 'visits' && (uses < 2 || uses > 100) ? 'Choose between 2 and 100 visits.' : kind === 'price' && price < 1 ? 'Enter a price above zero, like 200 or 199.50.' : '';
-    if (e) { c.setError(e); return; }
-    forward();
-  };
+  const ready = () => (kind === 'service' && !pf.serviceId ? 'Choose a service.' : kind === 'visits' && (uses < 2 || uses > 100) ? 'Choose between 2 and 100 visits.' : kind === 'price' && price < 1 ? 'Enter a price above zero, like 200 or 199.50.' : '');
+  const next = () => { const e = ready(); if (e) { c.setError(e); return; } forward(); };
   const validKey = pf.validDays === null ? 'none' : String(pf.validDays);
   return (
     <StepShell step={step} titles={kinds.map((k) => titles[k])} onBack={step === 0 || (editing && step === last) ? c.close : back} onClose={c.close} error={c.error}
-      actions={kind === 'summary' ? [{ label: c.busy ? 'Saving…' : editing ? 'Save changes' : 'Add package', onClick: c.save, disabled: c.busy }] : [{ label: 'Continue', onClick: next }]}>
+      actions={kind === 'summary' ? [{ label: c.busy ? 'Saving…' : editing ? 'Save changes' : 'Add package', onClick: c.save, disabled: c.busy }] : [{ label: 'Continue', onClick: next, grey: !!ready() }]}>
       {kind === 'service' && (
         <div role="group" aria-label="Service" style={S('display:flex;flex-direction:column')}>
           {c.services.map((x) => { const on = pf.serviceId === x.id; return (
@@ -172,14 +169,11 @@ function SellFlow({ c }: { c: C }) {
   const kind = kinds[step];
   const titles: Record<string, string> = { client: 'Select client', package: 'Select package', summary: 'Summary' };
   const pk = c.activeTypes.find((t) => t.id === sf.packageId) ?? null;
-  const next = () => {
-    const e = kind === 'client' && !sf.client.trim() ? "Add the client's name." : kind === 'package' && !sf.packageId ? 'Choose a package.' : '';
-    if (e) { c.setError(e); return; }
-    forward();
-  };
+  const ready = () => (kind === 'client' && !sf.client.trim() ? "Add the client's name." : kind === 'package' && !sf.packageId ? 'Choose a package.' : '');
+  const next = () => { const e = ready(); if (e) { c.setError(e); return; } forward(); };
   return (
     <StepShell step={step} titles={kinds.map((k) => titles[k])} onBack={back} onClose={c.close} error={c.error}
-      actions={kind === 'summary' ? [{ label: 'Continue to payment', onClick: c.sell, disabled: c.busy }] : [{ label: 'Continue', onClick: next }]}>
+      actions={kind === 'summary' ? [{ label: 'Continue to payment', onClick: c.sell, disabled: c.busy }] : [{ label: 'Continue', onClick: next, grey: !!ready() }]}>
       {kind === 'client' && <ClientStep name={sf.client} clientId={sf.clientId} recent={c.recent} onChange={(name, id) => { setSf({ ...sf, client: name, clientId: id }); c.setError(''); }} />}
       {kind === 'package' && (
         <div role="group" aria-label="Package" style={S('display:flex;flex-direction:column')}>

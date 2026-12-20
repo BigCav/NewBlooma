@@ -43,7 +43,7 @@ export function NewSaleFlow({ c }: { c: SalesCtl }) {
   return (
     <PageFlow name="New sale" card="This sale">
     <StepShell card={card} step={step} titles={kinds.map((k) => titles[k])} onBack={back} onClose={c.cancel} error={c.error}
-      actions={kind === 'summary' ? [] : [{ label: 'Continue', onClick: next }]}
+      actions={kind === 'summary' ? [] : [{ label: 'Continue', onClick: next, grey: !!ready() }]}
       bar={kind === 'summary' ? <button type="button" onClick={c.createSale} disabled={c.busy} style={S(BLACK + ';flex:0 0 auto;width:100%' + dim(c.busy))}>{c.busy ? 'Saving…' : 'Record sale'}</button> : undefined}>
       {kind === 'client' && <ClientStep name={nw.client} clientId={nw.clientId} recent={[]} onChange={(name, id) => { c.setNw({ ...nw, client: name, clientId: id }); c.setError(''); }} />}
 

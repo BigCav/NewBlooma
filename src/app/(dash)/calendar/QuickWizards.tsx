@@ -23,7 +23,7 @@ export function WalkInWizard({ c, props }: { c: C; props: Props }) {
   const next = () => { if (!canNext) { setError(step === 0 ? "Add the client's name." : step === 1 ? 'Choose a service.' : 'Choose a team member.'); return; } forward(); };
   return (
     <StepShell step={shown.at} titles={shown.titles} onBack={back} onClose={close} error={hasError ? error : ''}
-      actions={step === 3 ? [{ label: busy ? 'Adding…' : 'Add & check out', onClick: () => addWalkin(true), disabled: busy }, { label: 'Add to calendar', onClick: () => addWalkin(false), disabled: busy, secondary: true }] : [{ label: 'Continue', onClick: next, disabled: !canNext }]}>
+      actions={step === 3 ? [{ label: busy ? 'Adding…' : 'Add & check out', onClick: () => addWalkin(true), disabled: busy }, { label: 'Add to calendar', onClick: () => addWalkin(false), disabled: busy, secondary: true }] : [{ label: 'Continue', onClick: next, grey: !canNext }]}>
       {step === 0 && <ClientStep name={wi.name} clientId={wi.clientId} recent={props.recent ?? []} onChange={(name, id) => { setWi({ ...wi, name, clientId: id }); setError(''); }} />}
       {step === 1 && (
         <ServicePicker extras={false} lock={lockFor([])} services={services} selected={wi.svc ? [wi.svc] : []} initialCat={wiSvc?.cat || wi.cat || undefined} chipHeight={44} onCat={(cat) => setWi({ ...wi, cat })}
@@ -53,7 +53,7 @@ export function LateWizard({ c }: { c: C }) {
   const canNext = step === 0 ? !!lf.s : true;
   return (
     <StepShell step={shown.at} titles={shown.titles} onBack={back} onClose={close} error={hasError ? error : ''}
-      actions={[step === 2 ? { label: busy ? 'Moving…' : 'Move ' + (lateList.length || ''), onClick: saveLate, disabled: busy || !lateList.length } : { label: 'Continue', onClick: () => { if (!canNext) { setError('Choose a team member.'); return; } forward(); }, disabled: !canNext }]}>
+      actions={[step === 2 ? { label: busy ? 'Moving…' : 'Move ' + (lateList.length || ''), onClick: saveLate, disabled: busy || !lateList.length } : { label: 'Continue', onClick: () => { if (!canNext) { setError('Choose a team member.'); return; } forward(); }, grey: !canNext }]}>
       {step === 0 && (<>
         <Note>Moves everything not started for one person on {dayInfo(day).short}.</Note>
         <PeopleStep team={team} selected={lf.s} onPick={(id) => { setLf({ ...lf, s: id }); setError(''); }} />
@@ -84,7 +84,7 @@ export function BlockWizard({ c }: { c: C }) {
   const next = () => { if (!canNext) { setError(step === 0 ? 'Choose a team member.' : 'Choose a start time.'); return; } forward(); };
   return (
     <StepShell step={shown.at} titles={shown.titles} onBack={back} onClose={close} error={hasError ? error : ''}
-      actions={[step === 4 ? { label: busy ? 'Blocking…' : 'Block time', onClick: saveBlock, disabled: busy } : { label: 'Continue', onClick: next, disabled: !canNext }]}>
+      actions={[step === 4 ? { label: busy ? 'Blocking…' : 'Block time', onClick: saveBlock, disabled: busy } : { label: 'Continue', onClick: next, grey: !canNext }]}>
       {step === 0 && (<>
         <Note>Clients cannot book blocked time.</Note>
         <PeopleStep team={team} selected={bf.s} onPick={(id) => { setBf({ ...bf, s: id, start: null }); setError(''); }} />

@@ -60,7 +60,7 @@ export function ServiceFlow({ c }: { c: ServicesCtl }) {
 
   return (<>
     <StepShell step={step} titles={kinds.map((k) => titles[k])} onBack={back} onClose={() => c.setOpen(false)} error={error}
-      actions={!canEdit || kind === 'summary' ? [] : [{ label: 'Continue', onClick: next }]}
+      actions={!canEdit || kind === 'summary' ? [] : [{ label: 'Continue', onClick: next, grey: !!ready() }]}
       bar={kind === 'summary' && canEdit ? summaryBar : undefined}>
       <fieldset disabled={!canEdit} style={{ border: 0, padding: 0, margin: 0, minWidth: 0, ...S('display:flex;flex-direction:column;gap:14px') }}>
         {kind === 'details' && (<>

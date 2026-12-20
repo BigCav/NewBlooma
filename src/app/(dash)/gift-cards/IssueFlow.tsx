@@ -29,7 +29,7 @@ export function IssueFlow({ c, genCode }: { c: GiftCtl; genCode: () => string })
 
   return (
     <StepShell step={step} titles={kinds.map((k) => titles[k])} onBack={back} onClose={c.closeNew} error={c.error}
-      actions={kind === 'summary' ? [] : [{ label: 'Continue', onClick: next }]}
+      actions={kind === 'summary' ? [] : [{ label: 'Continue', onClick: next, grey: !!ready() }]}
       bar={kind === 'summary' ? <button type="button" onClick={c.issue} disabled={c.busy} style={S(BLACK + ';flex:0 0 auto;width:100%' + dim(c.busy))}>{c.busy ? 'Issuing…' : 'Issue gift card'}</button> : undefined}>
       {kind === 'amount' && (<>
         <Tiles label="Amount" options={[...PRESETS.map((p) => [String(p), dollars(p)] as const), ['custom', 'Custom'] as const]} value={isCustom ? 'custom' : valid ? String(cents) : null}

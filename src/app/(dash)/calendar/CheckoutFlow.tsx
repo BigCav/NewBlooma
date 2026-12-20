@@ -153,7 +153,7 @@ function CheckoutSteps({ who, methods, co, setCo, cfg, lines, gross, onCharge, b
       actions={[
         kind === 'summary' ? { label: busy ? 'Charging…' : total === 0 ? 'Complete visit' : 'Charge ' + dollars(total), onClick: cash ? forward : onCharge, disabled: busy }
         : kind === 'cash' ? { label: busy ? 'Saving…' : 'Confirm sale', onClick: onCharge, disabled: busy || !cashReady }
-        : { label: 'Continue', onClick: () => { if (!canNext) { setError('Enter the gift card code.'); return; } forward(); }, disabled: !canNext },
+        : { label: 'Continue', onClick: () => { if (!canNext) { setError('Enter the gift card code.'); return; } forward(); }, grey: !canNext },
       ]}>
       {!pg && <p style={S('margin:0;color:#5E6673;font-size:14px;overflow-wrap:anywhere')}>{who}</p>}
       {kind === 'method' && (<>

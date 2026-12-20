@@ -28,7 +28,7 @@ export function AddFlow({ c }: { c: WaitlistCtl }) {
   const close = () => { c.setMode('list'); c.setError(''); };
   return (
     <StepShell step={step} titles={kinds.map((k) => titles[k])} onBack={back} onClose={close} error={c.error}
-      actions={kind === 'summary' ? [] : [{ label: 'Continue', onClick: next }]}
+      actions={kind === 'summary' ? [] : [{ label: 'Continue', onClick: next, grey: !!ready() }]}
       bar={kind === 'summary' ? <button type="button" onClick={c.submitAdd} disabled={c.busy} style={S(BLACK + ';width:100%;flex:0 0 auto' + dim(c.busy))}>{c.busy ? 'Adding…' : 'Add to waitlist'}</button> : undefined}>
       {kind === 'client' && <ClientStep name={a.name} clientId={a.clientId} recent={[]} onChange={(name, id) => { c.setAdd({ ...a, name, clientId: id }); c.setError(''); }} />}
       {kind === 'service' && <ServicePicker extras={false} services={c.services} selected={a.svc ? [a.svc] : []} initialCat={svc?.cat} chipHeight={44} onPick={c.pickSvc} />}

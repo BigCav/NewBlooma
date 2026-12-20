@@ -64,7 +64,7 @@ export function TeamFlow({ c }: { c: TeamCtl }) {
   return (<>
     <PageFlow name={isNew ? 'New team member' : cur?.name ?? 'Team member'} sub={isNew ? undefined : cur?.role} card={isNew ? 'New team member' : 'This team member'}>
     <StepShell card={card} step={step} titles={kinds.map((k) => titles[k])} onBack={back} onClose={c.close} error={error}
-      actions={kind === 'summary' ? [] : [{ label: 'Continue', onClick: next }]}
+      actions={kind === 'summary' ? [] : [{ label: 'Continue', onClick: next, grey: !!ready() }]}
       bar={kind === 'summary' ? summaryBar : undefined}>
       <div style={S('display:flex;flex-direction:column;gap:14px')}>
         {kind === 'details' && (<>

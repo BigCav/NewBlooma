@@ -138,7 +138,7 @@ function ProductForm({ c }: { c: ProductsCtl }) {
 
   return (<>
     <StepShell step={step} titles={kinds.map((k) => titles[k])} onBack={back} onClose={c.cancel} error={c.error}
-      actions={kind === 'summary' ? [] : [{ label: 'Continue', onClick: next }]}
+      actions={kind === 'summary' ? [] : [{ label: 'Continue', onClick: next, grey: !!ready() }]}
       bar={kind === 'summary' ? summaryBar : undefined}>
       <div style={S('display:flex;flex-direction:column;gap:14px')}>
         {kind === 'details' && (<>

@@ -31,7 +31,7 @@ export function NewClientFlow({ c }: { c: ClientsCtl }) {
 
   return (
     <StepShell step={step} titles={kinds.map((k) => titles[k])} onBack={back} onClose={c.cancel} error={c.error}
-      actions={kind === 'summary' ? [] : [{ label: 'Continue', onClick: next }]}
+      actions={kind === 'summary' ? [] : [{ label: 'Continue', onClick: next, grey: !!ready() }]}
       bar={kind === 'summary' ? <button type="button" onClick={c.create} disabled={c.busy} style={S(BLACK + ';width:100%' + dim(c.busy))}>{c.busy ? 'Adding…' : 'Add client'}</button> : undefined}>
       <div style={S('display:flex;flex-direction:column;gap:14px')}>
         {kind === 'details' && (<>
