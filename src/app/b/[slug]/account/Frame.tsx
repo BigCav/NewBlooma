@@ -52,7 +52,7 @@ export function AcctFrame({ slug, salon, area, signedIn, action, children }: { s
     const root = document.querySelector('.acct-root');
     if (!root || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { router.back(); return; }
     root.classList.add('bk-close');
-    window.setTimeout(() => router.back(), 170);
+    window.setTimeout(() => router.back(), 250);
     // If the move is slow or does not happen, the page comes back rather than staying hidden.
     window.setTimeout(() => { root.classList.remove('bk-close'); leaving.current = false; }, 2500);
   };

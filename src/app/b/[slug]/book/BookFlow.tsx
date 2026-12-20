@@ -137,7 +137,7 @@ function Flow(p: Props) {
     const root = document.querySelector('.bk-root');
     if (!root || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { go(); return; }
     root.classList.add('bk-close');
-    window.setTimeout(go, 170);
+    window.setTimeout(go, 250);
     // If the move is slow or does not happen, the steps come back rather than staying hidden.
     window.setTimeout(() => { root.classList.remove('bk-close'); leaving.current = false; }, 2500);
   };

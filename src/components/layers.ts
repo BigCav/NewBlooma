@@ -8,7 +8,7 @@
 
 export const LIVE = '.m-drawer:not(.m-drawer-out)';
 const LAYER = '[data-layer]';
-export const GHOST_MS = 240; // a little over --t-base (0.2s), the length of every closing animation
+export const GHOST_MS = 300; // a little over --t-close (0.26s), the length of every closing animation
 
 type Opts = { wide: () => boolean; calm: () => boolean; path: () => string };
 
