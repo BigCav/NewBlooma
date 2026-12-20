@@ -1,7 +1,7 @@
 'use client';
 import { dayInfo, fmtMin } from '@/lib/cal';
 import { S } from './s';
-import { ServicePicker } from './pickers';
+import { ServicePicker, extrasFor } from './pickers';
 import { noteTone, spanText } from './calUi';
 import { RepeatDone, everyText, useRepeat } from './RepeatPick';
 import { BottomSheet } from '@/components/BottomSheet';
@@ -18,9 +18,9 @@ import type { Props } from './calUi';
 
 /** Not a step: its row in the summary opens a sheet. */
 const REPEAT = 9;
-const TITLES = ['Select client', 'Select services', 'Select team member', 'Select time', 'Summary'];
+const TITLES = ['Select client', 'Select services', 'Add an extra', 'Select team member', 'Select time', 'Summary'];
 
-/** Phone version of "New appointment": client, services (and extras), team member, time, then a summary like the booking view. */
+/** "New appointment": client, services, extras (a step of their own when a chosen service has any), team member, time, then a summary like the booking view. */
 export function NewApptWizard({ c, props, onCancel }: { c: ReturnType<typeof useCalendar>; props: Props; onCancel?: () => void }) {
   const { nLone, nKept, nf, setNf, setError, error, hasError, busy, close, createNew, nLock, nFirstSvc, nPickSvc, nOffers, nSlots, nWhy, days14, offered, offers, staffName, services, team, nPlan } = c;
   const typed = nf.client.trim();
@@ -30,56 +30,62 @@ export function NewApptWizard({ c, props, onCancel }: { c: ReturnType<typeof use
   const off = fixed ? 1 : 0;
   // Started by clicking an empty time: who and when are known, so those steps are left out, unless the services turn out not to fit there.
   const tight = nKept && plan.sel.length > 0 && ['late', 'busy', 'closed'].includes(nWhy(nf.time!));
-  const skip = [...(nLone || (nf.pre && nf.staff === nf.pre.staff) ? [2] : []), ...(nKept && !tight ? [3] : [])];
+  const hasExtras = extrasFor(services, nf.services).length > 0;
+  const skip = [...(hasExtras ? [] : [2]), ...(nLone || (nf.pre && nf.staff === nf.pre.staff) ? [3] : []), ...(nKept && !tight ? [4] : [])];
   const at = nf.pre ? dayInfo(nf.pre.day).short + ', ' + fmtMin(nf.pre.time) + (team.length > 1 ? ' with ' + firstName(staffName(nf.pre.staff), '') : '') : '';
-  const { step, go, jump, forward, back } = useSteps(4, () => setError(''), off, skip);
+  const { step, go, jump, forward, back } = useSteps(5, () => setError(''), off, skip);
   const shown = visible(TITLES, [...(fixed ? [0] : []), ...skip], step);
-  const canNext = step === 0 ? !!typed : step === 1 ? plan.sel.length > 0 : step === 2 ? !!nf.staff : step === 3 ? nf.time !== null && !nWhy(nf.time) : true;
-  const next = () => { if (!canNext) { setError(step === 0 ? "Add the client's name." : step === 1 ? 'Choose a service.' : step === 2 ? 'Choose a team member.' : 'Choose a time.'); return; } forward(); };
+  const canNext = step === 0 ? !!typed : step === 1 ? plan.sel.length > 0 : step === 3 ? !!nf.staff : step === 4 ? nf.time !== null && !nWhy(nf.time) : true;
+  const next = () => { if (!canNext) { setError(step === 0 ? "Add the client's name." : step === 1 ? 'Choose a service.' : step === 3 ? 'Choose a team member.' : 'Choose a time.'); return; } forward(); };
   const shut = onCancel ?? close;
   // Repeating: the same visit every few weeks, its separate bookings with other people included.
   const [pick, setPick] = useState(false);
   const start = nf.time ?? 0;
-  const rep = useRepeat([{ staffId: nf.staff, startMin: start, dur: plan.dur, gaps: plan.gaps }, ...plan.others.filter((o) => o.sid).map((o) => ({ staffId: o.sid!, startMin: start, dur: o.svc.dur, gaps: gapsOf([o.svc]) }))], nf.day, step === 4 && nf.time !== null);
+  const rep = useRepeat([{ staffId: nf.staff, startMin: start, dur: plan.dur, gaps: plan.gaps }, ...plan.others.filter((o) => o.sid).map((o) => ({ staffId: o.sid!, startMin: start, dur: o.svc.dur, gaps: gapsOf([o.svc]) }))], nf.day, step === 5 && nf.time !== null);
   const n = rep.starts.length + 1, waits = nf.time !== null ? waitsOf(start, plan.gaps) : [];
 
   // The side card on a computer: who, what, with whom and when, then the total. On the summary the page lists it all, so only the total stays.
   const card = (<>
-    {step < 4 && (<>
+    {step < 5 && (<>
       {plan.sel.length === 0 ? <p style={S('margin:0;color:var(--sub,#5E6673);font-size:14px')}>{typed ? 'No services picked yet.' : 'Start with the client.'}</p> : (
         <CardList>{plan.sel.map((v) => <CardItem key={v.id} name={v.name} sub={duration(v.dur)} price={dollars(v.priceCents)} />)}</CardList>
       )}
     </>)}
     <CardRows>
-      {step < 4 && !!typed && <CardRow label="Client">{typed}</CardRow>}
-      {step < 4 && !nLone && !!nf.staff && <CardRow label="With">{staffName(nf.staff)}</CardRow>}
-      {step < 4 && (nf.time !== null || !!nf.pre) && <CardRow label="When">{nf.time !== null ? dayInfo(nf.day).short + ', ' + fmtMin(nf.time) : at}</CardRow>}
+      {step < 5 && !!typed && <CardRow label="Client">{typed}</CardRow>}
+      {step < 5 && !nLone && !!nf.staff && <CardRow label="With">{staffName(nf.staff)}</CardRow>}
+      {step < 5 && (nf.time !== null || !!nf.pre) && <CardRow label="When">{nf.time !== null ? dayInfo(nf.day).short + ', ' + fmtMin(nf.time) : at}</CardRow>}
       <CardRow label={'Total' + (plan.sel.length ? ', ' + duration(plan.mins) : '')} big>{dollars(plan.priceC)}</CardRow>
     </CardRows>
   </>);
   return (
     <PageFlow name="New appointment" card="This appointment">
     <StepShell card={card} step={shown.at} titles={shown.titles} onBack={back} onClose={shut} error={hasError ? error : ''}
-      summary={<>{nKept && step < 2 && <div style={S('display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500')}>{ico(ICONS.time)}{at}</div>}{step >= 1 && plan.sel.length > 0 ? <div style={S('display:flex;justify-content:space-between;align-items:baseline;gap:12px')}><span style={S('color:var(--sub,#5E6673);font-size:14px')}>{plural(plan.sel.length, 'service') + ', ' + duration(plan.mins)}</span><span style={S('font-size:20px;font-weight:600;letter-spacing:-0.02em')}>{dollars(plan.priceC)}</span></div> : null}</>}
-      actions={[step === 4 ? { label: busy ? 'Adding…' : rep.every && !rep.ready ? 'Checking dates…' : n > 1 && rep.every ? 'Add ' + n + ' appointments' : 'Add appointment', onClick: () => createNew(rep.every ? rep.starts : []), disabled: busy || (!!rep.every && !rep.ready) } : { label: 'Continue', onClick: next, grey: !canNext }]}>
+      summary={<>{nKept && step < 3 && <div style={S('display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500')}>{ico(ICONS.time)}{at}</div>}{step >= 1 && plan.sel.length > 0 ? <div style={S('display:flex;justify-content:space-between;align-items:baseline;gap:12px')}><span style={S('color:var(--sub,#5E6673);font-size:14px')}>{plural(plan.sel.length, 'service') + ', ' + duration(plan.mins)}</span><span style={S('font-size:20px;font-weight:600;letter-spacing:-0.02em')}>{dollars(plan.priceC)}</span></div> : null}</>}
+      actions={[step === 5 ? { label: busy ? 'Adding…' : rep.every && !rep.ready ? 'Checking dates…' : n > 1 && rep.every ? 'Add ' + n + ' appointments' : 'Add appointment', onClick: () => createNew(rep.every ? rep.starts : []), disabled: busy || (!!rep.every && !rep.ready) } : { label: 'Continue', onClick: next, grey: !canNext }]}>
       {step === 0 && <ClientStep name={nf.client} clientId={nf.clientId} recent={props.recent ?? []} onChange={(name, id) => { setNf({ ...nf, client: name, clientId: id }); setError(''); }} />}
 
       {step === 1 && (
-        <ServicePicker lock={nLock} services={services} selected={nf.services} initialCat={nFirstSvc?.cat} chipHeight={44} onPick={nPickSvc} note={(x) => (nf.staff && !offered(x.id, nf.staff) ? ((offers[x.id] ?? [])[0] ? 'separate booking with ' + firstName(staffName(offers[x.id][0]), '') : 'no one offers this') : '')} />
+        <ServicePicker extras={false} lock={nLock} services={services} selected={nf.services} initialCat={nFirstSvc?.cat} chipHeight={44} onPick={nPickSvc} note={(x) => (nf.staff && !offered(x.id, nf.staff) ? ((offers[x.id] ?? [])[0] ? 'separate booking with ' + firstName(staffName(offers[x.id][0]), '') : 'no one offers this') : '')} />
       )}
 
-      {step === 2 && <PeopleStep team={team} selected={nf.staff} offers={nOffers} onPick={(id) => { setNf({ ...nf, staff: id, time: null }); setError(''); }} />}
+      {step === 2 && (<>
+        <p style={S('margin:0 0 4px;font-size:15px;line-height:1.45;color:#5E6673')}>Optional. Pick any the client would like, or Continue to skip.</p>
+        <ServicePicker onlyExtras services={services} selected={nf.services} onPick={nPickSvc} />
+      </>)}
 
-      {step === 3 && !!nf.pre && tight && <div role="status" style={S(noteTone('amber'))}>{at + ' is too short for ' + duration(plan.dur) + '. Pick another time.'}</div>}
-      {step === 3 && <DayTimeStep days={days14} day={nf.day} onDay={(d) => { setNf({ ...nf, day: d, time: null }); setError(''); }} slots={nSlots} why={nWhy} time={nf.time} onTime={(t) => { setNf({ ...nf, time: t }); setError(''); }} />}
+      {step === 3 && <PeopleStep team={team} selected={nf.staff} offers={nOffers} onPick={(id) => { setNf({ ...nf, staff: id, time: null }); setError(''); }} />}
 
-      {step === 4 && (<>
+      {step === 4 && !!nf.pre && tight && <div role="status" style={S(noteTone('amber'))}>{at + ' is too short for ' + duration(plan.dur) + '. Pick another time.'}</div>}
+      {step === 4 && <DayTimeStep days={days14} day={nf.day} onDay={(d) => { setNf({ ...nf, day: d, time: null }); setError(''); }} slots={nSlots} why={nWhy} time={nf.time} onTime={(t) => { setNf({ ...nf, time: t }); setError(''); }} />}
+
+      {step === 5 && (<>
         <ClientCard name={nf.client} existing={!!nf.clientId} onChange={fixed ? undefined : () => jump(0)} />
         <DetailRows go={(to) => (to === REPEAT ? setPick(true) : jump(to))} rows={[
-          { icon: ICONS.day, text: dayInfo(nf.day).full, step: 3 },
-          { icon: ICONS.time, text: nf.time !== null ? spanText(nf.time, nf.time + plan.dur) : '', step: 3 },
+          { icon: ICONS.day, text: dayInfo(nf.day).full, step: 4 },
+          { icon: ICONS.time, text: nf.time !== null ? spanText(nf.time, nf.time + plan.dur) : '', step: 4 },
           ...(waits.length ? [{ icon: ICONS.wait, text: 'Processing ' + waits.map((w) => spanText(w.s, w.e)).join(' and ') }] : []),
-          ...(nLone ? [] : [{ icon: ICONS.person, text: staffName(nf.staff), step: 2 }]),
+          ...(nLone ? [] : [{ icon: ICONS.person, text: staffName(nf.staff), step: 3 }]),
           { icon: ICONS.repeat, text: !rep.every ? 'Does not repeat' : everyText(rep.every) + ', ' + (rep.ready && n <= rep.rows.length ? n + ' of ' + (rep.rows.length + 1) + ' dates' : plural(rep.more + 1, 'appointment')), step: REPEAT },
         ]} />
         <div style={S('display:flex;flex-direction:column;gap:12px;padding:16px;border:1px solid #E6E8EC;border-radius:24px;background:#FFFFFF')}>
@@ -93,7 +99,7 @@ export function NewApptWizard({ c, props, onCancel }: { c: ReturnType<typeof use
           ))}
         </div>
       </>)}
-      {pick && step === 4 && (
+      {pick && step === 5 && (
         <BottomSheet label="Repeat" onClose={() => setPick(false)} z={7}>
           <div style={S('display:flex;align-items:center;justify-content:space-between;gap:12px')}><h2 style={S('margin:0;font-size:20px;font-weight:600;letter-spacing:-0.02em')}>Repeat</h2><button onClick={() => setPick(false)} aria-label="Close" style={S(RING)}>{CLOSE}</button></div>
           <RepeatDone r={rep} onDone={() => setPick(false)} />

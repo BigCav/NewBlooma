@@ -8,19 +8,25 @@ import { duration } from '@/lib/display';
 export { S };
 
 /* ---- ServicePicker (ServicePicker.dc.html) ---- */
-export function ServicePicker({ services, selected, onPick, onCat, initialCat, chipHeight = 44, note, lock, extras = true }: {
+/** The extras that go with at least one of the chosen services. */
+export const extrasFor = (services: CalService[], selected: string[]) => services.filter((x) => x.addon && (x.parents ?? []).some((pid) => selected.includes(pid)));
+
+export function ServicePicker({ services, selected, onPick, onCat, initialCat, chipHeight = 44, note, lock, extras = true, onlyExtras = false }: {
   services: CalService[]; selected: string[]; onPick: (id: string) => void; onCat?: (c: string) => void; initialCat?: string; chipHeight?: number; note?: (s: CalService) => string; lock?: (s: CalService) => string; extras?: boolean;
+  /** Only the extras, for a step of their own after the services, as in the client's booking steps. */
+  onlyExtras?: boolean;
 }) {
   // Add-ons are not listed with the main services. They appear under the list once a service they go with is chosen.
   const mains = services.filter((x) => !x.addon);
   const cats = Array.from(new Set(mains.map((x) => x.cat)));
-  const extraList = extras ? services.filter((x) => x.addon && (x.parents ?? []).some((pid) => selected.includes(pid))) : [];
+  const extraList = extras || onlyExtras ? extrasFor(services, selected) : [];
   const first = mains.find((x) => x.id === selected[0]);
   const [cat, setCat] = useState(initialCat || first?.cat || cats[0] || '');
   const h = chipHeight;
   const chip = (on: boolean) => filterChipCss(on, h >= 44);
   return (
     <div style={S("display:flex;flex-direction:column;gap:10px;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4;color:#0E1116")}>
+      {!onlyExtras && (<>
       <div role="group" aria-label="Service type" className="hscroll" style={S('display:flex;gap:8px;overflow-x:auto;flex:0 0 auto')}>
         {cats.map((c) => {
           const n = mains.filter((x) => x.cat === c && selected.includes(x.id)).length;
@@ -43,9 +49,10 @@ export function ServicePicker({ services, selected, onPick, onCat, initialCat, c
           );
         })}
       </div>
+      </>)}
       {extraList.length > 0 && (
-        <div role="group" aria-label="Extras" style={S('display:flex;flex-direction:column;gap:8px;margin-top:6px')}>
-          <span style={S('font-size:14px;font-weight:600')}>Add an extra</span>
+        <div role="group" aria-label="Extras" style={S('display:flex;flex-direction:column;gap:8px' + (onlyExtras ? '' : ';margin-top:6px'))}>
+          {!onlyExtras && <span style={S('font-size:14px;font-weight:600')}>Add an extra</span>}
           {extraList.map((x) => {
             const on = selected.includes(x.id);
             return (
