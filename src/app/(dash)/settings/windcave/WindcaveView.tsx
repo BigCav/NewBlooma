@@ -117,7 +117,7 @@ function Desktop({ c }: { c: C }) {
             <p style={S(NOTE)}>Keys you have saved stay hidden. Leave a key blank to keep it as it is.</p>
             {!!c.error && <FieldError>{c.error}</FieldError>}
             {!!c.notice && <Notice inline>{c.notice}</Notice>}
-            <button onClick={c.save} disabled={c.busy} style={S(BLACK + ';width:100%' + dim(c.busy))}>{c.busy ? 'Saving…' : 'Save payment settings'}</button>
+            <button onClick={c.save} disabled={c.busy} style={S(BLACK + ';flex:0 0 auto;width:100%' + dim(c.busy))}>{c.busy ? 'Saving…' : 'Save payment settings'}</button>
           </aside>
         </div>
       </div>

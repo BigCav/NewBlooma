@@ -1,5 +1,5 @@
 'use client';
-import { Avatar, BACK, BLACK, CHEV, Chip, Note, FIELD_IN, Field, FieldError, FilterChip, Notice, OUTLINE, PAGE, RING, ScreenHeader, StatCard, TILE, dim, Empty, PHONE_FRAME } from '@/components/ui';
+import { Avatar, BACK, BLACK, CHEV, Chip, Note, FIELD_IN, Field, FieldError, Notice, OUTLINE, PAGE, RING, ScreenHeader, StatCard, TILE, dim, Empty, PHONE_FRAME } from '@/components/ui';
 import { dollars } from '@/lib/format';
 import { ConfirmBox } from '@/components/ConfirmBox';
 import { useRouter } from 'next/navigation';
@@ -7,6 +7,7 @@ import { rootCls } from '@/components/drawer';
 import { useEffect, useState, useTransition } from 'react';
 import { MobileHeader, MobileTabs } from '@/components/Chrome';
 import { S } from '../calendar/pickers';
+import { Tabs } from '@/components/Tabs';
 import { deleteTimesheet, loadTimesheets, saveTimesheet, type SheetRow } from './actions';
 import { CELL, payTone, type PayRow } from './shared';
 import type { PayrollCtl } from './PayrollView';
@@ -76,9 +77,7 @@ export function PayrollMobile({ c, drawer, startId, onClose }: { c: PayrollCtl; 
       <MobileHeader title="Payroll" subtitle="Timesheets and commission" showSearch={false} />
       <main className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:0 20px 20px;display:flex;flex-direction:column;gap:14px')}>
         {tabs.length > 1 && (
-          <div role="group" aria-label="Payroll view" style={S('display:flex;gap:8px;flex:0 0 auto')}>
-            {tabs.map(([id, label]) => <FilterChip key={id} on={c.tab === id} phone onClick={() => c.setTab(id)}>{label}</FilterChip>)}
-          </div>
+          <Tabs tabs={tabs} value={c.tab} onChange={(k) => c.setTab(k)} m label="Payroll view" />
         )}
         <div role="group" aria-label="Pay period" style={S('box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;padding:8px;display:flex;align-items:center;gap:8px;border-radius:999px')}>
           <button onClick={() => c.go(c.w + 1)} disabled={c.w >= 104} aria-label="Previous week" style={S('flex:0 0 44px;width:44px;height:44px;border-radius:999px;border:0;background:#F4F5F7;font-size:20px;color:' + (c.w >= 104 ? '#C4C9D2' : '#0E1116'))}>‹</button>

@@ -1,7 +1,8 @@
 'use client';
 import { PageHeader } from '@/components/Chrome';
+import { Tabs } from '@/components/Tabs';
 import { S } from '../calendar/pickers';
-import { Avatar, Chip, Note, FieldError, FilterChip, Notice, RING_SM, Stat, Empty, STAT_ROW } from '@/components/ui';
+import { Avatar, Chip, Note, FieldError, Notice, RING_SM, Stat, Empty, STAT_ROW } from '@/components/ui';
 import { dollars } from '@/lib/format';
 import { CELL, payTone, type PayRow } from './shared';
 import type { PayrollCtl } from './PayrollView';
@@ -30,9 +31,7 @@ export function PayrollDesk({ c, onOpen }: { c: PayrollCtl; onOpen: (id: string)
     {!!c.notice && <Notice>{c.notice}</Notice>}
     {!!c.error && <FieldError>{c.error}</FieldError>}
     <div style={S('display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px')}>
-      <div role="group" aria-label="Payroll view" style={S('display:flex;gap:8px')}>
-        {tabs.map(([id, label]) => <FilterChip key={id} on={c.tab === id} onClick={() => c.setTab(id)}>{label}</FilterChip>)}
-      </div>
+      {tabs.length > 1 ? <Tabs tabs={tabs} value={c.tab} onChange={(k) => c.setTab(k)} m={false} label="Payroll view" style=";width:300px" /> : <span />}
       <div role="group" aria-label="Pay period" style={S('display:flex;align-items:center;gap:12px')}>
         <button className="ghost" onClick={() => c.go(c.w + 1)} disabled={c.w >= 104} aria-label="Previous week" style={S(RING_SM)}>{ARROW('M14.5 6l-6 6 6 6')}</button>
         <div style={S('min-width:190px;text-align:center;white-space:nowrap')}><div style={S('font-size:15px;font-weight:600')}>{c.title}</div><div style={S('font-size:13px;color:#5E6673')}>{c.range}</div></div>
