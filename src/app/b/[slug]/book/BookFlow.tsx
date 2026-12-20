@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode }
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { DayStrip, TimeGrid } from '@/components/DayTimePicker';
-import { Avatar, BACK, BLACK, CLOSE, FIELD_IN, Field, FieldError, Icon, INPUT, LabelledField, OUTLINE, PasswordInput, RING, SwitchRow, dim } from '@/components/ui';
+import { Avatar, BACK, BLACK, CLOSE, FIELD_IN, Field, FieldError, Icon, INPUT, OUTLINE, PasswordInput, RING, SwitchRow, dim } from '@/components/ui';
 import { MONTHS_FULL, addDaysYmd, dayInfo } from '@/lib/cal';
 import { clockStr, clock12, duration, makeMoney, timeRange } from '@/lib/display';
 import { firstName } from '@/lib/people';
@@ -532,7 +532,7 @@ function Flow(p: Props) {
             <button type="button" onClick={() => setDstep('email')} style={S(CHANGE)}>Change</button>
           </div>
           {dstep === 'password' && <div style={S('display:flex;flex-direction:column')}>
-            <LabelledField id="bk-signin-pw" label="Password"><PasswordInput id="bk-signin-pw" value={au.pw} onChange={(v) => { setAu({ ...au, pw: v }); setError(''); }} show={au.show} onToggle={() => setAu({ ...au, show: !au.show })} placeholder="Your password" autoComplete="current-password" onEnter={() => void detailsNext()} ink /></LabelledField>
+            <Field label="Password" htmlFor="bk-signin-pw"><PasswordInput bare ink id="bk-signin-pw" value={au.pw} onChange={(v) => { setAu({ ...au, pw: v }); setError(''); }} show={au.show} onToggle={() => setAu({ ...au, show: !au.show })} placeholder="Your password" autoComplete="current-password" onEnter={() => void detailsNext()} /></Field>
             <button type="button" onClick={() => setDstep('reset')} style={S('align-self:flex-end;margin-bottom:-8px;border:0;background:transparent;padding:0;min-height:44px;color:#0E1116;font:inherit;font-size:14px;font-weight:500;text-decoration:underline;text-underline-offset:3px;cursor:pointer')}>Forgot password?</button>
           </div>}
         </div>
@@ -565,7 +565,7 @@ function Flow(p: Props) {
           <SwitchRow id="bk-mk" title="Send me offers and news" sub={`An occasional email from ${p.name}. You can unsubscribe at any time.`} on={mk} green toggle={() => { setMk(!mk); setError(''); }} last={acct ? true : false} />
           {!acct && <>
             <SwitchRow id="bk-save" title="Create a Blooma account" sub="Skip this step next time, here and at any salon on Blooma." on={save} green toggle={() => { setSave(!save); setError(''); }} last />
-            <Collapse open={save}><div ref={pwRef} style={S('padding:14px 0 16px;border-top:1px solid #EEF0F3')}><LabelledField id="bk-pw" label="Choose a password"><PasswordInput id="bk-pw" value={savePw} onChange={(v) => { setSavePw(v); setError(''); }} show={showPw} onToggle={() => setShowPw(!showPw)} placeholder="At least 8 characters" autoComplete="new-password" ink /></LabelledField></div></Collapse>
+            <Collapse open={save}><div ref={pwRef} style={S('padding:14px 0 16px;border-top:1px solid #EEF0F3')}><Field label="Choose a password" htmlFor="bk-pw"><PasswordInput bare ink id="bk-pw" value={savePw} onChange={(v) => { setSavePw(v); setError(''); }} show={showPw} onToggle={() => setShowPw(!showPw)} placeholder="At least 8 characters" autoComplete="new-password" /></Field></div></Collapse>
           </>}
         </div>
         {!p.autoConfirm && <p style={S('margin:0;font-size:13px;color:#5E6673')}>{p.emailOn ? 'The salon will confirm your request by email.' : 'The salon will confirm your request.'}</p>}
