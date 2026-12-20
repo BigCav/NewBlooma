@@ -6,7 +6,7 @@ import { clockStr, timeRange } from '@/lib/display';
 import { firstName } from '@/lib/people';
 import { useState } from 'react';
 import { S } from '../calendar/pickers';
-import { ROW, TICK, ICONS, StepShell, useSteps, Tiles, DetailRows } from '../calendar/wizardUi';
+import { ROW, TICK, ICONS, StepShell, useSteps, Tiles, DetailRows, PageFlow, CardRow, CardRows } from '../calendar/wizardUi';
 import { OwnerStar } from './OwnerStar';
 import { DAYS, DAY_FULL, SHIFTS } from './shared';
 import type { TeamCtl } from './TeamView';
@@ -52,8 +52,18 @@ export function TeamFlow({ c }: { c: TeamCtl }) {
     </div>
   );
 
+  // The side card on a computer: their week and whether clients can book them, kept in view while you change it.
+  const card = (
+    <CardRows>
+      <CardRow label="Works">{daysText}</CardRow>
+      <CardRow label="Hours">{hoursText}</CardRow>
+      <CardRow label="Services">{d.cats.length ? d.cats.length + (d.cats.length === 1 ? ' category' : ' categories') : 'None yet'}</CardRow>
+      <CardRow label="Online booking">{d.online ? 'Bookable' : 'Hidden'}</CardRow>
+    </CardRows>
+  );
   return (<>
-    <StepShell step={step} titles={kinds.map((k) => titles[k])} onBack={back} onClose={c.close} error={error}
+    <PageFlow name={isNew ? 'New team member' : cur?.name ?? 'Team member'} sub={isNew ? undefined : cur?.role} card={isNew ? 'New team member' : 'This team member'}>
+    <StepShell card={card} step={step} titles={kinds.map((k) => titles[k])} onBack={back} onClose={c.close} error={error}
       actions={kind === 'summary' ? [] : [{ label: 'Continue', onClick: next }]}
       bar={kind === 'summary' ? summaryBar : undefined}>
       <div style={S('display:flex;flex-direction:column;gap:14px')}>
@@ -123,13 +133,14 @@ export function TeamFlow({ c }: { c: TeamCtl }) {
         </>)}
 
         {kind === 'summary' && (<>
-          <div style={S('display:flex;align-items:center;gap:14px;box-sizing:border-box;padding:14px 16px;border:1px solid #E6E8EC;border-radius:16px;background:#FAFAFB')}>
-            <Avatar name={d.name} photo={cur?.photo} size="xl" />
+          {/* Who it is, on the grey page like a team member's profile on the salon page. */}
+          <section aria-label="Team member" style={S('display:flex;align-items:center;gap:16px;padding:4px 0')}>
+            <Avatar name={d.name} photo={cur?.photo} size="xxl" />
             <div style={S('flex:1 1 auto;min-width:0')}>
-              <div style={S('font-size:16px;font-weight:600;overflow-wrap:anywhere')}>{d.name.trim() || 'Name'}{cur?.isOwner && <OwnerStar />}</div>
-              <div style={S('font-size:13px;color:#5E6673;overflow-wrap:anywhere')}>{d.role.trim() || 'No role'}</div>
+              <div style={S('font-size:22px;line-height:1.15;font-weight:600;letter-spacing:-0.03em;overflow-wrap:anywhere')}>{d.name.trim() || 'Name'}{cur?.isOwner && <OwnerStar />}</div>
+              <div style={S('margin-top:4px;font-size:14px;color:#5E6673;overflow-wrap:anywhere')}>{d.role.trim() || 'No role'}</div>
             </div>
-          </div>
+          </section>
           <DetailRows go={jump} rows={[
             { icon: ICONS.person, text: (d.name.trim() || 'No name') + (d.role.trim() ? ', ' + d.role.trim() : ''), step: at('details') },
             { icon: ICONS.scissors, text: d.cats.length ? d.cats.join(', ') : 'No services chosen', step: at('services') },
@@ -155,6 +166,7 @@ export function TeamFlow({ c }: { c: TeamCtl }) {
         </>)}
       </div>
     </StepShell>
+    </PageFlow>
     {menu && (
       <BottomSheet label="More actions" onClose={() => { setMenu(false); setConfirm(false); }} z={6} gap={0} handleGap={12}>
           <div style={S('display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px')}><h2 style={S('margin:0;font-size:20px;font-weight:600;letter-spacing:-0.02em')}>More actions</h2><button onClick={() => { setMenu(false); setConfirm(false); }} aria-label="Close" style={S(RING)}>{CLOSE}</button></div>
