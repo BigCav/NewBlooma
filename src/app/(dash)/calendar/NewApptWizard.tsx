@@ -54,7 +54,7 @@ export function NewApptWizard({ c, props, onCancel }: { c: ReturnType<typeof use
     <CardRows>
       {step < 5 && !!typed && <CardRow label="Client">{typed}</CardRow>}
       {step < 5 && !nLone && !!nf.staff && <CardRow label="With">{staffName(nf.staff)}</CardRow>}
-      {step < 5 && (nf.time !== null || !!nf.pre) && <CardRow label="When">{nf.time !== null ? dayInfo(nf.day).short + ', ' + fmtMin(nf.time) : at}</CardRow>}
+      {step < 5 && (nf.time !== null || (!!nf.pre && nf.staff === nf.pre.staff)) && <CardRow label="When">{nf.time !== null ? dayInfo(nf.day).short + ', ' + fmtMin(nf.time) : at}</CardRow>}
       <CardRow label={'Total' + (plan.sel.length ? ', ' + duration(plan.mins) : '')} big>{dollars(plan.priceC)}</CardRow>
     </CardRows>
   </>);

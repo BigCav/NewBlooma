@@ -448,6 +448,9 @@ export function useCalendar(props: Props) {
     const f0 = svcMap.get(ids[0]);
     let staff = nf.staff;
     if (staff && ids.length && !ids.some((i) => offered(i, staff))) staff = '';
+    // Started from a team member's time on the calendar: they stay picked whenever they offer any of the chosen services,
+    // also after a first service they don't offer, so the clicked person and time carry through.
+    if (!staff && nf.pre && (!ids.length || ids.some((i) => offered(i, nf.pre!.staff)))) staff = nf.pre.staff;
     if (f0 && !staff) { const c = offers[f0.id] ?? []; if (c.length === 1) staff = c[0]; }
     setNf({ ...nf, services: ids, staff, time: nf.pre && staff === nf.pre.staff && nf.day === nf.pre.day ? nf.pre.time : null }); setError('');
   };
