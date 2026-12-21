@@ -1,7 +1,9 @@
 import { supabaseAdmin } from '@/lib/supabase/admin';
-import { time12 } from '@/lib/format';
-import { dateShort } from '@/lib/public';
-import { CardText, PrimaryButton, PublicCard } from '@/app/b/[slug]/PublicCard';
+import { time12, ymd } from '@/lib/format';
+import { dayInfo } from '@/lib/cal';
+import { salonHead } from '@/lib/salon-head';
+import { OfferView } from './OfferView';
+import { CardText, PublicCard } from '@/app/b/[slug]/PublicCard';
 import { flushOutbox } from '@/lib/notify';
 
 export const metadata = { title: 'Appointment offer', robots: { index: false } };
@@ -22,14 +24,9 @@ export default async function Offer({ params, searchParams }: { params: Promise<
   const sb = supabaseAdmin();
   const { data: t } = await sb.from('booking_tokens').select('waitlist_id,expires_at,used_at,salon_id').eq('token', token).eq('purpose', 'accept_offer').maybeSingle();
   const { data: e } = t ? await sb.from('waitlist_entries').select('status,offered_start,services(name),staff:offered_staff_id(name)').eq('id', t.waitlist_id!).single() : { data: null };
-  const { data: salon } = t ? await sb.from('salons').select('name,timezone').eq('id', t.salon_id).single() : { data: null };
+  const head = t ? await salonHead(sb, t.salon_id) : null;
   const live = t && !t.used_at && new Date(t.expires_at) > new Date() && e?.status === 'offered' && !sp.gone;
-  if (!live || !e || !salon) return <PublicCard title="This offer is no longer available"><CardText>Sorry, the time has been taken or the offer expired. You are still on the waitlist for the next opening.</CardText></PublicCard>;
-  return (
-    <PublicCard title="A time just opened up" brand={salon.name}>
-      <p style={{ margin: 0, fontSize: 18, lineHeight: 1.4 }}><b>{(e as any).services?.name}</b><br />{dateShort(e.offered_start!, salon.timezone)}, {time12(e.offered_start!, salon.timezone)} with {(e as any).staff?.name}</p>
-      <CardText small>Offer held until {time12(t!.expires_at, salon.timezone)}.</CardText>
-      <form action={accept.bind(null, token)}><PrimaryButton>Book this time</PrimaryButton></form>
-    </PublicCard>
-  );
+  if (!live || !e || !head) return <PublicCard title="This offer is no longer available"><CardText>Sorry, the time has been taken or the offer expired. You are still on the waitlist for the next opening.</CardText></PublicCard>;
+  return <OfferView head={head} accept={accept.bind(null, token)} day={dayInfo(ymd(e.offered_start!, head.tz)).full} time={time12(e.offered_start!, head.tz)}
+    staff={(e as any).staff?.name ?? ''} service={(e as any).services?.name ?? ''} until={time12(t!.expires_at, head.tz)} />;
 }
