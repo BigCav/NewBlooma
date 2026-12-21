@@ -1,7 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
-const PUBLIC = [/^\/$/, /^\/pricing/, /^\/salon-software-/, /^\/(privacy|terms)$/, /^\/(robots\.txt|sitemap\.xml|llms\.txt)$/, /^\/join\//, /^\/sign-in/, /^\/sign-up/, /^\/b\//, /^\/demo\//, /^\/manage(\/|$)/, /^\/review\//, /^\/form\//, /^\/reply\//,/^\/offer\//, /^\/unsubscribe\//, /^\/api\/(public|cron|windcave)/, /^\/auth\//];
+const PUBLIC = [/^\/$/, /^\/home$/, /^\/pricing/, /^\/salon-software-/, /^\/(privacy|terms)$/, /^\/(robots\.txt|sitemap\.xml|llms\.txt)$/, /^\/join\//, /^\/sign-in/, /^\/sign-up/, /^\/b\//, /^\/demo\//, /^\/manage(\/|$)/, /^\/review\//, /^\/form\//, /^\/reply\//,/^\/offer\//, /^\/unsubscribe\//, /^\/api\/(public|cron|windcave)/, /^\/auth\//];
 
 export async function middleware(req: NextRequest) {
   let res = NextResponse.next({ request: req });

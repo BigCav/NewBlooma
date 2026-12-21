@@ -40,7 +40,7 @@ function useNarrow(guess: boolean | null) {
   return narrow;
 }
 
-function Faq({ items, m, title, sub }: { items: { q: string; a: string }[]; m: boolean; title?: string; sub?: string }) {
+export function Faq({ items, m, title, sub }: { items: { q: string; a: string }[]; m: boolean; title?: string; sub?: string }) {
   const [open, setOpen] = useState(0);
   const uid = useId();
   const list = (

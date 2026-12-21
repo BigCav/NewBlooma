@@ -1,0 +1,237 @@
+'use client';
+// The redesigned home page (on trial at /home): built from the same pieces as the salon page, booking steps and admin, so the site
+// and the app look like one thing. Grey page, white cards, black for what is picked, round pills, the sliding switch, and on a phone
+// the page scrolls inside the screen above a white bottom bar, like the salon page.
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { S } from '@/app/(dash)/calendar/pickers';
+import { Tabs } from '@/components/Tabs';
+import { Faq } from '@/components/Marketing';
+import { CARD_FEES, LANDING_FAQ } from '@/lib/marketing-content';
+
+const REGISTER = '/sign-up';
+const DEMO = '/b/blooma-demo';
+const FONT = 'color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4';
+const CARD = (r: number, p: number, gap = 14) => `box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:${r}px;padding:${p}px;display:flex;flex-direction:column;gap:${gap}px`;
+const BLACK = 'display:flex;align-items:center;justify-content:center;height:52px;padding:0 28px;box-sizing:border-box;border:0;border-radius:999px;background:#0E1116;color:#FFFFFF;font:inherit;font-size:15px;font-weight:500;text-decoration:none;cursor:pointer';
+const OUTLINE = 'display:flex;align-items:center;justify-content:center;height:52px;padding:0 28px;box-sizing:border-box;border:1px solid #E6E8EC;border-radius:999px;background:#FFFFFF;color:#0E1116;font:inherit;font-size:15px;font-weight:500;text-decoration:none;cursor:pointer';
+const PILL = (h: number) => `display:inline-flex;align-items:center;justify-content:center;height:${h}px;padding:0 ${h > 40 ? 22 : 16}px;box-sizing:border-box;border-radius:999px;font-size:14.5px;font-weight:500;text-decoration:none;white-space:nowrap`;
+const SUB = 'margin:0;color:#5E6673;line-height:1.5';
+
+// The app at work, drawn in its own style: what a client sees, what the salon sees, and checkout.
+const SHOW = [['book', 'Online booking'], ['day', 'Calendar'], ['pay', 'Checkout']] as const;
+type Show = (typeof SHOW)[number][0];
+const SHOW_TEXT: Record<Show, { t: string; d: string }> = {
+  book: { t: 'A booking page clients enjoy', d: 'Clients pick services, a team member and a time, any time of day. Share the link on Instagram, Google and your front desk.' },
+  day: { t: "The whole team's day in one view", d: 'Every appointment in one calendar. Reminders go out by email, and cancelled times are offered to your waitlist.' },
+  pay: { t: 'Checkout in a few taps', d: 'Take card payments, add tips and products, and see every sale in one place.' },
+};
+const FEATURES = [
+  { t: 'Online booking', d: 'Your own booking page, with the services and team you choose.' },
+  { t: 'Team calendar', d: "Everyone's day in one view, on a phone or a computer." },
+  { t: 'Reminders and waitlist', d: 'Automatic email reminders, and cancelled times offered to your waitlist.' },
+  { t: 'Gift cards and packages', d: 'Sell prepaid bundles and memberships, and track every balance.' },
+  { t: 'Checkout and sales', d: 'Card payments, tips and products, with every sale in one place.' },
+  { t: 'Reports and payroll', d: 'See what is working, and work out team pay without a spreadsheet.' },
+];
+const STEPS = [
+  { t: 'Create your account', d: 'Add your salon name and opening hours.' },
+  { t: 'Add services and team', d: 'Set prices, lengths and who does what.' },
+  { t: 'Share your booking link', d: 'Put it on Instagram, Google and your front desk.' },
+];
+
+// The phone layout below 768px, like the rest of the app. The server guesses from the browser so the first paint is already right.
+function useNarrow(guess: boolean | null) {
+  const [narrow, setNarrow] = useState<boolean | null>(guess);
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width:767px)');
+    const f = () => setNarrow(mq.matches);
+    f(); mq.addEventListener('change', f);
+    return () => mq.removeEventListener('change', f);
+  }, []);
+  return narrow;
+}
+
+const Tick = ({ c = '#FFFFFF' }: { c?: string }) => <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
+const Bars = ({ n, of }: { n: number; of: number }) => <div aria-hidden="true" style={S('display:flex;gap:6px')}>{Array.from({ length: of }, (_, i) => <span key={i} style={S('flex:1 1 0;height:4px;border-radius:999px;background:' + (i < n ? '#0E1116' : '#E6E8EC'))} />)}</div>;
+
+function Svc({ name, sub, len, price, on }: { name: string; sub: string; len: string; price: string; on?: boolean }) {
+  return (
+    <div style={S('box-sizing:border-box;border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;' + (on ? 'background:#0E1116;color:#FFFFFF;border:1px solid #0E1116' : 'background:#FFFFFF;border:1px solid #E6E8EC'))}>
+      <div style={S('display:flex;justify-content:space-between;gap:12px')}><span style={S('font-size:15px;font-weight:500')}>{name}</span><span aria-hidden="true" style={S('flex:0 0 22px;width:22px;height:22px;border-radius:999px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;' + (on ? 'background:#FFFFFF' : 'border:1px solid #D5D9E0'))}>{on ? <Tick c="#0E1116" /> : null}</span></div>
+      <span style={S('font-size:13px;color:' + (on ? '#C4C9D2' : '#5E6673'))}>{sub}</span>
+      <div style={S('display:flex;justify-content:space-between;font-size:13px')}><span style={S('color:' + (on ? '#C4C9D2' : '#5E6673'))}>{len}</span><span style={S('font-weight:600;font-size:14.5px')}>{price}</span></div>
+    </div>
+  );
+}
+
+/** One picture of the app per switch option. All three share one height, so switching never moves the page below. */
+function Preview({ k, m }: { k: Show; m: boolean }) {
+  const frame = 'box-sizing:border-box;height:' + (m ? 330 : 360) + 'px;overflow:hidden;border-radius:24px;background:#F4F5F7;border:1px solid #E6E8EC;padding:' + (m ? 16 : 20) + 'px;display:flex;flex-direction:column;gap:10px';
+  if (k === 'book') return (
+    <div key="book" className="fade-in" style={S(frame)} aria-hidden="true">
+      <div style={S('display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#5E6673')}><span>Step 1 of 4</span><span style={S('display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;background:#E7F6EF;color:#12805C;font-size:12px;font-weight:500')}><span style={S('width:6px;height:6px;border-radius:999px;background:currentColor')} />Open now</span></div>
+      <Bars n={1} of={4} />
+      <div style={S('font-size:20px;font-weight:600;letter-spacing:-0.02em;margin:4px 0 2px')}>Choose your services</div>
+      <Svc name="Blow Wave" sub="Wash and blow dry, styled to finish." len="45 min" price="$60" on />
+      <Svc name="Men's Cut" sub="Cut and finish, with a neck shave." len="30 min" price="$45" />
+      <Svc name="Gel Manicure" sub="Shape, cuticle care and gel colour." len="1 hr" price="$55" />
+    </div>
+  );
+  if (k === 'day') {
+    const row = (time: string, who: string, what: string, staff: string, tone: string) => (
+      <div key={time} style={S('display:flex;align-items:center;gap:12px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:18px;padding:12px 14px')}>
+        <span style={S('flex:0 0 52px;font-size:13px;color:#5E6673')}>{time}</span>
+        <span style={S('flex:0 0 4px;align-self:stretch;border-radius:999px;background:' + tone)} />
+        <span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:14.5px;font-weight:600')}>{who}</span><span style={S('display:block;font-size:13px;color:#5E6673')}>{what}</span></span>
+        <span style={S('flex:0 0 auto;height:26px;padding:0 10px;border-radius:999px;background:#F4F5F7;font-size:12px;font-weight:500;display:flex;align-items:center')}>{staff}</span>
+      </div>
+    );
+    return (
+      <div key="day" className="fade-in" style={S(frame)} aria-hidden="true">
+        <div style={S('display:flex;gap:6px')}>{['Mon 22', 'Tue 23', 'Wed 24', 'Thu 25'].map((d, i) => <span key={d} style={S('flex:1 1 0;height:36px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:500;' + (i === 1 ? 'background:#0E1116;color:#FFFFFF' : 'background:#FFFFFF;border:1px solid #E6E8EC'))}>{d}</span>)}</div>
+        {row('9:00am', 'Aroha M.', 'Full Head Colour', 'Mia', '#7C5CF5')}
+        {row('10:30am', 'Sam T.', "Men's Cut", 'Jordan', '#1D6FC4')}
+        {row('11:15am', 'Lena K.', 'Blow Wave', 'Priya', '#12805C')}
+        {row('1:00pm', 'Jess W.', 'Gel Manicure', 'Ella', '#B3226B')}
+      </div>
+    );
+  }
+  const line = (a: string, b: string, big?: boolean) => <div key={a} style={S('display:flex;justify-content:space-between;gap:12px;padding:' + (big ? 12 : 10) + 'px 0;border-top:1px solid #EEF0F3;' + (big ? 'font-size:18px;font-weight:600' : 'font-size:14.5px'))}><span style={S(big ? '' : 'color:#5E6673')}>{a}</span><span style={S('font-weight:' + (big ? 600 : 500))}>{b}</span></div>;
+  return (
+    <div key="pay" className="fade-in" style={S(frame)} aria-hidden="true">
+      <div style={S(CARD(20, 16, 0))}>
+        <div style={S('display:flex;align-items:center;gap:10px;padding-bottom:12px')}><span style={S('width:36px;height:36px;border-radius:999px;background:#E9EBEF;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600')}>AM</span><span><span style={S('display:block;font-weight:600;font-size:14.5px')}>Aroha M.</span><span style={S('display:block;font-size:13px;color:#5E6673')}>With Mia, today</span></span></div>
+        {line('Full Head Colour', '$160')}{line('Shampoo, 300 ml', '$32')}{line('Tip', '$10')}{line('Total', '$202', true)}
+      </div>
+      <span style={S(BLACK + ';height:48px;flex:0 0 auto')}>Take payment</span>
+    </div>
+  );
+}
+
+/** Pick how many people work there; the price follows. */
+function Price({ m, n, setN }: { m: boolean; n: number; setN: (n: number) => void }) {
+  const total = n === 1 ? 24 : 19 * n;
+  return (
+    <div style={S('display:flex;flex-direction:column;gap:14px')}>
+      <div role="radiogroup" aria-label="How many stylists" style={S('display:flex;gap:8px')}>
+        {[1, 2, 3, 4, 5, 6].map((k) => <button key={k} type="button" role="radio" aria-checked={n === k} onClick={() => setN(k)} style={S('flex:1 1 0;min-width:0;height:' + (m ? 40 : 44) + 'px;border-radius:999px;font:inherit;font-size:14.5px;font-weight:500;cursor:pointer;transition:background-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease);' + (n === k ? 'background:#0E1116;color:#FFFFFF;border:1px solid #0E1116' : 'background:#FFFFFF;color:#0E1116;border:1px solid #E6E8EC'))}>{k === 6 ? '6+' : k}</button>)}
+      </div>
+      <div style={S('display:flex;align-items:baseline;gap:8px;flex-wrap:wrap')}>
+        <span style={S('font-size:' + (m ? 40 : 44) + 'px;line-height:1;font-weight:600;letter-spacing:-0.03em;font-variant-numeric:tabular-nums')}>${total}</span>
+        <span style={S('color:#5E6673;font-size:15px')}>+ GST a month</span>
+      </div>
+      <p style={S(SUB + ';font-size:14px')}>{n === 1 ? 'Solo: $24 + GST a month.' : `$19 + GST per stylist a month, for ${n === 6 ? '6 or more' : n} stylists.`} Every feature included, no contract.</p>
+    </div>
+  );
+}
+
+export function HomeView({ dash = null, mobile = null }: { dash?: string | null; mobile?: boolean | null }) {
+  const narrow = useNarrow(mobile);
+  const m = narrow === true;
+  const [show, setShow] = useState<Show>('book');
+  const [n, setN] = useState(1);
+  const go = dash ?? REGISTER, goLabel = dash ? 'Open dashboard' : 'Get started';
+  const h2 = (t: string) => <h2 style={S('margin:0;font-size:' + (m ? 24 : 30) + 'px;line-height:1.15;font-weight:600;letter-spacing:-0.03em;text-wrap:balance')}>{t}</h2>;
+
+  const head = (
+    <header style={S('display:flex;align-items:center;justify-content:space-between;gap:12px')}>
+      <Link href="/home" aria-label="Blooma home" style={S('font-size:' + (m ? 20 : 22) + 'px;font-weight:600;letter-spacing:-0.02em;color:#0E1116;text-decoration:none')}>Blooma</Link>
+      <nav aria-label="Main" style={S('display:flex;align-items:center;gap:10px')}>
+        {!m && <Link href="/pricing" style={S(PILL(44) + ';color:#0E1116')}>Pricing</Link>}
+        <Link href={dash ?? '/sign-in'} style={S(PILL(m ? 40 : 44) + ';border:1px solid #E6E8EC;background:#FFFFFF;color:#0E1116')}>{dash ? 'Dashboard' : 'Sign in'}</Link>
+        {!m && <Link href={go} style={S(PILL(44) + ';background:#0E1116;color:#FFFFFF')}>{goLabel}</Link>}
+      </nav>
+    </header>
+  );
+  const hero = (
+    <section aria-label="Intro" style={S('display:flex;flex-direction:column;gap:' + (m ? 14 : 18) + 'px')}>
+      <span style={S('align-self:flex-start;display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 12px;border-radius:999px;background:#E7F6EF;color:#12805C;font-size:13px;font-weight:500')}><span aria-hidden="true" style={S('width:7px;height:7px;border-radius:999px;background:currentColor')} />For salons, spas and barbers in New Zealand</span>
+      <h1 style={S('margin:0;font-size:' + (m ? 34 : 52) + 'px;line-height:1.05;font-weight:600;letter-spacing:-0.04em;text-wrap:balance')}>Less admin, more time for clients.</h1>
+      <p style={S(SUB + ';font-size:' + (m ? 16 : 18) + 'px;max-width:560px')}>Online booking, a team calendar, reminders and checkout in one simple app.</p>
+      <div style={S('display:flex;gap:10px;flex-wrap:wrap;margin-top:' + (m ? 2 : 6) + 'px')}>
+        {!m && <Link href={go} style={S(BLACK)}>{goLabel}</Link>}
+        <Link className="ghost" href={DEMO} style={S(OUTLINE + (m ? ';flex:1 1 auto' : ''))}>Try the demo salon</Link>
+      </div>
+    </section>
+  );
+  const tour = (
+    <section aria-label="See it in action" style={S('display:flex;flex-direction:column;gap:16px')}>
+      <Tabs m={m} label="Show online booking, calendar or checkout" tabs={SHOW} value={show} onChange={setShow} />
+      <Preview k={show} m={m} />
+      <div key={show} className="fade-in" style={S('display:flex;flex-direction:column;gap:6px;min-height:' + (m ? 96 : 72) + 'px')}>
+        <h3 style={S('margin:0;font-size:18px;font-weight:600;letter-spacing:-0.02em')}>{SHOW_TEXT[show].t}</h3>
+        <p style={S(SUB + ';font-size:15px')}>{SHOW_TEXT[show].d}</p>
+      </div>
+    </section>
+  );
+  const features = (
+    <section id="features" aria-label="Features" style={S('display:flex;flex-direction:column;gap:16px')}>
+      {h2('Everything the day needs, nothing it does not.')}
+      <div style={S(m ? 'display:flex;flex-direction:column;gap:10px' : 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px')}>
+        {FEATURES.map((f) => (
+          <div key={f.t} style={S('display:flex;gap:12px;align-items:flex-start;box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:18px;padding:16px')}>
+            <span aria-hidden="true" style={S('flex:0 0 24px;width:24px;height:24px;margin-top:1px;border-radius:999px;background:#0E1116;display:flex;align-items:center;justify-content:center')}><Tick /></span>
+            <span><span style={S('display:block;font-size:15px;font-weight:600')}>{f.t}</span><span style={S('display:block;margin-top:2px;color:#5E6673;font-size:14px;line-height:1.45')}>{f.d}</span></span>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+  const steps = (
+    <section aria-label="How it works" style={S('display:flex;flex-direction:column;gap:16px')}>
+      {h2('Live in an afternoon.')}
+      <ol style={S('margin:0;padding:0;list-style:none;display:' + (m ? 'flex;flex-direction:column;gap:10px' : 'grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px'))}>
+        {STEPS.map((s, i) => (
+          <li key={s.t} style={S(CARD(18, 16, 10))}>
+            <Bars n={i + 1} of={3} />
+            <span style={S('font-size:13px;color:#5E6673')}>Step {i + 1} of 3</span>
+            <span><span style={S('display:block;font-size:15px;font-weight:600')}>{s.t}</span><span style={S('display:block;margin-top:2px;color:#5E6673;font-size:14px')}>{s.d}</span></span>
+          </li>
+        ))}
+      </ol>
+      <Link href={go} style={S('display:flex;align-items:center;justify-content:space-between;gap:12px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:18px;padding:16px;text-decoration:none;color:#0E1116')}>
+        <span><span style={S('display:block;font-size:15px;font-weight:600')}>Moving from another system?</span><span style={S('display:block;margin-top:2px;color:#5E6673;font-size:14px')}>Import your clients, services and upcoming appointments from a CSV file.</span></span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E1116" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={S('flex:0 0 auto')}><path d="M9 6l6 6-6 6" /></svg>
+      </Link>
+    </section>
+  );
+  const pricing = (
+    <section id="pricing" aria-label="Pricing" style={S(CARD(24, m ? 20 : 24, 16))}>
+      <div><h2 style={S('margin:0;font-size:20px;font-weight:600;letter-spacing:-0.02em')}>Simple pricing</h2><p style={S(SUB + ';margin-top:4px;font-size:14px')}>How many stylists do you have?</p></div>
+      <Price m={m} n={n} setN={setN} />
+      {!m && <><Link href={go} style={S(BLACK)}>{goLabel}</Link><Link className="ghost" href={DEMO} style={S(OUTLINE)}>Try the demo salon</Link></>}
+      <p style={S(SUB + ';font-size:13px')}>{CARD_FEES} No card needed to start.</p>
+    </section>
+  );
+  const faq = <section id="faq" aria-label="Questions" style={S('display:flex;flex-direction:column;gap:16px')}>{h2('Questions, answered.')}<Faq items={LANDING_FAQ} m={m} /></section>;
+  const foot = (
+    <footer style={S('display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;color:#5E6673;font-size:13px')}>
+      <span>Blooma. Booking software for salons, spas and barbers in New Zealand.</span>
+      <span style={S('display:flex;gap:16px')}><Link href="/pricing" style={S('color:#5E6673;text-decoration:none')}>Pricing</Link><Link href="/privacy" style={S('color:#5E6673;text-decoration:none')}>Privacy</Link><Link href="/terms" style={S('color:#5E6673;text-decoration:none')}>Terms</Link></span>
+    </footer>
+  );
+
+  // Phone: the salon page's frame. The page scrolls inside the screen and Get started waits in the white bar at the bottom.
+  if (m) return (
+    <div className="m-home" style={S('height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:#F4F5F7;' + FONT)}>
+      <main className="flow" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:20px 20px 28px;display:flex;flex-direction:column;gap:36px')}>
+        {head}{hero}{tour}{pricing}{features}{steps}{faq}{foot}
+      </main>
+      <div className="fe-b" style={S('flex:0 0 auto;padding:14px 20px 28px;background:#FFFFFF;border-top:1px solid #EEF0F3;display:flex;flex-direction:column;gap:12px')}><Link href={go} style={S(BLACK)}>{goLabel}</Link></div>
+    </div>
+  );
+  // Computer: the salon page's two columns. The price card stays beside the page as it scrolls, like "Your booking".
+  return (
+    <div style={S('min-height:100vh;background:#F4F5F7;' + FONT)}>
+      <div className="flow" style={S('max-width:1100px;margin:0 auto;box-sizing:border-box;padding:32px 32px 48px;display:flex;flex-direction:column;gap:40px')}>
+        {head}
+        <div style={S('display:flex;flex-wrap:wrap;align-items:flex-start;gap:24px')}>
+          <div style={S('flex:999 1 400px;min-width:0;display:flex;flex-direction:column;gap:56px')}>{hero}{tour}{features}{steps}{faq}</div>
+          <aside aria-label="Pricing" style={S('flex:1 1 320px;max-width:380px;min-width:0;position:sticky;top:24px')}>{pricing}</aside>
+        </div>
+        {foot}
+      </div>
+    </div>
+  );
+}

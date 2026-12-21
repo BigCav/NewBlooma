@@ -436,3 +436,5 @@ textarea{resize:none}
 .fe-t:not([data-fe-ready])::after,.fe-b:not([data-fe-ready])::before{transition:none}
 @media (prefers-reduced-motion:reduce){.fe-t::after,.fe-b::before{transition:none}}
 @media print{.fe-t::after,.fe-b::before{display:none}}
+/* The trial home page on a phone (/home): like the salon page, the page and its bottom bar never stretch. */
+@media (max-width:767px){html:has(.m-home),.m-home main{overscroll-behavior-y:none}}
