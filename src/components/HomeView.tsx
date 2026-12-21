@@ -1,5 +1,5 @@
 'use client';
-// The redesigned home page (on trial at /home): built from the same pieces as the salon page, booking steps and admin, so the site
+// The marketing pages (home, pricing, Hamilton, privacy and terms): built from the same pieces as the salon page, booking steps and admin, so the site
 // and the app look like one thing. Grey page, white cards, black for what is picked, round pills, the sliding switch, and on a phone
 // the page scrolls inside the screen above a white bottom bar, like the salon page.
 import Link from 'next/link';
@@ -7,7 +7,8 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { S } from '@/app/(dash)/calendar/pickers';
 import { Tabs } from '@/components/Tabs';
 import { Faq } from '@/components/Marketing';
-import { CARD_FEES, LANDING_FAQ, PRICING_FAQ } from '@/lib/marketing-content';
+import { CARD_FEES, HAMILTON_FAQ, LANDING_FAQ, PRICING_FAQ } from '@/lib/marketing-content';
+import type { Part, Section } from '@/lib/legal-content';
 
 const REGISTER = '/sign-up';
 const DEMO = '/b/blooma-demo';
@@ -145,7 +146,7 @@ function PriceCard({ m, go, title, sub }: { m: boolean; go: string; title: strin
 function Head({ m, dash, go, goLabel }: { m: boolean; dash: string | null; go: string; goLabel: string }) {
   return (
     <header style={S('display:flex;align-items:center;justify-content:space-between;gap:12px')}>
-      <Link href="/home" aria-label="Blooma home" style={S('font-size:' + (m ? 20 : 22) + 'px;font-weight:600;letter-spacing:-0.02em;color:#0E1116;text-decoration:none')}>Blooma</Link>
+      <Link href="/" aria-label="Blooma home" style={S('font-size:' + (m ? 20 : 22) + 'px;font-weight:600;letter-spacing:-0.02em;color:#0E1116;text-decoration:none')}>Blooma</Link>
       <nav aria-label="Main" style={S('display:flex;align-items:center;gap:10px')}>
         {!m && <Link href="/pricing" style={S(PILL(44) + ';color:#0E1116')}>Pricing</Link>}
         {(m || !dash) && <Link href={dash ?? '/sign-in'} style={S(PILL(m ? 40 : 44) + ';border:1px solid #E6E8EC;background:#FFFFFF;color:#0E1116')}>{dash ? 'Dashboard' : 'Sign in'}</Link>}
@@ -156,7 +157,7 @@ function Head({ m, dash, go, goLabel }: { m: boolean; dash: string | null; go: s
 }
 
 function Foot({ m }: { m: boolean }) {
-  const links = [['/pricing', 'Pricing'], ['/privacy', 'Privacy'], ['/terms', 'Terms']];
+  const links = [['/pricing', 'Pricing'], ['/salon-software-hamilton', 'Hamilton'], ['/privacy', 'Privacy'], ['/terms', 'Terms']];
   if (m) return (
     <footer style={S('display:flex;flex-direction:column;gap:16px;padding-top:24px;border-top:1px solid #E6E8EC')}>
       <div style={S('display:flex;flex-direction:column;gap:4px')}>
@@ -178,13 +179,13 @@ function Foot({ m }: { m: boolean }) {
 
 /** The page frame. Phone: the salon page's frame, scrolling inside the screen above a white bottom bar with the main button.
  *  Computer: two columns, with the price card staying beside the page as it scrolls, like "Your booking". */
-function Frame({ m, go, goLabel, head, phone, main, aside, foot }: { m: boolean; go: string; goLabel: string; head: ReactNode; phone: ReactNode; main: ReactNode; aside: ReactNode; foot: ReactNode }) {
+function Frame({ m, go, goLabel, head, phone, main, aside, foot, bar = true }: { m: boolean; go: string; goLabel: string; head: ReactNode; phone: ReactNode; main: ReactNode; aside?: ReactNode; foot: ReactNode; bar?: boolean }) {
   if (m) return (
     <div className="m-home" style={S('height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:#F4F5F7;' + FONT)}>
       <main className="flow" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:20px 20px 28px;display:flex;flex-direction:column;gap:36px')}>
         {head}{phone}{foot}
       </main>
-      <div className="fe-b" style={S('flex:0 0 auto;padding:14px 20px 28px;background:#FFFFFF;border-top:1px solid #EEF0F3;display:flex;flex-direction:column;gap:12px')}><Link href={go} style={S(BLACK)}>{goLabel}</Link></div>
+      {bar && <div className="fe-b" style={S('flex:0 0 auto;padding:14px 20px 28px;background:#FFFFFF;border-top:1px solid #EEF0F3;display:flex;flex-direction:column;gap:12px')}><Link href={go} style={S(BLACK)}>{goLabel}</Link></div>}
     </div>
   );
   return (
@@ -192,8 +193,8 @@ function Frame({ m, go, goLabel, head, phone, main, aside, foot }: { m: boolean;
       <div className="flow" style={S('max-width:1100px;margin:0 auto;box-sizing:border-box;padding:32px 32px 48px;display:flex;flex-direction:column;gap:40px')}>
         {head}
         <div style={S('display:flex;flex-wrap:wrap;align-items:flex-start;gap:24px')}>
-          <div style={S('flex:999 1 400px;min-width:0;display:flex;flex-direction:column;gap:56px')}>{main}</div>
-          <aside aria-label="Pricing" style={S('flex:1 1 320px;max-width:380px;min-width:0;position:sticky;top:24px')}>{aside}</aside>
+          <div style={S('flex:999 1 400px;min-width:0;display:flex;flex-direction:column;gap:56px' + (aside ? '' : ';max-width:760px'))}>{main}</div>
+          {aside && <aside aria-label="Pricing" style={S('flex:1 1 320px;max-width:380px;min-width:0;position:sticky;top:24px')}>{aside}</aside>}
         </div>
         {foot}
       </div>
@@ -269,7 +270,7 @@ export function HomeView({ dash = null, mobile = null }: { dash?: string | null;
 
 const INCLUDED = ['Calendar for the whole team', 'Online booking page', 'Email reminders and waitlist', 'Gift cards, packages and memberships', 'Checkout, sales and products', 'Reports and payroll'];
 
-/** The pricing page in the new home page's style, on trial at /pricing1 before it replaces /pricing. */
+/** The pricing page. */
 export function Pricing1View({ dash = null, mobile = null }: { dash?: string | null; mobile?: boolean | null }) {
   const narrow = useNarrow(mobile);
   const m = narrow === true;
@@ -316,4 +317,81 @@ export function Pricing1View({ dash = null, mobile = null }: { dash?: string | n
   const price = <PriceCard m={m} go={go} title="Your price" sub="How many stylists do you have?" />;
   return <Frame m={m} go={go} goLabel={goLabel} head={<Head m={m} dash={dash} go={go} goLabel={goLabel} />} foot={<Foot m={m} />}
     phone={<>{hero}{price}{plans}{included}{fees}{faq}</>} main={<>{hero}{plans}{included}{fees}{faq}</>} aside={price} />;
+}
+
+/** The Hamilton page: the home page's pieces, told for Hamilton and Waikato salons. */
+export function HamiltonView({ dash = null, mobile = null }: { dash?: string | null; mobile?: boolean | null }) {
+  const narrow = useNarrow(mobile);
+  const m = narrow === true;
+  const go = dash ?? REGISTER, goLabel = dash ? 'Open dashboard' : 'Get started';
+  const h2 = (t: string) => <h2 style={S('margin:0;font-size:' + (m ? 24 : 30) + 'px;line-height:1.15;font-weight:600;letter-spacing:-0.03em;text-wrap:balance')}>{t}</h2>;
+  const hero = (
+    <section aria-label="Intro" style={S('display:flex;flex-direction:column;gap:' + (m ? 14 : 18) + 'px')}>
+      <nav aria-label="Breadcrumb" style={S('font-size:13.5px;color:#5E6673')}><Link href="/" style={S('color:#5E6673;text-decoration:none')}>Home</Link> / <span>Hamilton</span></nav>
+      <h1 style={S('margin:0;font-size:' + (m ? 34 : 52) + 'px;line-height:1.05;font-weight:600;letter-spacing:-0.04em;text-wrap:balance')}>Salon, spa and barber booking software for Hamilton.</h1>
+      <p style={S(SUB + ';font-size:' + (m ? 16 : 18) + 'px;max-width:600px')}>One simple app for Hamilton and Waikato salons, spas and barbers: the team calendar, online booking, email reminders, a waitlist and checkout.</p>
+      <div style={S('display:flex;gap:10px;flex-wrap:wrap;margin-top:' + (m ? 2 : 6) + 'px')}>
+        {!m && <Link href={go} style={S(BLACK)}>{goLabel}</Link>}
+        <Link className="ghost" href={DEMO} style={S(OUTLINE + (m ? ';flex:1 1 auto' : ''))}>Try the demo salon</Link>
+      </div>
+    </section>
+  );
+  const features = (
+    <section aria-label="Features" style={S('display:flex;flex-direction:column;gap:16px')}>
+      {h2('What you get.')}
+      <div style={S(m ? 'display:flex;flex-direction:column;gap:10px' : 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px')}>
+        {FEATURES.map((f) => (
+          <div key={f.t} style={S('display:flex;gap:12px;align-items:flex-start;box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:18px;padding:16px')}>
+            <span aria-hidden="true" style={S('flex:0 0 24px;width:24px;height:24px;margin-top:1px;border-radius:999px;background:#0E1116;display:flex;align-items:center;justify-content:center')}><Tick /></span>
+            <span><h3 style={S('margin:0;font-size:15px;font-weight:600')}>{f.t}</h3><span style={S('display:block;margin-top:2px;color:#5E6673;font-size:14px;line-height:1.45')}>{f.d}</span></span>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+  const fees = (
+    <section aria-label="Card payments" style={S(CARD(18, 16, 4))}>
+      <span style={S('font-size:15px;font-weight:600')}>Card payments</span>
+      <span style={S(SUB + ';font-size:14px')}>{CARD_FEES}</span>
+    </section>
+  );
+  const faq = <section id="faq" aria-label="Questions" style={S('display:flex;flex-direction:column;gap:16px')}>{h2('Questions from Hamilton salons.')}<Faq items={HAMILTON_FAQ} m={m} /></section>;
+  const price = <PriceCard m={m} go={go} title="Pricing for Hamilton salons" sub="How many stylists do you have?" />;
+  return <Frame m={m} go={go} goLabel={goLabel} head={<Head m={m} dash={dash} go={go} goLabel={goLabel} />} foot={<Foot m={m} />}
+    phone={<>{hero}{price}{features}{fees}{faq}</>} main={<>{hero}{features}{fees}{faq}</>} aside={price} />;
+}
+
+const GAP = 'background:#FFF4E5;color:#7A4204;border-radius:6px;padding:2px 6px;font-weight:600';
+const P = 'margin:0;color:#3A414C;font-size:15.5px;line-height:1.6';
+function LegalBody({ part }: { part: Part }) {
+  if (typeof part === 'string') return <p style={S(P)}>{part}</p>;
+  if ('gap' in part) return <p style={S(P)}><mark style={S(GAP)}>[To fill in: {part.gap}]</mark></p>;
+  return (
+    <ul style={S(P + ';padding-left:22px;display:flex;flex-direction:column;gap:8px')}>
+      {part.list.map((item, i) => <li key={i}>{typeof item === 'string' ? item : <mark style={S(GAP)}>[To fill in: {item.gap}]</mark>}</li>)}
+    </ul>
+  );
+}
+
+/** Privacy and terms: the page frame with one white card per section. */
+export function LegalPage({ title, intro, updated, sections, dash = null, mobile = null }: { title: string; intro: string; updated: string; sections: Section[]; dash?: string | null; mobile?: boolean | null }) {
+  const narrow = useNarrow(mobile);
+  const m = narrow === true;
+  const go = dash ?? REGISTER, goLabel = dash ? 'Open dashboard' : 'Get started';
+  const body = <>
+    <section aria-label="Intro" style={S('display:flex;flex-direction:column;gap:' + (m ? 12 : 14) + 'px')}>
+      <h1 style={S('margin:0;font-size:' + (m ? 34 : 44) + 'px;line-height:1.05;font-weight:600;letter-spacing:-0.04em;text-wrap:balance')}>{title}</h1>
+      <p style={S(SUB + ';font-size:14px')}>Last updated {updated}</p>
+      <p style={S(P)}>{intro}</p>
+    </section>
+    <div style={S('display:flex;flex-direction:column;gap:12px')}>
+      {sections.map((s) => (
+        <section key={s.h} style={S(CARD(20, m ? 18 : 24, 12))}>
+          <h2 style={S('margin:0;font-size:' + (m ? 19 : 21) + 'px;font-weight:600;letter-spacing:-0.02em')}>{s.h}</h2>
+          {s.parts.map((part, i) => <LegalBody key={i} part={part} />)}
+        </section>
+      ))}
+    </div>
+  </>;
+  return <Frame m={m} go={go} goLabel={goLabel} bar={false} head={<Head m={m} dash={dash} go={go} goLabel={goLabel} />} foot={<Foot m={m} />} phone={body} main={body} />;
 }

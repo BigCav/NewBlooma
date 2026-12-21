@@ -17,6 +17,9 @@ const oldRedirects = [
   { source: '/venue/admin/:rest*', destination: '/:rest*', permanent: false },
   { source: '/salon-software-hamilton.html', destination: '/salon-software-hamilton', permanent: true },
   { source: '/index.html', destination: '/', permanent: true },
+  // The new home and pricing pages were tried at these addresses before they replaced / and /pricing.
+  { source: '/home', destination: '/', permanent: true },
+  { source: '/pricing1', destination: '/pricing', permanent: true },
   { source: '/:page(calendar|clients|services|team|reports|settings|gift-cards).html', destination: '/:page', permanent: true },
 ];
 

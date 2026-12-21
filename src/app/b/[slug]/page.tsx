@@ -7,6 +7,11 @@ import { loadClientVisits } from '@/lib/client-visits';
 import { getPublicSalon, nextAvailableLabel } from '@/lib/public';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { ProfileView } from './ProfileView';
+import { JsonLd } from '@/components/JsonLd';
+import { SITE_URL, share } from '@/lib/site';
+
+// The demo salon is a made-up business, so search engines are asked to leave it out.
+const DEMO_SLUG = 'blooma-demo';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,8 +20,16 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!d) return { title: 'Salon' };
   const s = d.salon as { name: string; headline?: string | null; intro?: string | null; address?: string | null };
   const description = (s.headline || s.intro || `Book online at ${s.name}${s.address ? ', ' + s.address : ''}.`).slice(0, 300);
+  const slug = (await params).slug;
+  // The salon's first portfolio photo is its share picture; without one, Blooma's own.
+  const { data: ph } = await supabaseAdmin().from('salon_photos').select('url').eq('salon_id', (d.salon as { id: string }).id).order('sort').order('created_at').limit(1);
+  const img = ph?.[0]?.url ? { url: ph[0].url as string, alt: s.name } : undefined;
   // A salon's public page may be found in search, so clients can book from Google.
-  return { title: `${s.name}: book online`, description, alternates: { canonical: `/b/${(await params).slug}` }, robots: { index: true, follow: true } };
+  return {
+    title: `${s.name}: book online`, description, alternates: { canonical: `/b/${slug}` },
+    robots: slug === DEMO_SLUG ? { index: false, follow: true } : { index: true, follow: true },
+    ...share(`${s.name}: book online`, description, `/b/${slug}`, img),
+  };
 }
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
@@ -59,7 +72,18 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
     const mine = allRv.filter((r) => r.staff_id === t.id);
     return { id: t.id, name: t.name, role: t.role_title, photo: t.photo_url ?? null, bio: (t.bio ?? '').trim(), svc: d.links.filter((l) => l.staff_id === t.id && svcIds.has(l.service_id)).map((l) => l.service_id), rating: { avg: mine.length ? mine.reduce((a, r) => a + r.stars, 0) / mine.length : 0, count: mine.length }, reviews: mine.slice(0, 4).map(shape) };
   });
-  return <ProfileView addons={addons} photos={(ph ?? []).map((x) => x.url as string)} reviews={reviews} rating={rating} slug={slug} name={salon.name} headline={salon.headline || salon.name} intro={salon.intro || 'Book your next visit online in under a minute, with the team member you like and a time that suits you.'}
+  // The salon's business details for search engines: name, address, phone, hours and the booking page.
+  const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  const biz = {
+    '@context': 'https://schema.org', '@type': 'BeautySalon', '@id': `${SITE_URL}/b/${slug}#business`, name: salon.name, url: `${SITE_URL}/b/${slug}`,
+    ...(salon.intro || salon.headline ? { description: salon.intro || salon.headline } : {}),
+    ...(salon.phone ? { telephone: salon.phone } : {}),
+    ...(salon.address ? { address: { '@type': 'PostalAddress', streetAddress: salon.address, addressCountry: 'NZ' } } : {}),
+    ...(ph?.length ? { image: ph.map((x) => x.url as string) } : {}),
+    openingHoursSpecification: hours.flatMap((h, i) => (h ? [{ '@type': 'OpeningHoursSpecification', dayOfWeek: DAYS[i], opens: h.from, closes: h.to }] : [])),
+    potentialAction: { '@type': 'ReserveAction', target: `${SITE_URL}/b/${slug}` },
+  };
+  return <><JsonLd data={biz} /><ProfileView addons={addons} photos={(ph ?? []).map((x) => x.url as string)} reviews={reviews} rating={rating} slug={slug} name={salon.name} headline={salon.headline || salon.name} intro={salon.intro || 'Book your next visit online in under a minute, with the team member you like and a time that suits you.'}
     about={salon.about || ''} address={salon.address || ''} phone={salon.phone || ''} email={salon.email || ''}
-    services={services} cats={cats} team={team} hours={hours} today={today} nowMin={nowMin} cancel={cancel} bookable={settings.online_booking} next={next} account={me ? { name: me.name, email: me.email, phone: me.phone } : null} visits={visits} />;
+    services={services} cats={cats} team={team} hours={hours} today={today} nowMin={nowMin} cancel={cancel} bookable={settings.online_booking} next={next} account={me ? { name: me.name, email: me.email, phone: me.phone } : null} visits={visits} /></>;
 }

@@ -6,7 +6,7 @@ import { DrawerKeys } from '@/components/DrawerKeys';
 import { ToastHost } from '@/components/ToastHost';
 import { Press } from '@/components/Press';
 import { Fades } from '@/components/Fades';
-import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site';
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, SHARE_IMAGE } from '@/lib/site';
 
 // Pages are kept out of search results unless they opt in (home, pricing, Hamilton and public salon pages do),
 // so sign-in, dashboard, checkout and client-link pages are never indexed.
@@ -16,7 +16,8 @@ export const metadata: Metadata = {
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
   robots: { index: false, follow: false },
-  openGraph: { siteName: SITE_NAME, locale: 'en_NZ', type: 'website' },
+  openGraph: { siteName: SITE_NAME, locale: 'en_NZ', type: 'website', images: [SHARE_IMAGE] },
+  twitter: { card: 'summary_large_image', images: [SHARE_IMAGE.url] },
 };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1 };
 
