@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { LEGAL_UPDATED } from '@/lib/legal-content';
+import { LEGAL_UPDATED, PRIVACY_UPDATED } from '@/lib/legal-content';
 import { PAGES_UPDATED, SITE_URL } from '@/lib/site';
 import { GUIDES, LANDINGS } from '@/lib/seo-pages';
 import { supabaseAdmin } from '@/lib/supabase/admin';
@@ -18,7 +18,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...LANDINGS.map((l) => ({ url: SITE_URL + l.path, lastModified: pages, changeFrequency: 'monthly' as const, priority: 0.8 })),
     { url: `${SITE_URL}/guides`, lastModified: pages, changeFrequency: 'monthly', priority: 0.6 },
     ...GUIDES.map((g) => ({ url: `${SITE_URL}/guides/${g.slug}`, lastModified: new Date(g.updated + ' UTC'), changeFrequency: 'monthly' as const, priority: 0.6 })),
-    { url: `${SITE_URL}/privacy`, lastModified: legal, changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${SITE_URL}/privacy`, lastModified: new Date(PRIVACY_UPDATED + ' UTC'), changeFrequency: 'yearly', priority: 0.3 },
     { url: `${SITE_URL}/terms`, lastModified: legal, changeFrequency: 'yearly', priority: 0.3 },
   ];
   // Each salon's public booking page that takes online bookings, so clients can find it in search. The demo salon is left out.

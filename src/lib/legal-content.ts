@@ -3,6 +3,8 @@ export type Part = string | { gap: string } | { list: (string | { gap: string })
 export type Section = { h: string; parts: Part[] };
 
 export const LEGAL_UPDATED = '15 December 2026';
+/** The privacy policy's own date (it changed after the terms). */
+export const PRIVACY_UPDATED = '21 December 2026';
 
 export const PRIVACY: Section[] = [
   { h: 'Who we are', parts: [
@@ -28,7 +30,7 @@ export const PRIVACY: Section[] = [
   { h: 'What salons keep about their clients', parts: [
     { list: [
       'Name, email address and phone number.',
-      'Bookings, services, sales, receipts, gift cards, packages and memberships.',
+      'Bookings, services, sales, receipts, gift cards and packages.',
       'Notes the salon adds, such as a colour formula.',
       'Birthday (day and month only), if the salon records it.',
       'Whether the client has agreed to marketing messages.',
