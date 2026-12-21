@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { LEGAL_UPDATED } from '@/lib/legal-content';
 import { PAGES_UPDATED, SITE_URL } from '@/lib/site';
+import { GUIDES, LANDINGS } from '@/lib/seo-pages';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 
 // Rebuilt at most once an hour, so new salons appear without a deploy.
@@ -14,6 +15,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/`, lastModified: pages, changeFrequency: 'weekly', priority: 1 },
     { url: `${SITE_URL}/pricing`, lastModified: pages, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${SITE_URL}/salon-software-hamilton`, lastModified: pages, changeFrequency: 'monthly', priority: 0.8 },
+    ...LANDINGS.map((l) => ({ url: SITE_URL + l.path, lastModified: pages, changeFrequency: 'monthly' as const, priority: 0.8 })),
+    { url: `${SITE_URL}/guides`, lastModified: pages, changeFrequency: 'monthly', priority: 0.6 },
+    ...GUIDES.map((g) => ({ url: `${SITE_URL}/guides/${g.slug}`, lastModified: new Date(g.updated + ' UTC'), changeFrequency: 'monthly' as const, priority: 0.6 })),
     { url: `${SITE_URL}/privacy`, lastModified: legal, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${SITE_URL}/terms`, lastModified: legal, changeFrequency: 'yearly', priority: 0.3 },
   ];

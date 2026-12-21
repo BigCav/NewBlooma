@@ -10,6 +10,7 @@ import { Tabs } from '@/components/Tabs';
 import { Faq } from '@/components/Marketing';
 import { CARD_FEES, HAMILTON_FAQ, LANDING_FAQ, PRICING_FAQ } from '@/lib/marketing-content';
 import type { Part, Section } from '@/lib/legal-content';
+import { GUIDES, LANDINGS, guide as findGuide, landing as findLanding } from '@/lib/seo-pages';
 
 const REGISTER = '/sign-up';
 const DEMO = '/b/blooma-demo';
@@ -158,7 +159,7 @@ function Head({ m, dash, go, goLabel }: { m: boolean; dash: string | null; go: s
 }
 
 function Foot({ m }: { m: boolean }) {
-  const links = [['/pricing', 'Pricing'], ['/salon-software-hamilton', 'Hamilton'], ['/privacy', 'Privacy'], ['/terms', 'Terms']];
+  const links = [['/pricing', 'Pricing'], ...LANDINGS.map((l) => [l.path, l.crumb]), ['/salon-software-hamilton', 'Hamilton'], ['/guides', 'Guides'], ['/privacy', 'Privacy'], ['/terms', 'Terms']];
   if (m) return (
     <footer style={S('display:flex;flex-direction:column;gap:16px;padding-top:24px;border-top:1px solid #E6E8EC')}>
       <div style={S('display:flex;flex-direction:column;gap:4px')}>
@@ -173,7 +174,7 @@ function Foot({ m }: { m: boolean }) {
   return (
     <footer style={S('display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;color:#5E6673;font-size:13px')}>
       <span>Blooma. Booking software for salons, spas and barbers in New Zealand.</span>
-      <span style={S('display:flex;gap:16px')}>{links.map(([href, t]) => <Link key={href} href={href} style={S('color:#5E6673;text-decoration:none')}>{t}</Link>)}</span>
+      <span style={S('display:flex;flex-wrap:wrap;gap:8px 16px')}>{links.map(([href, t]) => <Link key={href} href={href} style={S('color:#5E6673;text-decoration:none')}>{t}</Link>)}</span>
     </footer>
   );
 }
@@ -421,4 +422,140 @@ export function LegalPage({ title, intro, updated, sections, dash = null, mobile
     </div>
   </>;
   return <Frame m={m} go={go} goLabel={goLabel} bar={false} head={<Head m={m} dash={dash} go={go} goLabel={goLabel} />} foot={<Foot m={m} />} phone={body} main={body} />;
+}
+
+// Search landing pages (hair, barbers, spas, beauty) and guides: the Hamilton page's pieces, each told for its own reader.
+const Chev = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E1116" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={S('flex:0 0 auto')}><path d="M9 6l6 6-6 6" /></svg>;
+const LINK_CARD = 'display:flex;align-items:center;justify-content:space-between;gap:12px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:18px;padding:16px;text-decoration:none;color:#0E1116';
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const longDate = (d: string) => { const [y, mo, da] = d.split('-').map(Number); return `${da} ${MONTHS[mo - 1]} ${y}`; };
+
+function Crumbs({ items }: { items: [string, string | null][] }) {
+  return <nav aria-label="Breadcrumb" style={S('font-size:13.5px;color:#5E6673')}>{items.map(([t, href], i) => <span key={t}>{i > 0 && ' / '}{href ? <Link href={href} style={S('color:#5E6673;text-decoration:none')}>{t}</Link> : <span>{t}</span>}</span>)}</nav>;
+}
+function LinkList({ items }: { items: { href: string; t: string; d?: string }[] }) {
+  return <div style={S('display:flex;flex-direction:column;gap:10px')}>{items.map((x) => (
+    <Link key={x.href} href={x.href} style={S(LINK_CARD)}>
+      <span><span style={S('display:block;font-size:15px;font-weight:600')}>{x.t}</span>{x.d && <span style={S('display:block;margin-top:2px;color:#5E6673;font-size:14px;line-height:1.45')}>{x.d}</span>}</span><Chev />
+    </Link>))}</div>;
+}
+function useMk(mobile: boolean | null, dash: string | null) {
+  const narrow = useNarrow(mobile);
+  const m = narrow === true;
+  const go = dash ?? REGISTER, goLabel = dash ? 'Open dashboard' : 'Get started';
+  const h2 = (t: string) => <h2 style={S('margin:0;font-size:' + (m ? 24 : 30) + 'px;line-height:1.15;font-weight:600;letter-spacing:-0.03em;text-wrap:balance')}>{t}</h2>;
+  const h1 = (t: string, big = 52) => <h1 style={S('margin:0;font-size:' + (m ? 34 : big) + 'px;line-height:1.05;font-weight:600;letter-spacing:-0.04em;text-wrap:balance')}>{t}</h1>;
+  return { m, go, goLabel, h2, h1, head: <Head m={m} dash={dash} go={go} goLabel={goLabel} />, foot: <Foot m={m} /> };
+}
+/** "Try Blooma": beside a guide on a computer, at its end on a phone (where the bottom bar has Get started). */
+function TryCard({ m, go, goLabel }: { m: boolean; go: string; goLabel: string }) {
+  return (
+    <section aria-label="Try Blooma" style={S(CARD(24, m ? 20 : 24, 14))}>
+      <div><h2 style={S('margin:0;font-size:20px;font-weight:600;letter-spacing:-0.02em')}>Try Blooma</h2><p style={S(SUB + ';margin-top:4px;font-size:14px')}>Online booking, a team calendar, reminders and checkout. $24 + GST a month solo, or $19 + GST per stylist for teams. No card needed to start.</p></div>
+      {!m && <Link href={go} style={S(BLACK)}>{goLabel}</Link>}
+      <Link className="ghost" href={DEMO} style={S(OUTLINE)}>Try the demo salon</Link>
+    </section>
+  );
+}
+
+export function LandingView({ path, dash = null, mobile = null }: { path: string; dash?: string | null; mobile?: boolean | null }) {
+  const L = findLanding(path);
+  const { m, go, goLabel, h2, h1, head, foot } = useMk(mobile, dash);
+  const hero = (
+    <section aria-label="Intro" style={S('display:flex;flex-direction:column;gap:' + (m ? 14 : 18) + 'px')}>
+      <Crumbs items={[['Home', '/'], [L.crumb, null]]} />
+      {h1(L.h1)}
+      <p style={S(SUB + ';font-size:' + (m ? 16 : 18) + 'px;max-width:600px')}>{L.intro}</p>
+      <div style={S('display:flex;gap:10px;flex-wrap:wrap;margin-top:' + (m ? 2 : 6) + 'px')}>
+        {!m && <Link href={go} style={S(BLACK)}>{goLabel}</Link>}
+        <Link className="ghost" href={DEMO} style={S(OUTLINE + (m ? ';flex:1 1 auto' : ''))}>Try the demo salon</Link>
+      </div>
+    </section>
+  );
+  const cards = (
+    <section aria-label="Features" style={S('display:flex;flex-direction:column;gap:16px')}>
+      {h2(L.cardsTitle)}
+      <div style={S(m ? 'display:flex;flex-direction:column;gap:10px' : 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px')}>
+        {L.cards.map((f) => (
+          <div key={f.t} style={S('display:flex;gap:12px;align-items:flex-start;box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:18px;padding:16px')}>
+            <span aria-hidden="true" style={S('flex:0 0 24px;width:24px;height:24px;margin-top:1px;border-radius:999px;background:#0E1116;display:flex;align-items:center;justify-content:center')}><Tick /></span>
+            <span><h3 style={S('margin:0;font-size:15px;font-weight:600')}>{f.t}</h3><span style={S('display:block;margin-top:2px;color:#5E6673;font-size:14px;line-height:1.45')}>{f.d}</span></span>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+  const how = (
+    <section aria-label={L.how.h} style={S(CARD(18, m ? 16 : 20, 6))}>
+      <h2 style={S('margin:0;font-size:18px;font-weight:600;letter-spacing:-0.02em')}>{L.how.h}</h2>
+      <p style={S(SUB + ';font-size:15px')}>{L.how.p}</p>
+    </section>
+  );
+  const fees = (
+    <section aria-label="Card payments" style={S(CARD(18, 16, 4))}>
+      <span style={S('font-size:15px;font-weight:600')}>Card payments</span>
+      <span style={S(SUB + ';font-size:14px')}>{CARD_FEES}</span>
+    </section>
+  );
+  const faq = <section id="faq" aria-label="Questions" style={S('display:flex;flex-direction:column;gap:16px')}>{h2(L.faqTitle)}<Faq items={L.faq} m={m} /></section>;
+  const guides = (
+    <section aria-label="Guides" style={S('display:flex;flex-direction:column;gap:16px')}>
+      {h2('Helpful guides.')}
+      <LinkList items={[...L.guides.map((g) => findGuide(g)!).map((g) => ({ href: '/guides/' + g.slug, t: g.h1.replace(/\.$/, ''), d: g.description })), { href: '/pricing', t: 'See pricing', d: 'Every feature included. You only choose how many people take bookings.' }]} />
+    </section>
+  );
+  const price = <PriceCard m={m} go={go} title={L.priceTitle} sub="How many people take bookings?" />;
+  return <Frame m={m} go={go} goLabel={goLabel} head={head} foot={foot}
+    phone={<>{hero}{cards}{price}{how}{fees}{faq}{guides}</>} main={<>{hero}{cards}{how}{fees}{faq}{guides}</>} aside={price} />;
+}
+
+/** One guide: an article in white cards, one per section, like privacy and terms. */
+export function GuideView({ slug, dash = null, mobile = null }: { slug: string; dash?: string | null; mobile?: boolean | null }) {
+  const g = findGuide(slug)!;
+  const { m, go, goLabel, h2, h1, head, foot } = useMk(mobile, dash);
+  const body = <>
+    <section aria-label="Intro" style={S('display:flex;flex-direction:column;gap:' + (m ? 12 : 14) + 'px')}>
+      <Crumbs items={[['Home', '/'], ['Guides', '/guides'], [g.h1.replace(/\.$/, ''), null]]} />
+      {h1(g.h1, 44)}
+      <p style={S(SUB + ';font-size:14px')}>Updated <time dateTime={g.updated}>{longDate(g.updated)}</time> · {g.minutes} min read</p>
+      <p style={S(P + ';font-size:' + (m ? 16 : 17) + 'px')}>{g.intro}</p>
+    </section>
+    <div style={S('display:flex;flex-direction:column;gap:12px')}>
+      {g.sections.map((s) => (
+        <section key={s.h} style={S(CARD(20, m ? 18 : 24, 12))}>
+          <h2 style={S('margin:0;font-size:' + (m ? 19 : 21) + 'px;font-weight:600;letter-spacing:-0.02em')}>{s.h}</h2>
+          {s.parts.map((part, i) => <LegalBody key={i} part={part} />)}
+        </section>
+      ))}
+    </div>
+    <section id="faq" aria-label="Questions" style={S('display:flex;flex-direction:column;gap:16px')}>{h2('Quick answers.')}<Faq items={g.faq} m={m} /></section>
+    <section aria-label="Read next" style={S('display:flex;flex-direction:column;gap:16px')}>
+      {h2('Read next.')}
+      <LinkList items={[...g.links.map(([href, t]) => ({ href, t })), ...GUIDES.filter((x) => x.slug !== slug).slice(0, 2).map((x) => ({ href: '/guides/' + x.slug, t: x.h1.replace(/\.$/, '') }))]} />
+    </section>
+  </>;
+  const tryCard = <TryCard m={m} go={go} goLabel={goLabel} />;
+  return <Frame m={m} go={go} goLabel={goLabel} head={head} foot={foot} phone={<>{body}{tryCard}</>} main={body} aside={tryCard} />;
+}
+
+/** The guides list, with the pages for each kind of business. */
+export function GuidesView({ dash = null, mobile = null }: { dash?: string | null; mobile?: boolean | null }) {
+  const { m, go, goLabel, h2, h1, head, foot } = useMk(mobile, dash);
+  const body = <>
+    <section aria-label="Intro" style={S('display:flex;flex-direction:column;gap:' + (m ? 14 : 18) + 'px')}>
+      <Crumbs items={[['Home', '/'], ['Guides', null]]} />
+      {h1('Guides for salons, spas and barbers.')}
+      <p style={S(SUB + ';font-size:' + (m ? 16 : 18) + 'px;max-width:600px')}>Plain advice on running the front of house: fewer no-shows, online booking, switching systems and selling gift cards and packages.</p>
+    </section>
+    <section aria-label="Guides" style={S('display:flex;flex-direction:column;gap:16px')}>
+      {h2('All guides.')}
+      <LinkList items={GUIDES.map((g) => ({ href: '/guides/' + g.slug, t: g.h1.replace(/\.$/, ''), d: g.description }))} />
+    </section>
+    <section aria-label="Blooma for your business" style={S('display:flex;flex-direction:column;gap:16px')}>
+      {h2('Blooma for your business.')}
+      <LinkList items={[...LANDINGS.map((l) => ({ href: l.path, t: l.h1.replace(/\.$/, '') })), { href: '/salon-software-hamilton', t: 'Booking software for Hamilton' }]} />
+    </section>
+  </>;
+  const tryCard = <TryCard m={m} go={go} goLabel={goLabel} />;
+  return <Frame m={m} go={go} goLabel={goLabel} head={head} foot={foot} phone={<>{body}{tryCard}</>} main={body} aside={tryCard} />;
 }
