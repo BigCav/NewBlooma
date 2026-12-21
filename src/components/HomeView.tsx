@@ -124,7 +124,7 @@ function Price({ m, n, setN }: { m: boolean; n: number; setN: (n: number) => voi
           <span aria-live="polite" style={S('font-size:' + (m ? 40 : 44) + 'px;line-height:1;font-weight:600;letter-spacing:-0.03em;font-variant-numeric:tabular-nums')}>${total}</span>
           <span style={S('color:#C4C9D2;font-size:15px')}>+ GST a month</span>
         </div>
-        <span style={S('font-size:14px;color:#C4C9D2')}>{n === 1 ? 'One stylist at $24 + GST a month' : n === 6 ? '$19 + GST per stylist a month' : n + ' stylists at $19 + GST each a month'}</span>
+        <span style={S('font-size:14px;color:#C4C9D2')}>{n === 1 ? 'One stylist at $24 + GST' : n === 6 ? '$19 + GST per stylist' : n + ' stylists at $19 + GST each'}</span>
       </div>
     </div>
   );
@@ -290,7 +290,7 @@ export function Pricing1View({ dash = null, mobile = null }: { dash?: string | n
   const plans = (
     <section aria-label="Plans" style={S('display:flex;flex-direction:column;gap:16px')}>
       {h2('Two prices, nothing hidden.')}
-      <div style={S('display:flex;flex-wrap:wrap;gap:' + (m ? 10 : 12) + 'px')}>{plan('Solo', '$24', '+ GST a month')}{plan('Team of 2 or more', '$19', '+ GST per stylist, a month')}</div>
+      <div style={S(m ? 'display:flex;flex-direction:column;gap:10px' : 'display:flex;flex-wrap:wrap;gap:12px')}>{plan('Solo', '$24', '+ GST a month')}{plan('Team of 2 or more', '$19', '+ GST per stylist, a month')}</div>
     </section>
   );
   const included = (
