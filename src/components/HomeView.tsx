@@ -19,7 +19,7 @@ const PILL = (h: number) => `display:inline-flex;align-items:center;justify-cont
 const SUB = 'margin:0;color:#5E6673;line-height:1.5';
 
 // The app at work, drawn in its own style: what a client sees, what the salon sees, and checkout.
-const SHOW = [['book', 'Online booking'], ['day', 'Calendar'], ['pay', 'Checkout']] as const;
+const SHOW = [['book', 'Booking'], ['day', 'Calendar'], ['pay', 'Checkout']] as const;
 type Show = (typeof SHOW)[number][0];
 const SHOW_TEXT: Record<Show, { t: string; d: string }> = {
   book: { t: 'A booking page clients enjoy', d: 'Clients pick services, a team member and a time, any time of day. Share the link on Instagram, Google and your front desk.' },
@@ -65,22 +65,23 @@ function Svc({ name, sub, len, price, on }: { name: string; sub: string; len: st
   );
 }
 
-/** One picture of the app per switch option. All three share one height, so switching never moves the page below. */
-function Preview({ k, m }: { k: Show; m: boolean }) {
-  const frame = 'box-sizing:border-box;height:' + (m ? 330 : 360) + 'px;overflow:hidden;border-radius:24px;background:#F4F5F7;border:1px solid #E6E8EC;padding:' + (m ? 16 : 20) + 'px;display:flex;flex-direction:column;gap:10px';
+/** One picture of the app per switch option. All three sit in one grid cell, so the frame is as tall as the tallest, every picture keeps
+ *  its full padding, and switching never moves the page below. Only the chosen one shows (and fades in). */
+function Preview({ k, m, on }: { k: Show; m: boolean; on: boolean }) {
+  const frame = 'grid-area:1/1;box-sizing:border-box;min-width:0;border-radius:24px;background:#F4F5F7;border:1px solid #E6E8EC;padding:' + (m ? 16 : 20) + 'px;display:flex;flex-direction:column;gap:10px' + (on ? '' : ';visibility:hidden');
+  const cls = on ? 'fade-in' : undefined;
   if (k === 'book') return (
-    <div key="book" className="fade-in" style={S(frame)} aria-hidden="true">
+    <div className={cls} style={S(frame)} aria-hidden="true">
       <div style={S('display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#5E6673')}><span>Step 1 of 4</span><span style={S('display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;background:#E7F6EF;color:#12805C;font-size:12px;font-weight:500')}><span style={S('width:6px;height:6px;border-radius:999px;background:currentColor')} />Open now</span></div>
       <Bars n={1} of={4} />
       <div style={S('font-size:20px;font-weight:600;letter-spacing:-0.02em;margin:4px 0 2px')}>Choose your services</div>
       <Svc name="Blow Wave" sub="Wash and blow dry, styled to finish." len="45 min" price="$60" on />
       <Svc name="Men's Cut" sub="Cut and finish, with a neck shave." len="30 min" price="$45" />
-      <Svc name="Gel Manicure" sub="Shape, cuticle care and gel colour." len="1 hr" price="$55" />
     </div>
   );
   if (k === 'day') {
     const row = (time: string, who: string, what: string, staff: string, tone: string) => (
-      <div key={time} style={S('display:flex;align-items:center;gap:12px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:18px;padding:12px 14px')}>
+      <div key={time} style={S('display:flex;align-items:center;gap:12px;box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:18px;padding:10px 14px')}>
         <span style={S('flex:0 0 52px;font-size:13px;color:#5E6673')}>{time}</span>
         <span style={S('flex:0 0 4px;align-self:stretch;border-radius:999px;background:' + tone)} />
         <span style={S('flex:1 1 auto;min-width:0')}><span style={S('display:block;font-size:14.5px;font-weight:600')}>{who}</span><span style={S('display:block;font-size:13px;color:#5E6673')}>{what}</span></span>
@@ -88,7 +89,7 @@ function Preview({ k, m }: { k: Show; m: boolean }) {
       </div>
     );
     return (
-      <div key="day" className="fade-in" style={S(frame)} aria-hidden="true">
+      <div className={cls} style={S(frame)} aria-hidden="true">
         <div style={S('display:flex;gap:6px')}>{['Mon 22', 'Tue 23', 'Wed 24', 'Thu 25'].map((d, i) => <span key={d} style={S('flex:1 1 0;height:36px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:500;' + (i === 1 ? 'background:#0E1116;color:#FFFFFF' : 'background:#FFFFFF;border:1px solid #E6E8EC'))}>{d}</span>)}</div>
         {row('9:00am', 'Aroha M.', 'Full Head Colour', 'Mia', '#7C5CF5')}
         {row('10:30am', 'Sam T.', "Men's Cut", 'Jordan', '#1D6FC4')}
@@ -99,18 +100,18 @@ function Preview({ k, m }: { k: Show; m: boolean }) {
   }
   const line = (a: string, b: string, big?: boolean) => <div key={a} style={S('display:flex;justify-content:space-between;gap:12px;padding:' + (big ? 12 : 10) + 'px 0;border-top:1px solid #EEF0F3;' + (big ? 'font-size:18px;font-weight:600' : 'font-size:14.5px'))}><span style={S(big ? '' : 'color:#5E6673')}>{a}</span><span style={S('font-weight:' + (big ? 600 : 500))}>{b}</span></div>;
   return (
-    <div key="pay" className="fade-in" style={S(frame)} aria-hidden="true">
+    <div className={cls} style={S(frame)} aria-hidden="true">
       <div style={S(CARD(20, 16, 0))}>
         <div style={S('display:flex;align-items:center;gap:10px;padding-bottom:12px')}><span style={S('width:36px;height:36px;border-radius:999px;background:#E9EBEF;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600')}>AM</span><span><span style={S('display:block;font-weight:600;font-size:14.5px')}>Aroha M.</span><span style={S('display:block;font-size:13px;color:#5E6673')}>With Mia, today</span></span></div>
         {line('Full Head Colour', '$160')}{line('Shampoo, 300 ml', '$32')}{line('Tip', '$10')}{line('Total', '$202', true)}
       </div>
-      <span style={S(BLACK + ';height:48px;flex:0 0 auto')}>Take payment</span>
+      <span style={S(BLACK + ';height:48px;flex:0 0 auto;margin-top:auto')}>Take payment</span>
     </div>
   );
 }
 
 /** Pick how many people work there; the price follows. */
-function Price({ m, n, setN }: { m: boolean; n: number; setN: (n: number) => void }) {
+function Price({ m, n, setN, sub = true }: { m: boolean; n: number; setN: (n: number) => void; sub?: boolean }) {
   const total = n === 1 ? 24 : 19 * n;
   return (
     <div style={S('display:flex;flex-direction:column;gap:14px')}>
@@ -121,7 +122,7 @@ function Price({ m, n, setN }: { m: boolean; n: number; setN: (n: number) => voi
         <span style={S('font-size:' + (m ? 40 : 44) + 'px;line-height:1;font-weight:600;letter-spacing:-0.03em;font-variant-numeric:tabular-nums')}>${total}</span>
         <span style={S('color:#5E6673;font-size:15px')}>+ GST a month</span>
       </div>
-      <p style={S(SUB + ';font-size:14px')}>{n === 1 ? 'Solo: $24 + GST a month.' : `$19 + GST per stylist a month, for ${n === 6 ? '6 or more' : n} stylists.`} Every feature included, no contract.</p>
+      {sub && <p style={S(SUB + ';font-size:14px')}>{n === 1 ? 'Solo: $24 + GST a month.' : `$19 + GST per stylist a month, for ${n === 6 ? '6 or more' : n} stylists.`} Every feature included, no contract.</p>}
     </div>
   );
 }
@@ -158,7 +159,7 @@ export function HomeView({ dash = null, mobile = null }: { dash?: string | null;
   const tour = (
     <section aria-label="See it in action" style={S('display:flex;flex-direction:column;gap:16px')}>
       <Tabs m={m} label="Show online booking, calendar or checkout" tabs={SHOW} value={show} onChange={setShow} />
-      <Preview k={show} m={m} />
+      <div style={S('display:grid')}>{SHOW.map(([k]) => <Preview key={k === show ? k + '-on' : k} k={k} m={m} on={k === show} />)}</div>
       <div key={show} className="fade-in" style={S('display:flex;flex-direction:column;gap:6px;min-height:' + (m ? 96 : 72) + 'px')}>
         <h3 style={S('margin:0;font-size:18px;font-weight:600;letter-spacing:-0.02em')}>{SHOW_TEXT[show].t}</h3>
         <p style={S(SUB + ';font-size:15px')}>{SHOW_TEXT[show].d}</p>
@@ -199,13 +200,22 @@ export function HomeView({ dash = null, mobile = null }: { dash?: string | null;
   const pricing = (
     <section id="pricing" aria-label="Pricing" style={S(CARD(24, m ? 20 : 24, 16))}>
       <div><h2 style={S('margin:0;font-size:20px;font-weight:600;letter-spacing:-0.02em')}>Simple pricing</h2><p style={S(SUB + ';margin-top:4px;font-size:14px')}>How many stylists do you have?</p></div>
-      <Price m={m} n={n} setN={setN} />
-      {!m && <><Link href={go} style={S(BLACK)}>{goLabel}</Link><Link className="ghost" href={DEMO} style={S(OUTLINE)}>Try the demo salon</Link></>}
-      <p style={S(SUB + ';font-size:13px')}>{CARD_FEES} No card needed to start.</p>
+      <Price m={m} n={n} setN={setN} sub={m} />
+      {m ? <p style={S(SUB + ';font-size:13px')}>{CARD_FEES} No card needed to start.</p> : <Link href={go} style={S(BLACK)}>Get started</Link>}
     </section>
   );
   const faq = <section id="faq" aria-label="Questions" style={S('display:flex;flex-direction:column;gap:16px')}>{h2('Questions, answered.')}<Faq items={LANDING_FAQ} m={m} /></section>;
-  const foot = (
+  const foot = m ? (
+    <footer style={S('display:flex;flex-direction:column;gap:16px;padding-top:24px;border-top:1px solid #E6E8EC')}>
+      <div style={S('display:flex;flex-direction:column;gap:4px')}>
+        <span style={S('font-size:16px;font-weight:600;letter-spacing:-0.02em')}>Blooma</span>
+        <span style={S(SUB + ';font-size:14px')}>Booking software for salons, spas and barbers in New Zealand.</span>
+      </div>
+      <nav aria-label="Footer" style={S('display:flex;flex-wrap:wrap;gap:8px')}>
+        {[['/pricing', 'Pricing'], ['/privacy', 'Privacy'], ['/terms', 'Terms']].map(([href, t]) => <Link key={href} href={href} style={S(PILL(40) + ';border:1px solid #E6E8EC;background:#FFFFFF;color:#0E1116')}>{t}</Link>)}
+      </nav>
+    </footer>
+  ) : (
     <footer style={S('display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;color:#5E6673;font-size:13px')}>
       <span>Blooma. Booking software for salons, spas and barbers in New Zealand.</span>
       <span style={S('display:flex;gap:16px')}><Link href="/pricing" style={S('color:#5E6673;text-decoration:none')}>Pricing</Link><Link href="/privacy" style={S('color:#5E6673;text-decoration:none')}>Privacy</Link><Link href="/terms" style={S('color:#5E6673;text-decoration:none')}>Terms</Link></span>

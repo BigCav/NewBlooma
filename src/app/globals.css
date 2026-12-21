@@ -438,3 +438,6 @@ textarea{resize:none}
 @media print{.fe-t::after,.fe-b::before{display:none}}
 /* The trial home page on a phone (/home): like the salon page, the page and its bottom bar never stretch. */
 @media (max-width:767px){html:has(.m-home),.m-home main{overscroll-behavior-y:none}}
+/* The trial home page's bottom bar: the fade reaches down over the bar's own hairline and redraws it, so no sliver of the page can show
+   between the fade and the bar on screens that round the edge to a part pixel. */
+.m-home .fe-b::before{bottom:100%;height:27px;background:linear-gradient(to top,#EEF0F3 0 1px,#FFFFFF 1px 3px,rgba(255,255,255,0))}
