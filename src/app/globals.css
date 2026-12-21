@@ -436,8 +436,11 @@ textarea{resize:none}
 .fe-t:not([data-fe-ready])::after,.fe-b:not([data-fe-ready])::before{transition:none}
 @media (prefers-reduced-motion:reduce){.fe-t::after,.fe-b::before{transition:none}}
 @media print{.fe-t::after,.fe-b::before{display:none}}
-/* The trial home page on a phone (/home): like the salon page, the page and its bottom bar never stretch. */
+/* The marketing pages on a phone: like the salon page, the page and its bottom bar never stretch. */
 @media (max-width:767px){html:has(.m-home),.m-home main{overscroll-behavior-y:none}}
-/* The trial home page's bottom bar: the fade reaches down over the bar's own hairline and redraws it, so no sliver of the page can show
+/* The marketing pages' bottom bar: the fade reaches down over the bar's own hairline and redraws it, so no sliver of the page can show
    between the fade and the bar on screens that round the edge to a part pixel. */
 .m-home .fe-b::before{bottom:100%;height:27px;background:linear-gradient(to top,#EEF0F3 0 1px,#FFFFFF 1px 3px,rgba(255,255,255,0))}
+/* Marketing pages always open at the top with the page running under the bar, so the fade shows from the first paint instead of waiting
+   for the script that measures it. Once that script has measured, it takes over. */
+.m-home .fe-b:not([data-fe-ready])::before{opacity:1}
