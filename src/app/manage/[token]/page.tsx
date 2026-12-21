@@ -5,8 +5,7 @@ import { bookingRef } from '@/lib/display';
 import { CardText, PublicCard } from '@/app/b/[slug]/PublicCard';
 import { ManageView } from './ManageView';
 import { areaOf } from '@/app/b/[slug]/parts';
-import { dayInfo } from '@/lib/cal';
-import { clockStr } from '@/lib/display';
+import { openState } from '@/lib/salon-head';
 import { CANCEL_HOURS, policyInfo } from './shared';
 import { outstandingForBooking } from '@/lib/forms';
 import { calEventFor, icsPath } from '@/lib/booking-cal';
@@ -37,10 +36,7 @@ export default async function Manage({ params }: { params: Promise<{ token: stri
   const forms = canAct ? await outstandingForBooking(t.booking_id!).catch(() => null) : null;
   const ev = canAct ? await calEventFor(t.booking_id!, token).catch(() => null) : null;
   const pol = policyInfo(b.starts_at, tz, CANCEL_HOURS[st!.free_cancel_before] ?? 24);
-  const today = ymd(new Date(), tz), nowMin = minutesOfDay(new Date().toISOString(), tz), t0 = hours[dayInfo(today).wd];
-  const toMin = (s: string) => Number(s.slice(0, 2)) * 60 + Number(s.slice(3, 5));
-  const openNow = !!t0 && nowMin >= toMin(t0.from) && nowMin < toMin(t0.to);
-  const open = hours.some(Boolean) ? { now: openNow, title: openNow ? 'Open today until ' + clockStr(t0!.to) : 'Closed now' } : null;
+  const today = ymd(new Date(), tz), open = openState(hours, tz);
   return <ManageView area={areaOf(salon!.address ?? '')} open={open} bookingRef={bookingRef((b as any).ref_no)} token={token} salonName={salon!.name} slug={salon!.slug} address={salon!.address ?? ''} currency={salon!.currency || 'NZD'} staffName={(b as any).staff?.name ?? ''} status={['pending', 'confirmed'].includes(b.status) && new Date((b as any).ends_at) < new Date() ? 'past' : b.status}
     items={items} startYmd={ymd(b.starts_at, tz)} startMin={minutesOfDay(b.starts_at, tz)} canAct={canAct} free={pol.free} deadline={pol.deadline} hours={hours} today={today} forms={forms ? { names: forms.names, url: forms.url } : null} cal={ev ? { ics: icsPath(token), google: googleCalUrl(ev) } : null} windowDays={({ '1w': 8, '2w': 15, '4w': 29, '8w': 57 } as Record<string, number>)[st!.booking_window] ?? 29} />;
 }

@@ -10,6 +10,26 @@ import { S } from '@/app/(dash)/calendar/pickers';
 import { BACK, RING } from '@/components/ui';
 import { keep, kept } from '../returning';
 import { AcctSkeleton, skelLeft } from './Skeleton';
+import { OpenPill } from '../parts';
+
+/** "Open now" in the header, at its computer or phone size. */
+export function HeadPill({ open }: { open: { now: boolean; title: string } | null }) {
+  if (!open) return null;
+  return <span style={S('flex:0 0 auto;display:flex')}><span className="only-d"><OpenPill open={open.now} title={open.title} /></span><span className="only-m"><OpenPill open={open.now} title={open.title} m /></span></span>;
+}
+
+/** A link on to the booking steps or the appointment slides the page out to the left, as from the salon page. */
+export function leaveOnLink(e: MouseEvent<HTMLDivElement>) {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const href = (e.target as HTMLElement).closest('a[href]')?.getAttribute('href') ?? '';
+  if (!/\/book(\?|$)/.test(href) && !/^\/manage\/[^/]+$/.test(href)) return;
+  const root = e.currentTarget;
+  root.classList.add('bk-leave');
+  window.setTimeout(() => root.classList.remove('bk-leave'), 1500);
+}
+
+/** The white card on the right of these pages. */
+export const SIDE_CARD = 'box-sizing:border-box;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:18px';
 
 /** The page title and the line under it, the size of a booking step's title. */
 export function AcctTitle({ title, sub }: { title: string; sub?: ReactNode }) {

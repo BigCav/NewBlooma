@@ -2,7 +2,9 @@
 // The form a client completes before a visit. One page for every form they still owe, used three ways:
 // the client's own link ("public"), a team member filling it in with the client at the salon ("staff"), and the owner's preview ("preview").
 import Link from 'next/link';
-import { useState, useTransition } from 'react';
+import { useRef, useState, useTransition, type ReactNode } from 'react';
+import { AcctFrame, HeadPill, SIDE_CARD, leaveOnLink } from '@/app/b/[slug]/account/Frame';
+import type { SalonHead } from '@/lib/salon-head';
 import { S } from '@/app/(dash)/calendar/pickers';
 import { checkForm, tickMany, type FillForm, type FormInput, type Question } from '@/lib/forms-shared';
 import { BACK, BLACK, FieldError, INPUT, LabelledField, OUTLINE, TEXTAREA, dim } from '@/components/ui';
@@ -11,6 +13,8 @@ import { TONE } from '@/lib/tones';
 type Submit = (inputs: { templateId: string; input: FormInput }[]) => Promise<{ error?: string; errors?: Record<string, Record<string, string>> }>;
 export type FillProps = {
   mode: 'public' | 'staff' | 'preview';
+  /** The client's own link only: draws the page on the salon's customer frame. */
+  head?: SalonHead;
   salon: string; first: string; clientName: string;
   apptLine: string; svcLine: string;
   forms: FillForm[]; submit: Submit;
@@ -43,6 +47,7 @@ export function FormFillView(p: FillProps) {
   const [error, setError] = useState('');
   const [busy, startT] = useTransition();
   const multi = forms.length > 1;
+  const home = useRef<() => void>(() => {});
   const patch = (fid: string, fn: (v: FormInput) => FormInput) => { setVals((s) => ({ ...s, [fid]: fn(s[fid]) })); setError(''); setServerErr((e) => { if (!e[fid]) return e; const n = { ...e }; delete n[fid]; return n; }); };
   const errs = (f: FillForm): Record<string, string> => (tried ? { ...checkForm(f, vals[f.id]).errors, ...(serverErr[f.id] ?? {}) } : {});
   const total = forms.reduce((n, f) => n + Object.keys(errs(f)).length, 0);
@@ -50,13 +55,13 @@ export function FormFillView(p: FillProps) {
   const submit = () => {
     setTried(true);
     const bad = forms.reduce((n, f) => n + Object.keys(checkForm(f, vals[f.id]).errors).length, 0);
-    if (bad) { setError(''); return; }
-    if (p.mode === 'preview') { setDone(true); window.scrollTo(0, 0); return; }
+    if (bad) { setError(''); if (p.head) window.setTimeout(() => document.querySelector('[data-bad]')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 0); return; }
+    if (p.mode === 'preview') { setDone(true); window.scrollTo(0, 0); document.querySelector('.acct-scroll')?.scrollTo(0, 0); return; }
     startT(async () => {
       const r = await p.submit(forms.map((f) => ({ templateId: f.id, input: vals[f.id] })));
       if (r.errors) { setServerErr(r.errors); setError(r.error ?? ''); return; }
       if (r.error) { setError(r.error); return; }
-      setDone(true); window.scrollTo(0, 0);
+      setDone(true); window.scrollTo(0, 0); document.querySelector('.acct-scroll')?.scrollTo(0, 0);
     });
   };
 
@@ -65,7 +70,7 @@ export function FormFillView(p: FillProps) {
     const set = (x: string | string[]) => patch(f.id, (s) => ({ ...s, answers: { ...s.answers, [q.id]: x } }));
     const hint = q.type === 'many' ? 'Tick all that apply.' : q.required ? '' : 'Optional.';
     return (
-      <section key={q.id} style={S(CARD + 'padding:clamp(20px,5vw,28px)')}>
+      <section key={q.id} data-bad={e[q.id] ? '' : undefined} style={S(CARD + 'padding:clamp(20px,5vw,28px)')}>
         <div><h2 style={S('margin:0;font-size:17px;font-weight:600;letter-spacing:-0.02em;overflow-wrap:anywhere')}>{q.label}</h2>{hint && <p style={S('margin:4px 0 0;color:#5E6673;font-size:14px')}>{hint}</p>}</div>
         {q.type === 'yesno' && (<>
           <div role="group" aria-label={q.label} style={S('display:flex;gap:10px')}>
@@ -99,7 +104,7 @@ export function FormFillView(p: FillProps) {
     if (!f.consentText && !f.askPhotos) return null;
     const v = vals[f.id];
     return (
-      <section key={f.id + '-consent'} style={S(CARD + 'padding:clamp(20px,5vw,28px)')}>
+      <section key={f.id + '-consent'} data-bad={e.agree || e.sign ? '' : undefined} style={S(CARD + 'padding:clamp(20px,5vw,28px)')}>
         <h2 style={S('margin:0;font-size:17px;font-weight:600;letter-spacing:-0.02em')}>{f.consentText && f.askPhotos ? 'Consent and photos' : f.consentText ? 'Consent' : 'Photos'}</h2>
         {!!f.consentText && <p style={S('margin:0;padding:14px 16px;border-radius:14px;background:#F4F5F7;color:#2B323C;font-size:14.5px;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap')}>{f.consentText}</p>}
         {!!f.consentText && <button type="button" aria-pressed={v.agree} onClick={() => patch(f.id, (s) => ({ ...s, agree: !s.agree }))} style={S(pickCss(v.agree, false) + (e.agree ? ';border-color:#B42318' : ''))}><Tick on={v.agree} /><span>I agree to the statement above</span></button>}
@@ -115,43 +120,7 @@ export function FormFillView(p: FillProps) {
     );
   };
 
-  const header = (
-    <header style={S('display:flex;align-items:center;justify-content:space-between;gap:12px')}>
-      {p.mode === 'public'
-        ? <span style={S('display:flex;align-items:center;min-height:44px;font-size:20px;font-weight:600;letter-spacing:-0.02em')}>{p.salon}</span>
-        : <Link href={p.links.back ?? '/clients/forms'} style={S('display:flex;align-items:center;gap:6px;min-height:44px;color:#0E1116;text-decoration:none;font-size:14px;font-weight:500')}>{BACK}{p.links.backLabel ?? 'Client forms'}</Link>}
-    </header>
-  );
-
-  if (!done && !forms.length && p.empty) return (
-    <div className="page" style={S("max-width:680px;margin:0 auto;box-sizing:border-box;padding:40px 20px;display:flex;flex-direction:column;gap:12px;font-family:var(--font-geist-sans),system-ui,sans-serif;color:#0E1116")}>
-      <h1 style={S('margin:0;font-size:26px;font-weight:600;letter-spacing:-0.02em')}>{p.empty.title}</h1>
-      <p style={S('margin:0;color:#5E6673;font-size:15.5px')}>{p.empty.text}</p>
-      {p.empty.link && <div><Link href={p.empty.link.href} style={S(BLACK + ';flex:0 0 auto;display:inline-flex;padding:0 24px')}>{p.empty.link.label}</Link></div>}
-    </div>
-  );
-
-  const title = p.mode === 'staff' ? 'Fill in with ' + p.first : 'Before your visit';
-  const sub = p.mode === 'staff'
-    ? `Ask ${p.first} these questions and type in what they say, or hand over the screen. Nothing is saved until you press Save form.`
-    : `A few quick questions so ${p.svcLine.split(' with ')[1] ?? 'we'} can look after you properly. It takes about two minutes.`;
-
-  if (done) return (
-    <div className="page" style={S("max-width:680px;margin:0 auto;box-sizing:border-box;padding:16px 20px 56px;display:flex;flex-direction:column;gap:24px;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4;color:#0E1116")}>
-      {header}
-      <section role="status" style={S(CARD + 'padding:clamp(20px,5vw,28px);align-items:flex-start')}>
-        <span aria-hidden="true" style={S('width:56px;height:56px;border-radius:999px;background:' + TONE.green.bg + ';color:' + TONE.green.fg + ';display:flex;align-items:center;justify-content:center')}><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
-        <div>
-          <h1 style={S('margin:0;font-size:30px;line-height:1.15;font-weight:600;letter-spacing:-0.03em')}>{p.mode === 'preview' ? 'This is what clients see when they finish' : p.mode === 'staff' ? 'Saved for ' + p.first : 'Thanks, ' + p.first}</h1>
-          <p style={S('margin:6px 0 0;color:#4A525E;font-size:15.5px')}>{p.mode === 'preview' ? 'Nothing was saved. This was only a preview.' : p.mode === 'staff' ? 'The answers are on their record.' : `Your ${multi ? 'forms are' : 'form is'} saved. We will see ${multi ? 'them' : 'it'} before your appointment on ${p.apptLine}.`}</p>
-        </div>
-        <div style={S('display:flex;flex-wrap:wrap;gap:10px;width:100%')}>
-          {p.mode === 'public' && p.links.manage && <a href={p.links.manage} style={S(BLACK + ';flex:1 1 180px')}>Manage booking</a>}
-          {p.mode === 'public' && p.links.home && <a href={p.links.home} className="ghost" style={S(OUTLINE + ';flex:1 1 180px')}>Back to {p.salon}</a>}
-          {p.mode !== 'public' && <Link href={p.links.back ?? '/clients/forms'} style={S(BLACK + ';flex:1 1 180px')}>{p.links.backLabel ? 'Back to ' + p.links.backLabel.toLowerCase() : 'Back to client forms'}</Link>}
-        </div>
-      </section>
-      {forms.map((f) => (
+  const answers = forms.map((f) => (
         <section key={f.id} style={S(CARD + 'padding:clamp(20px,5vw,28px);gap:8px')}>
           <h2 style={S('margin:0;font-size:16px;font-weight:600')}>{multi ? f.name + ': your answers' : 'Your answers'}</h2>
           <dl style={S('margin:0;display:flex;flex-direction:column;border-top:1px solid #EEF0F3')}>
@@ -162,7 +131,101 @@ export function FormFillView(p: FillProps) {
             ))}
           </dl>
         </section>
-      ))}
+      ));
+  const questions = forms.map((f) => {
+        const e = errs(f);
+        return (
+          <div key={f.id} style={S('display:flex;flex-direction:column;gap:16px')}>
+            {multi && <h2 style={S('margin:8px 0 0;font-size:22px;font-weight:600;letter-spacing:-0.02em')}>{f.name}</h2>}
+            {f.questions.map((q) => question(f, q, e))}
+            {consent(f, e)}
+          </div>
+        );
+      });
+
+  const header = (
+    <header style={S('display:flex;align-items:center;justify-content:space-between;gap:12px')}>
+      <Link href={p.links.back ?? '/clients/forms'} style={S('display:flex;align-items:center;gap:6px;min-height:44px;color:#0E1116;text-decoration:none;font-size:14px;font-weight:500')}>{BACK}{p.links.backLabel ?? 'Client forms'}</Link>
+    </header>
+  );
+
+  const title = p.mode === 'staff' ? 'Fill in with ' + p.first : 'Before your visit';
+  const sub = p.mode === 'staff'
+    ? `Ask ${p.first} these questions and type in what they say, or hand over the screen. Nothing is saved until you press Save form.`
+    : `A few quick questions so ${p.svcLine.split(' with ')[1] ?? 'we'} can look after you properly. It takes about two minutes.`;
+
+  if (p.head) {
+    const head = p.head;
+    const mode = done ? 'done' : !forms.length && p.empty ? 'empty' : 'form';
+    const label = busy ? 'Sending…' : multi ? 'Submit forms' : 'Submit form';
+    const fix = tried && total > 0 ? (total === 1 ? 'There is 1 thing to fix.' : 'There are ' + total + ' things to fix.') : '';
+    const actions = (stack: boolean): ReactNode => {
+      const fit = stack ? ';flex:0 0 auto;width:100%' : ';flex:1 1 140px';
+      if (mode === 'form') return <button type="button" onClick={submit} disabled={busy} style={S(BLACK + fit + dim(busy))}>{label}</button>;
+      return (<>
+        {p.links.manage && <Link href={p.links.manage} style={S(BLACK + fit + ';text-decoration:none')}>Manage booking</Link>}
+        <button type="button" className={p.links.manage ? 'ghost' : undefined} onClick={() => home.current()} style={S((p.links.manage ? OUTLINE : BLACK) + fit)}>Back to {p.salon}</button>
+      </>);
+    };
+    const appt = (
+      <div style={S('display:flex;flex-direction:column;gap:2px;min-width:0')}>
+        <span style={S('font-size:15px;font-weight:600;overflow-wrap:anywhere')}>{p.apptLine}</span>
+        <span style={S('color:#5E6673;font-size:14px;overflow-wrap:anywhere')}>{p.svcLine}</span>
+      </div>
+    );
+    const problem = !!(fix || error) && <FieldError>{error || fix}</FieldError>;
+    const heading = mode === 'done' ? 'Thanks, ' + p.first : mode === 'empty' ? p.empty!.title : title;
+    const line = mode === 'done' ? `Your ${multi ? 'forms are' : 'form is'} saved. We will see ${multi ? 'them' : 'it'} before your appointment on ${p.apptLine}.` : mode === 'empty' ? p.empty!.text : sub;
+    return (
+      <AcctFrame slug={head.slug} salon={head.name} area={head.area} action={<HeadPill open={head.open} />} homeRef={home} onClickCapture={leaveOnLink}
+        bar={<>{mode === 'form' && !!problem && <div style={S('flex:1 1 100%')}>{problem}</div>}{actions(false)}</>}>
+        <div className="acct-cols">
+          <div key={mode} className={'acct-main step-body' + (mode === 'done' ? ' bk-slide-f' : '')}>
+            <div>
+              <h1 className="mg-h1" style={S('margin:0;line-height:1.15;font-weight:600;letter-spacing:-0.03em')}>{heading}</h1>
+              <p style={S('margin:6px 0 0;color:#5E6673;font-size:15px;line-height:1.45')}>{line}</p>
+            </div>
+            <div style={S('display:flex;flex-direction:column;gap:14px')}>
+              {mode === 'form' && <div className="only-m" style={S('flex-direction:column;background:#FFFFFF;border:1px solid #E6E8EC;border-radius:24px;padding:16px')}>{appt}</div>}
+              {mode === 'form' && questions}
+              {mode === 'done' && answers}
+            </div>
+          </div>
+          <aside className="acct-aside only-d" aria-label="Your appointment" style={S('position:sticky;top:24px')}>
+            <div key={mode} className={mode === 'done' ? 'enter' : undefined} style={S(SIDE_CARD)}>
+              <h2 style={S('margin:0;font-size:20px;font-weight:600;letter-spacing:-0.02em')}>Your appointment</h2>
+              {appt}
+              {mode === 'form' && problem}
+              <div style={S('display:flex;flex-direction:column;gap:10px')}>{actions(true)}</div>
+            </div>
+          </aside>
+        </div>
+      </AcctFrame>
+    );
+  }
+
+  if (!done && !forms.length && p.empty) return (
+    <div className="page" style={S("max-width:680px;margin:0 auto;box-sizing:border-box;padding:40px 20px;display:flex;flex-direction:column;gap:12px;font-family:var(--font-geist-sans),system-ui,sans-serif;color:#0E1116")}>
+      <h1 style={S('margin:0;font-size:26px;font-weight:600;letter-spacing:-0.02em')}>{p.empty.title}</h1>
+      <p style={S('margin:0;color:#5E6673;font-size:15.5px')}>{p.empty.text}</p>
+      {p.empty.link && <div><Link href={p.empty.link.href} style={S(BLACK + ';flex:0 0 auto;display:inline-flex;padding:0 24px')}>{p.empty.link.label}</Link></div>}
+    </div>
+  );
+
+  if (done) return (
+    <div className="page" style={S("max-width:680px;margin:0 auto;box-sizing:border-box;padding:16px 20px 56px;display:flex;flex-direction:column;gap:24px;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4;color:#0E1116")}>
+      {header}
+      <section role="status" style={S(CARD + 'padding:clamp(20px,5vw,28px);align-items:flex-start')}>
+        <span aria-hidden="true" style={S('width:56px;height:56px;border-radius:999px;background:' + TONE.green.bg + ';color:' + TONE.green.fg + ';display:flex;align-items:center;justify-content:center')}><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
+        <div>
+          <h1 style={S('margin:0;font-size:30px;line-height:1.15;font-weight:600;letter-spacing:-0.03em')}>{p.mode === 'preview' ? 'This is what clients see when they finish' : 'Saved for ' + p.first}</h1>
+          <p style={S('margin:6px 0 0;color:#4A525E;font-size:15.5px')}>{p.mode === 'preview' ? 'Nothing was saved. This was only a preview.' : 'The answers are on their record.'}</p>
+        </div>
+        <div style={S('display:flex;flex-wrap:wrap;gap:10px;width:100%')}>
+          <Link href={p.links.back ?? '/clients/forms'} style={S(BLACK + ';flex:1 1 180px')}>{p.links.backLabel ? 'Back to ' + p.links.backLabel.toLowerCase() : 'Back to client forms'}</Link>
+        </div>
+      </section>
+      {answers}
     </div>
   );
 
@@ -181,16 +244,7 @@ export function FormFillView(p: FillProps) {
         </div>
       </div>
       {tried && total > 0 && <p role="alert" style={S('margin:0;padding:12px 16px;border-radius:14px;background:' + TONE.red.bg + ';color:' + TONE.red.fg + ';font-size:14px;font-weight:600')}>{total === 1 ? 'There is 1 thing to fix below.' : 'There are ' + total + ' things to fix below.'}</p>}
-      {forms.map((f) => {
-        const e = errs(f);
-        return (
-          <div key={f.id} style={S('display:flex;flex-direction:column;gap:16px')}>
-            {multi && <h2 style={S('margin:8px 0 0;font-size:22px;font-weight:600;letter-spacing:-0.02em')}>{f.name}</h2>}
-            {f.questions.map((q) => question(f, q, e))}
-            {consent(f, e)}
-          </div>
-        );
-      })}
+      {questions}
       {!!error && <FieldError>{error}</FieldError>}
       <button type="button" onClick={submit} disabled={busy} style={S(BLACK + ';flex:0 0 auto' + dim(busy))}>{busy ? (p.mode === 'staff' ? 'Saving…' : 'Sending…') : p.mode === 'staff' ? 'Save form' : multi ? 'Submit forms' : 'Submit form'}</button>
     </div>

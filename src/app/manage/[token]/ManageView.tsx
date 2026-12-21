@@ -8,13 +8,12 @@ import { clock12, duration, makeMoney, timeRange } from '@/lib/display';
 import { addDaysYmd, dayInfo as dayOf } from '@/lib/cal';
 import { TONE } from '@/lib/tones';
 import { BLACK, Chip, DANGER, FieldError, Notice, OUTLINE, filterChipCss, dim } from '@/components/ui';
-import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { S } from '../../(dash)/calendar/pickers';
 import { DetailRows, ICONS } from '../../(dash)/calendar/wizardUi';
 import { cancelBooking, manageSlots, moveBooking } from './actions';
-import { AcctFrame } from '@/app/b/[slug]/account/Frame';
-import { OpenPill } from '@/app/b/[slug]/parts';
+import { AcctFrame, HeadPill, leaveOnLink } from '@/app/b/[slug]/account/Frame';
 import { publicStatus } from './shared';
 
 type Item = { name: string; dur: number; cents: number };
@@ -280,16 +279,6 @@ function Card({ m, state, home }: { m: M; state: State; home: () => void }) {
   </>;
 }
 
-/** Book again slides the page out to the left while the booking steps come in from the right, as from the salon page. */
-function leaveForBooking(e: MouseEvent<HTMLDivElement>) {
-  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-  const a = (e.target as HTMLElement).closest('a[href]');
-  if (!a || !/\/book(\?|$)/.test(a.getAttribute('href') ?? '')) return;
-  const root = e.currentTarget;
-  root.classList.add('bk-leave');
-  window.setTimeout(() => root.classList.remove('bk-leave'), 1500);
-}
-
 export function ManageView(p: Props) {
   const m = useManage(p);
   const state: State = m.cancelled ? 'cancelled' : m.mode;
@@ -300,9 +289,9 @@ export function ManageView(p: Props) {
   const dir = trip.current.dir;
   useEffect(() => { if (!dir) return; window.scrollTo(0, 0); document.querySelector('.acct-scroll')?.scrollTo(0, 0); }, [state]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <AcctFrame slug={p.slug} salon={p.salonName} area={p.area} homeRef={home} onClickCapture={leaveForBooking}
+    <AcctFrame slug={p.slug} salon={p.salonName} area={p.area} homeRef={home} onClickCapture={leaveOnLink}
       back={state === 'resched' || state === 'cancel' ? { onClick: m.keep, label: 'Back to your appointment' } : null}
-      action={p.open && <span style={S('flex:0 0 auto;display:flex')}><span className="only-d"><OpenPill open={p.open.now} title={p.open.title} /></span><span className="only-m"><OpenPill open={p.open.now} title={p.open.title} m /></span></span>}
+      action={<HeadPill open={p.open} />}
       bar={<>
         {!!m.error && <div style={S('flex:1 1 100%')}><FieldError>{m.error}</FieldError></div>}
         <div key={state} className={dir ? 'bk-fade' : undefined} style={S('flex:1 1 100%;display:flex;flex-wrap:wrap;gap:10px')}><Actions m={m} state={state} stack={false} home={() => home.current()} /></div>

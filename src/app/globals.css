@@ -419,8 +419,6 @@ html:has(.find-layer:not(.layer-ghost)){overflow:hidden}
 
 /* Text boxes keep their size: no drag handle in the corner, anywhere in the app. */
 textarea{resize:none}
-/* The reply page (a client answering a salon message): on a phone, Send sits in a bar fixed to the bottom, like the booking steps. */
-@media (max-width:767px){.reply-bar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#FFFFFF;border-top:1px solid #EEF0F3;padding:14px 20px calc(14px + env(safe-area-inset-bottom))}.reply-page{padding-bottom:120px !important}}
 
 /* The menu's name reads "Blooma suite": no round mark beside it while the name shows (a full-width menu, 1280px and up). On tablets the
    menu folds to its icons and the name hides, so the round mark stays there as the only sign of the app. */
