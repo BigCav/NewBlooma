@@ -100,6 +100,11 @@ html[data-drag=move] *{cursor:grabbing !important}html[data-drag=size] *{cursor:
 /* The client's account pages, on the frame of the salon page and the booking steps: 1100px wide, a main column and a side column. */
 .acct-wrap{max-width:1100px;margin:0 auto;box-sizing:border-box;padding:32px 32px 64px;display:flex;flex-direction:column;gap:28px}
 .acct-name{font-size:24px}.acct-area{font-size:14px}.acct-title{font-size:34px}
+.mg-h1{font-size:30px}
+@media (max-width:767px){.mg-h1{font-size:26px}
+ .acct-root.has-bar{height:100dvh;min-height:0 !important;display:flex;flex-direction:column;overflow:hidden}
+ .has-bar .acct-scroll{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior-y:none}.has-bar .acct-wrap{padding-bottom:20px}
+ .acct-bar{flex:0 0 auto;flex-wrap:wrap;gap:10px;padding:14px 20px calc(14px + env(safe-area-inset-bottom));background:#FFFFFF;border-top:1px solid #EEF0F3}}
 .acct-cols{display:flex;flex-wrap:wrap;align-items:flex-start;gap:24px}
 .acct-main{flex:999 1 400px;min-width:0;display:flex;flex-direction:column;gap:24px}
 .acct-aside{flex:1 1 320px;max-width:380px;min-width:0;display:flex;flex-direction:column;gap:24px}

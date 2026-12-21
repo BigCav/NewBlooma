@@ -5,7 +5,7 @@
 // it, and the back button slides the page out to the right while the salon page comes back in from the left, scrolled where it was.
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type MutableRefObject, type ReactNode } from 'react';
 import { S } from '@/app/(dash)/calendar/pickers';
 import { BACK, RING } from '@/components/ui';
 import { keep, kept } from '../returning';
@@ -21,16 +21,27 @@ export function AcctTitle({ title, sub }: { title: string; sub?: ReactNode }) {
   );
 }
 
-export function AcctFrame({ slug, salon, area, signedIn, action, children }: { slug: string; salon: string; area: string; signedIn: boolean; action?: ReactNode; children: ReactNode }) {
+export function AcctFrame({ slug, salon, area, signedIn, action, bar, back: backTo, homeRef, onClickCapture, children }: {
+  slug: string; salon: string; area: string; action?: ReactNode; children: ReactNode;
+  /** Left out by the appointment page, which is no sign of whether anyone is signed in. */
+  signedIn?: boolean;
+  /** Buttons pinned to the bottom of a phone's screen. The page then scrolls above them, like the salon page. */
+  bar?: ReactNode;
+  /** Where the round back button goes instead of the salon page (a step inside the page). */
+  back?: { onClick: () => void; label: string } | null;
+  /** Filled with the move back to the salon page, for a button lower down. */
+  homeRef?: MutableRefObject<() => void>;
+  onClickCapture?: (e: MouseEvent<HTMLDivElement>) => void;
+}) {
   const router = useRouter();
   // Where this page was opened from: the salon page keeps its own place, so closing steps back to it rather than loading it again.
   const from = useRef<string | null>(null);
-  useLayoutEffect(() => { from.current = kept('bk-from'); keep('bk-from', null); keep('acct-in', signedIn ? '1' : '0'); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { keep('acct-in', signedIn ? '1' : '0'); }, [signedIn]);
+  useLayoutEffect(() => { from.current = kept('bk-from'); keep('bk-from', null); if (signedIn !== undefined) keep('acct-in', signedIn ? '1' : '0'); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (signedIn !== undefined) keep('acct-in', signedIn ? '1' : '0'); }, [signedIn]);
 
   // The loading placeholder stays on top until it has been on screen long enough to read, then fades off over the real page.
   const [veil, setVeil] = useState<'' | 'on' | 'out'>('');
-  const veilFor = useRef(signedIn);
+  const veilFor = useRef(!!signedIn);
   const lead = useRef(0);
   useLayoutEffect(() => {
     const n = skelLeft();
@@ -57,12 +68,14 @@ export function AcctFrame({ slug, salon, area, signedIn, action, children }: { s
     window.setTimeout(() => { root.classList.remove('bk-close'); leaving.current = false; }, 2500);
   };
 
+  if (homeRef) homeRef.current = home;
+
   return (<>
-    <div className="cal-root acct-root" style={S('min-height:100dvh;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4')}>
-      <div className="acct-wrap">
+    <div className={'cal-root acct-root' + (bar ? ' has-bar' : '')} onClickCapture={onClickCapture} style={S('min-height:100dvh;background:#F4F5F7;color:#0E1116;font-family:var(--font-geist-sans),system-ui,sans-serif;font-size:14px;line-height:1.4')}>
+      <div className="acct-scroll"><div className="acct-wrap">
         <header style={S('display:flex;align-items:center;justify-content:space-between;gap:16px')}>
           <div style={S('display:flex;align-items:center;gap:14px;min-width:0')}>
-            <button type="button" className="ghost" onClick={home} aria-label={`Back to ${salon}`} style={S(RING)}>{BACK}</button>
+            <button type="button" className="ghost" onClick={backTo ? backTo.onClick : home} aria-label={backTo ? backTo.label : `Back to ${salon}`} style={S(RING)}>{BACK}</button>
             <div style={S('min-width:0')}>
               <Link href={'/b/' + slug} className="acct-name" style={S('display:block;line-height:1.15;font-weight:600;letter-spacing:-0.03em;color:#0E1116;text-decoration:none;overflow-wrap:anywhere')}>{salon}</Link>
               {!!area && <div className="acct-area" style={S('margin-top:3px;color:#5E6673;overflow-wrap:anywhere')}>{area}</div>}
@@ -71,7 +84,8 @@ export function AcctFrame({ slug, salon, area, signedIn, action, children }: { s
           {action}
         </header>
         {children}
-      </div>
+      </div></div>
+      {bar && <div className="only-m fe-b acct-bar">{bar}</div>}
     </div>
     {veil && <div className={'bk-veil' + (veil === 'out' ? ' bk-veil-out' : '')} aria-hidden><AcctSkeleton signedIn={veilFor.current} slide={lead.current > 0} delay={lead.current} /></div>}
   </>);
