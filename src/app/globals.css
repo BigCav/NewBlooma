@@ -444,3 +444,11 @@ textarea{resize:none}
 /* Marketing pages always open at the top with the page running under the bar, so the fade shows from the first paint instead of waiting
    for the script that measures it. Once that script has measured, it takes over. */
 .m-home .fe-b:not([data-fe-ready])::before{opacity:1}
+
+/* Marketing pages: the content rises in when a page opens and fades out before the next one opens (HomeView.tsx). The header and the
+   phone's bottom bar stay still. Only opacity and transform move, so nothing shifts. */
+@keyframes mkIn{from{opacity:0;transform:translateY(10px)}}
+@keyframes mkOut{to{opacity:0;transform:translateY(-6px)}}
+.mk-page{animation:mkIn var(--t-slow) var(--ease)}
+.mk-page.mk-leave{animation:mkOut var(--t-close) var(--ease-close) forwards;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.mk-page,.mk-page.mk-leave{animation:none}}

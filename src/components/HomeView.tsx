@@ -3,7 +3,8 @@
 // and the app look like one thing. Grey page, white cards, black for what is picked, round pills, the sliding switch, and on a phone
 // the page scrolls inside the screen above a white bottom bar, like the salon page.
 import Link from 'next/link';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { useRouter } from 'next/navigation';
 import { S } from '@/app/(dash)/calendar/pickers';
 import { Tabs } from '@/components/Tabs';
 import { Faq } from '@/components/Marketing';
@@ -179,24 +180,50 @@ function Foot({ m }: { m: boolean }) {
 
 /** The page frame. Phone: the salon page's frame, scrolling inside the screen above a white bottom bar with the main button.
  *  Computer: two columns, with the price card staying beside the page as it scrolls, like "Your booking". */
+/** Leaving a marketing page for another page of the site: the page's content fades out first (the header and bottom bar stay still), then
+ *  the next page's content rises in (`mk-page`). Links that open in a new tab, jump within the page or go elsewhere are left alone. */
+function useLeave() {
+  const router = useRouter();
+  const ref = useRef<HTMLDivElement>(null);
+  const onClickCapture = (e: MouseEvent<HTMLDivElement>) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href]');
+    const href = a?.getAttribute('href') ?? '';
+    if (!a || a.target || !href.startsWith('/') || href.startsWith('//')) return;
+    const url = new URL(href, location.href);
+    if (url.pathname === location.pathname) return;
+    const page = ref.current?.querySelector<HTMLElement>('.mk-page');
+    if (!page || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    e.preventDefault();
+    page.classList.add('mk-leave');
+    window.setTimeout(() => router.push(href), 220);
+    // If the move is slow or cancelled, the page comes back rather than staying hidden.
+    window.setTimeout(() => page.classList.remove('mk-leave'), 1500);
+  };
+  return { ref, onClickCapture };
+}
+
 function Frame({ m, go, goLabel, head, phone, main, aside, foot, bar = true }: { m: boolean; go: string; goLabel: string; head: ReactNode; phone: ReactNode; main: ReactNode; aside?: ReactNode; foot: ReactNode; bar?: boolean }) {
+  const leave = useLeave();
   if (m) return (
-    <div className="m-home" style={S('height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:#F4F5F7;' + FONT)}>
+    <div ref={leave.ref} onClickCapture={leave.onClickCapture} className="m-home" style={S('height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:#F4F5F7;' + FONT)}>
       <main className="flow" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:20px 20px 28px;display:flex;flex-direction:column;gap:36px')}>
-        {head}{phone}{foot}
+        {head}<div className="mk-page" style={S('display:flex;flex-direction:column;gap:36px')}>{phone}{foot}</div>
       </main>
       {bar && <div className="fe-b" style={S('flex:0 0 auto;padding:14px 20px 28px;background:#FFFFFF;border-top:1px solid #EEF0F3;display:flex;flex-direction:column;gap:12px')}><Link href={go} style={S(BLACK)}>{goLabel}</Link></div>}
     </div>
   );
   return (
-    <div style={S('min-height:100vh;background:#F4F5F7;' + FONT)}>
+    <div ref={leave.ref} onClickCapture={leave.onClickCapture} style={S('min-height:100vh;background:#F4F5F7;' + FONT)}>
       <div className="flow" style={S('max-width:1100px;margin:0 auto;box-sizing:border-box;padding:32px 32px 48px;display:flex;flex-direction:column;gap:40px')}>
         {head}
+        <div className="mk-page" style={S('display:flex;flex-direction:column;gap:40px')}>
         <div style={S('display:flex;flex-wrap:wrap;align-items:flex-start;gap:24px')}>
           <div style={S('flex:999 1 400px;min-width:0;display:flex;flex-direction:column;gap:56px' + (aside ? '' : ';max-width:760px'))}>{main}</div>
           {aside && <aside aria-label="Pricing" style={S('flex:1 1 320px;max-width:380px;min-width:0;position:sticky;top:24px')}>{aside}</aside>}
         </div>
         {foot}
+        </div>
       </div>
     </div>
   );
