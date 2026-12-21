@@ -139,7 +139,7 @@ export function HomeView({ dash = null, mobile = null }: { dash?: string | null;
       <Link href="/home" aria-label="Blooma home" style={S('font-size:' + (m ? 20 : 22) + 'px;font-weight:600;letter-spacing:-0.02em;color:#0E1116;text-decoration:none')}>Blooma</Link>
       <nav aria-label="Main" style={S('display:flex;align-items:center;gap:10px')}>
         {!m && <Link href="/pricing" style={S(PILL(44) + ';color:#0E1116')}>Pricing</Link>}
-        <Link href={dash ?? '/sign-in'} style={S(PILL(m ? 40 : 44) + ';border:1px solid #E6E8EC;background:#FFFFFF;color:#0E1116')}>{dash ? 'Dashboard' : 'Sign in'}</Link>
+        {(m || !dash) && <Link href={dash ?? '/sign-in'} style={S(PILL(m ? 40 : 44) + ';border:1px solid #E6E8EC;background:#FFFFFF;color:#0E1116')}>{dash ? 'Dashboard' : 'Sign in'}</Link>}
         {!m && <Link href={go} style={S(PILL(44) + ';background:#0E1116;color:#FFFFFF')}>{goLabel}</Link>}
       </nav>
     </header>
