@@ -74,10 +74,11 @@ function paint(el: HTMLElement, sc: Element) {
     on = st > 1;
     const cs = getComputedStyle(el);
     if (on && cs.position === 'sticky') {
-      // Only once it is stuck: before that the content under it is its own page, not something scrolling past.
+      // Only while it is stuck: before that the content under it is its own page, not something scrolling past.
       // A sticky row sticks to the scroll area's content edge, inside its top padding.
       const edge = doc ? 0 : sc.getBoundingClientRect().top + sc.clientTop + (parseFloat(getComputedStyle(sc).paddingTop) || 0);
-      on = el.getBoundingClientRect().top <= edge + (parseFloat(cs.top) || 0) + 1;
+      // Above that spot it is being pushed off by the end of its own section, and the fade would hang over whatever comes next.
+      on = Math.abs(el.getBoundingClientRect().top - (edge + (parseFloat(cs.top) || 0))) <= 1;
     } else if (on && sc.querySelector('.fe-t[data-fe-on]')) {
       // A sticky row inside the list (the category chips) is stuck right under this header and has its own fade: one fade, not two.
       on = false;
