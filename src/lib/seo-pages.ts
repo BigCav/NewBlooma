@@ -20,7 +20,7 @@ export const LANDINGS: Landing[] = [
   {
     path: '/hair-salon-booking-software', crumb: 'Hair salons',
     title: 'Hair Salon Booking Software NZ',
-    description: 'Booking software for New Zealand hair salons: online booking, a stylist calendar with processing time, patch tests, consultation forms, reminders and checkout. From $19 + GST per stylist.',
+    description: 'Booking software for NZ hair salons: online booking, a stylist calendar with processing time, patch tests, reminders and checkout. From $19 + GST a stylist.',
     h1: 'Booking software for hair salons.',
     intro: 'A calendar that understands colour, an online booking page clients can use at any hour, and checkout with products and tips. Made for New Zealand hair salons, from one chair to a full floor.',
     cardsTitle: 'Made for how a hair salon runs.',
@@ -46,7 +46,7 @@ export const LANDINGS: Landing[] = [
   {
     path: '/barber-booking-software', crumb: 'Barbers',
     title: 'Barber Booking Software NZ',
-    description: 'Booking app for New Zealand barbers: online booking for regulars, a calendar per barber, walk-in sales at checkout, tips and reminders. $24 + GST solo, $19 + GST per barber.',
+    description: 'Booking app for NZ barbers: online booking for regulars, a calendar per barber, walk-ins at checkout, tips and reminders. $24 + GST solo, $19 + GST a barber.',
     h1: 'Booking software for barbers.',
     intro: 'Let regulars book their next cut online, keep every barber\u2019s day in one calendar, and put walk-ins straight through checkout. Simple enough to run from your phone between cuts.',
     cardsTitle: 'Made for a busy shop.',
@@ -72,7 +72,7 @@ export const LANDINGS: Landing[] = [
   {
     path: '/spa-booking-software', crumb: 'Spas',
     title: 'Spa Booking Software NZ',
-    description: 'Booking software for New Zealand day spas and massage clinics: online booking, gift cards, treatment packages, intake forms, reminders and checkout. From $19 + GST per therapist.',
+    description: 'Booking software for NZ day spas and massage clinics: online booking, gift cards, treatment packages, intake forms and reminders. From $19 + GST a therapist.',
     h1: 'Booking software for day spas.',
     intro: 'Sell gift cards and treatment packages, send intake forms before the first visit, and keep every therapist\u2019s day in one calendar. Made for New Zealand day spas, massage and wellness clinics.',
     cardsTitle: 'Made for treatments, not just bookings.',
@@ -98,7 +98,7 @@ export const LANDINGS: Landing[] = [
   {
     path: '/beauty-salon-booking-software', crumb: 'Beauty and nails',
     title: 'Beauty and Nail Salon Booking Software NZ',
-    description: 'Booking software for New Zealand beauty, nail, lash and brow salons: online booking, patch tests, client forms, repeat infills, packages and birthday emails. From $19 + GST per therapist.',
+    description: 'Booking software for NZ beauty, nail, lash and brow salons: online booking, patch tests, client forms, repeat infills and packages. From $19 + GST a therapist.',
     h1: 'Booking software for beauty and nail salons.',
     intro: 'For nail techs, lash and brow artists and beauty therapists in New Zealand. Clients book online, you keep patch tests and forms on file, and regular infills book themselves into the calendar.',
     cardsTitle: 'Made for beauty and nails.',
@@ -127,7 +127,7 @@ export const GUIDES: Guide[] = [
   {
     slug: 'how-to-reduce-no-shows-salon',
     title: 'How to Reduce No-Shows at Your Salon',
-    description: 'Practical ways for salons, spas and barbers to cut no-shows and late cancellations: reminders, easy rescheduling, a waitlist, a clear policy and rebooking at checkout.',
+    description: 'Ways for salons, spas and barbers to cut no-shows: reminders, easy rescheduling, a waitlist, a clear cancellation policy and rebooking at checkout.',
     h1: 'How to reduce no-shows at your salon.',
     intro: 'A missed appointment is time you cannot sell twice. Most no-shows are not people being rude. They forgot, or it felt too awkward to cancel. Here is what helps, in the order we would set it up.',
     published: '2026-12-21', updated: '2026-12-21', minutes: 5,
@@ -169,7 +169,7 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: 'switch-salon-booking-software',
-    title: 'How to Switch Salon Booking Software Without Losing Clients',
+    title: 'How to Switch Salon Software Without Losing Clients',
     description: 'How to move a salon, spa or barber to new booking software: what to export, when to switch, how to bring upcoming appointments across, and what to tell clients.',
     h1: 'How to switch salon booking software without losing clients.',
     intro: 'Changing systems feels risky because your whole book lives in it. Done in the right order, it takes an afternoon. Here is the order we suggest.',

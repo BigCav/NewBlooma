@@ -18,7 +18,7 @@ export function GET() {
 - One calendar for the whole team
 - Online booking page clients can use any time, and change or cancel from their confirmation email
 - Automatic email reminders and a waitlist for cancelled times
-- Gift cards, packages and memberships
+- Gift cards and packages
 - Checkout, tips, products and sales
 - Reports and payroll, including commission
 - CSV import of clients, services and upcoming appointments from another system

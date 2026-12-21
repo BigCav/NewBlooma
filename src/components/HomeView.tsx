@@ -33,7 +33,7 @@ const FEATURES = [
   { t: 'Online booking', d: 'Your own booking page, with the services and team you choose.' },
   { t: 'Team calendar', d: "Everyone's day in one view, on a phone or a computer." },
   { t: 'Reminders and waitlist', d: 'Automatic email reminders, and cancelled times offered to your waitlist.' },
-  { t: 'Gift cards and packages', d: 'Sell prepaid bundles and memberships, and track every balance.' },
+  { t: 'Gift cards and packages', d: 'Sell gift cards and prepaid bundles, and track every balance.' },
   { t: 'Checkout and sales', d: 'Card payments, tips and products, with every sale in one place.' },
   { t: 'Reports and payroll', d: 'See what is working, and work out team pay without a spreadsheet.' },
 ];
@@ -293,10 +293,16 @@ export function HomeView({ dash = null, mobile = null }: { dash?: string | null;
   const pricing = <PriceCard m={m} go={go} title="Simple pricing" sub="How many stylists do you have?" />;
   const faq = <section id="faq" aria-label="Questions" style={S('display:flex;flex-direction:column;gap:16px')}>{h2('Questions, answered.')}<Faq items={LANDING_FAQ} m={m} /></section>;
   const foot = <Foot m={m} />;
-  return <Frame m={m} go={go} goLabel={goLabel} head={head} foot={foot} phone={<>{hero}{tour}{pricing}{features}{steps}{faq}</>} main={<>{hero}{tour}{features}{steps}{faq}</>} aside={pricing} />;
+  const kinds = (
+    <section aria-label="Who it is for" style={S('display:flex;flex-direction:column;gap:16px')}>
+      {h2('Made for your kind of business.')}
+      <LinkList items={[...LANDINGS.map((l) => ({ href: l.path, t: l.h1.replace(/\.$/, '') })), { href: '/guides', t: 'Guides for salons, spas and barbers' }]} />
+    </section>
+  );
+  return <Frame m={m} go={go} goLabel={goLabel} head={head} foot={foot} phone={<>{hero}{tour}{pricing}{features}{steps}{kinds}{faq}</>} main={<>{hero}{tour}{features}{steps}{kinds}{faq}</>} aside={pricing} />;
 }
 
-const INCLUDED = ['Calendar for the whole team', 'Online booking page', 'Email reminders and waitlist', 'Gift cards, packages and memberships', 'Checkout, sales and products', 'Reports and payroll'];
+const INCLUDED = ['Calendar for the whole team', 'Online booking page', 'Email reminders and waitlist', 'Gift cards and packages', 'Checkout, sales and products', 'Reports and payroll'];
 
 /** The pricing page. */
 export function Pricing1View({ dash = null, mobile = null }: { dash?: string | null; mobile?: boolean | null }) {

@@ -16,7 +16,7 @@ export const LANDING_FAQ: QA[] = [
 export const PRICING_FAQ: QA[] = [
   { q: 'How is my price worked out?', a: 'One stylist pays $24 + GST a month. With two or more stylists, each stylist is $19 + GST a month, so a team of three is $57 + GST a month.' },
   { q: 'What do card payments cost?', a: CARD_FEES + ' The fee is the same in store and online.' },
-  { q: 'What do I get for that?', a: 'Every feature is included: calendar, online booking, reminders, waitlist, gift cards, memberships and packages, sales, reports and payroll.' },
+  { q: 'What do I get for that?', a: 'Every feature is included: calendar, online booking, reminders, waitlist, gift cards and packages, sales, reports and payroll.' },
   { q: 'What counts as a stylist?', a: 'Anyone who takes bookings and has their own column in the calendar. Front desk staff who do not take bookings are not counted.' },
   { q: 'Can I add or remove stylists later?', a: 'Yes. Your price follows the number of stylists you have each month.' },
   { q: 'Can I bring my clients from another system?', a: 'Yes. Export a CSV from your current system and import your clients, services and upcoming appointments in a few minutes.' },

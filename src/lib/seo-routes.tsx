@@ -44,7 +44,7 @@ export async function GuidePage({ slug }: { slug: string }) {
 }
 
 const GUIDES_TITLE = 'Guides for Salons, Spas and Barbers';
-const GUIDES_DESC = 'Plain advice for New Zealand salons, spas and barbers: reducing no-shows, setting up online booking, switching booking software, and selling gift cards and packages.';
+const GUIDES_DESC = 'Plain advice for NZ salons, spas and barbers: cutting no-shows, setting up online booking, switching booking software, and selling gift cards and packages.';
 export function guidesMetadata(): Metadata {
   return { title: GUIDES_TITLE, description: GUIDES_DESC, alternates: { canonical: '/guides' }, robots: indexed, ...share(`${GUIDES_TITLE} · ${SITE_NAME}`, GUIDES_DESC, '/guides') };
 }
