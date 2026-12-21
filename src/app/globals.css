@@ -429,18 +429,19 @@ textarea{resize:none}
    Fades.tsx finds each bar's scroll area, sets the colour (--fe-c, --fe-c0) and where the fade starts (--fe-off: past the hairline and any gap
    before the scroll area), and turns the fade on (data-fe-on) only while something is passing under. Pseudo-elements, so no layout moves; taps go through. */
 :where(.fe-t,.fe-b){position:relative;z-index:4}
-.fe-t::after,.fe-b::before{content:"";position:absolute;left:0;right:0;height:24px;pointer-events:none;opacity:0;transition:opacity var(--t-base) var(--ease)}
-.fe-t::after{top:calc(100% + var(--fe-off,0px));background:linear-gradient(to bottom,var(--fe-c,#F4F5F7),var(--fe-c0,rgba(244,245,247,0)))}
-.fe-b::before{bottom:calc(100% + var(--fe-off,0px));background:linear-gradient(to top,var(--fe-c,#FFFFFF),var(--fe-c0,rgba(255,255,255,0)))}
+.fe-t::after,.fe-b::before{content:"";position:absolute;left:0;right:0;height:calc(26px + var(--fe-bw,0px));pointer-events:none;opacity:0;transition:opacity var(--t-base) var(--ease)}
+.fe-t::after{top:calc(100% + var(--fe-off,0px) - var(--fe-bw,0px));background:linear-gradient(to bottom,var(--fe-line,transparent) 0 var(--fe-bw,0px),var(--fe-c,#F4F5F7) var(--fe-bw,0px) calc(var(--fe-bw,0px) + 2px),var(--fe-c0,rgba(244,245,247,0)))}
+.fe-b::before{bottom:calc(100% + var(--fe-off,0px) - var(--fe-bw,0px));background:linear-gradient(to top,var(--fe-line,transparent) 0 var(--fe-bw,0px),var(--fe-c,#FFFFFF) var(--fe-bw,0px) calc(var(--fe-bw,0px) + 2px),var(--fe-c0,rgba(255,255,255,0)))}
 .fe-t[data-fe-on]::after,.fe-b[data-fe-on]::before{opacity:1}
 .fe-t:not([data-fe-ready])::after,.fe-b:not([data-fe-ready])::before{transition:none}
 @media (prefers-reduced-motion:reduce){.fe-t::after,.fe-b::before{transition:none}}
 @media print{.fe-t::after,.fe-b::before{display:none}}
 /* The marketing pages on a phone: like the salon page, the page and its bottom bar never stretch. */
 @media (max-width:767px){html:has(.m-home),.m-home main{overscroll-behavior-y:none}}
-/* The marketing pages' bottom bar: the fade reaches down over the bar's own hairline and redraws it, so no sliver of the page can show
-   between the fade and the bar on screens that round the edge to a part pixel. */
-.m-home .fe-b::before{bottom:100%;height:27px;background:linear-gradient(to top,#EEF0F3 0 1px,#FFFFFF 1px 3px,rgba(255,255,255,0))}
+/* Every bar's fade reaches over the bar's own hairline and redraws it (--fe-bw, --fe-line from Fades.tsx), so no sliver of the page can
+   show between the fade and the bar on screens that round the edge to a part pixel. The marketing pages' bar has its values before the
+   script runs, as its fade shows from the first paint. */
+.m-home .fe-b{--fe-off:1px;--fe-bw:1px;--fe-line:#EEF0F3}
 /* Marketing pages always open at the top with the page running under the bar, so the fade shows from the first paint instead of waiting
    for the script that measures it. Once that script has measured, it takes over. */
 .m-home .fe-b:not([data-fe-ready])::before{opacity:1}

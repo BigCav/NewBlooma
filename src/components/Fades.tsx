@@ -112,6 +112,11 @@ export function Fades() {
           const gap = !fr || sc.contains(el) ? 0 : top ? fr.top - r.bottom : r.top - fr.bottom;
           const bw = parseFloat(top ? cs.borderBottomWidth : cs.borderTopWidth) || 0;
           el.style.setProperty('--fe-off', Math.round(bw + Math.min(Math.max(gap, 0), 64)) + 'px');
+          // A bar that touches its scroll area: the fade overlaps the hairline and redraws it in the bar's own colour, so the page can't
+          // show through a part-pixel seam between the fade and the hairline.
+          const touch = bw > 0 && Math.abs(gap) < 1;
+          el.style.setProperty('--fe-bw', touch ? bw + 'px' : '0px');
+          el.style.setProperty('--fe-line', touch ? (top ? cs.borderBottomColor : cs.borderTopColor) : 'transparent');
         }
         paint(el, sc);
         // The first paint of a bar shows its fade at once (a page opened already scrolled); after that it fades in and out.
