@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { S } from '../../(dash)/calendar/pickers';
-import { DetailRows, ICONS } from '../../(dash)/calendar/wizardUi';
+import { CardRow, CardRows } from '@/components/PageFlow';
 import { AcctFrame, HeadPill, SIDE_CARD, leaveOnLink } from '@/app/b/[slug]/account/Frame';
 import type { SalonHead } from '@/lib/salon-head';
 import { submitReview } from './actions';
@@ -62,12 +62,13 @@ export function ReviewView({ token, head, visit }: { token: string; head: SalonH
           )}
         </div>
         <aside className={'acct-aside' + (done ? ' only-d' : '')} aria-label="Your visit" style={S('position:sticky;top:24px')}>
-          <div key={done ? 'done' : 'form'} className={done ? 'enter' : undefined} style={S('display:flex;flex-direction:column;gap:14px')}>
-            {!done && visit && <DetailRows go={() => {}} rows={[
-              { icon: ICONS.day, text: visit.day }, { icon: ICONS.time, text: visit.time },
-              ...(visit.staff ? [{ icon: ICONS.person, text: visit.staff }] : []),
-              ...(visit.services ? [{ icon: ICONS.scissors, text: visit.services }] : []),
-            ]} />}
+          <div key={done ? 'done' : 'form'} className={done ? 'enter' : undefined} style={S(SIDE_CARD)}>
+            <h2 style={S('margin:0;font-size:20px;font-weight:600;letter-spacing:-0.02em')}>{done ? 'Book your next visit' : 'Your visit'}</h2>
+            {!done && visit && <CardRows>
+              <CardRow label="When">{visit.day + ', ' + visit.time}</CardRow>
+              {!!visit.staff && <CardRow label="With">{visit.staff}</CardRow>}
+              {!!visit.services && <CardRow label="Services">{visit.services}</CardRow>}
+            </CardRows>}
             <div className="only-d">
               {!!error && <FieldError>{error}</FieldError>}
               <div style={S('display:flex;flex-direction:column;gap:10px')}>{actions(true)}</div>
