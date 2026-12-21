@@ -282,7 +282,7 @@ export function Pricing1View({ dash = null, mobile = null }: { dash?: string | n
     </section>
   );
   const plan = (t: string, price: string, per: string) => (
-    <div style={S(CARD(18, m ? 16 : 20, 8) + ';flex:1 1 220px')}>
+    <div style={S(CARD(18, m ? 16 : 20, 8) + (m ? '' : ';flex:1 1 220px'))}>
       <span style={S('font-size:15px;font-weight:600')}>{t}</span>
       <div style={S('display:flex;align-items:baseline;gap:6px;flex-wrap:wrap')}><span style={S('font-size:' + (m ? 36 : 40) + 'px;line-height:1;font-weight:600;letter-spacing:-0.03em')}>{price}</span><span style={S('color:#5E6673;font-size:14px')}>{per}</span></div>
     </div>
