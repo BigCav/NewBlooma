@@ -145,7 +145,7 @@ export function FormsOverlay({ c }: { c: FormsCtl }) {
             return <FormCard key={r.tplId} name={r.name} line={r.needed ? 'Needed for this appointment' : 'Optional'} tag={{ t: st.t, tone: st.tone }} onOpen={() => { c.setError(''); c.setFm(r.tplId); }} />;
           })}
         </main>
-        <div style={S(BAR)}>
+        <div className="fe-b" style={S(BAR)}>
           {k.sendable > 0 && !!k.email && !wasSent && <button type="button" onClick={c.send} disabled={c.busy} style={S(BLACK + FULL + dim(c.busy))}>{c.busy ? 'Sending…' : k.sendable > 1 ? `Send ${k.sendable} forms by email` : 'Send link'}</button>}
           <div style={S('display:flex;gap:10px')}>
             <Link href={`/clients/${k.clientId}`} style={S(OUTLINE)}>Open profile</Link>
@@ -179,7 +179,7 @@ export function FormsOverlay({ c }: { c: FormsCtl }) {
             ))}
           </main>
           {(canSend || row.canFill || row.canRecord) && (
-            <div style={S(BAR)}>
+            <div className="fe-b" style={S(BAR)}>
               {canSend && <button type="button" onClick={c.send} disabled={c.busy} style={S(BLACK + FULL + dim(c.busy))}>{c.busy ? 'Sending…' : 'Send link'}</button>}
               {row.canFill && <Link href={`/clients/forms/fill/${k.bookingId}?t=${row.tplId}`} style={S((canSend ? OUTLINE : BLACK) + FULL)}>Fill in at the salon</Link>}
               {row.canRecord && <button type="button" onClick={() => { c.setRec({ tplId: row.tplId, date: c.today, reaction: false, note: '' }); c.setError(''); }} style={S((canSend || row.canFill ? OUTLINE : BLACK) + FULL)}>{row.state === 'valid' || row.state === 'reaction' ? 'Record again' : 'Record result'}</button>}
@@ -225,7 +225,7 @@ export function FormsOverlay({ c }: { c: FormsCtl }) {
           {rec.date && /^\d{4}-\d{2}-\d{2}$/.test(rec.date) && <p style={S('margin:0;color:#5E6673;font-size:13px')}>{rec.reaction ? 'A reaction puts a warning on the appointment.' : 'Valid until ' + niceDate(addMonthsYmd(rec.date, 6)) + ' if there is no reaction.'}</p>}
           <Field label="Notes (optional)" htmlFor="rc-note"><input id="rc-note" type="text" maxLength={300} value={rec.note} onChange={(e) => c.setRec({ ...rec, note: e.target.value })} placeholder="For example, mild redness behind the ear" style={FIELD_IN} /></Field>
         </main>
-        <div style={S(BAR)}>
+        <div className="fe-b" style={S(BAR)}>
           {!!c.error && <FieldError>{c.error}</FieldError>}
           <button type="button" onClick={c.saveRec} disabled={c.busy} style={S(BLACK + FULL + dim(c.busy))}>{c.busy ? 'Saving…' : 'Save result'}</button>
         </div>

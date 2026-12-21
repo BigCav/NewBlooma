@@ -103,7 +103,7 @@ function ReviewPage({ c, r, onBack }: { c: ReviewsCtl; r: ReviewRow; onBack: () 
         {!!c.notice && <Notice>{c.notice}</Notice>}
         {!!c.error && !c.replyId && <FieldError>{c.error}</FieldError>}
       </main>
-      <div style={S(BAR)}>
+      <div className="fe-b" style={S(BAR)}>
         <button onClick={() => c.openReply(r)} style={S(BLACK + ';flex:0 0 auto;width:100%')}>{r.reply ? 'Edit reply' : 'Reply'}</button>
       </div>
     </div>
@@ -125,7 +125,7 @@ function ReplyPage({ c, r }: { c: ReviewsCtl; r: ReviewRow }) {
         </Field>
         <p style={S('margin:0;font-size:13px;color:#5E6673')}>Your reply shows with the review.</p>
       </main>
-      <div style={S(BAR)}>
+      <div className="fe-b" style={S(BAR)}>
         {!!c.error && <FieldError>{c.error}</FieldError>}
         {ask ? <ConfirmBox label="Confirm removal" title="Remove your reply?" body="It stops showing with the review." action="Remove reply" keep="Keep reply" onAction={() => { setAsk(false); c.removeReply(r.id); }} onKeep={() => setAsk(false)} busy={c.busy} /> : (
           <div style={S('display:flex;gap:10px')}>

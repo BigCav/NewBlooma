@@ -40,7 +40,7 @@ export function ReplyView({ token, salon, first, context, thread }: { token: str
           <textarea id="reply" value={text} onChange={(e) => { setText(e.target.value); setError(''); }} rows={4} maxLength={600} placeholder="Write a reply" style={S(TEXTAREA + ';resize:none')} />
           {!!error && <FieldError>{error}</FieldError>}
           {/* Grey and not pressable until something is typed. On a phone it sits in a bar fixed to the bottom of the screen. */}
-          <div className="reply-bar"><button onClick={send} disabled={busy || !ready} aria-disabled={!ready} style={S(BLACK + ';flex:0 0 auto;width:100%;transition:background-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease)' + (!ready ? ';background:#E6E8EC;color:#8A93A0;cursor:default' : dim(busy)))}>{busy ? 'Sending…' : 'Send reply'}</button></div>
+          <div className="reply-bar fe-b"><button onClick={send} disabled={busy || !ready} aria-disabled={!ready} style={S(BLACK + ';flex:0 0 auto;width:100%;transition:background-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease)' + (!ready ? ';background:#E6E8EC;color:#8A93A0;cursor:default' : dim(busy)))}>{busy ? 'Sending…' : 'Send reply'}</button></div>
         </section>
       </div>
     </div>

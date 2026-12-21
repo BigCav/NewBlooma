@@ -106,7 +106,7 @@ function MobileClientView({ c, sel }: { c: C; sel: ClientRow }) {
     <div style={S('display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px')}>
       {([['Visits', String(sel.visits)], ['Total spent', dollars(sel.spentCents)]] as [string, string][]).map(([l, v]) => <div key={l} style={S(TILE)}><div style={S('font-size:13px;color:#5E6673')}>{l}</div><div style={S('margin-top:4px;font-size:20px;font-weight:600;letter-spacing:-0.02em')}>{v}</div></div>)}
     </div>
-    <div style={S('position:sticky;bottom:-40px;margin:auto -20px -40px;padding:14px 20px 28px;background:#FFFFFF;border-top:1px solid #EEF0F3;display:flex;flex-direction:column;gap:12px')}>
+    <div className="fe-b" style={S('position:sticky;bottom:-40px;margin:auto -20px -40px;padding:14px 20px 28px;background:#FFFFFF;border-top:1px solid #EEF0F3;display:flex;flex-direction:column;gap:12px')}>
       {!!c.error && <FieldError>{c.error}</FieldError>}
       <div style={S('display:flex;gap:10px')}>
         <Link href={`/clients/${sel.id}`} style={S(OUTLINE)}>Open profile</Link>

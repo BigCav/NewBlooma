@@ -44,7 +44,7 @@ export function MobileItem({ c, onClose }: { c: InboxCtl; onClose: () => void })
   useEffect(() => { const el = mainRef.current; if (el) el.scrollTo({ top: 0 }); }, [sel.id, c.mode]);
 
   const err = c.error ? <FieldError>{c.error}</FieldError> : null;
-  const bar = (children: React.ReactNode) => <div style={S(BAR)}>{err}{children}</div>;
+  const bar = (children: React.ReactNode) => <div className="fe-b" style={S(BAR)}>{err}{children}</div>;
   const back = () => { if (c.mode !== 'view') { c.cancel(); return; } onClose(); };
 
   // What the bottom bar offers.

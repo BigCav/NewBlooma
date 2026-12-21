@@ -671,7 +671,7 @@ function Flow(p: Props) {
     if (done) return (
       <div className="cal-root bk-root" style={S(`height:100dvh;box-sizing:border-box;background:#F4F5F7;padding:20px 20px 40px;display:flex;flex-direction:column;overflow:hidden;${fontCss}`)}>
         <div style={S('display:flex;flex-direction:column;flex:1 1 auto;min-height:0;margin:0 -20px -40px')}>
-          <div style={S('flex:0 0 auto;padding:0 20px 14px')}>
+          <div className="fe-t" style={S('flex:0 0 auto;padding:0 20px 14px')}>
             <div style={S('display:flex;align-items:center;gap:12px;min-height:44px')}>
               <div style={S('flex:1 1 auto;min-width:0;font-size:13px;color:#5E6673')}>{p.autoConfirm ? 'Booked' : 'Request sent'}</div>
               <button onClick={home} aria-label="Close" style={S(RING)}>{CLOSE}</button>
@@ -683,7 +683,7 @@ function Flow(p: Props) {
             </div>
           </div>
           <div className="step-body bk-slide-f" style={S('flex:1 1 0;min-height:0;overflow-y:auto;overflow-anchor:none;padding:4px 20px 16px;display:flex;flex-direction:column;gap:14px')}>{doneBody}</div>
-          <div style={S('flex:0 0 auto;padding:14px 20px 28px;background:#FFFFFF;border-top:1px solid #EEF0F3;display:flex;flex-wrap:wrap;gap:10px')}>{doneButtons(false)}</div>
+          <div className="fe-b" style={S('flex:0 0 auto;padding:14px 20px 28px;background:#FFFFFF;border-top:1px solid #EEF0F3;display:flex;flex-wrap:wrap;gap:10px')}>{doneButtons(false)}</div>
         </div>
       </div>
     );

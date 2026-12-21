@@ -36,7 +36,7 @@ function ProductView({ c }: { c: ProductsCtl }) {
   const round = 'flex:0 0 48px;width:48px;height:48px;border:1px solid #E6E8EC;border-radius:999px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;cursor:pointer';
   return (
     <div style={S('display:flex;flex-direction:column;flex:1 1 auto;min-height:0;margin:0 -20px -40px')}>
-      <div style={S('flex:0 0 auto;padding:0 20px 14px')}>
+      <div className="fe-t" style={S('flex:0 0 auto;padding:0 20px 14px')}>
         <div style={S('display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px')}>
           <Chip tone={STATUS[s.status].tone} size="lg">{s.status}</Chip>
           <button onClick={c.close} aria-label="Close" style={S(RING)}>{CLOSE}</button>
@@ -71,7 +71,7 @@ function ProductView({ c }: { c: ProductsCtl }) {
         {!!c.notice && <Notice>{c.notice}</Notice>}
         {!!c.error && <FieldError>{c.error}</FieldError>}
       </div>
-      {c.canEdit && <div style={S('flex:0 0 auto;padding:14px 20px 28px;background:#FFFFFF;border-top:1px solid #EEF0F3;display:flex;gap:10px')}>
+      {c.canEdit && <div className="fe-b" style={S('flex:0 0 auto;padding:14px 20px 28px;background:#FFFFFF;border-top:1px solid #EEF0F3;display:flex;gap:10px')}>
         <button onClick={c.openEdit} style={S(SECOND)}>Edit product</button>
         <button onClick={c.openRestock} style={S(PRIMARY)}>Restock</button>
       </div>}

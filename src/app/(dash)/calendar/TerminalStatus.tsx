@@ -63,7 +63,7 @@ export function TerminalStatus({ t, amount, refund }: { t: TermView; amount: str
         )}
         {!!t.receipt && !!t.receiptTxn && (phase !== 'pending' || t.receipt.stage === 'signature') && <ReceiptBox key={t.receiptTxn + t.receipt.stage} txn={t.receiptTxn} receipt={t.receipt} signing={phase === 'pending'} />}
       </div>
-      <div style={S('flex:0 0 auto;padding:14px 20px 28px;background:#FFFFFF;border-top:1px solid #EEF0F3;display:flex;flex-direction:column;gap:12px')}>
+      <div className="fe-b" style={S('flex:0 0 auto;padding:14px 20px 28px;background:#FFFFFF;border-top:1px solid #EEF0F3;display:flex;flex-direction:column;gap:12px')}>
         {phase === 'pending' && t.canCancel === true && <button onClick={t.onCancel} disabled={!t.hasTxn || t.cancelling} style={S(SECOND + ';opacity:' + (!t.hasTxn || t.cancelling ? 0.45 : 1))}>{t.cancelling ? 'Cancelling' : 'Cancel ' + what}</button>}
         {phase === 'pending' && t.canCancel === false && <p style={S('margin:0;text-align:center;font-size:13px;color:#5E6673')}>The card has been read, so this {what} can no longer be cancelled. Finish it on the terminal{t.btns.length ? ' or choose above' : ''}.</p>}
         {phase === 'approved' && <button onClick={t.onDone} style={S(PRIMARY)}>Done</button>}

@@ -119,7 +119,7 @@ function TimePage({ c, p, onBack, onEdit }: { c: PayrollCtl; p: PayRow; onBack: 
         {!!c.error && <FieldError>{c.error}</FieldError>}
       </main>
       {(clock || c.owner) && (
-        <div style={S(BAR)}>
+        <div className="fe-b" style={S(BAR)}>
           <div style={S('display:flex;gap:10px')}>
             {c.owner && <button className="ghost" onClick={onEdit} style={S(OUTLINE)}>Edit times</button>}
             {clock && <button onClick={() => c.clock(p)} disabled={c.busy} style={S(BLACK + dim(c.busy))}>{p.inSince ? 'Clock out' : 'Clock in'}</button>}
@@ -160,7 +160,7 @@ function CommPage({ c, p, onBack }: { c: PayrollCtl; p: PayRow; onBack: () => vo
         {!!c.error && <FieldError>{c.error}</FieldError>}
       </main>
       {c.over && !p.paid && (
-        <div style={S(BAR)}><button onClick={() => c.pay1(p)} disabled={c.busy} style={S(BLACK + ';flex:0 0 auto;width:100%' + dim(c.busy))}>{c.busy ? 'Saving…' : 'Mark as paid'}</button></div>
+        <div className="fe-b" style={S(BAR)}><button onClick={() => c.pay1(p)} disabled={c.busy} style={S(BLACK + ';flex:0 0 auto;width:100%' + dim(c.busy))}>{c.busy ? 'Saving…' : 'Mark as paid'}</button></div>
       )}
     </div>
   );
@@ -205,7 +205,7 @@ function EditPage({ c, p, onBack }: { c: PayrollCtl; p: PayRow; onBack: () => vo
         {!!error && <FieldError>{error}</FieldError>}
         {!!note && <Notice>{note}</Notice>}
       </main>
-      <div style={S(BAR)}>
+      <div className="fe-b" style={S(BAR)}>
         <div style={S('display:flex;gap:10px')}>
           <button className="ghost" onClick={add} style={S(OUTLINE)}>Add a shift</button>
           <button onClick={onBack} style={S(BLACK)}>Done</button>

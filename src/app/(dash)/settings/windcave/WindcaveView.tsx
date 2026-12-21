@@ -172,7 +172,7 @@ function Mobile({ c, drawer }: { c: C; drawer?: boolean }) {
         </CardField>
         <a href={'/api/windcave/log' + (c.logTxn ? '?txn=' + encodeURIComponent(c.logTxn) : '')} download className="ghost" style={S(OUTLINE + ';flex:0 0 auto;text-decoration:none')}>Download log</a>
       </main>
-      <div style={S(BAR)}>
+      <div className="fe-b" style={S(BAR)}>
         {!!c.error && <FieldError>{c.error}</FieldError>}
         {!!c.notice && <Notice inline>{c.notice}</Notice>}
         <button onClick={c.save} disabled={c.busy} style={S(BLACK + ';flex:0 0 auto' + dim(c.busy))}>{c.busy ? 'Saving…' : 'Save payment settings'}</button>

@@ -5,6 +5,7 @@ import { AppEnter } from '@/components/Motion';
 import { DrawerKeys } from '@/components/DrawerKeys';
 import { ToastHost } from '@/components/ToastHost';
 import { Press } from '@/components/Press';
+import { Fades } from '@/components/Fades';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site';
 
 // Pages are kept out of search results unless they opt in (home, pricing, Hamilton and public salon pages do),
@@ -20,5 +21,5 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { width: 'device-width', initialScale: 1 };
 
 export default function Root({ children }: { children: React.ReactNode }) {
-  return (<html lang="en-NZ" className={GeistSans.variable}><body><div id="app" className="enter">{children}</div><AppEnter /><Press /><DrawerKeys /><ToastHost /></body></html>);
+  return (<html lang="en-NZ" className={GeistSans.variable}><body><div id="app" className="enter">{children}</div><AppEnter /><Press /><Fades /><DrawerKeys /><ToastHost /></body></html>);
 }

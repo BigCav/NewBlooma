@@ -113,7 +113,7 @@ export function StepShell({ step, titles, onBack, onClose, error, summary, actio
   }
   return (
     <div style={S('display:flex;flex-direction:column;flex:1 1 auto;min-height:0;margin:0 -20px -40px')}>
-      <div style={S('flex:0 0 auto;padding:0 20px 14px')}>
+      <div className="fe-t" style={S('flex:0 0 auto;padding:0 20px 14px')}>
         <div style={S('display:flex;align-items:center;gap:12px;min-height:44px')}>
           {(step > 0 || plain) && <button onClick={onBack} aria-label="Back" style={S(RING)}>{BACK}</button>}
           <div style={S('flex:1 1 auto;min-width:0;font-size:13px;color:var(--sub,#5E6673)')}>{plain ? '' : 'Step ' + (step + 1) + ' of ' + titles.length}</div>
@@ -127,7 +127,7 @@ export function StepShell({ step, titles, onBack, onClose, error, summary, actio
         {children}
         {error ? <div ref={errRef}><FieldError>{error}</FieldError></div> : null}
       </div>
-      <div style={S('flex:0 0 auto;padding:14px 20px 28px;background:#FFFFFF;border-top:1px solid #EEF0F3;display:flex;flex-direction:column;gap:12px')}>
+      <div className="fe-b" style={S('flex:0 0 auto;padding:14px 20px 28px;background:#FFFFFF;border-top:1px solid #EEF0F3;display:flex;flex-direction:column;gap:12px')}>
         {summary}
         {bar}
         {!bar && actions.map((a) => <button key={a.label} onClick={a.onClick} disabled={a.disabled} style={S((a.secondary ? OUTLINE : BLACK) + ';flex:0 0 auto;width:100%;height:52px' + (a.grey ? ';background:#E6E8EC;color:#8A93A0;cursor:default' : dim(!!a.disabled)))}>{a.label}</button>)}

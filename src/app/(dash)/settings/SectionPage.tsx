@@ -182,7 +182,7 @@ function Layout({ c, fields, saveButtons, showBar, picker }: { c: SettingsCtl; f
       {fields}
     </main>
     {showBar && (
-      <div style={S(BAR)}>
+      <div className="fe-b" style={S(BAR)}>
         {!!c.error && <FieldError>{c.error}</FieldError>}
         {saveButtons}
       </div>

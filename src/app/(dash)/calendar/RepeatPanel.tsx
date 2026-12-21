@@ -31,7 +31,7 @@ export function RepeatPanel({ c, cur }: { c: ReturnType<typeof useCalendar>; cur
     {!add && (c.dates.length ? <SeriesList dates={c.dates} at={c.seriesAt} today={c.today} onPick={open} /> : <Note>Loading the dates…</Note>)}
     {add && <RepeatPick r={r} />}
     {add && n > 0 && cur.hasEmail && <SwitchRow id="rep-tell" title={'Email ' + who + ' the dates'} sub="One email that lists all of them" on={tell} toggle={() => setTell(!tell)} last />}
-    <div style={S('position:sticky;bottom:-40px;margin:auto -20px -40px;padding:14px 20px 28px;background:#FFFFFF;border-top:1px solid #EEF0F3;display:flex;flex-direction:column;gap:12px')}>
+    <div className="fe-b" style={S('position:sticky;bottom:-40px;margin:auto -20px -40px;padding:14px 20px 28px;background:#FFFFFF;border-top:1px solid #EEF0F3;display:flex;flex-direction:column;gap:12px')}>
       {c.hasError && <FieldError>{c.error}</FieldError>}
       <div style={S('display:flex;gap:10px')}>
         <button onClick={() => { c.setError(''); if (add && cur.seriesId) setAdd(false); else c.backToView(); }} style={S(SECOND)}>Back</button>

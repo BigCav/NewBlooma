@@ -219,7 +219,7 @@ export function ScreenHeader({ title, sub, onBack, backHref, backLabel = 'Back',
   title: ReactNode; sub?: ReactNode; onBack?: () => void; backHref?: string; backLabel?: string; avatar?: string; photo?: string | null; style?: string; children?: ReactNode;
 }) {
   return (
-    <header style={S('flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:20px 20px 12px;border-bottom:1px solid #E6E8EC' + (style ? ';' + style : ''))}>
+    <header className="fe-t" style={S('flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:20px 20px 12px;border-bottom:1px solid #E6E8EC' + (style ? ';' + style : ''))}>
       {backHref ? <Link href={backHref} aria-label={backLabel} style={S(RING + ';text-decoration:none')}>{BACK}</Link> : onBack && <button onClick={onBack} aria-label={backLabel} style={S(RING)}>{BACK}</button>}
       {avatar && <Avatar name={avatar} photo={photo} size="sm" />}
       <div style={S('flex:1 1 auto;min-width:0')}>

@@ -99,7 +99,7 @@ export function ChatPanel({ clientId, name, first, context, top, menu, initial, 
   const pad = fill ? '20px' : '0';
   return (
     <div style={S('display:flex;flex-direction:column;min-height:0;' + (fill ? 'flex:1 1 auto;height:100%;background:#F4F5F7' : 'height:min(72dvh,620px)'))}>
-      {!bare && <header style={S('flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:' + (fill ? '20px 20px 12px;border-bottom:1px solid #E6E8EC' : '0 0 12px'))}>
+      {!bare && <header className={top ? undefined : 'fe-t'} style={S('flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:' + (fill ? '20px 20px 12px;border-bottom:1px solid #E6E8EC' : '0 0 12px'))}>
         <button onClick={onBack} aria-label="Back" style={S(RING)}>{BACK}</button>
         <Avatar name={name} size="sm" />
         <div style={S('flex:1 1 auto;min-width:0')}>
@@ -108,12 +108,12 @@ export function ChatPanel({ clientId, name, first, context, top, menu, initial, 
         </div>
         {menu}
       </header>}
-      {!!top && <div style={S('flex:0 0 auto;padding:12px ' + pad + ' 0')}>{top}</div>}
+      {!!top && <div className="fe-t" style={S('flex:0 0 auto;padding:12px ' + pad + ' 0')}>{top}</div>}
       <div className="page" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:12px ' + pad + ' 16px;display:flex;flex-direction:column;gap:14px')}>
         {loading ? <Note>Loading the conversation…</Note> : <ChatBubbles thread={thread} />}
         <div ref={end} />
       </div>
-      <div style={S('flex:0 0 auto;padding:' + (fill ? '14px 20px 28px;background:#FFFFFF;border-top:1px solid #EEF0F3' : '12px 0 0;border-top:1px solid #EEF0F3') + ';display:flex;flex-direction:column;gap:10px')}>
+      <div className="fe-b" style={S('flex:0 0 auto;padding:' + (fill ? '14px 20px 28px;background:#FFFFFF;border-top:1px solid #EEF0F3' : '12px 0 0;border-top:1px solid #EEF0F3') + ';display:flex;flex-direction:column;gap:10px')}>
         {!!err && <FieldError>{err}</FieldError>}
         <ChatComposer first={first} draft={draft} onDraft={(v) => { setDraft(v); setErr(''); }} onSend={go} busy={sending} />
         {!!note && <p style={S('margin:0;font-size:13px;color:#5E6673')}>{note}</p>}

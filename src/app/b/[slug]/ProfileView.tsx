@@ -177,7 +177,7 @@ function Body({ p, m, today, openMember, onDemo }: { p: Props; m: boolean; today
     <main ref={main} className="flow" style={S('flex:1 1 0;min-height:0;overflow-y:auto;padding:20px 20px 24px;display:flex;flex-direction:column;gap:20px')}>
       {banner}{head}{upcoming}{tabs}{list}{reviews}{about}{info}{manage}
     </main>
-    {p.bookable && <div style={S(BAR)}>{bookBtn(BLACK + ';flex:0 0 auto', 'Book now')}</div>}
+    {p.bookable && <div className="fe-b" style={S(BAR)}>{bookBtn(BLACK + ';flex:0 0 auto', 'Book now')}</div>}
   </>);
   return (
     <div className="flow" style={S('max-width:1100px;margin:0 auto;box-sizing:border-box;padding:32px 32px 64px;display:flex;flex-direction:column;gap:24px')}>

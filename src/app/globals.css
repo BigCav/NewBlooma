@@ -294,7 +294,7 @@ label:has(> input:focus-visible),label:has(> span > input:focus-visible),label:h
 /* A link opening another page, or a button whose form is sending: it looks normal again as soon as the finger lifts (the bar along the top shows the wait) and takes no second tap until the next page shows. */
 [data-busy]:is(a,button,input){cursor:progress;pointer-events:none}
 /* A thin bar along the top of the screen while the next page loads. It only appears if the wait goes past a moment. */
-.nav-bar{position:fixed;top:0;left:0;right:0;height:3px;z-index:2147483000;pointer-events:none;opacity:0;transform-origin:0 50%;transform:scaleX(0);background:var(--accent);transition:opacity .2s ease}
+.nav-bar{position:fixed;top:0;left:0;right:0;height:3px;z-index:2147483000;pointer-events:none;opacity:0;transform-origin:0 50%;transform:scaleX(0);background:var(--accent);transition:opacity var(--t-base) var(--ease)}
 .nav-bar[data-on="1"]{opacity:1;transition:opacity .15s ease .12s;animation:navBar 8s cubic-bezier(.1,.7,.2,1) .12s forwards}
 @keyframes navBar{0%{transform:scaleX(0)}10%{transform:scaleX(.35)}100%{transform:scaleX(.92)}}
 /* Keyboard users: a clear ring on whatever has focus, for every kind of control. */
@@ -424,3 +424,15 @@ textarea{resize:none}
 /* A little room under Search, so the first page in the menu doesn't sit right against it. */
 .rail .rail-find{margin-bottom:12px}
 @media (min-width:1280px){.rail.wide .rail-logo{display:none !important}.rail.wide .rail-head{margin-left:12px}}
+
+/* Fade edges: content melts into a sticky header (fe-t) or a bottom bar (fe-b) as it scrolls under it, in the bar's own colour.
+   Fades.tsx finds each bar's scroll area, sets the colour (--fe-c, --fe-c0) and where the fade starts (--fe-off: past the hairline and any gap
+   before the scroll area), and turns the fade on (data-fe-on) only while something is passing under. Pseudo-elements, so no layout moves; taps go through. */
+:where(.fe-t,.fe-b){position:relative;z-index:4}
+.fe-t::after,.fe-b::before{content:"";position:absolute;left:0;right:0;height:24px;pointer-events:none;opacity:0;transition:opacity var(--t-base) var(--ease)}
+.fe-t::after{top:calc(100% + var(--fe-off,0px));background:linear-gradient(to bottom,var(--fe-c,#F4F5F7),var(--fe-c0,rgba(244,245,247,0)))}
+.fe-b::before{bottom:calc(100% + var(--fe-off,0px));background:linear-gradient(to top,var(--fe-c,#FFFFFF),var(--fe-c0,rgba(255,255,255,0)))}
+.fe-t[data-fe-on]::after,.fe-b[data-fe-on]::before{opacity:1}
+.fe-t:not([data-fe-ready])::after,.fe-b:not([data-fe-ready])::before{transition:none}
+@media (prefers-reduced-motion:reduce){.fe-t::after,.fe-b::before{transition:none}}
+@media print{.fe-t::after,.fe-b::before{display:none}}

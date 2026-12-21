@@ -88,7 +88,7 @@ export function RepeatPick({ r, first, off }: { r: Repeat; first?: boolean; off?
 export function RepeatDone({ r, onDone }: { r: Repeat; onDone: () => void }) {
   return (<>
     <RepeatPick r={r} first off />
-    <div style={S('position:sticky;bottom:-40px;margin:auto -20px -40px;padding:14px 20px 28px;background:#FFFFFF;border-top:1px solid #EEF0F3;display:flex')}><button type="button" onClick={onDone} style={S(BLACK)}>Done</button></div>
+    <div className="fe-b" style={S('position:sticky;bottom:-40px;margin:auto -20px -40px;padding:14px 20px 28px;background:#FFFFFF;border-top:1px solid #EEF0F3;display:flex')}><button type="button" onClick={onDone} style={S(BLACK)}>Done</button></div>
   </>);
 }
 

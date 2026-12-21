@@ -92,7 +92,7 @@ export function EntryPage({ c, r }: { c: WaitlistCtl; r: WlRow }) {
         )}
       </main>
       {r.status !== 'Booked' && (
-        <div style={S('flex:0 0 auto;padding:14px 20px 28px;background:#FFFFFF;border-top:1px solid #EEF0F3;display:flex;flex-direction:column;gap:12px')}>
+        <div className="fe-b" style={S('flex:0 0 auto;padding:14px 20px 28px;background:#FFFFFF;border-top:1px solid #EEF0F3;display:flex;flex-direction:column;gap:12px')}>
           {err}
           <div style={S('display:flex;gap:10px')}>
             {(r.status === 'Offered' || !!pick) && <button className="ghost" onClick={() => c.bookNow(r)} disabled={c.busy} style={S(OUTLINE + dim(c.busy))}>Mark as booked</button>}

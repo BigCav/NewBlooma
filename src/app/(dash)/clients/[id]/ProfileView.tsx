@@ -459,7 +459,7 @@ function Mobile({ c, initial, drawer }: { c: C; initial?: string; drawer?: boole
   if (c.mode === 'edit') {
     const inner = (
       <>
-        <header style={S('flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:20px 20px 12px')}>
+        <header className="fe-t" style={S('flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:20px 20px 12px')}>
           <button onClick={() => { c.setMode('view'); c.setError(''); }} aria-label="Back" style={S(RING)}>{BACK}</button>
           <h1 style={S('margin:0;flex:1 1 auto;font-size:20px;font-weight:600;letter-spacing:-0.025em')}>Edit details</h1>
         </header>
@@ -474,7 +474,7 @@ function Mobile({ c, initial, drawer }: { c: C; initial?: string; drawer?: boole
             </div>
           </Field>
         </main>
-        <div style={S(BAR)}>
+        <div className="fe-b" style={S(BAR)}>
           {!!c.error && <FieldError>{c.error}</FieldError>}
           <div style={S('display:flex;gap:10px')}>
             <button onClick={() => setEqa(true)} aria-label="More actions" aria-haspopup="dialog" style={S(RING + ';flex:0 0 52px;width:52px;height:52px')}>{DOTS}</button>
@@ -498,7 +498,7 @@ function Mobile({ c, initial, drawer }: { c: C; initial?: string; drawer?: boole
   const fade = 'display:block;transition:opacity var(--t-base) var(--ease);opacity:' + (stuck || openForm ? 1 : 0);
   return (
     <div className="only-m m-cal cal-root" style={S(page + 'background:#F4F5F7')}>
-      <header style={S('flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:20px 20px 12px;border-bottom:1px solid ' + (stuck || openForm ? '#E6E8EC' : 'transparent') + ';transition:border-color var(--t-base) var(--ease)')}>
+      <header className="fe-t" style={S('flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:20px 20px 12px;border-bottom:1px solid ' + (stuck || openForm ? '#E6E8EC' : 'transparent') + ';transition:border-color var(--t-base) var(--ease)')}>
         {openForm
           ? <button onClick={() => { setOpenForm(''); c.setError(''); c.setNotice(''); }} aria-label="Back to records" style={S(RING)}>{BACK}</button>
           : <Link href="/clients" aria-label="Back to clients" style={S(RING)}>{BACK}</Link>}

@@ -100,7 +100,7 @@ export function StaffSheet({ t, slug, salon, services, order, bookable, drawer, 
           tabs={[['services', 'Services'], ['reviews', t.rating.count ? 'Reviews (' + t.rating.count + ')' : 'Reviews'], ['about', 'About']] as const} />
         <div key={tab} className={moved ? 'tab-in' : undefined} style={S('display:flex;flex-direction:column;flex:0 0 auto')}>{body}</div>
       </main>
-      {canBook && <div style={S(BAR)}><Link href={bookHref(slug, undefined, t.id)} style={S(BLACK + ';flex:0 0 auto')}>Book with {first}</Link></div>}
+      {canBook && <div className="fe-b" style={S(BAR)}><Link href={bookHref(slug, undefined, t.id)} style={S(BLACK + ';flex:0 0 auto')}>Book with {first}</Link></div>}
     </div>
   );
 }

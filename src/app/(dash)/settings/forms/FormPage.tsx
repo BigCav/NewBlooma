@@ -125,7 +125,7 @@ export function FormPage({ c }: { c: FormsCtl }) {
           </div>
         </section>
       </main>
-      <div style={S(BAR)}>
+      <div className="fe-b" style={S(BAR)}>
         {!!c.error && <FieldError>{c.error}</FieldError>}
         {!!c.notice && <Notice>{c.notice}</Notice>}
         <button type="button" onClick={c.save} disabled={c.busy || !c.isDirty} style={S(BLACK + ';flex:0 0 auto' + (c.isDirty ? '' : ';background:#EEF0F3;color:#5E6673;cursor:default') + dim(c.busy))}>{c.busy ? 'Saving…' : c.isDirty ? 'Save changes' : 'Saved'}</button>

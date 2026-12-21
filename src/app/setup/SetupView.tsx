@@ -187,13 +187,13 @@ function Desktop({ c }: { c: C }) {
 function Mobile({ c }: { c: C }) {
   return (
     <div className="only-m m-cal cal-root" style={S(PHONE_FRAME)}>
-      <header style={S('flex:0 0 auto;display:flex;flex-direction:column;gap:16px;padding:24px 20px 8px')}>
+      <header className="fe-t" style={S('flex:0 0 auto;display:flex;flex-direction:column;gap:16px;padding:24px 20px 8px')}>
         <Brand />
         <div role="progressbar" aria-label="Setup progress" aria-valuemin={1} aria-valuemax={5} aria-valuenow={c.step + 1} style={S('height:6px;border-radius:999px;background:#E6E8EC;overflow:hidden')}><div style={S('width:' + ((c.step + 1) / 5 * 100) + '%;height:100%;border-radius:999px;background:#0E1116')} /></div>
       </header>
       {c.step < 4 ? (<>
         <div className="page" style={S('flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:20px;padding:12px 20px 20px')}><Head c={c} m={true} /><StepBody c={c} m={true} /><Err c={c} /><WhoAmI c={c} /></div>
-        <div style={S('flex:0 0 auto;padding:12px 20px 24px;background:#F4F5F7;border-top:1px solid #E6E8EC')}><Buttons c={c} m={true} /></div>
+        <div className="fe-b" style={S('flex:0 0 auto;padding:12px 20px 24px;background:#F4F5F7;border-top:1px solid #E6E8EC')}><Buttons c={c} m={true} /></div>
       </>) : <div className="page" style={S('flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:20px;padding:12px 20px 24px')}><Done c={c} m={true} /></div>}
     </div>
   );
