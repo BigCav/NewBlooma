@@ -356,9 +356,9 @@ html:has(.find-layer:not(.layer-ghost)){overflow:hidden}
 @keyframes bkSlideB{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
 .bk-slide-f{animation:bkSlideF var(--t-base) var(--ease)}
 .bk-slide-b{animation:bkSlideB var(--t-base) var(--ease)}
-.bk-scroll button,.hscroll button{transition:background-color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease),transform var(--t-fast) var(--ease)}
-.bk-scroll button:active:not(:disabled),.hscroll button:active:not(:disabled){transform:scale(.97)}
-@media (prefers-reduced-motion:reduce){.bk-slide-f,.bk-slide-b{animation:none}.bk-scroll button,.hscroll button{transition:none}}
+.bk-scroll button,.hscroll button,.cx-reasons button{transition:background-color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease),transform var(--t-fast) var(--ease)}
+.bk-scroll button:active:not(:disabled),.hscroll button:active:not(:disabled),.cx-reasons button:active:not(:disabled){transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){.bk-slide-f,.bk-slide-b{animation:none}.bk-scroll button,.hscroll button,.cx-reasons button{transition:none}}
 @keyframes bkPageIn{from{transform:translateX(100%)}to{transform:none}}
 @keyframes bkPageOut{from{transform:none}to{transform:translateX(100%)}}
 .bk-page-in{animation:bkPageIn var(--t-slow) var(--ease)}

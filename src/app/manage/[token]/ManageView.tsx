@@ -199,7 +199,7 @@ function Picker({ m }: { m: M }) {
 function Reasons({ m }: { m: M }) {
   const wide = useWide();
   return <div style={S('display:flex;flex-direction:column;gap:8px')}><span id="cx-reason" style={S('font-size:14px;font-weight:600')}>Reason (optional)</span>
-    <div role="group" className="hscroll" aria-labelledby="cx-reason" style={S('display:flex;gap:8px;overflow-x:auto;flex:0 0 auto;padding-bottom:2px')}>
+    <div role="group" className="cx-reasons" aria-labelledby="cx-reason" style={S('display:flex;flex-wrap:wrap;gap:8px')}>
       {REASONS.map((r) => { const on = m.reason === r; return <button key={r} onClick={() => m.setReason(on ? null : r)} aria-pressed={on} style={S(filterChipCss(on, !wide))}>{r}</button>; })}
     </div></div>;
 }

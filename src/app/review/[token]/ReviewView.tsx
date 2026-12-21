@@ -70,8 +70,7 @@ export function ReviewView({ token, head, visit }: { token: string; head: SalonH
               {!!visit.services && <CardRow label="Services">{visit.services}</CardRow>}
             </CardRows>}
             <div className="only-d">
-              {!!error && <FieldError>{error}</FieldError>}
-              <div style={S('display:flex;flex-direction:column;gap:10px')}>{actions(true)}</div>
+              <div style={S('display:flex;flex-direction:column;gap:10px')}>{!!error && <FieldError>{error}</FieldError>}{actions(true)}</div>
             </div>
           </div>
         </aside>
