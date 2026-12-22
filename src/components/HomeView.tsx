@@ -71,7 +71,7 @@ function Svc({ name, sub, len, price, on }: { name: string; sub: string; len: st
 /** One picture of the app per switch option. All three sit in one grid cell, so the frame is as tall as the tallest, every picture keeps
  *  its full padding, and switching never moves the page below. Only the chosen one shows (and fades in). */
 function Preview({ k, m, on }: { k: Show; m: boolean; on: boolean }) {
-  const frame = 'grid-area:1/1;box-sizing:border-box;min-width:0;border-radius:24px;background:#F4F5F7;border:1px solid #E6E8EC;padding:' + (m ? 16 : 20) + 'px;display:flex;flex-direction:column;gap:10px' + (on ? '' : ';visibility:hidden');
+  const frame = 'grid-area:1/1;box-sizing:border-box;min-width:0;border-radius:24px;background:' + (m ? '#FFFFFF' : '#F4F5F7') + ';border:1px solid #E6E8EC;padding:' + (m ? 16 : 20) + 'px;display:flex;flex-direction:column;gap:10px' + (on ? '' : ';visibility:hidden');
   const cls = on ? 'fade-in' : undefined;
   if (k === 'book') return (
     <div className={cls} style={S(frame)} aria-hidden="true">
@@ -251,6 +251,7 @@ export function HomeView({ dash = null, mobile = null }: { dash?: string | null;
   );
   const tour = (
     <section aria-label="See it in action" style={S('display:flex;flex-direction:column;gap:16px')}>
+      {m && h2('See it in action.')}
       <Tabs m={m} label="Show online booking, calendar or checkout" tabs={SHOW} value={show} onChange={setShow} />
       <div style={S('display:grid')}>{SHOW.map(([k]) => <Preview key={k === show ? k + '-on' : k} k={k} m={m} on={k === show} />)}</div>
       <div key={show} className="fade-in" style={S('display:flex;flex-direction:column;gap:6px;min-height:' + (m ? 96 : 72) + 'px')}>
